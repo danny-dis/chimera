@@ -1,0 +1,18 @@
+[package]
+name = "ghost-server"
+version.workspace = true
+edition = "2021"
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+ghost-core = { path = "../ghost-core" }
+ghost-engine = { path = "../ghost-engine" }
+ghost-runtime = { path = "../ghost-runtime" }
+ghost-api = { path = "../ghost-api" }
+tokio.workspace = true
+axum.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+dotenvy.workspace = true
+anyhow.workspace = true
