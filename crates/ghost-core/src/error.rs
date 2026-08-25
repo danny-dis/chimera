@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn not_found_error_display() {
         let err = Error::NotFound("job 123".to_string());
-        assert_eq!(err.to_string(), "NotFound: job 123");
+        assert_eq!(err.to_string(), "Not found: job 123");
     }
 
     #[test]

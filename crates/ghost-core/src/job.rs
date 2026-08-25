@@ -335,7 +335,7 @@ mod tests {
 
     #[test]
     fn job_cancel_fails_when_terminal() {
-        let mut job = Job::new(JobType::Build, serde_json::json!({}));
+        let mut job = Job::new(JobType::Transform, serde_json::json!({}));
         job.mark_succeeded(serde_json::json!({}));
         assert!(!job.cancel());
     }
@@ -377,7 +377,7 @@ mod tests {
         let job_id = JobId::new();
         let dep1 = TaskId::new();
         let dep2 = TaskId::new();
-        let task = Task::new(job_id, TaskType::Test, serde_json::json!({}))
+        let task = Task::new(job_id, TaskType::Testing, serde_json::json!({}))
             .depends_on(dep1)
             .depends_on(dep2);
         assert_eq!(task.dependencies.len(), 2);

@@ -119,6 +119,7 @@ impl ghost_core::ports::WorkspaceManager for LocalWorkspaceManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ghost_core::ports::WorkspaceManager;
     use tempfile::tempdir;
 
     #[tokio::test]

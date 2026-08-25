@@ -129,7 +129,7 @@ mod tests {
         let event = Event::for_job(EventType::JobCreated, job_id);
         assert_eq!(event.event_type, EventType::JobCreated);
         assert_eq!(event.job_id, Some(job_id));
-        assert!(!event.timestamp.timestamp() == 0);
+        assert!(event.timestamp.timestamp() != 0);
     }
 
     #[test]
