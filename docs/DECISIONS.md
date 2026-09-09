@@ -59,3 +59,35 @@ Every substantial factory run should retain enough provenance to explain what wa
 ## Decision 015 — Build the kernel before the factory surface
 
 Implementation should proceed from stable contracts and state models outward: kernel -> execution -> repository intelligence/specification -> graph/convergence -> verification -> memory/optimization -> adapters/control plane -> profiles.
+
+## Decision 016 — Review is a factory capability, not the factory
+
+AI code review is a first-class verification capability inside Ghost Factory. The factory must not be reduced to a PR-review product or depend on any single reviewer/vendor.
+
+## Decision 017 — Reviewer providers are replaceable
+
+CodeRabbit, PR-Agent, Kodus, Greptile, OpenHands-based reviewers and future systems are capability providers. Ghost Factory owns the review job, profile, finding, evidence, lineage and acceptance contracts.
+
+## Decision 018 — Evidence-backed review findings
+
+AI review findings must be normalized and, for high-severity acceptance decisions, supported by reproducible or independently corroborated evidence where practical. Reviewer prose alone is insufficient authority for critical acceptance decisions.
+
+## Decision 019 — Finding fusion before acceptance
+
+Multiple deterministic and AI reviewers may identify overlapping issues. Ghost Factory will fuse and deduplicate findings while preserving source provenance and reviewer independence. Deterministic high-confidence findings retain their authority; weak model agreement does not automatically create a blocker.
+
+## Decision 020 — Review participates in convergence
+
+Review findings may create bounded repair work, but every repair must return through independent verification and acceptance. A reviewer cannot certify its own repair merely because its previous comment disappeared.
+
+## Decision 021 — dmr-X routes review work
+
+Reviewer/model selection is an optimization/routing concern. dmr-X may select deterministic tools, local models, external providers or multiple independent reviewers based on risk, repository context, cost, latency, privacy and task characteristics.
+
+## Decision 022 — OpenHands is a worker substrate, not the factory
+
+OpenHands and similar coding-agent runtimes should plug into `agent-runtime`. They provide execution capabilities; Ghost Factory remains responsible for orchestration, verification, evidence, convergence, governance and acceptance.
+
+## Decision 023 — Licensing/provenance are architecture concerns
+
+External code may be incorporated only when its license is compatible and its provenance is recorded. Hosted proprietary systems may be benchmarked or accessed through adapters without being treated as source dependencies. Enterprise-licensed upstream code must not be copied without authorization.
