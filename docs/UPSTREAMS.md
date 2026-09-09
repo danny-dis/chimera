@@ -44,6 +44,42 @@ Ghost Factory adopts these mechanisms as generalized capabilities, but strengthe
 
 The skills repository demonstrates that a large always-on instruction document is inferior to a compact index plus task-specific, just-in-time procedures. Ghost Factory should therefore support a **capability/skill registry** where worker context is loaded by task, with reusable procedures for repository priming, planning, implementation, validation, review, worktrees, hooks, drift detection, process retrospectives and factory evolution. The `build-dark-factory` pattern is particularly useful as a factory bootstrapping capability: a PRD can be transformed into the governance, workflow and validation perimeter needed to operate a new project autonomously.
 
+## Tier 2A — Review and verification sources
+
+| Project | Action | Ghost Factory role |
+|---|---|---|
+| CodeRabbit | Study/benchmark/optional adapter | Context-rich PR review, incremental review, custom checks, review chat, planning, triage and review-to-fix loops |
+| The-PR-Agent/pr-agent | Adapter/reference | Open-source PR review commands, configurable review automation and provider-flexible review workflows |
+| kodustech/kodus-ai | Adapter/reference | Model-agnostic review, BYOK, self-hosting, custom rules, review memory/learning and review cadence |
+| Greptile | Study/optional adapter | Repository-aware review, CLI workflow and public review/fix/re-review skill patterns |
+| augmentcode/review-pr | Optional adapter/reference | GitHub Action integration, custom review guidelines and full-repository review context |
+| Semgrep | Verification adapter | Deterministic static/security rules and high-confidence findings |
+| SonarQube | Verification adapter | Deterministic quality/security analysis and policy gates |
+
+### Review-source rule
+
+Review systems are **capability providers**, not the factory architecture. Ghost Factory owns review jobs, profiles, evidence, finding normalization, acceptance, convergence and provenance. External reviewers can be swapped without changing the factory's domain model.
+
+### CodeRabbit lessons
+
+CodeRabbit's current documentation describes automated context-aware PR review, incremental reviews, interactive review conversations, coding plans, custom checks, repository/team knowledge, linked issues, optional multi-repository context and MCP knowledge sources. These are strong product patterns, but Ghost Factory should implement them as general capabilities over its existing repository-intelligence, specification, evidence and convergence layers rather than copying a hosted product boundary.
+
+### PR-Agent lessons
+
+PR-Agent is a useful open-source reference for PR-native AI review. It should remain an adapter/reference implementation because Ghost Factory's scope includes non-PR tasks, continuous maintenance, generated work items, repository transformations and multi-stage verification.
+
+### Kodus lessons
+
+Kodus demonstrates model/provider independence, BYOK, self-hosting, custom rules and persistent learnings. Its repository uses AGPL-3.0 for non-enterprise code while enterprise paths are separately commercially licensed. Ghost Factory may study and adapt compatible ideas, but enterprise-licensed code must remain outside the project unless separately authorized.
+
+### OpenHands review relationship
+
+OpenHands is primarily a coding-agent runtime rather than a review product. Its Software Agent SDK is MIT licensed and exposes agents, tools, conversations, workspaces and remote execution. Ghost Factory should use it through the worker-runtime adapter and let the verification layer decide when an OpenHands worker is appropriate for review or repair.
+
+### Greptile lessons
+
+Greptile's public skills demonstrate useful review automation patterns including local CLI review and a review/fix/re-review loop. Ghost Factory should generalize these into its convergence engine with explicit budgets, independent validation, evidence and regression protection.
+
 ## Tier 3 — Evaluation and training infrastructure
 
 | Project | Action | Ghost Factory role |
@@ -104,6 +140,42 @@ The projects above contribute different pieces of the factory rather than compet
                   maintenance + learning
 ```
 
+## Review & verification synthesis
+
+```text
+                 SPECIFICATION / TARGET
+                          |
+                 REPOSITORY INTELLIGENCE
+                          |
+                 +--------v--------+
+                 | REVIEW PROFILE  |
+                 +--------+--------+
+                          |
+        +-----------------+------------------+
+        |                 |                  |
+ deterministic       AI reviewers       evidence
+ analyzers           / agents           collectors
+        |                 |                  |
+  Semgrep/Sonar     PR-Agent/Kodus      tests/CI
+  lint/type         OpenHands           runtime/browser
+  security          Greptile*           security traces
+                    CodeRabbit*
+        |                 |                  |
+        +-----------------+------------------+
+                          |
+                    FINDING FUSION
+                          |
+                  INDEPENDENT GATE
+                    /          \
+                ACCEPT         REPAIR
+                                  |
+                             re-test/review
+                                  |
+                              CONVERGENCE
+```
+
+`*` External commercial services are optional adapters, not architectural dependencies.
+
 ## Core design principles
 
 1. Agents are workers; Ghost Factory is the production system around them.
@@ -122,7 +194,11 @@ The projects above contribute different pieces of the factory rather than compet
 14. Budgets, rate limits and resource policy belong to the factory scheduler, not to individual LLM prompts.
 15. Dark Factory reuses Ghost Factory capabilities and adds ATHENA/Sovereign Mind policies, memory, governance and integration conventions.
 16. External upstream projects remain attributable and replaceable; Ghost Factory should preserve clean boundaries around borrowed components.
+17. Reviewers are replaceable providers; review state, findings, evidence and acceptance belong to Ghost Factory.
+18. AI review findings should be evidence-backed and normalized before they can influence acceptance.
 
 ## Current status
 
-The repository is currently a scaffold. The upstream map now covers the major coordination, graph-orchestration, specification, ambiguity-reduction, autonomous-loop, skill-system, validation and Level-5 operating-model patterns needed for the next Ghost Factory implementation phase.
+The repository is currently a scaffold. The upstream map now covers coordination, graph-orchestration, specification, ambiguity-reduction, autonomous-loop, skill-system, review, validation, convergence and Level-5 operating-model patterns needed for the next implementation phase.
+
+See [`docs/CODE-REVIEW-RESEARCH.md`](CODE-REVIEW-RESEARCH.md) for the detailed review-system research and implementation plan.
