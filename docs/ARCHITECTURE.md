@@ -60,7 +60,8 @@ Forking, modernization, migration, re-platforming, dependency replacement and re
 - `specification-engine`: requirements, acceptance criteria, ambiguity/interview gates, architecture decisions, specifications and executable task graphs.
 - `factory-graph`: declarative/dynamic workflows, dependencies, branching, checkpoints, fan-out/fan-in, human gates and convergence.
 - `scheduler`: long-running work queue, eligibility, priority, bounded concurrency, retry/backoff, reconciliation, cancellation and restart recovery.
-- `verification-engine`: unit/integration/e2e tests, static analysis, security checks, browser verification, visual checks and adversarial evaluation.
+- `verification-engine`: tests, static analysis, security checks, browser verification, visual checks, AI review and adversarial evaluation.
+- `review-orchestrator`: review profiles, reviewer scheduling, finding normalization/fusion, review lineage and routing to deterministic or AI reviewers.
 - `holdout-engine`: independently maintained acceptance scenarios and hidden tests that are unavailable to the builder when test-gaming risk matters.
 - `evidence-engine`: immutable-ish run evidence, provenance, logs, diffs, test results, screenshots, traces and acceptance reports.
 - `convergence-engine`: compare desired state with actual state, identify gaps, repair, re-run verification and repeat until acceptance or escalation.
@@ -84,7 +85,7 @@ No single LLM should be the system's source of truth. Deterministic state, polic
 
 ## 6. Worker model
 
-Agents are workers, not the factory itself. Workers may be specialized by task: reconnaissance, architecture, implementation, debugging, testing, security, UX, documentation, migration, performance, release engineering, etc.
+Agents are workers, not the factory itself. Workers may be specialized by task: reconnaissance, architecture, implementation, debugging, testing, security, UX, documentation, migration, performance, release engineering, review, etc.
 
 The factory may use different models and runtimes for different tasks and can run multiple workers concurrently when dependencies permit.
 
@@ -178,6 +179,7 @@ Verification layers can include:
 - performance/load tests
 - mutation/adversarial tests
 - hidden acceptance tests
+- AI code review
 - human approval gates
 
 ### Builder / validator separation
@@ -186,7 +188,87 @@ The builder and validator should be separate logical authorities for high-risk w
 
 This becomes the foundation for Level-5 operation: humans can stop reading implementation diffs because the acceptance system is independently capable of detecting failures.
 
-## 14. Evidence and acceptance
+## 14. Review & Verification Fabric
+
+AI code review is a **verification capability**, not the factory's source of truth. Ghost Factory should provide a common review fabric capable of combining deterministic analyzers and multiple AI reviewer providers.
+
+```text
+                 SPECIFICATION / TARGET
+                          |
+                 REPOSITORY INTELLIGENCE
+                          |
+                 +--------v--------+
+                 | REVIEW PROFILE  |
+                 +--------+--------+
+                          |
+        +-----------------+------------------+
+        |                 |                  |
+ deterministic       AI reviewers       evidence
+ analyzers           / agents           collectors
+        |                 |                  |
+  lint/type/security PR-Agent/Kodus      tests/CI
+  Semgrep/Sonar      OpenHands            runtime/browser
+  dependency rules   Greptile*            security traces
+                     CodeRabbit*
+        |                 |                  |
+        +-----------------+------------------+
+                          |
+                    FINDING FUSION
+                          |
+                  INDEPENDENT GATE
+                    /          \
+                ACCEPT         REPAIR
+                                  |
+                             re-test/review
+                                  |
+                              CONVERGENCE
+```
+
+External commercial services such as CodeRabbit or Greptile may be connected for benchmarking or optional review capacity, but neither is a kernel dependency.
+
+### Review profiles
+
+A versioned review profile defines:
+
+- risk level and required depth;
+- deterministic analyzers;
+- AI reviewer classes;
+- repository/context scope;
+- security and compliance requirements;
+- holdout requirements;
+- evidence requirements;
+- budget/latency limits;
+- human approval policy.
+
+Candidate profiles include `fast`, `standard`, `deep`, `security-critical`, `release`, `migration` and `autonomous-maintenance`.
+
+### Finding contract
+
+Every finding should be normalized with at least:
+
+- stable finding ID and lineage;
+- reviewer/source;
+- category/rule;
+- severity and confidence;
+- artifact/symbol/line location;
+- evidence references;
+- specification/requirement linkage;
+- impact/exploitability where applicable;
+- proposed remediation;
+- lifecycle status;
+- reviewer independence metadata.
+
+AI findings should not become acceptance blockers merely because an LLM stated them. High-severity findings should carry reproducible or independently corroborated evidence where practical.
+
+### Finding fusion
+
+Multiple reviewers can identify the same defect. The fabric clusters findings by location, semantic signature and evidence. Deterministic high-confidence security findings should not be diluted by model disagreement; several weak AI suspicions should not automatically become a critical blocker.
+
+### Review lineage
+
+Review state is tied to commit/run lineage. Subsequent commits trigger incremental analysis so resolved findings are not repeatedly rediscovered while regressions and new findings remain visible.
+
+## 15. Evidence and acceptance
 
 A run is not complete because an agent reports success. Completion requires an evidence bundle containing, as applicable:
 
@@ -196,6 +278,7 @@ A run is not complete because an agent reports success. Completion requires an e
 - commands/tests executed;
 - raw and summarized results;
 - holdout results where applicable;
+- review findings and corroboration;
 - security and policy checks;
 - screenshots/traces/browser evidence;
 - resource/cost/latency measurements;
@@ -204,7 +287,7 @@ A run is not complete because an agent reports success. Completion requires an e
 
 Acceptance should be machine-readable so the factory, ATHENA and external clients can consume it without interpreting prose.
 
-## 15. Convergence
+## 16. Convergence
 
 A successful build is not defined as “the agent stopped.” The factory must measure convergence toward an explicit target.
 
@@ -233,15 +316,17 @@ Independently Verify
 
 The convergence engine should prevent infinite loops using budgets, repeated-failure detection, regression detection, confidence thresholds, stagnation detection and escalation to stronger workers or humans.
 
+Review findings can generate repair work, but the repair loop must re-enter the independent verification gate before acceptance. Reviewers cannot certify their own repairs merely because the finding disappeared.
+
 Evolutionary loops may feed evaluation results back into the next specification/plan generation, but must not permit autonomous weakening of acceptance criteria merely to declare convergence.
 
-## 16. Continuous maintenance
+## 17. Continuous maintenance
 
 Ghost Factory is intended to remain useful after initial delivery. It should monitor software, detect dependency/security/build/test drift, diagnose regressions, propose or execute repairs according to policy, and maintain an auditable history of changes.
 
 Regression discovery can create new work items automatically. The same factory then triages, implements, validates and integrates the repair.
 
-## 17. Interfaces
+## 18. Interfaces
 
 The same factory should be usable by:
 
@@ -257,7 +342,7 @@ The same factory should be usable by:
 
 Primary integration surfaces should include CLI, API/REST, MCP and streaming events.
 
-## 18. Autonomy target
+## 19. Autonomy target
 
 Dan Shapiro's five-level model is used as a product maturity target rather than an implementation dependency:
 
@@ -267,7 +352,7 @@ Dan Shapiro's five-level model is used as a product maturity target rather than 
 
 Ghost Factory is explicitly designed for the Level-5 end state, but its architecture must also operate safely at lower autonomy levels. The human can remain at any gate without changing the underlying factory graph.
 
-## 19. Factory bootstrapping
+## 20. Factory bootstrapping
 
 Ghost Factory should eventually be able to create a new project's factory perimeter from a PRD/specification. This includes generating or adapting:
 
@@ -283,7 +368,7 @@ Ghost Factory should eventually be able to create a new project's factory perime
 
 This borrows the strongest idea from Cole Medin's `build-dark-factory` skill while generalizing it beyond one coding-agent host.
 
-## 20. Context architecture
+## 21. Context architecture
 
 The factory should use layered context rather than one giant prompt:
 
@@ -305,7 +390,7 @@ Task context
 
 Only the minimum sufficient context should be loaded into each worker. This improves cost, latency, context stability and reproducibility while allowing the repository-intelligence system to retrieve more information on demand.
 
-## 21. Design rule
+## 22. Design rule
 
 **Do not merge upstream projects blindly.** Borrow proven ideas and implementations where compatible, preserve clean internal contracts, and maintain explicit attribution/licensing/provenance for incorporated code.
 
