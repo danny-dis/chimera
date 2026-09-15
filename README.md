@@ -28,6 +28,8 @@ Discover → Understand → Specify → Plan → Design → Build → Test → V
                               └── convergence / repair ┘
 ```
 
+Ghost Factory now explicitly treats **mission boundaries, real-user journeys, calibrated verification, true hidden holdouts, bounded autonomous repair and scheduled regression discovery** as core requirements for trustworthy unattended software production.
+
 Forking, migration, modernization, repair and transformation are first-class factory operations.
 
 ## Architecture
@@ -56,6 +58,7 @@ ghost-factory/
 - [`SPECIFICATION.md`](SPECIFICATION.md) — detailed system specification.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — canonical architecture and subsystem responsibilities.
 - [`docs/UPSTREAMS.md`](docs/UPSTREAMS.md) — selected upstream projects, research foundations and intended roles.
+- [`docs/AI-SOFTWARE-FACTORY-LEARNINGS.md`](docs/AI-SOFTWARE-FACTORY-LEARNINGS.md) — operational lessons adopted from Cole Medin's AI Software Factory.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — locked architecture decisions.
 - [`docs/ATHENA-INTEGRATION.md`](docs/ATHENA-INTEGRATION.md) — ATHENA, Sovereign Mind/SMS and Dark Factory integration contract.
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — implementation sequence and success criteria.
@@ -68,8 +71,10 @@ Ghost Factory deliberately combines ideas rather than blindly merging repositori
 
 - **OpenHands Software Agent SDK** — agent/runtime substrate.
 - **StrongDM Attractor** — graph-based workflow execution, routing, checkpoints and convergence patterns.
+- **OpenAI Symphony** — long-running work dispatch, bounded concurrency, reconciliation and restart-aware scheduling.
 - **Cole Medin Archon** — coding-workflow control plane, UI/CLI, adapters, worktree isolation and workflow authoring.
-- **GitHub Spec Kit** — specification-driven development lifecycle.
+- **Cole Medin AI Software Factory** — mission-driven autonomous delivery, runtime journeys, calibrated/hidden verification, bounded repair and regression lifecycle patterns.
+- **GitHub Spec Kit** — specification-driven development lifecycle and artifacts.
 
 ### Capability sources
 
@@ -92,8 +97,8 @@ Ghost Factory deliberately combines ideas rather than blindly merging repositori
 
 Agents are workers. The factory provides the repository understanding, specifications, planning, execution graph, verification, evidence, convergence, memory and optimization surrounding those workers.
 
-The factory should prefer deterministic mechanisms when they are sufficient and invoke LLM reasoning where it adds value.
+The factory should prefer deterministic mechanisms when they are sufficient and invoke LLM reasoning where it adds value. Most importantly, an agent reporting success is never itself proof of success: acceptance comes from protected intent, independent verification and evidence.
 
 ## Current status
 
-**Scaffold / architecture phase.** The repository now contains the initial Rust workspace plus the canonical architecture, upstream map, architecture decisions, ATHENA integration contract and implementation roadmap. Implementation should proceed subsystem-by-subsystem with tests and explicit verification rather than attempting to merge all upstream projects into one codebase.
+**Scaffold / architecture phase.** The repository contains the initial Rust workspace plus the canonical architecture, upstream map, architecture decisions, ATHENA integration contract, implementation roadmap and the newly captured AI Software Factory operational lessons. Implementation should proceed subsystem-by-subsystem with tests and explicit verification rather than attempting to merge all upstream projects into one codebase.
