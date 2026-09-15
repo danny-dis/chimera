@@ -28,7 +28,7 @@ Discover → Understand → Specify → Plan → Design → Build → Test → V
                               └── convergence / repair ┘
 ```
 
-Ghost Factory now explicitly treats **mission boundaries, real-user journeys, calibrated verification, true hidden holdouts, bounded autonomous repair and scheduled regression discovery** as core requirements for trustworthy unattended software production.
+Ghost Factory now explicitly treats **mission boundaries, real-user journeys, calibrated verification, true hidden holdouts, bounded autonomous repair, adaptive workflow compilation, durable evidence, and scheduled regression discovery** as core requirements for trustworthy unattended software production.
 
 Forking, migration, modernization, repair and transformation are first-class factory operations.
 
@@ -40,7 +40,7 @@ ghost-factory/
 ├── agent-runtime/           # Interchangeable coding/reasoning workers
 ├── repository-intelligence/ # Codebase archaeology, graphs and context compilation
 ├── specification-engine/    # Requirements, architecture, specs and task graphs
-├── factory-graph/           # Declarative/dynamic workflow execution
+├── factory-graph/           # Workflow IR, declarative/dynamic graph execution
 ├── verification-engine/     # Tests, security, browser, visual and adversarial verification
 ├── convergence-engine/      # Gap analysis → repair → re-test until acceptance
 ├── memory/                  # Project and factory learning memory
@@ -58,6 +58,7 @@ ghost-factory/
 - [`SPECIFICATION.md`](SPECIFICATION.md) — detailed system specification.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — canonical architecture and subsystem responsibilities.
 - [`docs/UPSTREAMS.md`](docs/UPSTREAMS.md) — selected upstream projects, research foundations and intended roles.
+- [`docs/ATTRACTOR-LEARNINGS.md`](docs/ATTRACTOR-LEARNINGS.md) — deep translation of StrongDM Attractor, its Coding Agent Loop/Unified LLM concepts, AttractorBench methodology, and the extensions Ghost Factory must add.
 - [`docs/OUROBOROS-LEARNINGS.md`](docs/OUROBOROS-LEARNINGS.md) — deep translation of Ouroboros concepts into Ghost Factory kernel contracts.
 - [`docs/AI-SOFTWARE-FACTORY-LEARNINGS.md`](docs/AI-SOFTWARE-FACTORY-LEARNINGS.md) — operational lessons adopted from Cole Medin's AI Software Factory.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — locked architecture decisions.
@@ -71,7 +72,7 @@ Ghost Factory deliberately combines ideas rather than blindly merging repositori
 ### Primary foundations
 
 - **OpenHands Software Agent SDK** — agent/runtime substrate.
-- **StrongDM Attractor** — graph-based workflow execution, routing, checkpoints and convergence patterns.
+- **StrongDM Attractor** — graph-based workflow execution, typed handlers, conditional routing, parallelism, checkpoints, event streams, human gates, goal gates, context-fidelity patterns and workflow validation.
 - **OpenAI Symphony** — long-running work dispatch, bounded concurrency, reconciliation and restart-aware scheduling.
 - **Cole Medin Archon** — coding-workflow control plane, UI/CLI, adapters, worktree isolation and workflow authoring.
 - **GitHub Spec Kit** — specification-driven development lifecycle and artifacts.
@@ -90,6 +91,7 @@ Ghost Factory deliberately combines ideas rather than blindly merging repositori
 - **SWE-bench-Live**
 - **SWE-Gym**
 - **BrowserGym**
+- **AttractorBench** — specification-conformance methodology, deterministic verifiers, cost-aware scoring, tiered evaluation and reproducible agent benchmarking.
 
 ## Core philosophy
 
@@ -101,6 +103,8 @@ The factory should prefer deterministic mechanisms when they are sufficient and 
 
 A key Ouroboros-derived rule is now explicit: **every generation runs against a protected BuildContract, substantial execution requires an inspectable uncertainty gate, and evaluation can create a successor generation but cannot weaken the acceptance contract simply to obtain a pass.**
 
+A key Attractor-derived rule is also explicit: **the workflow is a first-class versioned artifact, the runtime is replaceable, and durable checkpoints/events must make execution inspectable and resumable.** Ghost Factory extends this into a typed Workflow IR, workflow compiler, Software World Model linkage, adaptive recovery, capability-based DMR-X routing, and factory-level conformance benchmarks.
+
 ## Current status
 
-**Scaffold / architecture phase.** The repository contains the initial Rust workspace plus the canonical architecture, upstream map, architecture decisions, ATHENA integration contract, implementation roadmap, AI Software Factory lessons and the deep Ouroboros translation. Implementation should proceed subsystem-by-subsystem with tests and explicit verification rather than attempting to merge all upstream projects into one codebase.
+**Scaffold / architecture phase.** The repository contains the initial Rust workspace plus the canonical architecture, upstream map, architecture decisions, ATHENA integration contract, implementation roadmap, AI Software Factory lessons, Ouroboros translation and deep Attractor translation. Implementation should proceed subsystem-by-subsystem with tests and explicit verification rather than attempting to merge all upstream projects into one codebase.
