@@ -29,10 +29,33 @@ Symphony is deliberately treated as a **coordination layer**, not as the whole f
 | coleam00/skills | Study/port/adapt | Skill-based AI layer: just-in-time context loading, prime/plan/implement/validate/review loop, worktree parallelism, hooks, drift checks, process-evolution review, and a factory-construction skill |
 | coleam00/dark-factory-experiment | Clone/study/port patterns | Concrete autonomous repository loop: issue triage, implementation, independent PR validation, holdout scenarios, governance perimeter, deterministic dispatcher, budgets, rate/flood protection and self-generated regression issues |
 | sengac/fspec | Clone/port ideas | Specification traceability, living documentation, test linkage |
-| Q00/ouroboros | Clone/port ideas | Ambiguity reduction, Socratic interview, immutable Seed specifications, staged evaluation, evolutionary loops, event-sourced lineage, stagnation detection and multi-runtime execution |
+| Q00/ouroboros | Clone/port ideas | Specification-first Build Contracts/Seeds, Socratic ambiguity reduction, acceptance criteria trees, staged evaluation, evolutionary generation loops, convergence/stagnation detection, event-sourced lineage, replay/restart semantics, progressive model routing, resilience strategy rotation and replaceable runtime/capability boundaries |
 | DUBSOpenHub/dark-factory | Clone/port ideas | Multi-agent factory patterns, disposable workspaces, adversarial/hidden verification |
 | SWE-agent/mini-swe-agent | Fork/adapter | Lightweight coding worker for simple/medium tasks |
 | Aider-AI/aider | Clone/study | Repository mapping, code-aware editing and Git workflows |
+
+### Ouroboros-specific architectural lessons
+
+Ouroboros is treated as a **kernel-mechanics source**, not as the Ghost Factory runtime. Its central lesson is that autonomous coding needs a protected contract around the model: clarify intent, crystallize an immutable Seed, execute through replaceable runtimes, evaluate independently, persist lineage, and evolve from failures. Ghost Factory generalizes this into a production BuildContract that also covers deployment, operations, rollback, maintenance, security and resource policy.
+
+Ghost Factory adopts these concepts:
+
+1. **BuildContract / Seed:** immutable per-generation intent containing goal, constraints, acceptance criteria, ontology/domain information, exit conditions, budget and verification requirements.
+2. **Ambiguity gate:** quantify and expose uncertainty before substantial execution; risk policy determines the threshold rather than blindly copying Ouroboros's default.
+3. **Socratic discovery:** ask questions that reduce unknowns and contradictions, combined with repository archaeology and evidence.
+4. **Acceptance Criteria Tree:** recursively decompose desired outcomes and trace leaves to tasks, tests and evidence.
+5. **Double Diamond:** Discover → Define → Design → Deliver as one execution strategy among repair/migration/refactor/research strategies.
+6. **Three-stage evaluation:** cheap mechanical checks → semantic contract evaluation → expensive consensus/adversarial/human escalation.
+7. **Builder/evaluator separation:** the implementation worker is not the sole authority deciding correctness; protected holdouts remain outside builder context where needed.
+8. **Event-sourced lineage:** append-only lifecycle events, durable checkpoints and artifact references make runs auditable and restartable.
+9. **Evolutionary loops:** evaluation findings become inputs to the next generation, but acceptance criteria and governance cannot be weakened to manufacture convergence.
+10. **Convergence/stagnation detection:** detect repeated failures, oscillation, no meaningful progress and diminishing returns; then change strategy, escalate or stop.
+11. **Progressive routing:** deterministic tools and cheap workers first, stronger models only when complexity/risk/failure justifies them; Ghost Factory delegates model routing to dmr-X.
+12. **Resilience roles:** Hacker, Researcher, Simplifier, Architect, Debugger and Contrarian strategies can break repetitive failure loops without requiring permanent agents.
+13. **Capability/runtime separation:** stable factory contracts sit above replaceable workers and task-scoped capabilities with explicit permissions.
+14. **Brownfield classification:** detect languages, package managers, CI, tests, monorepo structure, deployment and protected paths before modifying an existing repository.
+
+The exact Ouroboros Python implementation, CLI/TUI, thresholds, database schema, runtime adapters and provider choices are **not** Ghost Factory dependencies. The full translation is recorded in [`docs/OUROBOROS-LEARNINGS.md`](OUROBOROS-LEARNINGS.md).
 
 ### Cole Medin Dark Factory lessons
 
@@ -71,11 +94,15 @@ The projects above contribute different pieces of the factory rather than compet
                     SPEC / PRD / GOAL
                           |
                 +---------v----------+
-                |  SPECIFICATION     |
-                |  + AMBIGUITY GATE  |  <-- Ouroboros
+                |  DISCOVERY         |  <-- Ouroboros ambiguity/Socratic gate
                 +---------+----------+
                           |
-                 DECLARATIVE FACTORY GRAPH
+                +---------v----------+
+                | BUILD CONTRACT     |  <-- Ouroboros Seed generalized
+                | + ACCEPTANCE TREE  |
+                +---------+----------+
+                          |
+                DECLARATIVE FACTORY GRAPH
                           |                  <-- Attractor
                  +--------v--------+
                  | DISPATCH / QUEUE |  <-- Symphony
@@ -90,14 +117,18 @@ The projects above contribute different pieces of the factory rather than compet
              |                         |
              +------------+------------+
                           |
-                 INDEPENDENT VERIFY
-                  + HOLDOUT TESTS       <-- Dark Factory experiment
+                 +--------v--------+
+                 | STAGED EVALUATE  |  <-- Ouroboros
+                 | mechanical       |
+                 | semantic         |
+                 | consensus/holdout|
+                 +--------+---------+
                           |
                  +--------v--------+
                  | EVIDENCE + GATE |
                  +--------+--------+
                           |
-                   CONVERGENCE LOOP
+                   CONVERGENCE LOOP  <-- Ouroboros + Ghost Factory
                           |
                   merge/deploy/observe
                           |
@@ -122,7 +153,11 @@ The projects above contribute different pieces of the factory rather than compet
 14. Budgets, rate limits and resource policy belong to the factory scheduler, not to individual LLM prompts.
 15. Dark Factory reuses Ghost Factory capabilities and adds ATHENA/Sovereign Mind policies, memory, governance and integration conventions.
 16. External upstream projects remain attributable and replaceable; Ghost Factory should preserve clean boundaries around borrowed components.
+17. Every generation must have a protected intent contract and an explicit reason for being allowed to proceed.
+18. Evolution can improve implementation and strategy but must never weaken acceptance or governance merely to reach a passing verdict.
+19. Durable factory state must survive disposable workers, process restarts and model replacement.
+20. Stagnation is a first-class failure mode; repeating the same worker/prompt is not progress.
 
 ## Current status
 
-The repository is currently a scaffold. The upstream map now covers the major coordination, graph-orchestration, specification, ambiguity-reduction, autonomous-loop, skill-system, validation and Level-5 operating-model patterns needed for the next Ghost Factory implementation phase.
+The repository is currently a scaffold. The upstream map now covers the major coordination, graph-orchestration, specification, ambiguity-reduction, autonomous-loop, skill-system, validation, event-lineage and Level-5 operating-model patterns needed for the next Ghost Factory implementation phase.
