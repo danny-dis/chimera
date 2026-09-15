@@ -59,3 +59,51 @@ Every substantial factory run should retain enough provenance to explain what wa
 ## Decision 015 — Build the kernel before the factory surface
 
 Implementation should proceed from stable contracts and state models outward: kernel -> execution -> repository intelligence/specification -> graph/convergence -> verification -> memory/optimization -> adapters/control plane -> profiles.
+
+## Decision 016 — Workflow IR is canonical; DOT is an interchange format
+
+Ghost Factory adopts Attractor's strongest principle that workflows are explicit graph artifacts, but does not make Graphviz DOT the permanent internal representation. A typed, versioned Factory Workflow IR is canonical. DOT is supported for authoring, visualization, import/export and interoperability.
+
+## Decision 017 — Workflow compiler is a first-class subsystem
+
+Ghost Factory does not merely execute authored workflows. It compiles intent, requirements, policy, risk, capabilities and repository state into an executable graph. Compiler passes may insert verification, evidence, resource, governance, rollback and holdout stages automatically.
+
+## Decision 018 — The factory operates on two connected graphs
+
+The Factory Workflow Graph describes how production work is executed. The Software World Model describes the software itself: features, modules, APIs, services, databases, tests, infrastructure, dependencies and relationships. Workflow nodes must be linkable to affected software entities so impact analysis can influence planning and verification.
+
+## Decision 019 — Runtime graph mutation is controlled and auditable
+
+Brownfield discovery and execution may reveal work that was not known during initial planning. The factory may expand or transform the workflow dynamically, but every mutation must be versioned, attributable, policy-checked and recorded in a Workflow Mutation Ledger. Runtime discovery cannot silently weaken the BuildContract.
+
+## Decision 020 — Retry is not the recovery strategy
+
+Bounded retry is only one recovery action. Failure handling must classify the failure and may select retry/backoff, context recompilation, environment repair, worker/model replacement, task decomposition, architecture revision, rollback, strategy rotation or escalation.
+
+## Decision 021 — Event stream is a durable execution protocol
+
+Attractor's event-stream separation is promoted to a core Ghost Factory protocol. Typed lifecycle events feed UI/control-plane consumers, evidence lineage, debugging, replay/reconciliation and factory analytics. Presentation layers must not own execution state.
+
+## Decision 022 — Context fidelity is adaptive
+
+Workers receive compiled task context rather than indiscriminate repository dumps. Context fidelity may vary from minimal to full/reconstructed based on task risk, complexity, worker capability, budget and failure history.
+
+## Decision 023 — DMR-X owns model/worker routing
+
+Ghost Factory adopts Attractor's provider abstraction and model-policy ideas but does not create a competing routing layer. Workflows request capabilities and constraints; DMR-X selects eligible models, agents, deterministic tools and runtime workers.
+
+## Decision 024 — Acceptance is stronger than pipeline completion
+
+A graph reaching its exit node is not sufficient evidence of correctness. Required goals compile into an Acceptance Contract linked to the BuildContract and Acceptance Criteria Tree. Independent verification must satisfy the contract before the factory may declare success.
+
+## Decision 025 — Ghost Factory has its own conformance benchmark
+
+AttractorBench's deterministic, tiered, language-agnostic conformance methodology is adopted as a pattern for benchmarking Ghost Factory itself. Factory benchmarks must test kernel, worker, graph, repository, specification, verification, convergence and maintenance capabilities while tracking quality, cost, latency, intervention and variance.
+
+## Decision 026 — Stagnation is a first-class failure state
+
+The factory must detect repeated failures, oscillating patches, no meaningful improvement, retry storms and diminishing returns. Stagnation triggers strategy rotation, stronger workers, rollback, clarification or escalation rather than blind repetition.
+
+## Decision 027 — Supervisor loops are deterministic-first
+
+Long-running worker supervision should be implemented primarily as a state machine enforcing budgets, lifecycle, steering, cancellation, checkpointing and reconciliation. LLM reasoning is optional and invoked only where observation alone cannot resolve the situation.
