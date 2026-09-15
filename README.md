@@ -58,6 +58,7 @@ ghost-factory/
 - [`SPECIFICATION.md`](SPECIFICATION.md) — detailed system specification.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — canonical architecture and subsystem responsibilities.
 - [`docs/UPSTREAMS.md`](docs/UPSTREAMS.md) — selected upstream projects, research foundations and intended roles.
+- [`docs/OUROBOROS-LEARNINGS.md`](docs/OUROBOROS-LEARNINGS.md) — deep translation of Ouroboros concepts into Ghost Factory kernel contracts.
 - [`docs/AI-SOFTWARE-FACTORY-LEARNINGS.md`](docs/AI-SOFTWARE-FACTORY-LEARNINGS.md) — operational lessons adopted from Cole Medin's AI Software Factory.
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — locked architecture decisions.
 - [`docs/ATHENA-INTEGRATION.md`](docs/ATHENA-INTEGRATION.md) — ATHENA, Sovereign Mind/SMS and Dark Factory integration contract.
@@ -73,13 +74,12 @@ Ghost Factory deliberately combines ideas rather than blindly merging repositori
 - **StrongDM Attractor** — graph-based workflow execution, routing, checkpoints and convergence patterns.
 - **OpenAI Symphony** — long-running work dispatch, bounded concurrency, reconciliation and restart-aware scheduling.
 - **Cole Medin Archon** — coding-workflow control plane, UI/CLI, adapters, worktree isolation and workflow authoring.
-- **Cole Medin AI Software Factory** — mission-driven autonomous delivery, runtime journeys, calibrated/hidden verification, bounded repair and regression lifecycle patterns.
 - **GitHub Spec Kit** — specification-driven development lifecycle and artifacts.
 
 ### Capability sources
 
 - **fspec** — specification traceability and living documentation.
-- **Ouroboros** — ambiguity reduction and evolutionary development loops.
+- **Ouroboros** — protected Build Contracts/Seeds, ambiguity reduction, acceptance trees, staged evaluation, evolutionary loops, event lineage, replayability and stagnation handling.
 - **DUBSOpenHub dark-factory** — disposable workspaces and adversarial/hidden verification patterns.
 - **mini-SWE-agent** — lightweight coding worker.
 - **Aider** — repository mapping and code-aware editing patterns.
@@ -99,6 +99,8 @@ Agents are workers. The factory provides the repository understanding, specifica
 
 The factory should prefer deterministic mechanisms when they are sufficient and invoke LLM reasoning where it adds value. Most importantly, an agent reporting success is never itself proof of success: acceptance comes from protected intent, independent verification and evidence.
 
+A key Ouroboros-derived rule is now explicit: **every generation runs against a protected BuildContract, substantial execution requires an inspectable uncertainty gate, and evaluation can create a successor generation but cannot weaken the acceptance contract simply to obtain a pass.**
+
 ## Current status
 
-**Scaffold / architecture phase.** The repository contains the initial Rust workspace plus the canonical architecture, upstream map, architecture decisions, ATHENA integration contract, implementation roadmap and the newly captured AI Software Factory operational lessons. Implementation should proceed subsystem-by-subsystem with tests and explicit verification rather than attempting to merge all upstream projects into one codebase.
+**Scaffold / architecture phase.** The repository contains the initial Rust workspace plus the canonical architecture, upstream map, architecture decisions, ATHENA integration contract, implementation roadmap, AI Software Factory lessons and the deep Ouroboros translation. Implementation should proceed subsystem-by-subsystem with tests and explicit verification rather than attempting to merge all upstream projects into one codebase.
