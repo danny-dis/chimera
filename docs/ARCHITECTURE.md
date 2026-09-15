@@ -34,6 +34,7 @@ Discover
   -> Specify
   -> Plan
   -> Design
+  -> Compile Workflow
   -> Schedule / Dispatch
   -> Build
   -> Test
@@ -58,7 +59,8 @@ Forking, modernization, migration, re-platforming, dependency replacement and re
 - `capability-registry`: task-scoped skills, procedures, tools and policies loaded just-in-time rather than permanently consuming worker context.
 - `repository-intelligence`: repository archaeology, indexing, symbol/dependency graphs, architecture inference and context compilation.
 - `specification-engine`: requirements, acceptance criteria, ambiguity/interview gates, architecture decisions, specifications and executable task graphs.
-- `factory-graph`: declarative/dynamic workflows, dependencies, branching, checkpoints, fan-out/fan-in, human gates and convergence.
+- `workflow-compiler`: compiles protected intent, repository state, risk, policy and capabilities into the executable Factory Workflow IR.
+- `factory-graph`: canonical typed Workflow IR, declarative/dynamic workflows, dependencies, branching, checkpoints, fan-out/fan-in, human gates and convergence.
 - `scheduler`: long-running work queue, eligibility, priority, bounded concurrency, retry/backoff, reconciliation, cancellation and restart recovery.
 - `verification-engine`: unit/integration/e2e tests, static analysis, security checks, browser verification, visual checks and adversarial evaluation.
 - `holdout-engine`: independently maintained acceptance scenarios and hidden tests that are unavailable to the builder when test-gaming risk matters.
@@ -118,13 +120,51 @@ The desired state must be represented explicitly. A factory run should be able t
 
 When the request is ambiguous, the specification engine may invoke a Socratic clarification phase. The resulting specification/Seed becomes the authoritative intent artifact for the run. Specifications are living artifacts; changes that invalidate specifications or acceptance criteria must be detected.
 
-## 9. Declarative factory graph
+## 9. Factory Workflow IR and compiler
 
-Factory workflows should be representable as version-controlled declarative graphs rather than only imperative agent prompts. The graph engine must support typed stages, conditional routing, parallel fan-out/fan-in, retries, checkpoints, human gates and event streams.
+The factory workflow is a first-class artifact. Ghost Factory uses a typed, versioned **Factory Workflow IR** as its canonical representation. Graphviz DOT is an interoperability, visualization and authored-workflow format rather than the permanent internal representation.
 
-This follows the strongest Attractor concept: the workflow definition describes **what** the production graph is while the execution engine decides **how** to execute it. Agent/model backends remain replaceable.
+The compiler transforms:
 
-## 10. Scheduler and autonomous work queue
+```text
+protected intent + repository model + acceptance tree + policy + risk
+                              |
+                              v
+                     Workflow Compiler
+                              |
+                              v
+                    Factory Workflow IR
+                              |
+                  +-----------+-----------+
+                  |                       |
+               static lint           execution
+```
+
+Compiler passes may insert required security checks, evidence collectors, holdout verification, resource guards, rollback paths, checkpoints, governance gates and DMR-X capability bindings. A compiled graph must remain within the protected BuildContract.
+
+## 10. Declarative and dynamic graph execution
+
+The graph engine must support typed stages, conditional routing, parallel fan-out/fan-in, retries, checkpoints, human gates and event streams. Runtime discovery may expand the graph, but every graph mutation is versioned, attributable and policy-checked.
+
+The graph engine should expose an event protocol so UI/control-plane clients do not own execution state.
+
+## 11. Two connected graphs
+
+Ghost Factory maintains two related but distinct models:
+
+```text
+Factory Workflow Graph                  Software World Model
+-----------------------                 --------------------
+Research                                Feature
+Design                                  API
+Build                                   Service
+Test                                    Database
+Review                                  Deployment
+```
+
+Workflow nodes reference the software entities they affect. This allows repository impact analysis to change planning, parallelism and verification. The Software World Model describes the product; the Workflow Graph describes how the factory changes it.
+
+## 12. Scheduler and autonomous work queue
 
 Long-running factory operation should follow the strongest Symphony pattern without inheriting its tracker-specific scope:
 
@@ -141,13 +181,13 @@ Long-running factory operation should follow the strongest Symphony pattern with
 
 The factory scheduler is intentionally **dumb where possible**. It should not ask an LLM what work exists when a deterministic state source can answer that question.
 
-## 11. Isolation
+## 13. Isolation
 
 Every meaningful run should have an isolated workspace/worktree or stronger sandbox. Parallel agents must not corrupt each other's state. Merges should occur through explicit integration gates.
 
 Isolation should eventually support disposable containers/microVMs where the risk or task warrants it.
 
-## 12. Governance perimeter
+## 14. Governance perimeter
 
 The factory must support a protected perimeter similar to the strongest pattern in Cole Medin's Dark Factory experiment:
 
@@ -160,7 +200,7 @@ The factory must support a protected perimeter similar to the strongest pattern 
 
 The goal is not to make every file immutable. The goal is to prevent the system from quietly rewriting the rules by which it judges itself.
 
-## 13. Verification philosophy
+## 15. Verification philosophy
 
 Verification must be independent enough to catch worker mistakes. When practical, the agent that writes a change should not be the only authority deciding that the change is correct.
 
@@ -186,7 +226,7 @@ The builder and validator should be separate logical authorities for high-risk w
 
 This becomes the foundation for Level-5 operation: humans can stop reading implementation diffs because the acceptance system is independently capable of detecting failures.
 
-## 14. Evidence and acceptance
+## 16. Evidence and acceptance
 
 A run is not complete because an agent reports success. Completion requires an evidence bundle containing, as applicable:
 
@@ -204,7 +244,7 @@ A run is not complete because an agent reports success. Completion requires an e
 
 Acceptance should be machine-readable so the factory, ATHENA and external clients can consume it without interpreting prose.
 
-## 15. Convergence
+## 17. Convergence and adaptive recovery
 
 A successful build is not defined as “the agent stopped.” The factory must measure convergence toward an explicit target.
 
@@ -220,7 +260,15 @@ Compute Gap
     +---- no material gap ---> ACCEPT
     |
     v
-Plan Repair / Evolution
+Classify Failure / Gap
+    |
+    +--> retry/backoff
+    +--> repair context
+    +--> repair environment
+    +--> switch worker/model
+    +--> revise task/design
+    +--> rollback
+    +--> escalate
     |
     v
 Execute
@@ -235,13 +283,13 @@ The convergence engine should prevent infinite loops using budgets, repeated-fai
 
 Evolutionary loops may feed evaluation results back into the next specification/plan generation, but must not permit autonomous weakening of acceptance criteria merely to declare convergence.
 
-## 16. Continuous maintenance
+## 18. Continuous maintenance
 
 Ghost Factory is intended to remain useful after initial delivery. It should monitor software, detect dependency/security/build/test drift, diagnose regressions, propose or execute repairs according to policy, and maintain an auditable history of changes.
 
 Regression discovery can create new work items automatically. The same factory then triages, implements, validates and integrates the repair.
 
-## 17. Interfaces
+## 19. Interfaces and event protocol
 
 The same factory should be usable by:
 
@@ -257,33 +305,9 @@ The same factory should be usable by:
 
 Primary integration surfaces should include CLI, API/REST, MCP and streaming events.
 
-## 18. Autonomy target
+The event stream is a core protocol. It should support worker lifecycle, graph transitions, tool calls, checkpoints, evidence creation, policy decisions, human decisions, verification, retries, escalations, merge/deploy/rollback and resource accounting. Durable lineage may be reconstructed from the event/evidence layer after a process restart.
 
-Dan Shapiro's five-level model is used as a product maturity target rather than an implementation dependency:
-
-- **Level 3:** agents produce implementation; humans review diffs.
-- **Level 4:** humans define specifications and review plans/outcomes while agents execute the engineering loop.
-- **Level 5:** the software factory is a black box from specification to working software; humans govern intent, policy and acceptance rather than routinely writing or reviewing implementation code.
-
-Ghost Factory is explicitly designed for the Level-5 end state, but its architecture must also operate safely at lower autonomy levels. The human can remain at any gate without changing the underlying factory graph.
-
-## 19. Factory bootstrapping
-
-Ghost Factory should eventually be able to create a new project's factory perimeter from a PRD/specification. This includes generating or adapting:
-
-- mission/scope contract;
-- factory rules and protected paths;
-- repository-local guidance;
-- skills/capabilities;
-- workflow graph;
-- acceptance and holdout scenarios;
-- CI/test harness;
-- scheduler configuration;
-- observability and evidence policies.
-
-This borrows the strongest idea from Cole Medin's `build-dark-factory` skill while generalizing it beyond one coding-agent host.
-
-## 20. Context architecture
+## 20. Context architecture and fidelity
 
 The factory should use layered context rather than one giant prompt:
 
@@ -303,10 +327,125 @@ Worker-local history
 Task context
 ```
 
+Context fidelity should be adaptive. The runtime may use minimal, compact, targeted, full or reconstructed context depending on task complexity, risk, worker capability, budget and failure history.
+
 Only the minimum sufficient context should be loaded into each worker. This improves cost, latency, context stability and reproducibility while allowing the repository-intelligence system to retrieve more information on demand.
 
-## 21. Design rule
+## 21. Capability and DMR-X routing
+
+The workflow should request capabilities and constraints rather than permanently binding itself to one model provider.
+
+```text
+Workflow requirement
+        |
+        v
+Capability request
+        |
+        v
+       DMR-X
+        |
+        +--> LLM
+        +--> coding agent
+        +--> specialist model
+        +--> deterministic tool
+        +--> hybrid worker
+```
+
+DMR-X owns provider/model/worker selection, quotas, cost, latency and fallback policy. Ghost Factory owns the task contract and required capability.
+
+## 22. Supervisor and long-running worker loops
+
+Long-running workers are supervised by deterministic lifecycle machinery that can observe state, enforce budgets, steer, pause, cancel, checkpoint, restart and reconcile. LLM reasoning is an optional hook for situations where deterministic state is insufficient.
+
+Supervisor loops must have explicit termination conditions and cannot become unbounded hidden agent loops.
+
+## 23. Workflow validation
+
+Before execution, the workflow compiler/linter should detect at least:
+
+- missing or multiple start/exit nodes;
+- unreachable or orphaned nodes;
+- invalid edge references/conditions;
+- cycles without bounded retry/exit semantics;
+- missing acceptance gates;
+- missing rollback paths for destructive operations;
+- impossible resource requirements;
+- unbounded fan-out;
+- retry storms;
+- governance bypasses;
+- missing evidence obligations;
+- workers lacking required capabilities;
+- acceptance criteria without verification;
+- verification without provenance;
+- deployment without observation/rollback policy.
+
+A structurally unsafe graph should fail compilation before execution.
+
+## 24. Factory conformance benchmark
+
+Ghost Factory should maintain a deterministic, language-agnostic conformance suite inspired by AttractorBench. Tiers should cover factory plumbing, kernel contracts, worker runtime, graph execution, repository intelligence, specification-to-implementation, brownfield migration, independent verification, convergence and continuous maintenance.
+
+Scores should include quality and operational efficiency:
+
+- acceptance/conformance;
+- requirements coverage;
+- escaped defects;
+- verification accuracy;
+- cost and token usage;
+- wall time;
+- retry/recovery rate;
+- human intervention rate;
+- evidence completeness;
+- regression rate;
+- run-to-run variance.
+
+Factory versions, benchmark versions, worker/model versions and environments must be pinned for comparable runs.
+
+## 25. Autonomy target
+
+Dan Shapiro's five-level model is used as a product maturity target rather than an implementation dependency:
+
+- **Level 3:** agents produce implementation; humans review diffs.
+- **Level 4:** humans define specifications and review plans/outcomes while agents execute the engineering loop.
+- **Level 5:** the software factory is a black box from specification to working software; humans govern intent, policy and acceptance rather than routinely writing or reviewing implementation code.
+
+Ghost Factory is explicitly designed for the Level-5 end state, but its architecture must also operate safely at lower autonomy levels. The human can remain at any gate without changing the underlying factory graph.
+
+## 26. Factory bootstrapping
+
+Ghost Factory should eventually be able to create a new project's factory perimeter from a PRD/specification. This includes generating or adapting:
+
+- mission/scope contract;
+- factory rules and protected paths;
+- repository-local guidance;
+- skills/capabilities;
+- workflow graph;
+- acceptance and holdout scenarios;
+- CI/test harness;
+- scheduler configuration;
+- observability and evidence policies.
+
+This borrows the strongest idea from Cole Medin's `build-dark-factory` skill while generalizing it beyond one coding-agent host.
+
+## 27. Two levels of truth
+
+The factory must distinguish **intent truth** from **execution truth**.
+
+- Intent truth is protected by the BuildContract, requirements, acceptance criteria, governance and policy.
+- Execution truth comes from repository state, tool output, tests, runtime observations and evidence.
+
+An LLM's prose is neither sufficient intent truth nor sufficient execution truth.
+
+## 28. Design rule
 
 **Do not merge upstream projects blindly.** Borrow proven ideas and implementations where compatible, preserve clean internal contracts, and maintain explicit attribution/licensing/provenance for incorporated code.
 
 The resulting Ghost Factory should be **better than any one upstream** by composing their strongest ideas into one coherent, deterministic, evidence-driven production system rather than becoming a patchwork of copied frameworks.
+
+## 29. Canonical Attractor relationship
+
+StrongDM Attractor is treated as a major ancestor of the `workflow-compiler` and `factory-graph` subsystems. Its strongest ideas are workflow-as-data, typed handlers, conditional routing, parallel execution, checkpoint/resume, event-driven headless execution, human gates, goal gates, context-fidelity controls, model-policy abstraction and graph validation.
+
+Ghost Factory deliberately goes beyond Attractor through the Software World Model, protected BuildContracts, Acceptance Criteria Trees, DMR-X capability routing, adaptive recovery, independent holdouts, evidence ledger, workflow mutation ledger, continuous maintenance and factory-level conformance benchmarks.
+
+The detailed translation is maintained in [`ATTRACTOR-LEARNINGS.md`](ATTRACTOR-LEARNINGS.md).
