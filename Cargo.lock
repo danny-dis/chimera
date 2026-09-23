@@ -481,11 +481,14 @@ name = "ghost-engine"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "ghost-core",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror",
  "tokio",
+ "tokio-test",
  "tracing",
 ]
 
