@@ -453,6 +453,7 @@ dependencies = [
  "clap",
  "ghost-core",
  "ghost-engine",
+ "ghost-runtime",
  "reqwest",
  "serde",
  "serde_json",

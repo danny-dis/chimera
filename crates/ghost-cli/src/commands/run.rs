@@ -1,6 +1,6 @@
 // run.rs — `ghost run` command
 
-use crate::bridge::{NoopWorker, SliceWorker};
+use crate::bridge::{noop_worker, SliceWorker};
 use clap::Args;
 use ghost_core::{error::Result, ids::JobId, runlog::RunLog, spec::NLSpec, worker::RuntimeId};
 use std::path::{Path, PathBuf};
@@ -17,7 +17,7 @@ pub struct RunArgs {
     #[arg(short, long)]
     pub repo: PathBuf,
     /// Worker runtime: noop | claude-code | codex | opencode | pi | custom:<name>
-    #[arg(short, long, default_value = "noop")]
+    #[arg(long, default_value = "noop")]
     pub runtime: String,
     /// Command that runs the target repo's tests (executed via bash)
     #[arg(long)]
@@ -126,7 +126,7 @@ pub async fn run_command(args: RunArgs) -> Result<()> {
     })?;
 
     // Use NO-OP worker
-    let worker = NoopWorker;
+    let worker = noop_worker();
     let workspace = TempDir::new()?;
 
     let req = ghost_core::worker::WorkerRequest {
@@ -141,7 +141,7 @@ pub async fn run_command(args: RunArgs) -> Result<()> {
         env: std::collections::HashMap::new(),
     };
 
-    let result = SliceWorker::execute(&worker, req).await?;
+    let result = worker.execute(req).await?;
 
     // Record worker finished
     run_log.append(&ghost_core::runlog::RunEvent::WorkerFinished {

@@ -1,91 +1,63 @@
-// bridge.rs — Worker bridge for the CLI
-// TODO(integration): replace with ghost_runtime::worker adapters
+// bridge.rs — Worker bridge: ghost-runtime adapters → engine's SliceWorker
+//
+// The engine defines SliceWorker (its own trait, decoupled from runtime impl).
 
 use async_trait::async_trait;
 use ghost_core::{
     error::Result,
-    ids::TaskId,
-    worker::{WorkerRequest, WorkerResult, UsageReport},
+    worker::{WorkerRequest, WorkerResult},
 };
-use std::path::{Path, PathBuf};
-use tempfile::NamedTempFile;
-use tokio::fs;
 
-// Engine agent's planned trait (defined here for now; will be replaced by ghost_runtime::worker at integration)
+/// The engine's worker trait (mirrors ghost_engine::slice::runner::SliceWorker).
+/// Kept here so the CLI compiles independently of engine internals.
 #[async_trait]
 pub trait SliceWorker: Send + Sync {
     async fn execute(&self, req: WorkerRequest) -> Result<WorkerResult>;
 }
 
-/// NO-OP worker for dry-run and testing — writes GHOST_RESULT.md with the prompt
-pub struct NoopWorker;
+/// Bridge any ghost-runtime WorkerRuntime adapter into a SliceWorker.
+pub struct RuntimeBridge<R: ghost_runtime::worker::WorkerRuntime> {
+    pub runtime: R,
+}
 
 #[async_trait]
-impl SliceWorker for NoopWorker {
+impl<R: ghost_runtime::worker::WorkerRuntime + 'static> SliceWorker for RuntimeBridge<R> {
     async fn execute(&self, req: WorkerRequest) -> Result<WorkerResult> {
-        // Write GHOST_RESULT.md containing the prompt into req.workspace
-        let result_path = req.workspace.join("GHOST_RESULT.md");
-        fs::write(&result_path, &req.prompt).await?;
+        let (fut, _handle) = self.runtime.spawn(req);
+        fut.await
+    }
+}
 
-        // Create a temporary event log file
-        let event_log = NamedTempFile::new()?;
-        let event_log_path = event_log.path().to_path_buf();
-        // Write a simple event log
-        let events = vec![
-            serde_json::json!({"type": "started", "worker_id": "noop", "model": null}),
-            serde_json::json!({"type": "message", "text": "noop worker executing"}),
-            serde_json::json!({"type": "finished", "exit_code": 0}),
-        ];
-        let mut content = String::new();
-        for event in events {
-            content.push_str(&serde_json::to_string(&event)?);
-            content.push('\n');
-        }
-        fs::write(&event_log_path, content).await?;
-        // Keep the temp file alive by leaking it (for test purposes)
-        std::mem::forget(event_log);
-
-        Ok(WorkerResult {
-            exit_code: 0,
-            final_message: Some("noop complete".to_string()),
-            event_log: event_log_path,
-            usage: UsageReport::default(),
-        })
+/// Convenience: the NO-OP runtime (zero LLM cost) as a SliceWorker.
+pub fn noop_worker() -> impl SliceWorker {
+    RuntimeBridge {
+        runtime: ghost_runtime::worker::NoopRuntime::new(),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ghost_core::worker::{NodeBudgets, PermissionSet};
+    use ghost_core::ids::{JobId, TaskId};
     use std::collections::HashMap;
 
     #[tokio::test]
-    async fn noop_worker_creates_ghost_result_md() {
-        let temp_dir = tempfile::tempdir().unwrap();
-        let worker = NoopWorker;
-
+    async fn noop_bridge_creates_ghost_result_md() {
+        let worker = noop_worker();
+        let dir = tempfile::tempdir().unwrap();
         let req = WorkerRequest {
             task_id: TaskId::new(),
-            job_id: ghost_core::ids::JobId::new(),
-            workspace: temp_dir.path().to_path_buf(),
-            prompt: "test prompt".to_string(),
-            runtime: ghost_core::worker::RuntimeId::Custom("noop".to_string()),
+            job_id: JobId::new(),
+            workspace: dir.path().to_path_buf(),
+            prompt: "hello".into(),
+            runtime: ghost_core::worker::RuntimeId::Custom("noop".into()),
             model: None,
-            permissions: PermissionSet::default(),
-            budgets: NodeBudgets::default(),
+            permissions: Default::default(),
+            budgets: Default::default(),
             env: HashMap::new(),
         };
-
         let result = worker.execute(req).await.unwrap();
-
         assert_eq!(result.exit_code, 0);
-        assert_eq!(result.final_message, Some("noop complete".to_string()));
-
-        // Check GHOST_RESULT.md exists with the prompt
-        let result_file = temp_dir.path().join("GHOST_RESULT.md");
-        assert!(result_file.exists());
-        let content = std::fs::read_to_string(result_file).unwrap();
-        assert_eq!(content, "test prompt");
+        assert!(dir.path().join("GHOST_RESULT.md").exists());
     }
 }
