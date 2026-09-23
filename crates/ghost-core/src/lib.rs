@@ -8,7 +8,9 @@ pub mod ids;
 pub mod job;
 pub mod modes;
 pub mod ports;
+pub mod runlog;
 pub mod spec;
+pub mod worker;
 pub mod workflow;
 
 // Re-exports for convenience
