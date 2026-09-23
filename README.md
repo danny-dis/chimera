@@ -1,117 +1,130 @@
 # Ghost Factory
 
-**Ghost Factory** is ATHENA's general-purpose, polyglot, universal builder. It is designed to "build anything" in any language (C, C++, Rust, Go, Java, Python, Web) for any platform (Windows, Linux, macOS, Docker, ISO, firmware). It can also "Athena-ify" or "ghost-ify" any GitHub repository.
+**Ghost Factory** is the universal, polyglot software-production factory for the user's software ecosystem. It builds, forks, understands, transforms, verifies, deploys, maintains, repairs and continuously improves software across languages, platforms and repositories.
 
-This repository is a **scaffolded structure** for the Ghost Factory. It provides the foundational directory layout and core files to begin development.
+It is designed to build anything from a one-shot application or SaaS product to large systems such as **ATHENA** and **ARGUS**. It can ingest an existing repository and understand, fork, modernize, improve, migrate, repair or re-platform it.
 
-## Project Structure
+## The central idea
 
-```
-ghost_factory/
-├── __init__.py                    # Ghost Factory package initializer
-├── main.py                        # Main entry point for CLI and API
-├── modes/                         # Operational modes
-│   ├── __init__.py
-│   └── build_engine.py            # BUILD mode implementation
-├── shared/                        # Shared infrastructure
-│   ├── __init__.py
-│   └── base_factory.py            # BaseFactory class for shared services
-└── toolchains/                    # Language/toolchain definitions
-    ├── __init__.py
-    └── python.yaml                # Example toolchain for Python
-└── build_context/                 # Build state management
-    ├── __init__.py
-    └── context.py                 # BuildContext class
-```
+> **Ghost Factory is not a coding agent. It is the production system surrounding coding agents.**
 
-## Getting Started
+Agents are replaceable workers. Ghost Factory owns the intent contract, repository understanding, workflow, scheduling, isolation, verification, evidence, convergence, memory, governance and maintenance loop.
 
-### Prerequisites
+## Canonical relationship with Dark Factory
 
-* Python 3.11+
-* Poetry (recommended for dependency management)
-* Docker (for sandboxed builds)
-
-### Installation
-
-1. Navigate to the Ghost Factory directory:
-   ```bash
-   cd /c/Users/pc/Documents/projects/ghost_factory
-   ```
-
-2. Install dependencies:
-   ```bash
-   poetry install
-   ```
-
-### Running the Ghost Factory
-
-#### CLI Mode
-
-```bash
-# Run in BUILD mode
-python main.py --mode BUILD --name my_project --language python
-
-# Run in TRANSLATE mode
-python main.py --mode TRANSLATE --from_lang python --to_lang javascript
+```text
+                    GHOST FACTORY
+                         │
+          ┌──────────────┼──────────────┐
+          │              │              │
+       GENERAL        ATHENA         OTHER
+       PROFILE        PROFILE       PROFILES
+                         │
+                    DARK FACTORY
 ```
 
-#### API Mode
+**Dark Factory is an ATHENA-specific profile/subset of Ghost Factory, not a separate competing engine.** It reuses the Ghost Factory core while adding ATHENA/Sovereign Mind policies, governance, memory, security, agent protocols, deployment conventions and ecosystem integrations.
 
-```python
-from ghost_factory.main import GhostFactory
+## Factory lifecycle
 
-factory = GhostFactory()
-
-# Build a new project
-spec = {
-    "name": "my_project",
-    "language": "python",
-    "description": "A new Python project"
-}
-report = factory.build(spec)
-print(report)
+```text
+Intent
+  → Discover / Interview
+  → BuildContract + Acceptance Tree
+  → Understand Repository + World Model
+  → Compile Workflow
+  → Schedule / Isolate
+  → Build / Transform
+  → Independently Verify
+  → Evidence + Acceptance
+  → Integrate / Deploy
+  → Observe
+  → Maintain
+  → Improve / Evolve
+       ↑
+       └──── convergence / repair / regression loop
 ```
 
-## Implemented Features
+Ghost Factory explicitly treats mission boundaries, ambiguity reduction, independent verification, true hidden holdouts, bounded autonomous repair, adaptive workflow compilation, durable evidence, scheduled regression discovery, deterministic dispatch and stagnation detection as core requirements for trustworthy unattended software production.
 
-* **BUILD Mode:**
-  * Core scaffolding logic
-  * Build context management
-  * Event publishing and metric recording via `BaseFactory`
-  * Placeholder for toolchain selection and execution
+## Architecture
 
-* **Shared Infrastructure:**
-  * `BaseFactory` class for shared services (SMS/Lattice integration, event bus, metrics)
-  * Logging and error handling
+```text
+ghost-factory/
+├── factory-kernel/          # Durable contracts, events, lineage, policies and lifecycle
+├── agent-runtime/           # Replaceable coding/reasoning worker runtimes
+├── capability-registry/     # JIT skills, tools, procedures and permissions
+├── repository-intelligence/ # Codebase archaeology, graphs and context compilation
+├── specification-engine/    # Interview, BuildContract, acceptance and task graphs
+├── workflow-compiler/       # Intent + world model + policy → executable Workflow IR
+├── factory-graph/           # Typed workflow IR, validation and execution
+├── scheduler/               # Long-running dispatch, reconciliation and supervision
+├── verification-engine/     # Mechanical, semantic, adversarial and security verification
+├── holdout-engine/          # Protected independent acceptance scenarios
+├── evidence-engine/         # Provenance, artifacts, traces and machine-readable proof
+├── convergence-engine/      # Gap analysis → repair → strategy change → re-test
+├── memory/                  # Project and factory learning memory
+├── optimization/            # DMR-X capability/model/worker routing
+├── control-plane/           # CLI, API, MCP and streaming events
+├── adapters/                # GitHub, CI/CD, trackers, runtimes and external tools
+├── profiles/
+│   ├── general/             # Arbitrary software projects
+│   └── dark-factory/        # ATHENA/Sovereign Mind specialization
+└── research/                # Benchmarks and experimental integrations
+```
 
-## Next Steps
+## Canonical design documents
 
-1. **Implement Toolchain Registry:**
-   * Create a registry to dynamically load toolchain definitions from the `toolchains/` directory.
-   * Implement the `_select_toolchain` method in `BuildEngine` to use this registry.
+- [`SPECIFICATION.md`](SPECIFICATION.md) — detailed system specification.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — canonical architecture and subsystem responsibilities.
+- [`docs/UPSTREAMS.md`](docs/UPSTREAMS.md) — selected upstream projects, research foundations and intended roles.
+- [`docs/UPSTREAM-DEEP-RESEARCH-2026-09-15.md`](docs/UPSTREAM-DEEP-RESEARCH-2026-09-15.md) — deep 2026-09-15 cross-repo research, checks and final synthesis.
+- [`docs/ATTRACTOR-LEARNINGS.md`](docs/ATTRACTOR-LEARNINGS.md) — deep translation of StrongDM Attractor and AttractorBench.
+- [`docs/OUROBOROS-LEARNINGS.md`](docs/OUROBOROS-LEARNINGS.md) — deep translation of Ouroboros into Ghost Factory contracts.
+- [`docs/AI-SOFTWARE-FACTORY-LEARNINGS.md`](docs/AI-SOFTWARE-FACTORY-LEARNINGS.md) — operational lessons from Cole Medin's AI Software Factory/Dark Factory work.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — locked architecture decisions.
+- [`docs/ATHENA-INTEGRATION.md`](docs/ATHENA-INTEGRATION.md) — ATHENA and Dark Factory integration contract.
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — research-informed implementation sequence.
 
-2. **Enhance BuildEngine:**
-   * Implement real scaffolding logic (e.g., using `cookiecutter` templates).
-   * Implement real code generation (e.g., using LLMs or templates).
-   * Implement real test runners and packaging logic.
+## What Ghost Factory borrows
 
-3. **Implement Other Modes:**
-   * TRANSLATE, REVERSE, FORK, CONTRIBUTE, IMPROVE modes.
+| Upstream | What we take | What we deliberately do not copy |
+|---|---|---|
+| **OpenAI Symphony** | Long-running scheduler, normalized work, isolation, reconciliation, retry/backoff, restart recovery, deterministic dispatch | Tracker-specific scope as the factory architecture |
+| **StrongDM Attractor** | Declarative graph, typed handlers, routing, parallelism, checkpoints, gates, event streams, workflow validation | Treating a DOT graph as the entire factory |
+| **AttractorBench** | Spec-to-system conformance, deterministic verification, granular scoring, cost/variance measurement | Using one benchmark as the only measure of software quality |
+| **Cole Dark Factory** | Builder/validator separation, hidden holdouts, protected governance, budgets, rate limits, regression loop, simple dispatcher | Claiming unattended Level 5 is solved or making GitHub labels the universal state store |
+| **Cole Skills** | JIT procedures, reusable workflow skills, hooks, drift/process evolution, factory bootstrapping | Permanently stuffing all skills into worker context |
+| **Ouroboros** | Socratic clarification, immutable Seed/BuildContract, staged evaluation, event lineage, evolution, stagnation detection, lateral recovery, multi-runtime abstraction | Allowing evolution to weaken acceptance/governance or coupling Ghost Factory to its runtime implementation |
+| **Dan Shapiro** | Level 3→4→5 maturity model | Treating the maturity model as an implementation specification |
 
-4. **Integrate with ATHENA:**
-   * Register the Ghost Factory as an ATHENA addon.
-   * Integrate with the ATHENA skill registry and event bus.
+## Core philosophy
 
-5. **Add Documentation:**
-   * Write `SPECIFICATION.md`, `ARCHITECTURE.md`, and `MILESTONES.md`.
+1. **Protected intent.** Every meaningful generation runs against a versioned BuildContract/Seed and Acceptance Tree.
+2. **Deterministic-first coordination.** If state can be computed deterministically, do not ask an LLM to invent it.
+3. **Independent acceptance.** The builder is not the sole authority for correctness.
+4. **Holdouts when needed.** Hidden acceptance scenarios protect against test gaming.
+5. **Evidence over prose.** An agent saying "done" is never proof of completion.
+6. **Bounded autonomy.** Every autonomous loop has budgets, quotas and termination conditions.
+7. **Convergence, not repetition.** Repeated failure must trigger strategy change, escalation or stop.
+8. **JIT context and skills.** Workers receive compiled task context and only the capabilities they need.
+9. **Replaceable workers.** Coding agents, models and specialist tools are selected by capability requirements; DMR-X owns routing.
+10. **Two linked worlds.** The Workflow Graph describes factory actions; the Software World Model describes the product.
+11. **Durable lineage.** Workers are disposable; factory truth survives restarts and worker/model replacement.
+12. **Continuous maintenance.** Regressions can become new work and re-enter the same factory loop.
+13. **Factory self-testing.** Ghost Factory benchmarks its own ability to implement substantial systems from specifications.
+14. **Dark Factory is a profile.** ATHENA gets stronger autonomy without creating a second factory core.
 
-## References
+## Autonomy target
 
-* [ATHENA Overview](../ATHENA.md)
-* [Dark Factory Specification](../Dark%20Factory.md) (complementary specialized builder)
-* [Lattice Documentation](../Lattice.md) (state and provenance store)
+Dan Shapiro's model is the product maturity target:
 
----
+- **Level 3:** AI produces implementation; humans review diffs.
+- **Level 4:** humans specify/manage while AI performs the engineering loop.
+- **Level 5:** specifications enter a software factory and working software exits without routine human implementation work.
 
-**Status:** This is a scaffolded structure. The Ghost Factory is ready for development.
+Ghost Factory is designed for Level 5 while remaining safe and useful at Levels 3 and 4. Humans and ATHENA can remain inserted at any gate without replacing the factory machinery.
+
+## Current status
+
+**Architecture + research baseline complete; implementation is the next phase.** The repository now records the deep cross-project synthesis and the concrete implementation sequence derived from current checks of Symphony, Attractor/AttractorBench, Cole Medin's Dark Factory and skills work, Ouroboros, and the Five Levels model. The next step is to implement the kernel contracts and conformance tests before building higher-level autonomous behavior.
