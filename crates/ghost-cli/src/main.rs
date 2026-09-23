@@ -22,6 +22,11 @@ enum Commands {
         #[command(subcommand)]
         action: JobCommands,
     },
+    /// Check a spec without creating a run or invoking a worker
+    Check {
+        #[arg(short, long)]
+        spec: PathBuf,
+    },
     /// Run the vertical slice: spec → worktree → worker → tests → PR
     Run(commands::run::RunArgs),
     /// List runs
@@ -84,6 +89,9 @@ async fn main() -> anyhow::Result<()> {
                 println!("Job cancelled (placeholder)");
             }
         },
+        Commands::Check { spec } => {
+            commands::check::check_command(&spec)?;
+        }
         Commands::Run(args) => {
             commands::run::run_command(args).await?;
         }

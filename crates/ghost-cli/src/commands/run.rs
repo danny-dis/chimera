@@ -96,18 +96,23 @@ pub fn dry_run_report(args: &RunArgs) -> Result<String> {
 }
 
 pub async fn run_command(args: RunArgs) -> Result<()> {
+    // Intake must run before even creating a run directory. A vague spec cannot
+    // become a recorded success through the no-op CLI path.
+    let report = crate::commands::check::check_spec(&args.spec)?;
+    if report.blocked() {
+        return Err(ghost_core::error::Error::Validation(report.summary()));
+    }
     // Parse runtime
     let runtime: RuntimeId = args.runtime.parse()?;
 
     // Resolve runs dir: <repo>/.ghost/runs
     let runs_dir = args.repo.join(".ghost").join("runs");
-    fs::create_dir_all(&runs_dir).await?;
-
     if args.dry_run {
         let report = dry_run_report(&args)?;
         println!("{}", report);
         return Ok(());
     }
+    fs::create_dir_all(&runs_dir).await?;
 
     // Full mode - would call engine's runner
     // For now, use the NO-OP worker bridge
@@ -201,5 +206,24 @@ Add a hello world function to the codebase.
         assert!(report.contains("Criteria count: 2"));
         assert!(report.contains("Runtime: noop"));
         assert!(report.contains("cargo test"));
+    }
+
+    #[tokio::test]
+    async fn vague_run_is_rejected_before_creating_run_state() {
+        let dir = tempfile::tempdir().unwrap();
+        let spec = dir.path().join("vague.md");
+        let repo = dir.path().join("repo");
+        std::fs::create_dir(&repo).unwrap();
+        std::fs::write(&spec, "# Spec: Dashboard\n## Goal\nImprove dashboard\n## Acceptance Criteria\n- [ ] Make it better\n").unwrap();
+        let args = RunArgs {
+            spec,
+            repo: repo.clone(),
+            runtime: "noop".into(),
+            test_cmd: None,
+            dry_run: false,
+        };
+        let error = run_command(args).await.unwrap_err();
+        assert!(error.to_string().contains("UNCHECKABLE_CRITERION"));
+        assert!(!repo.join(".ghost").exists());
     }
 }

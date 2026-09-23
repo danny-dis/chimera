@@ -79,6 +79,14 @@ async fn run_git(cwd: &std::path::Path, args: &[&str], envs: &[(&str, &str)]) ->
 
 /// The slice loop. See docs/PHASE0-VERTICAL-SLICE.md.
 pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result<SliceRunOutcome> {
+    // Direct engine callers must pass the same gate as `ghost run` before any
+    // durable state, worktree, or worker is created.
+    let spec = specparse::parse(&cfg.spec_path)?;
+    let report = crate::slice::intake::validate(&spec);
+    if report.blocked() {
+        return Err(Error::Validation(report.summary()));
+    }
+
     let job_id = JobId::new();
     let task_id = TaskId::new();
 
@@ -87,8 +95,7 @@ pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result
         .map_err(|e| Error::Io(e))?;
     let run_log = RunLog::new(&cfg.runs_dir, &job_id)?;
 
-    // 2. Parse spec
-    let spec = specparse::parse(&cfg.spec_path)?;
+    // 2. Spec already parsed and checked above
     let spec_summary = spec.description.chars().take(120).collect::<String>();
     run_log.append(&RunEvent::RunCreated {
         job_id,
@@ -387,6 +394,25 @@ mod tests {
         let p = dir.join("spec.md");
         std::fs::write(&p, spec).unwrap();
         p
+    }
+
+    #[tokio::test]
+    async fn engine_rejects_vague_spec_without_creating_log_or_worktree() {
+        let repo_dir = tempfile::tempdir().unwrap();
+        let spec_path = repo_dir.path().join("vague.md");
+        std::fs::write(&spec_path, "# Spec: Dashboard\n## Goal\nImprove dashboard\n## Acceptance Criteria\n- [ ] Make it better\n").unwrap();
+        let runs_dir = repo_dir.path().join("runs");
+        let cfg = SliceRunnerConfig {
+            repo: repo_dir.path().to_path_buf(),
+            spec_path,
+            test_command: "true".into(),
+            runtime: RuntimeId::Custom("noop".into()),
+            branch_prefix: "ghost/".into(),
+            runs_dir: runs_dir.clone(),
+        };
+        let error = run(cfg, Arc::new(NoopSliceWorker)).await.err().expect("vague spec must fail");
+        assert!(error.to_string().contains("UNCHECKABLE_CRITERION"));
+        assert!(!runs_dir.exists());
     }
 
     #[tokio::test]
