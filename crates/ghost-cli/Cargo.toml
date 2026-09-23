@@ -13,3 +13,7 @@ serde_json.workspace = true
 tracing.workspace = true
 reqwest = { version = "0.12", features = ["json"] }
 anyhow.workspace = true
+ghost-core = { path = "../ghost-core" }
+ghost-engine = { path = "../ghost-engine" }
+async-trait.workspace = true
+tempfile.workspace = true
