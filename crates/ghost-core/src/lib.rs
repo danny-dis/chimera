@@ -2,6 +2,7 @@
 
 pub mod config;
 pub mod error;
+pub mod evaluator;
 pub mod event;
 pub mod evolution;
 pub mod governance;
@@ -17,6 +18,7 @@ pub mod workflow;
 // Re-exports for convenience
 pub use config::Config;
 pub use error::{Error, Result};
+pub use evaluator::CapabilityEvaluator;
 pub use event::{Event, EventType};
 pub use evolution::{
     decide_candidate, Candidate, CapabilityKind, Evaluation, EvolutionBudget,
