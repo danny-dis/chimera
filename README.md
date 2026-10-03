@@ -138,3 +138,8 @@ The critical boundary is independence from the evaluator: candidates may mutate 
 The protocol is portable and intentionally does not make ATHENA or The Agency dependencies of Ghost Factory. Each system may implement its own engine against the same semantics, or a future standalone evolution service may be used as an optional provider.
 
 See docs/CAPABILITY-EVOLUTION-FABRIC.md.
+
+
+### Evolution safety
+
+Ghost Factory can generalize AutoResearch/SkillOpt-style evolution to skills, workflows, agents and memory-facing capabilities, while keeping evaluators, holdouts, governance, authorization and secrets outside the mutation surface. Secret-bearing trajectories are sanitized before replay or optimization. See `docs/CAPABILITY-EVOLUTION-FABRIC.md`.
