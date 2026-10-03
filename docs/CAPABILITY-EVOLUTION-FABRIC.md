@@ -232,3 +232,29 @@ Rollback must be deterministic and version-based.
 - All autonomous loops have budgets and termination conditions.
 - Deterministic policy remains authoritative.
 - Human escalation remains available.
+
+
+## NOESIS / memory-system evolution
+
+NOESIS is an independent memory OS, not a Ghost Factory dependency. The same portable experiment contract can be used to improve memory retrieval, Context Slices, Micro-Web assembly, consolidation, temporal reasoning, skill extraction, replay/dream scheduling and context compression.
+
+A memory evolution engine should keep **research memory**: hypotheses, failed candidates, rejected edits, benchmark versions, outcomes and lineage. This prevents a memoryless keep/discard loop from repeatedly rediscovering the same dead ends.
+
+Memory-learning systems must preserve provenance and must never turn secrets or authorization state into training material.
+
+## Secrets boundary
+
+Secrets are a protected mutation surface.
+
+Evolution engines must not receive plaintext secrets and must not be allowed to mutate:
+
+- secret ACLs;
+- identity bindings;
+- cryptographic trust roots;
+- authorization semantics;
+- audit requirements;
+- secret lifecycle policy.
+
+Secret-bearing trajectories must be redacted, tokenized or excluded before replay, evaluation or optimization. Secret use should preferably be brokered through capability-bound, short-lived access rather than exposing plaintext to workers.
+
+**Safety, governance and secret boundaries are constraints, not tradeable rewards.**
