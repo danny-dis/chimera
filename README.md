@@ -128,3 +128,13 @@ Ghost Factory is designed for Level 5 while remaining safe and useful at Levels 
 ## Current status
 
 **Architecture + research baseline complete; implementation is the next phase.** The repository now records the deep cross-project synthesis and the concrete implementation sequence derived from current checks of Symphony, Attractor/AttractorBench, Cole Medin's Dark Factory and skills work, Ouroboros, and the Five Levels model. The next step is to implement the kernel contracts and conformance tests before building higher-level autonomous behavior.
+
+## Capability Evolution
+
+Ghost Factory defines a portable Capability Evolution Fabric for evolving skills, workflows and agents, alongside normal software evolution. It generalizes the bounded experiment discipline of Karpathy AutoResearch and the trajectory-driven, validation-gated skill training approach of Microsoft SkillOpt.
+
+The critical boundary is independence from the evaluator: candidates may mutate the capability under test, but they cannot mutate the benchmark, holdout, governance or acceptance authority used to judge improvement.
+
+The protocol is portable and intentionally does not make ATHENA or The Agency dependencies of Ghost Factory. Each system may implement its own engine against the same semantics, or a future standalone evolution service may be used as an optional provider.
+
+See docs/CAPABILITY-EVOLUTION-FABRIC.md.
