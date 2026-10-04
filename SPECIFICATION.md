@@ -1779,6 +1779,24 @@ gene_transfusion:
 
 ---
 
+## 8.1 Ghost Research
+
+Ghost Research is the standalone R&D sibling of Ghost Factory. It owns empirical discovery rather than software-production integration. It accepts research requests from Ghost Factory and other ecosystem projects, establishes a baseline, creates an isolated candidate, executes a bounded experiment, evaluates it with protected metrics/holdouts, reproduces promising results, and produces an evidence-backed ADOPT/REJECT/DEFER finding.
+
+Canonical lifecycle:
+
+DISCOVER -> TRIAGE -> HYPOTHESIS -> BASELINE -> ISOLATE -> EXPERIMENT
+-> MEASURE -> REPRODUCE -> SECURITY/REGRESSION REVIEW
+-> ADOPT / REJECT / DEFER -> PUBLISH -> MONITOR
+
+The evaluator and protected acceptance boundary are immutable from the experimenter's perspective. Research cannot silently alter production, benchmark ground truth, governance, or the security perimeter. This extends the fixed-harness principle of Karpathy's autoresearch from a single ML training loop to general engineering R&D.
+
+Ghost Research may research its own research process, but self-improvements must pass a protected meta-benchmark before promotion.
+
+Integration contract: Ghost Factory may implement validated findings; DMR-X supplies model/capability routing where useful; domain projects own domain objectives and final adoption. Ghost Research remains independently deployable.
+
+---
+
 ## 9. Knowledge Layer
 
 ### 9.1 Code Graph Schema
