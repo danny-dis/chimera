@@ -128,3 +128,14 @@ Ghost Factory is designed for Level 5 while remaining safe and useful at Levels 
 ## Current status
 
 **Architecture + research baseline complete; implementation is the next phase.** The repository now records the deep cross-project synthesis and the concrete implementation sequence derived from current checks of Symphony, Attractor/AttractorBench, Cole Medin's Dark Factory and skills work, Ouroboros, and the Five Levels model. The next step is to implement the kernel contracts and conformance tests before building higher-level autonomous behavior.
+
+
+## Ghost Research — Standalone Ecosystem R&D
+
+Ghost Research is the autonomous R&D laboratory for the Ghost ecosystem. It is developed alongside Ghost Factory but remains independently deployable and contractually separate.
+
+> **Ghost Research discovers what works. Ghost Factory builds it.**
+
+It generalizes the empirical loop demonstrated by Karpathy's autoresearch: controlled experimental surface + fixed evaluator + measurable objective + repeated keep/discard decisions. Ghost Research extends that pattern beyond model training to software-engineering methods, frameworks, models, routing, memory, security, orchestration and infrastructure.
+
+See the canonical design in docs/GHOST-RESEARCH.md.
