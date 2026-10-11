@@ -1,8 +1,8 @@
 // runner.rs — THE vertical slice loop:
-// spec → worktree → worker → factory-captured diff → tests → repair (max N) → PR + evidence
+// spec → worktree → worker → factory-captured diff → tests → bounded repair → local evidence
 // The factory NEVER trusts agent prose; the diff is captured by the factory.
 
-use crate::slice::diff::{self, CapturedDiff};
+use crate::slice::diff;
 use crate::slice::evidence::EvidenceBundle;
 use crate::slice::specparse;
 use crate::slice::testrunner::{self, TestOutcome};
@@ -14,8 +14,6 @@ use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId, WorkerRequest, W
 use async_trait::async_trait;
 use std::path::PathBuf;
 use std::sync::Arc;
-use tokio::process::Command;
-use tracing::info;
 
 /// The worker abstraction the runner drives. ghost-runtime's adapters
 /// implement this via a 5-line bridge at integration time.
@@ -77,32 +75,108 @@ async fn run_git(cwd: &std::path::Path, args: &[&str], envs: &[(&str, &str)]) ->
     crate::slice::shell::git_env(cwd, args, envs).await
 }
 
-/// The slice loop. See docs/PHASE0-VERTICAL-SLICE.md.
-pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result<SliceRunOutcome> {
-    // Direct engine callers must pass the same gate as `ghost run` before any
-    // durable state, worktree, or worker is created.
+/// The trusted-local slice loop. Never pushes or creates a pull request.
+pub async fn run(
+    mut cfg: SliceRunnerConfig,
+    worker: Arc<dyn SliceWorker>,
+) -> Result<SliceRunOutcome> {
     let spec = specparse::parse(&cfg.spec_path)?;
     let report = crate::slice::intake::validate(&spec);
     if report.blocked() {
         return Err(Error::Validation(report.summary()));
     }
-
+    if cfg.test_command.trim().is_empty() {
+        return Err(Error::Configuration(
+            "A nonblank verification command is required".into(),
+        ));
+    }
+    let native_repo = cfg.repo.canonicalize()?;
+    let repo_text = native_repo.to_string_lossy();
+    cfg.repo = PathBuf::from(repo_text.strip_prefix(r"\\?\").unwrap_or(&repo_text));
+    let prefix = checked_git(&cfg.repo, &["rev-parse", "--show-prefix"], &[]).await?;
+    if !prefix.trim().is_empty() {
+        return Err(Error::Configuration(
+            "--repo must name the Git repository root".into(),
+        ));
+    }
+    let base_head = checked_git(&cfg.repo, &["rev-parse", "--verify", "HEAD"], &[]).await?;
     let job_id = JobId::new();
-    let task_id = TaskId::new();
-
-    // 1. Run log
-    std::fs::create_dir_all(&cfg.runs_dir)
-        .map_err(|e| Error::Io(e))?;
     let run_log = RunLog::new(&cfg.runs_dir, &job_id)?;
-
-    // 2. Spec already parsed and checked above
     let spec_summary = spec.description.chars().take(120).collect::<String>();
     run_log.append(&RunEvent::RunCreated {
         job_id,
         spec_summary: spec_summary.clone(),
     })?;
+    let mut evidence = EvidenceBundle {
+        spec_title: spec_summary.clone(),
+        acceptance_criteria: spec.acceptance_criteria.clone(),
+        diff_files_changed: 0,
+        test_verdict: Verdict::Fail,
+        test_output_tail: String::new(),
+        attempts: 0,
+        usage: Default::default(),
+    };
+    let result = run_candidate(
+        &cfg,
+        worker,
+        &spec,
+        &base_head,
+        job_id,
+        &run_log,
+        &mut evidence,
+    )
+    .await;
+    if let Err(error) = &result {
+        evidence.test_verdict = Verdict::Fail;
+        evidence
+            .test_output_tail
+            .push_str(&format!("\nTerminal error: {}", error));
+        std::fs::write(
+            run_log.path().with_extension("evidence.md"),
+            evidence.render_markdown(),
+        )?;
+        run_log.append(&RunEvent::Escalated {
+            reason: error.to_string(),
+        })?;
+        run_log.append(&RunEvent::RunFinished {
+            verdict: Verdict::Fail,
+            pr_url: None,
+        })?;
+        return Err(Error::Execution(format!(
+            "{}; Run log: {}; Evidence: {}",
+            error,
+            run_log.path().display(),
+            run_log.path().with_extension("evidence.md").display()
+        )));
+    }
+    result
+}
 
-    // 3. Worktree
+async fn checked_git(
+    cwd: &std::path::Path,
+    args: &[&str],
+    envs: &[(&str, &str)],
+) -> Result<String> {
+    let out = run_git(cwd, args, envs).await?;
+    if !out.status.success() {
+        return Err(Error::Repository(format!(
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        )));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+async fn run_candidate(
+    cfg: &SliceRunnerConfig,
+    worker: Arc<dyn SliceWorker>,
+    spec: &NLSpec,
+    base_head: &str,
+    job_id: JobId,
+    run_log: &RunLog,
+    evidence: &mut EvidenceBundle,
+) -> Result<SliceRunOutcome> {
     let branch = format!("{}{}", cfg.branch_prefix, job_id);
     let worktree_path = cfg
         .repo
@@ -110,135 +184,118 @@ pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result
         .unwrap_or(&cfg.repo)
         .join(format!("ghost-run-{}", job_id));
     let wt = worktree_path.to_string_lossy().to_string();
-    let out = run_git(&cfg.repo, &["worktree", "add", &wt, "-b", &branch], &[]).await?;
-    if !out.status.success() {
-        return Err(Error::Execution(format!(
-            "git worktree add failed: {}",
-            String::from_utf8_lossy(&out.stderr)
-        )));
-    }
+    checked_git(
+        &cfg.repo,
+        &["worktree", "add", &wt, "-b", &branch, base_head],
+        &[],
+    )
+    .await?;
     run_log.append(&RunEvent::WorktreeCreated {
         path: wt.clone(),
-        base_branch: "main".to_string(),
+        base_branch: base_head.into(),
     })?;
-
-    // Cleanup guard: always remove the worktree when we're done.
-    struct WtGuard<'a> {
-        repo: &'a std::path::Path,
-        path: String,
-    }
-    impl Drop for WtGuard<'_> {
-        fn drop(&mut self) {
-            // Best-effort synchronous cleanup
-            let _ = std::process::Command::new("git")
-                .args(["worktree", "remove", "--force", &self.path])
-                .current_dir(self.repo)
-                .output();
-        }
-    }
-    let _guard = WtGuard { repo: &cfg.repo, path: wt.clone() };
-
-    // 4-6. Attempt loop
+    // Retain both successful and failed work. No force-removal guard may discard a candidate.
     let budgets = NodeBudgets::default();
     let max_attempts = 1 + budgets.max_retries;
     let mut last_test_tail = String::new();
-    let mut attempts_used: u32 = 0;
-    let mut usage = ghost_core::worker::UsageReport::default();
-    let mut captured: Option<CapturedDiff> = None;
+    let mut verified_tree = None;
     let mut passed = false;
-
     for attempt in 1..=max_attempts {
-        attempts_used = attempt;
+        evidence.attempts = attempt;
+        let task_id = TaskId::new();
         run_log.append(&RunEvent::WorkerSpawned {
             task_id,
             runtime: cfg.runtime.to_string(),
             attempt,
         })?;
-
         let repair_ctx = if attempt == 1 {
             None
         } else {
             Some(last_test_tail.as_str())
         };
-        let prompt = build_prompt(&spec, &worktree_path, repair_ctx);
-
         let req = WorkerRequest {
             task_id,
             job_id,
             workspace: worktree_path.clone(),
-            prompt,
+            prompt: build_prompt(spec, &worktree_path, repair_ctx),
             runtime: cfg.runtime.clone(),
             model: None,
             permissions: PermissionSet::default(),
             budgets: budgets.clone(),
             env: std::collections::HashMap::new(),
         };
-
-        let result = match worker.execute(req).await {
-            Ok(r) => r,
-            Err(e) => {
-                run_log.append(&RunEvent::WorkerEvent {
-                    attempt,
-                    event: ghost_core::worker::WorkerEvent::Error {
-                        message: e.to_string(),
-                        recoverable: true,
-                    },
-                })?;
-                if attempt < max_attempts {
-                    run_log.append(&RunEvent::RepairScheduled {
-                        attempt,
-                        reason: format!("worker error: {}", e),
-                    })?;
-                }
-                continue;
-            }
-        };
-
+        // Spawn/configuration/timeout/cancellation errors stop immediately, rather than
+        // repeatedly retrying an unavailable executable or a cancelled operation.
+        let result = worker.execute(req).await?;
         run_log.append(&RunEvent::WorkerFinished {
             attempt,
             exit_code: result.exit_code,
         })?;
+        if result.event_log.is_file() {
+            std::fs::copy(
+                &result.event_log,
+                cfg.runs_dir
+                    .join(format!("{}-worker-{}.ndjson", job_id, attempt)),
+            )?;
+        }
         if let Some(cost) = result.usage.cost_usd {
-            usage.cost_usd = Some(usage.cost_usd.unwrap_or(0.0) + cost);
+            evidence.usage.cost_usd = Some(evidence.usage.cost_usd.unwrap_or(0.0) + cost);
         }
-        if let Some(it) = result.usage.input_tokens {
-            usage.input_tokens = Some(usage.input_tokens.unwrap_or(0) + it);
+        if let Some(tokens) = result.usage.input_tokens {
+            evidence.usage.input_tokens = Some(evidence.usage.input_tokens.unwrap_or(0) + tokens);
         }
-        if let Some(ot) = result.usage.output_tokens {
-            usage.output_tokens = Some(usage.output_tokens.unwrap_or(0) + ot);
+        if let Some(tokens) = result.usage.output_tokens {
+            evidence.usage.output_tokens = Some(evidence.usage.output_tokens.unwrap_or(0) + tokens);
         }
-
-        // Factory-captured diff
-        let diff_result = diff::capture(&worktree_path).await?;
+        if checked_git(&worktree_path, &["rev-parse", "HEAD"], &[]).await? != base_head {
+            return Err(Error::Repository(
+                "Worker changed HEAD; candidate must remain uncommitted until factory verification"
+                    .into(),
+            ));
+        }
+        let candidate = diff::capture(&worktree_path).await?;
         run_log.append(&RunEvent::DiffCaptured {
-            bytes: diff_result.patch.len(),
-            files_changed: diff_result.files_changed,
+            bytes: candidate.patch.len(),
+            files_changed: candidate.files_changed,
         })?;
-        captured = Some(diff_result);
-
-        if captured.as_ref().map(|c| c.patch.is_empty()).unwrap_or(true) {
-            let reason = "no changes produced".to_string();
-            if attempt < max_attempts {
-                run_log.append(&RunEvent::RepairScheduled { attempt, reason })?;
+        std::fs::write(run_log.path().with_extension("patch"), &candidate.patch)?;
+        let no_changes = candidate.patch.is_empty();
+        evidence.diff_files_changed = candidate.files_changed;
+        if result.exit_code != 0 {
+            last_test_tail = format!("worker exited with code {}", result.exit_code);
+        } else if no_changes {
+            last_test_tail = "no changes produced".into();
+        } else {
+            run_log.append(&RunEvent::TestsStarted {
+                command: cfg.test_command.clone(),
+            })?;
+            let candidate_tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
+            let outcome: TestOutcome =
+                testrunner::run_tests(&worktree_path, &cfg.test_command).await?;
+            run_log.append(&RunEvent::TestsFinished {
+                verdict: outcome.verdict,
+                output_tail: outcome.output_tail.clone(),
+            })?;
+            last_test_tail = outcome.output_tail;
+            evidence.test_output_tail = last_test_tail.clone();
+            // Capture the retained state even after a failing verifier. Compare exact
+            // Git trees, including binary contents and modes, before accepting a pass.
+            let after_tests = diff::capture(&worktree_path).await?;
+            let after_tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
+            evidence.diff_files_changed = after_tests.files_changed;
+            std::fs::write(run_log.path().with_extension("patch"), &after_tests.patch)?;
+            if outcome.verdict == Verdict::Pass && after_tree == candidate_tree {
+                verified_tree = Some(candidate_tree);
+                passed = true;
+                evidence.test_output_tail = last_test_tail.clone();
+                break;
             }
-            continue;
+            if outcome.verdict == Verdict::Pass {
+                last_test_tail
+                    .push_str("\nVerification modified the candidate; it must be verified again.");
+            }
         }
-
-        // Tests
-        run_log.append(&RunEvent::TestsStarted {
-            command: cfg.test_command.clone(),
-        })?;
-        let outcome: TestOutcome = testrunner::run_tests(&worktree_path, &cfg.test_command).await?;
-        run_log.append(&RunEvent::TestsFinished {
-            verdict: outcome.verdict,
-            output_tail: outcome.output_tail.clone(),
-        })?;
-        last_test_tail = outcome.output_tail.chars().rev().take(200).collect::<Vec<_>>().into_iter().rev().collect();
-
-        if outcome.verdict == Verdict::Pass {
-            passed = true;
-            break;
-        }
+        evidence.test_output_tail = last_test_tail.clone();
         if attempt < max_attempts {
             run_log.append(&RunEvent::RepairScheduled {
                 attempt,
@@ -246,78 +303,64 @@ pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result
             })?;
         }
     }
-
-    if !passed {
-        run_log.append(&RunEvent::Escalated {
-            reason: "tests never passed after all attempts".to_string(),
-        })?;
-        run_log.append(&RunEvent::RunFinished {
-            verdict: Verdict::Escalated,
-            pr_url: None,
-        })?;
-        return Ok(SliceRunOutcome {
-            verdict: Verdict::Escalated,
-            pr_url: None,
-            run_log_path: run_log.path().to_path_buf(),
-        });
-    }
-
-    // 7. Commit on the branch
-    let git_env = [
-        ("GIT_AUTHOR_NAME", "ghost-factory"),
-        ("GIT_AUTHOR_EMAIL", "ghost@factory.local"),
-        ("GIT_COMMITTER_NAME", "ghost-factory"),
-        ("GIT_COMMITTER_EMAIL", "ghost@factory.local"),
-    ];
-    let _ = run_git(&worktree_path, &["add", "-A"], &[]).await?;
-    let commit_msg = format!("ghost: {} (job {})", spec_summary, job_id);
-    let _ = run_git(&worktree_path, &["commit", "-m", &commit_msg], &git_env).await?;
-
-    // Push (optional — local-only repos skip PR)
-    let mut pr_url = None;
-    let push = run_git(&worktree_path, &["push", "origin", &branch], &[]).await;
-    if push.map(|o| o.status.success()).unwrap_or(false) {
-        // Try PR creation via gh (failure is not a run failure)
-        let evidence = EvidenceBundle {
-            spec_title: spec_summary.clone(),
-            acceptance_criteria: spec.acceptance_criteria.clone(),
-            diff_files_changed: captured.as_ref().map(|c| c.files_changed).unwrap_or(0),
-            test_verdict: Verdict::Pass,
-            test_output_tail: last_test_tail.clone(),
-            attempts: attempts_used,
-            usage: usage.clone(),
-        };
-        let body = evidence.render_markdown();
-        let gh = Command::new("gh")
-            .args(["pr", "create", "--title", &format!("ghost: {}", spec_summary), "--body", &body])
-            .current_dir(&worktree_path)
-            .output()
-            .await;
-        if let Ok(o) = gh {
-            if o.status.success() {
-                let stdout = String::from_utf8_lossy(&o.stdout).trim().to_string();
-                if stdout.starts_with("http") {
-                    pr_url = Some(stdout);
-                }
-            } else {
-                info!(job = %job_id, "gh pr create failed (non-fatal): {}", String::from_utf8_lossy(&o.stderr));
-            }
-        }
+    let verdict = if passed {
+        Verdict::Pass
     } else {
-        info!(job = %job_id, "push failed or no remote — keeping local branch {}", branch);
+        Verdict::Escalated
+    };
+    evidence.test_verdict = verdict;
+    evidence.test_output_tail = last_test_tail;
+    if !passed {
+        std::fs::write(
+            run_log.path().with_extension("evidence.md"),
+            evidence.render_markdown(),
+        )?;
+        run_log.append(&RunEvent::Escalated {
+            reason: "Worker/change/verification checks did not pass within the attempt budget"
+                .into(),
+        })?;
+    } else {
+        if checked_git(&worktree_path, &["rev-parse", "HEAD"], &[]).await? != base_head {
+            return Err(Error::Repository("Verification changed HEAD".into()));
+        }
+        let git_env = [
+            ("GIT_AUTHOR_NAME", "ghost-factory"),
+            ("GIT_AUTHOR_EMAIL", "ghost@factory.local"),
+            ("GIT_COMMITTER_NAME", "ghost-factory"),
+            ("GIT_COMMITTER_EMAIL", "ghost@factory.local"),
+        ];
+        let commit_msg = format!("ghost: {} (job {})", evidence.spec_title, job_id);
+        checked_git(&worktree_path, &["commit", "-m", &commit_msg], &git_env).await?;
+        let commit = checked_git(&worktree_path, &["rev-parse", "HEAD"], &[]).await?;
+        let committed_tree =
+            checked_git(&worktree_path, &["rev-parse", "HEAD^{tree}"], &[]).await?;
+        if commit == base_head || Some(committed_tree) != verified_tree {
+            return Err(Error::Repository(
+                "Committed changes differ from the verified candidate (check Git hooks)".into(),
+            ));
+        }
+        if !checked_git(&worktree_path, &["status", "--porcelain"], &[])
+            .await?
+            .is_empty()
+        {
+            return Err(Error::Repository(
+                "Commit hooks left unverified working-tree/index changes".into(),
+            ));
+        }
+        let markdown = format!("{}\n## Local candidate\n\n- Branch: `{}`\n- Commit: `{}`\n- Worktree: `{}`\n- Verification command: `{}`\n", evidence.render_markdown(), branch, commit, wt, cfg.test_command);
+        std::fs::write(run_log.path().with_extension("evidence.md"), markdown)?;
     }
-
     run_log.append(&RunEvent::RunFinished {
-        verdict: Verdict::Pass,
-        pr_url: pr_url.clone(),
+        verdict,
+        pr_url: None,
     })?;
-
     Ok(SliceRunOutcome {
-        verdict: Verdict::Pass,
-        pr_url,
+        verdict,
+        pr_url: None,
         run_log_path: run_log.path().to_path_buf(),
     })
 }
+
 
 #[cfg(test)]
 mod tests {

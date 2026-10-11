@@ -65,22 +65,13 @@ class GhostFactory:
         """
         logger.info(f"Starting BUILD mode for {spec.get('name', 'unnamed')}")
         
-        # --- Placeholder for BUILD logic ---
-        # In a real implementation, this would:
-        # 1. Parse the spec
-        # 2. Select the appropriate toolchain
-        # 3. Scaffold the project structure
-        # 4. Generate code
-        # 5. Run tests
-        # 6. Package the artifacts
-        
-        # For now, we'll simulate a successful build
-        output_dir = f"/tmp/ghost_factory_build_{spec.get('name', 'unnamed')}"
-        artifacts = [f"{output_dir}/main.{spec.get('language', 'py')}"]
-        logs = ["Build started", "Scaffolding project", "Generating code", "Build completed"]
-        
-        logger.info(f"BUILD mode completed for {spec.get('name', 'unnamed')}")
-        return BuildReport(success=True, output_dir=output_dir, artifacts=artifacts, logs=logs)
+        from .modes.build_engine import BuildEngine
+
+        context = BuildEngine(self.config).execute(spec)
+        return BuildReport(
+            success=context.success, output_dir="",
+            artifacts=context.artifacts, logs=context.logs,
+        )
     
     def translate(self, source_code: str, from_lang: str, to_lang: str) -> BuildReport:
         """Execute the TRANSLATE mode."""
@@ -152,7 +143,14 @@ def main():
         return
     
     logger.info(f"Build Report: {report}")
+    return 0 if report.success else 1
 
 
 if __name__ == "__main__":
-    main()
+    if not __package__:
+        # Preserve the documented direct-file entry point as well as `-m`.
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        __package__ = "python"
+    raise SystemExit(main())

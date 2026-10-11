@@ -4,7 +4,7 @@ use ghost_core::error::{Error, Result};
 use ghost_core::ids::JobId;
 use std::path::{Path, PathBuf};
 use tokio::fs;
-use tracing::{info, warn};
+use tracing::info;
 
 /// A workspace for a job
 #[derive(Debug, Clone)]

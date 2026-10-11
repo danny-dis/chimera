@@ -130,7 +130,9 @@ Ghost Factory is designed for Level 5 while remaining safe and useful at Levels 
 
 ## Current status
 
-**Architecture + research baseline complete; implementation is the next phase.** The repository now records the deep cross-project synthesis and the concrete implementation sequence derived from current checks of Symphony, Attractor/AttractorBench, Cole Medin's Dark Factory and skills work, Ouroboros, and the Five Levels model. The next step is to implement the kernel contracts and conformance tests before building higher-level autonomous behavior.
+The broad factory lifecycle is the design target, not a claim that unattended production is implemented. Usage and acceptance criteria for the first local execution slice are in [`docs/TRUSTED-LOCAL-RUN.md`](docs/TRUSTED-LOCAL-RUN.md): spec intake, an explicitly configured trusted worker, real verification, and local evidence. Strong isolation, independent holdouts, restart reconciliation and automatic deployment remain later gates. The legacy Python BUILD backend is unimplemented and must report failure rather than fabricate successful artifacts.
+
+**Research baseline and first trusted-local execution slice implemented.** The broad factory lifecycle remains unfinished. Verified results, excluded local WIP, and remaining work are tracked in [`docs/WORK-STATUS-2026-10-11.md`](docs/WORK-STATUS-2026-10-11.md); higher-level autonomous behavior still depends on the kernel and conformance gates in the roadmap.
 
 ## Ghost Research — Standalone Ecosystem R&D
 

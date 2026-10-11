@@ -3,7 +3,7 @@
 BuildContext holds the state and results of a Ghost Factory build operation.
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import datetime
 
 
@@ -59,7 +59,7 @@ class BuildContext:
             "logs": self.logs,
             "artifacts": self.artifacts,
             "metadata": self.metadata,
-            "duration_seconds": self.duration.total_seconds() if self.duration else None,
+            "duration_seconds": self.duration.total_seconds() if self.duration is not None else None,
         }
 
     @classmethod

@@ -5,7 +5,7 @@ use ghost_core::event::Event;
 use ghost_core::ports::EventBus;
 use std::sync::Arc;
 use tokio::sync::{broadcast, Mutex};
-use tracing::{debug, info};
+use tracing::debug;
 
 /// In-memory event bus implementation
 #[derive(Debug, Clone)]

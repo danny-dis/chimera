@@ -8,30 +8,36 @@ use ghost_core::{
     worker::{WorkerRequest, WorkerResult},
 };
 
-/// The engine's worker trait (mirrors ghost_engine::slice::runner::SliceWorker).
-/// Kept here so the CLI compiles independently of engine internals.
-#[async_trait]
-pub trait SliceWorker: Send + Sync {
-    async fn execute(&self, req: WorkerRequest) -> Result<WorkerResult>;
-}
+pub use ghost_engine::slice::runner::SliceWorker;
 
 /// Bridge any ghost-runtime WorkerRuntime adapter into a SliceWorker.
 pub struct RuntimeBridge<R: ghost_runtime::worker::WorkerRuntime> {
     pub runtime: R,
+    pub wall_clock_secs: u64,
 }
 
 #[async_trait]
 impl<R: ghost_runtime::worker::WorkerRuntime + 'static> SliceWorker for RuntimeBridge<R> {
     async fn execute(&self, req: WorkerRequest) -> Result<WorkerResult> {
-        let (fut, _handle) = self.runtime.spawn(req);
-        fut.await
+        let mut budgets = req.budgets.clone();
+        budgets.wall_clock_secs = budgets.wall_clock_secs.min(self.wall_clock_secs);
+        let supervisor = ghost_runtime::worker::Supervisor::from_budgets(budgets);
+        tokio::select! {
+            outcome = supervisor.run(&self.runtime, req) => Ok(outcome?.result),
+            signal = tokio::signal::ctrl_c() => {
+                signal?;
+                Err(ghost_core::error::Error::Execution("Run cancelled by operator".into()))
+            }
+        }
     }
 }
 
-/// Convenience: the NO-OP runtime (zero LLM cost) as a SliceWorker.
+/// Convenience: the NO-OP runtime is a test fixture, never an executable CLI choice.
+#[cfg(test)]
 pub fn noop_worker() -> impl SliceWorker {
     RuntimeBridge {
         runtime: ghost_runtime::worker::NoopRuntime::new(),
+        wall_clock_secs: 1800,
     }
 }
 

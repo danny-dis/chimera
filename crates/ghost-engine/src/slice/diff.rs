@@ -1,10 +1,8 @@
 // diff.rs - Factory-captured diff (Windows/autocrlf-robust)
 //
 // Design rule: the factory computes the diff itself, never trusting agent prose.
-// On Windows/MSYS2, `git add -A` may emit autocrlf warnings and return non-zero
-// even when staging succeeds. We ignore that exit code and always diff --cached;
-// if nothing was staged, the diff is empty and the loop correctly treats it as
-// "no changes produced".
+// Staging must succeed before its index is used as evidence. Line-ending
+// warnings never justify accepting stale content after a failed git add.
 
 use crate::slice::shell;
 use ghost_core::error::Result;
@@ -18,8 +16,13 @@ pub struct CapturedDiff {
 }
 
 pub async fn capture(workspace: &Path) -> Result<CapturedDiff> {
-    // git add may exit non-zero on Windows autocrlf warnings; ignore, the diff is truth
-    let _add = shell::git(workspace, &["add", "-A"]).await;
+    // Never reuse a stale index when staging fails.
+    let add = shell::git(workspace, &["add", "-A"]).await?;
+    if !add.status.success() {
+        return Err(ghost_core::error::Error::Repository(format!(
+            "git add failed: {}", String::from_utf8_lossy(&add.stderr)
+        )));
+    }
     let diff_output = shell::git(workspace, &["diff", "--cached"]).await?;
 
     if !diff_output.status.success() {

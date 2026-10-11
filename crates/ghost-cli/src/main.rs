@@ -27,7 +27,7 @@ enum Commands {
         #[arg(short, long)]
         spec: PathBuf,
     },
-    /// Run the vertical slice: spec → worktree → worker → tests → PR
+    /// Run trusted-local execution: spec → worktree → worker → verification → evidence
     Run(commands::run::RunArgs),
     /// List runs
     Status {

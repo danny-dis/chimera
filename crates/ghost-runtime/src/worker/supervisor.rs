@@ -1,6 +1,6 @@
 // supervisor.rs — Worker supervision with stall watchdog and wall-clock timeout
 
-use crate::worker::adapter::{SpawnHandle, WorkerRuntime};
+use crate::worker::adapter::WorkerRuntime;
 use ghost_core::error::{Error, Result};
 use ghost_core::worker::{NodeBudgets, WorkerResult};
 use tokio::sync::watch;
@@ -128,11 +128,10 @@ impl Supervisor {
         let (result_future, handle) = runtime.spawn(req);
 
         // Create stall tracker - the runtime should update this when events arrive
-        let (stall_tx, mut stall_rx) = watch::channel(Instant::now());
+        let (_stall_tx, mut stall_rx) = watch::channel(Instant::now());
 
         // Stall watchdog task
         let stall_task = {
-            let stall_tx = stall_tx.clone();
             tokio::spawn(async move {
                 let mut last_event = Instant::now();
                 loop {

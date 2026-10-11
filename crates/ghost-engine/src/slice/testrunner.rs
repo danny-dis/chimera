@@ -3,7 +3,6 @@
 use ghost_core::error::Result;
 use ghost_core::runlog::Verdict;
 use std::path::Path;
-use tokio::process::Command;
 use tokio::time::{timeout, Duration};
 use crate::slice::shell;
 

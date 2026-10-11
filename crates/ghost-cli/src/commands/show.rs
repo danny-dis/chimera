@@ -2,7 +2,7 @@
 
 use clap::Args;
 use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog}};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use tokio::fs;
 
 #[derive(Args)]

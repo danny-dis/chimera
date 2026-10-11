@@ -3,4 +3,4 @@
 pub mod engine;
 pub mod slice;
 
-pub use engine::Engine;
+pub use engine::{Engine, PlannedTask, TaskExecutor, TaskType};

@@ -2,7 +2,6 @@
 
 use ghost_core::error::{Error, Result};
 use ghost_core::ports::{Command, ExecutionResult, Executor};
-use std::path::Path;
 use std::process::Stdio;
 use tokio::process::Command as TokioCommand;
 use tokio::time::{timeout, Duration};

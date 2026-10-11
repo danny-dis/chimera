@@ -1,8 +1,8 @@
 // status.rs — `ghost status` command
 
 use clap::Args;
-use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog, Verdict}};
-use std::path::{Path, PathBuf};
+use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog}};
+use std::path::PathBuf;
 use tokio::fs;
 
 #[derive(Args)]

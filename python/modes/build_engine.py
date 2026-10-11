@@ -41,38 +41,12 @@ class BuildEngine(BaseFactory):
         build_context = BuildContext(project_name=project_name, language=language, description=description)
 
         try:
-            # 1. Parse the spec (already done by accepting spec dict)
-            build_context.add_log("Spec parsed successfully.")
-
-            # 2. Select the appropriate toolchain (placeholder)
-            toolchain = self._select_toolchain(language)
-            build_context.add_log(f"Selected toolchain: {toolchain}")
-
-            # 3. Scaffold the project structure (placeholder)
-            scaffold_output = self._scaffold_project(build_context)
-            build_context.add_log(f"Project scaffolded: {scaffold_output}")
-
-            # 4. Generate code (placeholder)
-            code_gen_output = self._generate_code(build_context)
-            build_context.add_log(f"Code generated: {code_gen_output}")
-            build_context.add_artifact(f"src/{project_name}.{language}")
-
-            # 5. Run tests (placeholder)
-            test_results = self._run_tests(build_context)
-            build_context.add_log(f"Tests run: {test_results}")
-
-            # 6. Package the artifacts (placeholder)
-            package_path = self._package_artifacts(build_context)
-            build_context.add_log(f"Artifacts packaged to: {package_path}")
-            build_context.add_artifact(package_path)
-
-            build_context.success = True
-            build_context.add_log(f"BUILD mode completed successfully for {project_name}.")
-            self.publish_event("build.completed", {"project": project_name, "success": True})
-            self.record_metric("build.success", 1, {"language": language})
+            raise NotImplementedError(
+                "BUILD backend is not implemented; no code, tests, or artifacts were produced."
+            )
 
         except Exception as e:
-            build_context.success = False
+            build_context.finalize(success=False)
             build_context.add_log(f"BUILD mode failed: {e}")
             logger.error(f"BUILD mode failed for {project_name}: {e}")
             self.publish_event("build.failed", {"project": project_name, "error": str(e)})

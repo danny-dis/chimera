@@ -44,6 +44,7 @@ impl CustomRuntime {
     }
 
     /// Parse a line of stdout as a WorkerEvent.
+    #[allow(dead_code)]
     fn parse_event_line(&self, line: &str) -> Option<WorkerEvent> {
         if let Ok(event) = serde_json::from_str::<WorkerEvent>(line) {
             return Some(event);
@@ -115,9 +116,8 @@ impl WorkerRuntime for CustomRuntime {
 
         // Create event log file in temp dir
         let job_id_str = req.job_id.to_string();
-        let attempt = 0; // We don't have attempt in WorkerRequest, using 0
         let event_log_path = std::env::temp_dir()
-            .join(format!("ghost-{}-{}.ndjson", job_id_str, attempt));
+            .join(format!("ghost-{}-{}.ndjson", job_id_str, req.task_id));
 
         // Create kill switch
         let (kill_switch, kill_rx) = KillSwitch::new();
@@ -137,6 +137,7 @@ impl WorkerRuntime for CustomRuntime {
             cmd.stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
+                .kill_on_drop(true)
                 .current_dir(&req_workspace);
 
             // Apply env vars from req.env to child
@@ -148,7 +149,7 @@ impl WorkerRuntime for CustomRuntime {
             let mut child = cmd.spawn()
                 .map_err(|e| Error::Execution(format!("Failed to spawn '{}': {}", program, e)))?;
 
-            let pid = child.id();
+            let _pid = child.id();
 
             // Write stdin payload
             if let Some(mut stdin) = child.stdin.take() {
@@ -261,6 +262,51 @@ mod tests {
     use ghost_core::ids::{JobId, TaskId};
     use std::collections::HashMap;
     use tempfile::tempdir;
+
+    /// Regression: abandoning a worker future must not leave its direct child running.
+    #[tokio::test]
+    async fn dropped_worker_future_terminates_direct_child() {
+        let dir = tempdir().unwrap();
+        let script = dir.path().join("drop_probe.py");
+        let ready = dir.path().join("ready");
+        let late = dir.path().join("late");
+        std::fs::write(&script, "import pathlib,sys,time\nsys.stdin.read()\npathlib.Path('ready').write_text('started')\ntime.sleep(2)\npathlib.Path('late').write_text('orphaned')\n").unwrap();
+        let python = if cfg!(windows) { "python" } else { "python3" };
+        let mut registry = HashMap::new();
+        registry.insert(
+            "drop-probe".into(),
+            (python.into(), vec![script.to_string_lossy().into_owned()]),
+        );
+        let runtime = CustomRuntime::new(registry);
+        let req = WorkerRequest {
+            task_id: TaskId::new(),
+            job_id: JobId::new(),
+            workspace: dir.path().into(),
+            prompt: "fixture".into(),
+            runtime: RuntimeId::Custom("drop-probe".into()),
+            model: None,
+            permissions: PermissionSet::default(),
+            budgets: NodeBudgets::default(),
+            env: HashMap::new(),
+        };
+        let (future, handle) = runtime.spawn(req);
+        let task = tokio::spawn(future);
+        tokio::time::timeout(std::time::Duration::from_secs(10), async {
+            while !ready.exists() {
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("worker never started");
+        task.abort();
+        let _ = task.await;
+        tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+        assert!(
+            !late.exists(),
+            "dropping the runtime future left its child alive"
+        );
+        drop(handle);
+    }
 
     /// A simple test script that outputs NDJSON events and exits successfully.
     fn success_script() -> (String, Vec<String>) {

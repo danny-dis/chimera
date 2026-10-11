@@ -26,8 +26,7 @@ impl EvidenceBundle {
         // Acceptance Criteria
         md.push_str("## Acceptance Criteria\n\n");
         for (i, criterion) in self.acceptance_criteria.iter().enumerate() {
-            let status = if self.test_verdict == Verdict::Pass { "✅" } else { "❌" };
-            md.push_str(&format!("{}. {} {}\n", i + 1, status, criterion));
+            md.push_str(&format!("{}. [ ] {} — not independently assessed\n", i + 1, criterion));
         }
         md.push('\n');
 
