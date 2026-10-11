@@ -28,6 +28,6 @@ pub use governance::{Budget, Gate, GateStatus, Role};
 pub use ids::{EventId, JobId, RepositoryId, TaskId};
 pub use job::{Job, JobStatus, JobType, Task, TaskType};
 pub use modes::OperationalMode;
-pub use ports::{EventBus, Executor, RepositoryProvider, WorkspaceManager};
+pub use ports::{EventBus, Executor, JobStore, RepositoryProvider, WorkspaceManager};
 pub use spec::{GherkinScenario, NLSpec, PRD};
 pub use workflow::{ValidationResult, ValidationStrategy, Workflow, WorkflowTask};

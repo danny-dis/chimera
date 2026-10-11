@@ -4,11 +4,18 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 mod bridge;
+mod client;
 mod commands;
+
+use client::{resolve_base_url, ApiClient};
 
 #[derive(Parser)]
 #[command(name = "ghost", version = "0.1.0", about = "Ghost Factory CLI")]
 struct Cli {
+    /// Base URL of the Ghost Factory server
+    #[arg(long, global = true, env = "GHOST_SERVER_URL")]
+    server: Option<String>,
+
     #[command(subcommand)]
     command: Commands,
 }
@@ -49,12 +56,17 @@ enum JobCommands {
         /// Job type (analyze, generate, modify, verify, repair, transform, maintain)
         #[arg(short, long, default_value = "analyze")]
         r#type: String,
+        /// Human-readable description
+        #[arg(short, long)]
+        description: Option<String>,
     },
     /// Get job status
     Get {
         /// Job ID
         id: String,
     },
+    /// List all jobs
+    List,
     /// Cancel a job
     Cancel {
         /// Job ID
@@ -65,28 +77,29 @@ enum JobCommands {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
+    let api = ApiClient::new(resolve_base_url(cli.server.as_deref()));
 
     match cli.command {
         Commands::Health => {
-            println!("Checking Ghost Factory server health...");
-            // TODO: Make HTTP request to server
-            println!("Server is healthy (placeholder)");
+            let body = api.health().await?;
+            println!("{}", serde_json::to_string_pretty(&body)?);
         }
         Commands::Job { action } => match action {
-            JobCommands::Create { r#type } => {
-                println!("Creating job of type: {}", r#type);
-                // TODO: Make HTTP request to create job
-                println!("Job created (placeholder)");
+            JobCommands::Create { r#type, description } => {
+                let body = api.create_job(&r#type, description.as_deref()).await?;
+                println!("{}", serde_json::to_string_pretty(&body)?);
             }
             JobCommands::Get { id } => {
-                println!("Getting job: {}", id);
-                // TODO: Make HTTP request to get job
-                println!("Job status: unknown (placeholder)");
+                let body = api.get_job(&id).await?;
+                println!("{}", serde_json::to_string_pretty(&body)?);
+            }
+            JobCommands::List => {
+                let body = api.list_jobs().await?;
+                println!("{}", serde_json::to_string_pretty(&body)?);
             }
             JobCommands::Cancel { id } => {
-                println!("Cancelling job: {}", id);
-                // TODO: Make HTTP request to cancel job
-                println!("Job cancelled (placeholder)");
+                let body = api.cancel_job(&id).await?;
+                println!("{}", serde_json::to_string_pretty(&body)?);
             }
         },
         Commands::Check { spec } => {

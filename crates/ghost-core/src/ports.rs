@@ -157,6 +157,34 @@ pub trait EventBus: Send + Sync {
     async fn subscribe(&self) -> tokio::sync::broadcast::Receiver<Event>;
 }
 
+// === Job Store ===
+
+/// Durable storage for jobs.
+///
+/// Factory truth must survive process restarts and worker/model replacement
+/// (see DECISIONS.md: "Durable lineage"). Implementations may be a local
+/// directory of JSON records, SQLite, Postgres, etc.
+#[async_trait]
+pub trait JobStore: Send + Sync {
+    /// Persist a new job. Fails if the id already exists.
+    async fn create(&self, job: &crate::job::Job) -> Result<()>;
+
+    /// Fetch a job by id.
+    async fn get(&self, id: JobId) -> Result<crate::job::Job>;
+
+    /// Persist changes to an existing job. Fails if it does not exist.
+    async fn update(&self, job: &crate::job::Job) -> Result<()>;
+
+    /// List all jobs, newest first.
+    async fn list(&self) -> Result<Vec<crate::job::Job>>;
+
+    /// Remove a job record. Returns Ok(()) even if it was already absent.
+    async fn delete(&self, id: JobId) -> Result<()>;
+
+    /// True if a job with this id exists.
+    async fn exists(&self, id: JobId) -> bool;
+}
+
 // === Model Provider ===
 
 /// A message in a conversation

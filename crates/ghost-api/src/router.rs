@@ -11,7 +11,7 @@ use crate::state::AppState;
 pub fn create_router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(handlers::health))
-        .route("/api/v1/jobs", post(handlers::create_job))
+        .route("/api/v1/jobs", post(handlers::create_job).get(handlers::list_jobs))
         .route("/api/v1/jobs/:id", get(handlers::get_job))
         .route("/api/v1/jobs/:id/cancel", post(handlers::cancel_job))
         .with_state(state)
