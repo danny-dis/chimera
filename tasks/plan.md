@@ -1,5 +1,40 @@
 # Ghost Factory — verified status and maximum-throughput delivery plan
 
+## Latest accepted checkpoint
+
+T5 workflow validation and T4a bounded subprocess capture are integrated in local main at `aeb4b91f31f22e7e66a08f1d3b9d67e102d580c1`. T4a final source-bound qualification passed 273 workspace tests, strict Clippy, formatting and separate spec/quality reviews. Main passed all 15 capture tests again; all three retained worktrees were synchronized at that implementation commit. T4b streaming/log quotas remain permission-blocked with no implementation. The existing scheduler timeout remains an unresolved reliability issue; no root cause or fix is claimed. On user request, the controller is committing these planning updates and pushing main; deployment and paid resources remain outside authorization. Earlier counts, resource samples and blocked-worker descriptions below are historical observations, not current acceptance state.
+
+## Active restart strategy — 2026-10-13
+
+User authorized re-strategizing and restarting implementation. Preserve the accepted implementation; do not restart from a scaffold. Local accepted base is `02beae0d57ae2d6414f39628d8a8bb8b2a51cc12`. Consolidation is complete: three clean synchronized worktrees (`ghost-factory`, `ghost-worker-a`, `ghost-worker-b`), with 19 redundant folders removed and recovery archives retained. Source-bound qualification recorded Rust 246, Python 90, API 28, model 22 and listener 3 passing; the final independent packet review passed. The two older fan-out auditors failed and are excluded from review evidence. No push/deployment occurred.
+
+### Throughput reset
+
+- Reuse exactly the two existing worker lanes. Main is the integration authority; workers cannot commit, merge, push, broaden file ownership or create worktrees.
+- Current host sample: two physical/four logical cores, 100% CPU, 1.51 GiB available RAM, 31.84 GiB free disk. No user services/apps will be stopped. This supports source/reasoning overlap, not multiple compile pipelines.
+- One serialized Cargo queue, one build job, serial process/integration tests. Every queue request specifies its workspace, arguments and receipt. Never allow one worktree's binaries to masquerade as another's accepted artifacts.
+- Do prerequisite discovery/impact once in the controller and supply narrow task cards. Use durable worker processes on an actually probed existing subscription route; no paid fallback. Provider timeouts/capacity errors are failures, not PASS.
+- RED -> GREEN for each behavior. Two-stage spec then quality review; controller reruns focused tests and the final integrated union. No partial feature is called complete.
+
+### First executable batch
+
+**T4a — bounded subprocess capture; owner worker/a.** Writable: `crates/ghost-process/src/lib.rs`, `crates/ghost-process/tests/bounded_output.rs`. Keep existing `output(command, deadline) -> io::Result<Output>` compatible; default hard limits for both streams. Add configurable explicit limits for small deterministic fixtures. Collect both streams concurrently in bounded chunks; exceeding either quota returns an error, never success with truncated evidence. Deadline, future-drop and owned-child/descendant cleanup must remain intact. No unbounded `wait_with_output` buffering remains in this path. RED/GREEN tests: stdout/stderr overflow, exact boundary, normal binary output/nonzero exit, deadline, dropped capture and owned descendant cleanup. Verification: queued `cargo test -p ghost-process --locked --offline -- --test-threads=1`; consuming runtime/engine regressions after integration.
+
+**T5 — validated dependency order; owner worker/b.** Writable: `crates/ghost-core/src/workflow.rs`, `crates/ghost-core/tests/workflow_validation.rs`. Add typed validation and checked execution order. Duplicate/blank node identifiers, missing dependency targets, self-cycles and multi-node cycles reject before an order is returned; deterministic valid order preserves existing API behavior. Existing `execution_order() -> Vec<usize>` remains source-compatible and returns no executable tasks for an invalid graph; consumers can obtain diagnostics via the checked API. Use an iterative traversal so deep user-controlled graphs cannot overflow the stack. Do not implement a new scheduler or general workflow compiler. RED/GREEN tests: malformed graphs, deterministic valid branching/disconnected graphs, empty workflow, forward references and a deep chain. Verification: queued `cargo test -p ghost-core --locked --offline -- --test-threads=1`; final consumer build.
+
+**T4b — streaming-worker quotas; active worker/b card alongside resumed T4a, after T5 acceptance.** Own `crates/ghost-runtime/src/worker/custom.rs` and dedicated streaming tests only. Bound NDJSON line/stream sizes, stderr drain and event-log bytes. Preserve the existing >128 KiB early-output/1 MiB stdin conformance fixture; do not weaken it to fit new defaults. Enforce limits before allocation/append, terminate on overflow, and reject apparent final success from incomplete evidence. T4 remains incomplete until T4a and T4b pass their joint cleanup/deadline/flood tests.
+
+### Subsequent dependency waves
+
+1. Once this batch is accepted: T6 immutable criterion/evidence contract, then T7 engine consumer; run T4b alongside contract work when file ownership is disjoint.
+2. T8 fencing/unknown-effect policy plus T10a reproducible context; T9 scheduling waits on T5 and T8.
+3. Second adapter conformance and brownfield corpus; expand concurrency only after two measured accepted batches demonstrate a gain without memory pressure, conflicts or quota retries.
+4. Isolation discovery -> isolated execution/evaluator implementation -> adversarial conformance. CI/package/approval/rollback/unattended fault benchmark remain separate gates. External publication, paid resources and further deletion require specific approval.
+
+Checkpoint per batch: exact changed paths, expected test manifest, RED/GREEN logs, spec-review PASS, quality-review PASS, controller verification, source-bound union qualification and then local integration. Record blockers and receipts under Clara's `services/ghost-build/20261013-162032/`; keep prior recovery records unchanged.
+
+## Historical audit and original roadmap (preserved, not current status)
+
 ## Scope and decision
 
 This is a status audit and implementation plan, not authorization to publish, spend money, delete worktrees, change global profiles, or deploy. No implementation source was edited for this audit. Preserve the existing `.hermes/plans/2026-10-11_122042-ghost-factory-research-and-marathon-build.md`; this document is a current execution overlay, not a replacement for that architecture plan or `docs/ROADMAP.md`. Tasks are tracked in `tasks/todo.md`.

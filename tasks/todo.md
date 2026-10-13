@@ -1,17 +1,21 @@
 # Ghost Factory delivery checklist
 
-Plan: `tasks/plan.md`. These are future execution tasks, not work completed by this status/planning audit. Existing `.hermes` plans and all dirty worktrees remain intact. No source implementation, commit, push, spend, deployment or worktree cleanup was performed by this planning pass.
+Plan: `tasks/plan.md`, beginning with the active 2026-10-13 restart strategy. T0–T3 and Checkpoint 0 are verified complete at local main `02beae0`; historical audit sections are retained as history. User authorized restarting implementation using the existing two worker lanes. All original recovery archives remain intact. The user has now authorized committing and pushing Ghost Factory main; paid resources and deployment remain unauthorized.
 
 ## Wave 0 — consolidate the built local MVP
 - [x] T0: Verify recoverable backups and disposition every inventoried worktree; preserve branch tips, staged/unstaged/untracked files. Owner integrator. No dependencies.
 - [x] T1: Freeze and requalify the exact advanced integration snapshot: source-bound full Rust/Python/lint/build/TypeScript and API/worker acceptance. Depends T0.
 - [x] T2: Resolve baseline formatting in approved small mechanical batches, without concurrent feature ownership or softened gates. Depends T0.
 - [x] T3: Produce one reviewed coherent integration checkpoint; test the committed/exported snapshot after authorized local commit. Depends T1/T2. Push and publication require separate approval.
-- [ ] Checkpoint 0: All delivered local behavior is in one source-bound artifact, original work preserved, full required local quality gates green. Hosted CI not assumed.
+- [x] Checkpoint 0: All delivered local behavior is in one source-bound artifact, original work preserved, full required local quality gates green. Hosted CI not assumed.
 
 ## Wave 1 — safety and accepted throughput
+
+Current verified status: T5 is committed and fast-forwarded into local main at `46fde08015f42313124c8c626c66ef38d8e7d0c7`. Source-bound qualification passed 258 Rust tests, strict Clippy and formatting; separate spec and quality reviews passed. Committed candidate and canonical main each passed the 60-test core suite. Exactly the intended workflow implementation and new regression file were committed. This delivers validated ordering APIs; dependency-aware scheduler wiring remains T9. T4a is accepted in main at `aeb4b91f31f22e7e66a08f1d3b9d67e102d580c1`: final source passed 273 workspace tests, strict Clippy/formatting and separate spec/quality reviews; all 15 capture tests passed again in main, and all three worktrees were synchronized at that implementation commit. T4b remains permission-blocked with no implementation. The supervisor remains paused. Recovery archives and earlier failure evidence remain preserved. The earlier unchanged scheduler timeout is retained as an unresolved reliability issue: isolated repetition and the final full rerun passed without modifying its deadline, but no root cause is claimed.
+
+Historical supervisor observation (2026-10-13 16:55 EAT, superseded by the current status above): existing T4a and T5 workers were running with initial regressions queued and no task acceptance claimed. Original evidence is retained at Clara `services/ghost-build/20261013-162032/supervisor-20261013-165518.json`.
 - [ ] T4: Explicit subprocess stdout/stderr/line/log quotas with flood/deadline/cancellation regression coverage. Depends T3.
-- [ ] T5: Validate missing/duplicate/cyclic dependency graphs before spawning; preserve source compatibility. Depends T3.
+- [x] T5: Validate missing/duplicate/cyclic dependency graphs and return fail-closed checked execution order; preserve source compatibility. Merged at `46fde080`; scheduler integration remains T9. Depends T3.
 - [ ] T6: Versioned immutable criterion/evidence contract and negative schema tests. Depends T3.
 - [ ] T7: Engine acceptance consumes T6 and rejects incomplete/tampered criterion evidence; repairs cannot weaken intent. Depends T6.
 - [ ] Checkpoint 1: Integrated quotas/workflow/acceptance negative tests pass; at most two disjoint coding workers and one local build queue.
