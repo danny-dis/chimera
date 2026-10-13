@@ -1,5 +1,6 @@
 // lib.rs - Ghost Core
 
+pub mod acceptance;
 pub mod config;
 pub mod error;
 pub mod evaluator;
