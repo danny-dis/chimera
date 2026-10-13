@@ -345,33 +345,32 @@ mod tests {
         drop(handle);
     }
 
+    /// Cross-platform fixture: consume the request before emitting protocol events.
+    fn protocol_fixture(script: &str) -> (String, Vec<String>) {
+        (
+            if cfg!(windows) { "python" } else { "python3" }.into(),
+            vec![
+                "-c".into(),
+                format!("import sys\nsys.stdin.read()\n{script}"),
+            ],
+        )
+    }
+
     /// A simple test script that outputs NDJSON events and exits successfully.
     fn success_script() -> (String, Vec<String>) {
-        // Use cmd.exe with /C to run the command
-        ("cmd.exe".to_string(), vec![
-            "/C".to_string(),
-            "echo {\"type\":\"started\",\"worker_id\":\"test\",\"model\":null} && echo {\"type\":\"message\",\"text\":\"hello\"} && echo {\"type\":\"finished\",\"exit_code\":0}".to_string()
-        ])
+        protocol_fixture("print('{\"type\":\"started\",\"worker_id\":\"test\",\"model\":null}')\nprint('{\"type\":\"message\",\"text\":\"hello\"}')\nprint('{\"type\":\"finished\",\"exit_code\":0}')")
     }
 
     /// A test script that exits with a non-zero code.
     fn failing_script() -> (String, Vec<String>) {
-        (
-            "cmd.exe".to_string(),
-            vec![
-                "/C".to_string(),
-                "echo {\"type\":\"started\",\"worker_id\":\"test\",\"model\":null} && exit /b 3"
-                    .to_string(),
-            ],
+        protocol_fixture(
+            "print('{\"type\":\"started\",\"worker_id\":\"test\",\"model\":null}')\nsys.exit(3)",
         )
     }
 
     /// A test script that emits an unknown event type.
     fn unknown_event_script() -> (String, Vec<String>) {
-        ("cmd.exe".to_string(), vec![
-            "/C".to_string(),
-            "echo {\"type\":\"started\",\"worker_id\":\"test\",\"model\":null} && echo {\"type\":\"unknown_custom_type\",\"data\":\"ignored\"} && echo {\"type\":\"finished\",\"exit_code\":0}".to_string()
-        ])
+        protocol_fixture("print('{\"type\":\"started\",\"worker_id\":\"test\",\"model\":null}')\nprint('{\"type\":\"unknown_custom_type\",\"data\":\"ignored\"}')\nprint('{\"type\":\"finished\",\"exit_code\":0}')")
     }
 
     #[tokio::test]

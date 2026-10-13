@@ -48,11 +48,34 @@ impl FaultStore {
         }
     }
     fn consume(counter: &AtomicUsize) -> bool {
-        counter
-            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
-            .is_ok()
+        let mut current = counter.load(Ordering::SeqCst);
+        while current != 0 {
+            match counter.compare_exchange_weak(
+                current,
+                current - 1,
+                Ordering::SeqCst,
+                Ordering::SeqCst,
+            ) {
+                Ok(_) => return true,
+                Err(observed) => current = observed,
+            }
+        }
+        false
     }
 }
+#[test]
+fn fault_counter_consumes_exactly_its_budget_without_underflow() {
+    let counter = AtomicUsize::new(2);
+    assert!(FaultStore::consume(&counter));
+    assert_eq!(counter.load(Ordering::SeqCst), 1);
+    assert!(FaultStore::consume(&counter));
+    assert!(!FaultStore::consume(&counter));
+    assert_eq!(counter.load(Ordering::SeqCst), 0);
+    let maximum = AtomicUsize::new(usize::MAX);
+    assert!(FaultStore::consume(&maximum));
+    assert_eq!(maximum.load(Ordering::SeqCst), usize::MAX - 1);
+}
+
 #[async_trait]
 impl JobStore for FaultStore {
     async fn create(&self, job: &Job) -> Result<()> {

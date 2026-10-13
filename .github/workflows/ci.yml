@@ -60,13 +60,20 @@ jobs:
         with:
           msystem: MINGW64
           install: mingw-w64-x86_64-gcc
+      # setup-msys2 installs under a runner-specific directory, not C:/msys64.
+      # Source: https://github.com/msys2/setup-msys2/blob/main/README.md#usage
       - name: Configure Windows GNU linker
         if: runner.os == 'Windows'
+        shell: msys2 {0}
         run: |
-          echo 'C:/msys64/mingw64/bin' >> "$GITHUB_PATH"
-          echo 'CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=C:/msys64/mingw64/bin/gcc.exe' >> "$GITHUB_ENV"
+          gcc_path="$(cygpath -m "$(command -v gcc)")"
+          test -f "$gcc_path"
+          gcc_bin="$(dirname "$gcc_path")"
+          printf '%s\n' "$gcc_bin" >> "$GITHUB_PATH"
+          printf 'CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=%s\n' "$gcc_path" >> "$GITHUB_ENV"
       - name: Verify Windows GNU tools
         if: runner.os == 'Windows'
+        shell: msys2 {0}
         run: |
           gcc --version
           as --version
