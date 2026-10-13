@@ -6,7 +6,7 @@ Plan: `tasks/plan.md`. These are future execution tasks, not work completed by t
 - [x] T0: Verify recoverable backups and disposition every inventoried worktree; preserve branch tips, staged/unstaged/untracked files. Owner integrator. No dependencies.
 - [x] T1: Freeze and requalify the exact advanced integration snapshot: source-bound full Rust/Python/lint/build/TypeScript and API/worker acceptance. Depends T0.
 - [x] T2: Resolve baseline formatting in approved small mechanical batches, without concurrent feature ownership or softened gates. Depends T0.
-- [ ] T3: Produce one reviewed coherent integration checkpoint; test the committed/exported snapshot after authorized local commit. Depends T1/T2. Push and publication require separate approval.
+- [x] T3: Produce one reviewed coherent integration checkpoint; test the committed/exported snapshot after authorized local commit. Depends T1/T2. Push and publication require separate approval.
 - [ ] Checkpoint 0: All delivered local behavior is in one source-bound artifact, original work preserved, full required local quality gates green. Hosted CI not assumed.
 
 ## Wave 1 — safety and accepted throughput
