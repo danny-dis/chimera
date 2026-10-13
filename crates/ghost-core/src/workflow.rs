@@ -1,6 +1,7 @@
 // workflow.rs - Orchestration layer (YAML workflows, dependency resolution)
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::fmt;
 
 /// A workflow definition — ordered tasks with dependencies
@@ -13,6 +14,51 @@ pub struct Workflow {
     /// Tasks in this workflow
     pub tasks: Vec<WorkflowTask>,
 }
+
+/// Workflow definition validation failure.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WorkflowValidationError {
+    /// A task ID contained only whitespace.
+    BlankId { index: usize },
+    /// Two tasks used the same exact ID.
+    DuplicateId {
+        id: String,
+        first_index: usize,
+        duplicate_index: usize,
+    },
+    /// A task refers to an ID that is not present in the workflow.
+    MissingDependency { task_id: String, dependency: String },
+    /// A dependency path leads back to a task already being visited.
+    Cycle { task_ids: Vec<String> },
+}
+
+impl fmt::Display for WorkflowValidationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BlankId { index } => write!(f, "workflow task at index {index} has a blank ID"),
+            Self::DuplicateId {
+                id,
+                first_index,
+                duplicate_index,
+            } => write!(
+                f,
+                "workflow task ID `{id}` is duplicated at indexes {first_index} and {duplicate_index}"
+            ),
+            Self::MissingDependency {
+                task_id,
+                dependency,
+            } => write!(
+                f,
+                "workflow task `{task_id}` depends on missing task `{dependency}`"
+            ),
+            Self::Cycle { task_ids } => {
+                write!(f, "workflow dependency cycle: {}", task_ids.join(" -> "))
+            }
+        }
+    }
+}
+
+impl std::error::Error for WorkflowValidationError {}
 
 impl Workflow {
     pub fn new(name: impl Into<String>) -> Self {
@@ -33,29 +79,96 @@ impl Workflow {
         self
     }
 
-    /// Get task execution order (topological sort by dependencies)
-    pub fn execution_order(&self) -> Vec<usize> {
-        // Simple topological sort
-        let mut visited = vec![false; self.tasks.len()];
-        let mut order = Vec::new();
+    /// Validate IDs and dependencies without accepting a partial execution plan.
+    pub fn validate(&self) -> Result<(), WorkflowValidationError> {
+        self.checked_execution_order().map(|_| ())
+    }
 
-        fn visit(idx: usize, tasks: &[WorkflowTask], visited: &mut [bool], order: &mut Vec<usize>) {
-            if visited[idx] {
-                return;
+    /// Get a validated dependency-respecting execution order.
+    pub fn checked_execution_order(&self) -> Result<Vec<usize>, WorkflowValidationError> {
+        let mut task_indexes = HashMap::with_capacity(self.tasks.len());
+        for (index, task) in self.tasks.iter().enumerate() {
+            if task.id.trim().is_empty() {
+                return Err(WorkflowValidationError::BlankId { index });
             }
-            visited[idx] = true;
-            for dep in &tasks[idx].depends_on {
-                if let Some(dep_idx) = tasks.iter().position(|t| &t.id == dep) {
-                    visit(dep_idx, tasks, visited, order);
+            if let Some(first_index) = task_indexes.insert(task.id.as_str(), index) {
+                return Err(WorkflowValidationError::DuplicateId {
+                    id: task.id.clone(),
+                    first_index,
+                    duplicate_index: index,
+                });
+            }
+        }
+
+        for task in &self.tasks {
+            for dependency in &task.depends_on {
+                if !task_indexes.contains_key(dependency.as_str()) {
+                    return Err(WorkflowValidationError::MissingDependency {
+                        task_id: task.id.clone(),
+                        dependency: dependency.clone(),
+                    });
                 }
             }
-            order.push(idx);
         }
 
-        for i in 0..self.tasks.len() {
-            visit(i, &self.tasks, &mut visited, &mut order);
+        // 0 = unvisited, 1 = visiting, 2 = complete.
+        let mut states = vec![0_u8; self.tasks.len()];
+        let mut order = Vec::with_capacity(self.tasks.len());
+        let mut stack = Vec::new();
+
+        for root in 0..self.tasks.len() {
+            if states[root] != 0 {
+                continue;
+            }
+
+            states[root] = 1;
+            stack.push((root, 0_usize));
+
+            while let Some((task_index, dependency_index)) = stack.last_mut() {
+                if *dependency_index == self.tasks[*task_index].depends_on.len() {
+                    let completed_index = *task_index;
+                    states[completed_index] = 2;
+                    order.push(completed_index);
+                    stack.pop();
+                    continue;
+                }
+
+                let dependency = &self.tasks[*task_index].depends_on[*dependency_index];
+                *dependency_index += 1;
+                let dependency_task_index = task_indexes[dependency.as_str()];
+
+                match states[dependency_task_index] {
+                    0 => {
+                        states[dependency_task_index] = 1;
+                        stack.push((dependency_task_index, 0));
+                    }
+                    1 => {
+                        let Some(cycle_start) = stack
+                            .iter()
+                            .position(|(index, _)| *index == dependency_task_index)
+                        else {
+                            return Err(WorkflowValidationError::Cycle {
+                                task_ids: vec![self.tasks[dependency_task_index].id.clone()],
+                            });
+                        };
+                        let mut task_ids = stack[cycle_start..]
+                            .iter()
+                            .map(|(index, _)| self.tasks[*index].id.clone())
+                            .collect::<Vec<_>>();
+                        task_ids.push(self.tasks[dependency_task_index].id.clone());
+                        return Err(WorkflowValidationError::Cycle { task_ids });
+                    }
+                    _ => {}
+                }
+            }
         }
-        order
+
+        Ok(order)
+    }
+
+    /// Get task execution order (topological sort by dependencies)
+    pub fn execution_order(&self) -> Vec<usize> {
+        self.checked_execution_order().unwrap_or_default()
     }
 }
 
