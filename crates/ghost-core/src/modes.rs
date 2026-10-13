@@ -92,8 +92,14 @@ mod tests {
 
     #[test]
     fn mode_from_str() {
-        assert_eq!("build".parse::<OperationalMode>().unwrap(), OperationalMode::Build);
-        assert_eq!("m5".parse::<OperationalMode>().unwrap(), OperationalMode::Improve);
+        assert_eq!(
+            "build".parse::<OperationalMode>().unwrap(),
+            OperationalMode::Build
+        );
+        assert_eq!(
+            "m5".parse::<OperationalMode>().unwrap(),
+            OperationalMode::Improve
+        );
         assert!("unknown".parse::<OperationalMode>().is_err());
     }
 

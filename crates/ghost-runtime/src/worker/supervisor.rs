@@ -76,7 +76,11 @@ impl Supervisor {
     /// This wraps the worker's spawn future with:
     /// - Stall watchdog: kills if no event within stall_timeout
     /// - Wall-clock timeout: kills regardless of activity after wall_clock_secs
-    pub async fn run<R>(&self, runtime: &R, req: ghost_core::worker::WorkerRequest) -> Result<SupervisedOutcome>
+    pub async fn run<R>(
+        &self,
+        runtime: &R,
+        req: ghost_core::worker::WorkerRequest,
+    ) -> Result<SupervisedOutcome>
     where
         R: WorkerRuntime + ?Sized,
     {
@@ -88,7 +92,10 @@ impl Supervisor {
         // Run with wall-clock timeout
         match timeout(wall_clock, result_future).await {
             Ok(Ok(result)) => {
-                info!(exit_code = result.exit_code, "Worker completed successfully");
+                info!(
+                    exit_code = result.exit_code,
+                    "Worker completed successfully"
+                );
                 Ok(SupervisedOutcome {
                     result,
                     killed_for: None,
@@ -100,8 +107,11 @@ impl Supervisor {
             }
             Err(_) => {
                 // Wall-clock timeout
-                warn!("Worker exceeded wall-clock timeout of {}s", self.config.wall_clock_secs);
-                let _ = handle.kill.kill();
+                warn!(
+                    "Worker exceeded wall-clock timeout of {}s",
+                    self.config.wall_clock_secs
+                );
+                handle.kill.kill();
                 Err(Error::Execution(format!(
                     "Worker timed out after {} seconds (wall clock)",
                     self.config.wall_clock_secs
@@ -158,7 +168,10 @@ impl Supervisor {
 
         match result {
             Ok(Ok(result)) => {
-                info!(exit_code = result.exit_code, "Worker completed successfully");
+                info!(
+                    exit_code = result.exit_code,
+                    "Worker completed successfully"
+                );
                 Ok(SupervisedOutcome {
                     result,
                     killed_for: None,
@@ -171,7 +184,7 @@ impl Supervisor {
             Err(_) => {
                 // Wall-clock timeout - try to kill
                 warn!("Worker exceeded wall-clock timeout");
-                let _ = handle.kill.kill();
+                handle.kill.kill();
                 Err(Error::Execution(format!(
                     "Worker timed out after {} seconds (wall clock)",
                     self.config.wall_clock_secs
@@ -208,10 +221,10 @@ impl StallTracker for WatchStallTracker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::worker::noop::NoopRuntime;
     use crate::worker::custom::CustomRuntime;
-    use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId};
+    use crate::worker::noop::NoopRuntime;
     use ghost_core::ids::{JobId, TaskId};
+    use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId};
     use std::collections::HashMap;
     use tempfile::tempdir;
 
@@ -247,7 +260,10 @@ mod tests {
     async fn supervisor_custom_stall_timeout() {
         // Create a custom agent that sleeps forever (emits no events)
         let sleep_cmd = if cfg!(windows) {
-            ("powershell.exe".to_string(), vec!["-Command".to_string(), "Start-Sleep 30".to_string()])
+            (
+                "powershell.exe".to_string(),
+                vec!["-Command".to_string(), "Start-Sleep 30".to_string()],
+            )
         } else {
             ("sleep".to_string(), vec!["30".to_string()])
         };
@@ -267,7 +283,7 @@ mod tests {
             model: None,
             permissions: PermissionSet::default(),
             budgets: NodeBudgets {
-                wall_clock_secs: 10, // Wall clock is generous
+                wall_clock_secs: 10,   // Wall clock is generous
                 stall_timeout_secs: 1, // But stall is short
                 max_retries: 0,
             },
@@ -280,7 +296,7 @@ mod tests {
         // So this will hit the wall-clock timeout instead
         // But we can test that the timeout mechanism works
         let result = supervisor.run(&runtime, req).await;
-        
+
         // On Windows, the sleep command might complete quickly or not
         // The important thing is the supervisor infrastructure works
         match result {

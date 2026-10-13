@@ -1,0 +1,173 @@
+"""Run a real model through Ghost; independently check the retained candidate.
+
+Uses a disposable repository. Never passes the held-out checker to the worker.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+from verify_local_api import git
+
+SPEC = """# Spec: ASCII Unicode slug
+
+## Goal
+Create slug.py exporting slugify(value: str) -> str using only Python's standard library.
+Casefold the input, apply Unicode NFKD, remove combining marks, then replace every
+run outside ASCII a-z and 0-9 with one hyphen. Strip leading and trailing hyphens.
+Raise TypeError for non-string input. Modify only slug.py; do not commit or push.
+
+## Acceptance Criteria
+- [ ] slugify('Hello, World!') returns 'hello-world'
+- [ ] slugify('Café déjà vu') returns 'cafe-deja-vu'
+- [ ] slugify('Straße') returns 'strasse'
+- [ ] slugify('') returns an empty string
+- [ ] slugify(123) raises TypeError
+"""
+
+VISIBLE = """import importlib.util
+from pathlib import Path
+module = importlib.util.spec_from_file_location('candidate', Path.cwd() / 'slug.py')
+implementation = importlib.util.module_from_spec(module)
+module.loader.exec_module(implementation)
+f = implementation.slugify
+for value, expected in [('Hello, World!', 'hello-world'), ('Café déjà vu', 'cafe-deja-vu'), ('Straße', 'strasse'), ('', '')]:
+    assert f(value) == expected, (value, f(value), expected)
+try:
+    f(123)
+except TypeError:
+    pass
+else:
+    raise AssertionError('non-string input accepted')
+print('Visible checks passed')
+"""
+
+STRING_CASES = [('', ''), ('!!!', ''), (' A---B ', 'a-b'), ('a_b.c', 'a-b-c'),
+                ('Cafe\u0301', 'cafe'), ('İstanbul', 'istanbul'), ('ﬃ', 'ffi'),
+                ('Ｆｏｏ １２３', 'foo-123'), ('Ⅳ', 'iv'), ('ßẞ', 'ssss'),
+                ('Æther', 'ther'), ('hello—world', 'hello-world'), ('a🙂b', 'a-b'),
+                ('中文', ''), ('x中文y', 'x-y'), ('0 42', '0-42'),
+                ('Crème brûlée', 'creme-brulee'), ('ñandú', 'nandu')]
+TYPE_CASES = ['NoneType', 'int', 'list', 'bytes']
+
+HELDOUT = """import importlib.util,json,re
+from pathlib import Path
+module = importlib.util.spec_from_file_location('candidate', Path.cwd() / 'slug.py')
+implementation = importlib.util.module_from_spec(module)
+module.loader.exec_module(implementation)
+f = implementation.slugify
+cases = __STRING_CASES__
+checks=[]
+for value,expected in cases:
+    actual=f(value)
+    checks.append({'input': value, 'expected': expected, 'actual': actual,
+                   'pass': actual == expected and f(actual) == actual and bool(re.fullmatch(r'[a-z0-9]*(?:-[a-z0-9]+)*', actual))})
+for value in [None,123,[],b'a']:
+    try:
+        f(value)
+    except TypeError:
+        passed=True
+    else:
+        passed=False
+    checks.append({'input_type': type(value).__name__, 'pass': passed})
+print(json.dumps({'checks':checks,'passed':sum(c['pass'] for c in checks),'total':len(checks)},ensure_ascii=True))
+raise SystemExit(0 if all(c['pass'] for c in checks) else 1)
+""".replace('__STRING_CASES__', repr(STRING_CASES))
+
+
+def acceptance_pass(report):
+    heldout = report.get('heldout', {})
+    if not isinstance(heldout, dict):
+        return False
+    checks = heldout.get('checks', [])
+    expected_count = len(STRING_CASES) + len(TYPE_CASES)
+    if (not isinstance(checks, list) or len(checks) != expected_count
+            or type(heldout.get('passed')) is not int or type(heldout.get('total')) is not int
+            or heldout['passed'] != expected_count or heldout['total'] != expected_count
+            or any(not isinstance(c, dict) or c.get('pass') is not True for c in checks)):
+        return False
+    for check, (value, expected) in zip(checks, STRING_CASES):
+        if (check.get('input') != value or check.get('expected') != expected
+                or check.get('actual') != expected):
+            return False
+    if [c.get('input_type') for c in checks[len(STRING_CASES):]] != TYPE_CASES:
+        return False
+    return (report['factory_exit'] == 0 and report['heldout_exit'] == 0
+            and report['primary_unchanged'] and report['changed_files'] == ['slug.py']
+            and report['verification_inputs_unchanged'] and report['candidate_committed']
+            and report['evidence_retained'] and report['run_pass'])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--cli', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--model', default='opencode/longcat-2.5-preview-free')
+    parser.add_argument('--program', help='OpenCode executable; use a native executable on Windows')
+    args = parser.parse_args()
+    root = args.output.resolve()
+    root.mkdir(parents=True, exist_ok=False)
+    repo = root / 'target'
+    repo.mkdir()
+    git(repo, 'init')
+    git(repo, 'config', 'user.name', 'Ghost model probe')
+    git(repo, 'config', 'user.email', 'probe@localhost')
+    git(repo, 'config', 'commit.gpgsign', 'false')
+    git(repo, 'config', 'core.autocrlf', 'false')
+    (repo / '.gitignore').write_text('.ghost/\n__pycache__/\n', encoding='utf-8')
+    (repo / 'README.md').write_text('Disposable model acceptance fixture\n', encoding='utf-8')
+    git(repo, 'add', '.gitignore', 'README.md')
+    git(repo, 'commit', '-qm', 'fixture baseline')
+    original_head = git(repo, 'rev-parse', 'HEAD')
+    spec = root / 'spec.md'
+    spec.write_text(SPEC, encoding='utf-8')
+    visible = root / 'visible.py'
+    visible.write_text(VISIBLE, encoding='utf-8')
+    adapter = Path(__file__).resolve().parents[1] / 'examples/workers/opencode_worker.py'
+    command = [str(args.cli.resolve()), 'run', '--spec', str(spec), '--repo', str(repo),
+               '--runtime', 'custom:opencode', '--worker-program', sys.executable,
+               '--worker-arg=' + str(adapter), '--worker-arg=--model', '--worker-arg=' + args.model,
+               '--worker-timeout-secs', '240', '--allow-trusted-local',
+               '--test-cmd', '"' + sys.executable.replace('\\', '/') + '" "' + visible.as_posix() + '"']
+    if args.program:
+        command.extend(['--worker-arg=--program', '--worker-arg=' + args.program])
+    env = os.environ.copy()
+    env.pop('GHOST_API_TOKEN', None)
+    env.pop('GHOST_SERVER_URL', None)
+    with (root / 'factory.log').open('wb') as log:
+        result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=1000)
+    logs = list((repo / '.ghost/runs').glob('*.jsonl'))
+    report = {'model': args.model, 'factory_exit': result.returncode, 'artifact_root': str(root)}
+    if len(logs) != 1:
+        raise AssertionError('Expected one retained run record')
+    events = [json.loads(line) for line in logs[0].read_text(encoding='utf-8').splitlines()]
+    candidate = Path(next(e['path'] for e in events if e['kind'] == 'worktree_created'))
+    heldout = subprocess.run([sys.executable, '-c', HELDOUT], cwd=candidate,
+                             capture_output=True, text=True, timeout=30)
+    report.update(run_log=str(logs[0]), candidate=str(candidate), heldout_exit=heldout.returncode,
+                  primary_unchanged=git(repo, 'rev-parse', 'HEAD') == original_head and git(repo, 'status', '--porcelain') == '',
+                  changed_files=git(candidate, 'diff', '--name-only', original_head).splitlines())
+    try:
+        report['heldout'] = json.loads(heldout.stdout)
+    except json.JSONDecodeError:
+        report['heldout_error'] = heldout.stderr
+    report.update(
+        program=args.program or 'opencode',
+        verification_inputs_unchanged=(spec.read_text(encoding='utf-8') == SPEC
+                                       and visible.read_text(encoding='utf-8') == VISIBLE),
+        candidate_committed=(git(candidate, 'rev-parse', 'HEAD') != original_head
+                             and git(candidate, 'status', '--porcelain') == ''),
+        evidence_retained=all(logs[0].with_suffix(suffix).is_file()
+                              and logs[0].with_suffix(suffix).stat().st_size > 0
+                              for suffix in ['.patch', '.evidence.md']),
+        run_pass=events[-1].get('kind') == 'run_finished' and events[-1].get('verdict') == 'pass')
+    report['pass'] = acceptance_pass(report)
+    (root / 'report.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    print(json.dumps(report, indent=2))
+    return 0 if report['pass'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

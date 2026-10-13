@@ -2,11 +2,13 @@
 name = "ghost-runtime"
 version.workspace = true
 edition.workspace = true
+rust-version = "1.89"
 authors.workspace = true
 license.workspace = true
 
 [dependencies]
 ghost-core = { path = "../ghost-core" }
+ghost-process = { path = "../ghost-process" }
 tokio.workspace = true
 async-trait.workspace = true
 serde.workspace = true

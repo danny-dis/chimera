@@ -130,7 +130,7 @@ Ghost Factory is designed for Level 5 while remaining safe and useful at Levels 
 
 ## Current status
 
-The broad factory lifecycle is the design target, not a claim that unattended production is implemented. Usage and acceptance criteria for the first local execution slice are in [`docs/TRUSTED-LOCAL-RUN.md`](docs/TRUSTED-LOCAL-RUN.md): spec intake, an explicitly configured trusted worker, real verification, and local evidence. Strong isolation, independent holdouts, restart reconciliation and automatic deployment remain later gates. The legacy Python BUILD backend is unimplemented and must report failure rather than fabricate successful artifacts.
+The broad factory lifecycle is the design target, not a claim that unattended production is implemented. Usage is in [`docs/TRUSTED-LOCAL-RUN.md`](docs/TRUSTED-LOCAL-RUN.md): spec intake, an explicitly configured trusted worker, real verification, and local evidence. The integration worktree's [local 0.0.1 development milestone](docs/LOCAL-001-ACCEPTANCE.md) adds verified scheduler/restart/process handling and real hosted-model coding with separate held-out checks. Strong isolation, candidate-resistant evaluation, unattended operation and automatic deployment remain later gates. The legacy Python BUILD backend is unimplemented and must report failure rather than fabricate successful artifacts.
 
 **Research baseline and first trusted-local execution slice implemented.** The broad factory lifecycle remains unfinished. Verified results, excluded local WIP, and remaining work are tracked in [`docs/WORK-STATUS-2026-10-11.md`](docs/WORK-STATUS-2026-10-11.md); higher-level autonomous behavior still depends on the kernel and conformance gates in the roadmap.
 

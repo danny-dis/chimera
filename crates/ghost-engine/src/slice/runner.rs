@@ -6,12 +6,12 @@ use crate::slice::diff;
 use crate::slice::evidence::EvidenceBundle;
 use crate::slice::specparse;
 use crate::slice::testrunner::{self, TestOutcome};
+use async_trait::async_trait;
 use ghost_core::error::{Error, Result};
 use ghost_core::ids::{JobId, TaskId};
 use ghost_core::runlog::{RunEvent, RunLog, Verdict};
 use ghost_core::spec::NLSpec;
 use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId, WorkerRequest, WorkerResult};
-use async_trait::async_trait;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -44,7 +44,11 @@ pub struct SliceRunOutcome {
 }
 
 /// Build the worker prompt from the spec.
-fn build_prompt(spec: &NLSpec, workspace: &std::path::Path, repair_context: Option<&str>) -> String {
+fn build_prompt(
+    spec: &NLSpec,
+    workspace: &std::path::Path,
+    repair_context: Option<&str>,
+) -> String {
     let mut p = String::new();
     p.push_str(&format!("Goal: {}\n\n", spec.description));
     if !spec.constraints.is_empty() {
@@ -66,19 +70,34 @@ fn build_prompt(spec: &NLSpec, workspace: &std::path::Path, repair_context: Opti
         workspace.display()
     ));
     if let Some(ctx) = repair_context {
-        p.push_str(&format!("\nPrevious attempt failed tests. Output:\n{}\nFix the failures.", ctx));
+        p.push_str(&format!(
+            "\nPrevious attempt failed tests. Output:\n{}\nFix the failures.",
+            ctx
+        ));
     }
     p
 }
 
-async fn run_git(cwd: &std::path::Path, args: &[&str], envs: &[(&str, &str)]) -> Result<std::process::Output> {
+async fn run_git(
+    cwd: &std::path::Path,
+    args: &[&str],
+    envs: &[(&str, &str)],
+) -> Result<std::process::Output> {
     crate::slice::shell::git_env(cwd, args, envs).await
 }
 
 /// The trusted-local slice loop. Never pushes or creates a pull request.
-pub async fn run(
+pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result<SliceRunOutcome> {
+    run_controlled(cfg, worker, None, None).await
+}
+
+pub type RunCancellation = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>;
+
+pub async fn run_controlled(
     mut cfg: SliceRunnerConfig,
     worker: Arc<dyn SliceWorker>,
+    job_id: Option<JobId>,
+    cancel: Option<RunCancellation>,
 ) -> Result<SliceRunOutcome> {
     let spec = specparse::parse(&cfg.spec_path)?;
     let report = crate::slice::intake::validate(&spec);
@@ -100,8 +119,8 @@ pub async fn run(
         ));
     }
     let base_head = checked_git(&cfg.repo, &["rev-parse", "--verify", "HEAD"], &[]).await?;
-    let job_id = JobId::new();
-    let run_log = RunLog::new(&cfg.runs_dir, &job_id)?;
+    let job_id = job_id.unwrap_or_default();
+    let run_log = RunLog::create_new(&cfg.runs_dir, &job_id)?;
     let spec_summary = spec.description.chars().take(120).collect::<String>();
     run_log.append(&RunEvent::RunCreated {
         job_id,
@@ -116,34 +135,63 @@ pub async fn run(
         attempts: 0,
         usage: Default::default(),
     };
-    let result = run_candidate(
-        &cfg,
-        worker,
-        &spec,
-        &base_head,
-        job_id,
-        &run_log,
-        &mut evidence,
-    )
-    .await;
+    let mut cancellation = cancel.unwrap_or_else(|| Box::pin(std::future::pending()));
+    let result = tokio::select! {
+        biased;
+        _ = &mut cancellation => Err(Error::Execution("run cancelled by controller".into())),
+        result = run_candidate(&cfg, worker, &spec, &base_head, job_id, &run_log, &mut evidence) => result,
+    };
     if let Err(error) = &result {
+        let mut publication_errors = Vec::new();
+        let snapshot = crate::slice::terminal_snapshot::capture(run_log.path(), &base_head).await;
+        let terminal_summary = match snapshot {
+            Ok(count) => {
+                evidence.diff_files_changed = count;
+                format!("\n## Terminal candidate\n\nCaptured final retained worktree: {count} files changed.\n")
+            }
+            Err(capture_error) => {
+                if let Err(error) = crate::slice::terminal_snapshot::failed(
+                    run_log.path(),
+                    &base_head,
+                    &capture_error.to_string(),
+                ) {
+                    publication_errors.push(format!(
+                        "evidence quarantine/status publication failed: {error}"
+                    ));
+                }
+                format!("\n## Terminal candidate\n\ncapture_failed: {capture_error}\nFiles changed: unknown\n")
+            }
+        };
         evidence.test_verdict = Verdict::Fail;
         evidence
             .test_output_tail
             .push_str(&format!("\nTerminal error: {}", error));
-        std::fs::write(
+        if let Err(error) = std::fs::write(
             run_log.path().with_extension("evidence.md"),
-            evidence.render_markdown(),
-        )?;
-        run_log.append(&RunEvent::Escalated {
-            reason: error.to_string(),
-        })?;
-        run_log.append(&RunEvent::RunFinished {
-            verdict: Verdict::Fail,
-            pr_url: None,
-        })?;
+            format!("{}{}", evidence.render_markdown(), terminal_summary),
+        ) {
+            publication_errors.push(format!("evidence publication failed: {error}"));
+        }
+        for event in [
+            RunEvent::Escalated {
+                reason: error.to_string(),
+            },
+            RunEvent::RunFinished {
+                verdict: Verdict::Fail,
+                pr_url: None,
+            },
+        ] {
+            if let Err(error) = run_log.append(&event) {
+                publication_errors.push(format!("run-log publication failed: {error}"));
+            }
+        }
+        let publication = if publication_errors.is_empty() {
+            String::new()
+        } else {
+            format!("; {}", publication_errors.join("; "))
+        };
         return Err(Error::Execution(format!(
-            "{}; Run log: {}; Evidence: {}",
+            "{}{publication}; Run log: {}; Evidence: {}",
             error,
             run_log.path().display(),
             run_log.path().with_extension("evidence.md").display()
@@ -361,7 +409,6 @@ async fn run_candidate(
     })
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -453,7 +500,10 @@ mod tests {
             branch_prefix: "ghost/".into(),
             runs_dir: runs_dir.clone(),
         };
-        let error = run(cfg, Arc::new(NoopSliceWorker)).await.err().expect("vague spec must fail");
+        let error = run(cfg, Arc::new(NoopSliceWorker))
+            .await
+            .err()
+            .expect("vague spec must fail");
         assert!(error.to_string().contains("UNCHECKABLE_CRITERION"));
         assert!(!runs_dir.exists());
     }
@@ -482,16 +532,32 @@ mod tests {
         let _ = log;
         // (job id recovery: just replay via path)
         let events = replay_path(&outcome.run_log_path).unwrap();
-        assert!(events.iter().any(|e| matches!(e, RunEvent::RunCreated { .. })));
-        assert!(events.iter().any(|e| matches!(e, RunEvent::WorktreeCreated { .. })));
-        assert!(events.iter().any(|e| matches!(e, RunEvent::WorkerSpawned { .. })));
-        assert!(events.iter().any(|e| matches!(e, RunEvent::DiffCaptured { .. })));
         assert!(events
             .iter()
-            .any(|e| matches!(e, RunEvent::TestsFinished { verdict: Verdict::Pass, .. })));
+            .any(|e| matches!(e, RunEvent::RunCreated { .. })));
         assert!(events
             .iter()
-            .any(|e| matches!(e, RunEvent::RunFinished { verdict: Verdict::Pass, .. })));
+            .any(|e| matches!(e, RunEvent::WorktreeCreated { .. })));
+        assert!(events
+            .iter()
+            .any(|e| matches!(e, RunEvent::WorkerSpawned { .. })));
+        assert!(events
+            .iter()
+            .any(|e| matches!(e, RunEvent::DiffCaptured { .. })));
+        assert!(events.iter().any(|e| matches!(
+            e,
+            RunEvent::TestsFinished {
+                verdict: Verdict::Pass,
+                ..
+            }
+        )));
+        assert!(events.iter().any(|e| matches!(
+            e,
+            RunEvent::RunFinished {
+                verdict: Verdict::Pass,
+                ..
+            }
+        )));
     }
 
     #[tokio::test]
@@ -513,7 +579,9 @@ mod tests {
         let outcome = run(cfg, Arc::new(EmptySliceWorker)).await.unwrap();
         assert_eq!(outcome.verdict, Verdict::Escalated);
         let events = replay_path(&outcome.run_log_path).unwrap();
-        assert!(events.iter().any(|e| matches!(e, RunEvent::Escalated { .. })));
+        assert!(events
+            .iter()
+            .any(|e| matches!(e, RunEvent::Escalated { .. })));
     }
 
     fn parse_job_id(_outcome: &SliceRunOutcome) -> JobId {
@@ -525,9 +593,10 @@ mod tests {
         content
             .lines()
             .filter(|l| !l.trim().is_empty())
-            .map(|l| serde_json::from_str(l).map_err(|e| {
-                std::io::Error::new(std::io::ErrorKind::InvalidData, e)
-            }))
+            .map(|l| {
+                serde_json::from_str(l)
+                    .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
+            })
             .collect()
     }
 }

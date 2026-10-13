@@ -3,17 +3,25 @@
 // Jobs are persisted through the JobStore port. Nothing here reports success
 // for work that did not happen: a job is created as Pending, and the response
 // reflects what the store actually holds.
+//
+// With a scheduler attached (`AppState::with_scheduler`), creation validates
+// the trusted-local execution contract BEFORE durable dispatch (400 on
+// unsupported runtimes / malformed config, 429 when the bounded queue is
+// full), and cancellation propagates to worker/verifier futures via the
+// scheduler. All state transitions use `cas::compare_and_set` so a late
+// completion can never overwrite Cancelled. Without a scheduler the legacy
+// record-only behavior is preserved (jobs stay Pending).
 
+use crate::state::AppState;
 use axum::{
     extract::{Path, State},
-    http::StatusCode,
-    response::IntoResponse,
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
     Json,
 };
 use ghost_core::ids::JobId;
 use ghost_core::job::{Job, JobType};
 use serde_json::{json, Value};
-use crate::state::AppState;
 
 /// Map a core error onto an HTTP status + JSON body.
 fn error_response(err: ghost_core::error::Error) -> (StatusCode, Json<Value>) {
@@ -40,11 +48,50 @@ fn job_to_json(job: &Job) -> Value {
     })
 }
 
+/// Enforce bearer auth when the server configured a token (remote binds).
+/// Returns Some(401 response) when rejected, None when allowed. The token
+/// value is never logged.
+fn auth_rejection(state: &AppState, headers: &HeaderMap) -> Option<Response> {
+    let expected = state.api_token.as_deref()?;
+    let presented = crate::scheduler_config::extract_bearer(headers);
+    let ok = presented
+        .as_deref()
+        .map(|p| crate::scheduler_config::bearer_valid(Some(p), expected))
+        .unwrap_or(false);
+    if ok {
+        None
+    } else {
+        Some(
+            (
+                StatusCode::UNAUTHORIZED,
+                Json(json!({ "error": "missing or invalid bearer token" })),
+            )
+                .into_response(),
+        )
+    }
+}
+
 /// Create a new job
 pub async fn create_job(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> impl IntoResponse {
+    if let Some(rejection) = auth_rejection(&state, &headers) {
+        return rejection;
+    }
+    if !body.is_object()
+        || body.get("type").is_some_and(|v| !v.is_string())
+        || body.get("input").is_some_and(|v| !v.is_object())
+        || body
+            .get("description")
+            .is_some_and(|v| !v.is_string() && !v.is_null())
+    {
+        return error_response(ghost_core::error::Error::Validation(
+            "job body must be an object with string type/description and object input".into(),
+        ))
+        .into_response();
+    }
     let job_type_str = body
         .get("type")
         .and_then(|v| v.as_str())
@@ -58,6 +105,30 @@ pub async fn create_job(
     };
 
     let input = body.get("input").cloned().unwrap_or_else(|| json!({}));
+    let _admission = state.admission_lock.lock().await;
+    match state.job_store.list().await {
+        Ok(jobs)
+            if jobs.iter().filter(|job| job.status.is_active()).count()
+                >= state.scheduler_config.max_queued =>
+        {
+            return (
+                StatusCode::TOO_MANY_REQUESTS,
+                Json(json!({"error": "job admission limit reached"})),
+            )
+                .into_response();
+        }
+        Err(error) => return error_response(error).into_response(),
+        _ => {}
+    }
+
+    // Trusted-local admission: validate BEFORE durable dispatch when a
+    // scheduler is attached. Unsupported runtimes and malformed config are
+    // rejected with 400 and create no record.
+    if state.scheduler_enabled() {
+        if let Err(e) = crate::scheduler_config::ExecutionSpec::parse(job_type, &input) {
+            return error_response(e).into_response();
+        }
+    }
 
     let mut job = Job::new(job_type, input);
     if let Some(desc) = body.get("description").and_then(|v| v.as_str()) {
@@ -83,14 +154,20 @@ pub async fn create_job(
         ))
         .await;
 
+    // The scheduler background loop claims Pending jobs fairly; no direct
+    // spawn here (prevents duplicated claims).
     (StatusCode::CREATED, Json(job_to_json(&job))).into_response()
 }
 
 /// Get a job by ID
 pub async fn get_job(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> impl IntoResponse {
+    if let Some(rejection) = auth_rejection(&state, &headers) {
+        return rejection;
+    }
     let job_id: JobId = match id.parse() {
         Ok(id) => id,
         Err(e) => {
@@ -109,7 +186,10 @@ pub async fn get_job(
 }
 
 /// List all jobs, newest first
-pub async fn list_jobs(State(state): State<AppState>) -> impl IntoResponse {
+pub async fn list_jobs(State(state): State<AppState>, headers: HeaderMap) -> impl IntoResponse {
+    if let Some(rejection) = auth_rejection(&state, &headers) {
+        return rejection;
+    }
     match state.job_store.list().await {
         Ok(jobs) => {
             let items: Vec<Value> = jobs.iter().map(job_to_json).collect();
@@ -119,11 +199,17 @@ pub async fn list_jobs(State(state): State<AppState>) -> impl IntoResponse {
     }
 }
 
-/// Cancel a job
+/// Cancel a job. Cancellation of running jobs reaches worker/verifier futures
+/// through the scheduler; after cancellation no late completion overwrites
+/// Cancelled (all transitions use CAS).
 pub async fn cancel_job(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> impl IntoResponse {
+    if let Some(rejection) = auth_rejection(&state, &headers) {
+        return rejection;
+    }
     let job_id: JobId = match id.parse() {
         Ok(id) => id,
         Err(e) => {
@@ -135,12 +221,39 @@ pub async fn cancel_job(
         }
     };
 
-    let mut job = match state.job_store.get(job_id).await {
+    // Scheduler path: signal worker futures first, then CAS to Cancelled.
+    if let Some(scheduler) = state.scheduler.clone() {
+        match scheduler.request_cancel(job_id).await {
+            Ok(true) => match state.job_store.get(job_id).await {
+                Ok(job) => return (StatusCode::OK, Json(job_to_json(&job))).into_response(),
+                Err(e) => return error_response(e).into_response(),
+            },
+            Ok(false) => {
+                // Already terminal — report honestly with current status.
+                return match state.job_store.get(job_id).await {
+                    Ok(job) => (
+                        StatusCode::CONFLICT,
+                        Json(json!({
+                            "error": format!("Job {} is already {}", job_id, job.status),
+                            "id": job_id.to_string(),
+                            "status": job.status.to_string(),
+                        })),
+                    )
+                        .into_response(),
+                    Err(e) => error_response(e).into_response(),
+                };
+            }
+            Err(e) => return error_response(e).into_response(),
+        }
+    }
+
+    // Legacy path (no scheduler): still CAS-guarded, no blind overwrite.
+    let job = match state.job_store.get(job_id).await {
         Ok(j) => j,
         Err(e) => return error_response(e).into_response(),
     };
 
-    if !job.cancel() {
+    if !job.status.is_active() {
         // Already terminal — report that honestly rather than pretending.
         return (
             StatusCode::CONFLICT,
@@ -153,19 +266,40 @@ pub async fn cancel_job(
             .into_response();
     }
 
-    if let Err(e) = state.job_store.update(&job).await {
-        return error_response(e).into_response();
+    let mut replacement = job.clone();
+    replacement.mark_cancelled();
+    match crate::cas::compare_and_set(&state.job_store, &job, &replacement).await {
+        Ok(true) => {}
+        Ok(false) => {
+            // Lost a race (e.g. finalized concurrently): report current truth.
+            return match state.job_store.get(job_id).await {
+                Ok(current) => (
+                    StatusCode::CONFLICT,
+                    Json(json!({
+                        "error": format!("Job {} is already {}", job_id, current.status),
+                        "id": job_id.to_string(),
+                        "status": current.status.to_string(),
+                    })),
+                )
+                    .into_response(),
+                Err(e) => error_response(e).into_response(),
+            };
+        }
+        Err(e) => return error_response(e).into_response(),
     }
 
     let _ = state
         .event_bus
         .publish(ghost_core::event::Event::for_job(
             ghost_core::event::EventType::JobCancelled,
-            job.id,
+            job_id,
         ))
         .await;
 
-    (StatusCode::OK, Json(job_to_json(&job))).into_response()
+    match state.job_store.get(job_id).await {
+        Ok(job) => (StatusCode::OK, Json(job_to_json(&job))).into_response(),
+        Err(e) => error_response(e).into_response(),
+    }
 }
 
 #[cfg(test)]
@@ -175,7 +309,9 @@ mod tests {
     use axum::body::Body;
     use axum::http::Request;
     use ghost_core::ports::JobStore;
-    use ghost_runtime::{FileJobStore, InMemoryEventBus, LocalProcessExecutor, LocalWorkspaceManager};
+    use ghost_runtime::{
+        FileJobStore, InMemoryEventBus, LocalProcessExecutor, LocalWorkspaceManager,
+    };
     use std::sync::Arc;
     use tower::ServiceExt;
 
@@ -189,7 +325,9 @@ mod tests {
     }
 
     async fn body_json(resp: axum::response::Response) -> Value {
-        let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX)
+            .await
+            .unwrap();
         serde_json::from_slice(&bytes).unwrap()
     }
 
@@ -202,8 +340,72 @@ mod tests {
             .unwrap()
     }
 
+    fn post_authed(uri: &str, body: Value, token: &str) -> Request<Body> {
+        Request::builder()
+            .method("POST")
+            .uri(uri)
+            .header("content-type", "application/json")
+            .header("authorization", format!("Bearer {}", token))
+            .body(Body::from(body.to_string()))
+            .unwrap()
+    }
+
     fn get(uri: &str) -> Request<Body> {
         Request::builder().uri(uri).body(Body::empty()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn rejects_non_object_and_wrong_typed_job_fields() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = test_state(dir.path());
+        let store = state.job_store.clone();
+        let app = create_router(state);
+        for body in [
+            json!(123),
+            json!([]),
+            json!({"type": 42}),
+            json!({"input": []}),
+            json!({"description": 123}),
+        ] {
+            let response = app
+                .clone()
+                .oneshot(post("/api/v1/jobs", body))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        }
+        assert!(store.list().await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn concurrent_admission_cannot_exceed_configured_queue_cap() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut state = test_state(dir.path());
+        state.scheduler_config.max_queued = 2;
+        let store = state.job_store.clone();
+        let app = create_router(state);
+        let mut requests = Vec::new();
+        for _ in 0..8 {
+            let router = app.clone();
+            requests.push(tokio::spawn(async move {
+                router
+                    .oneshot(post("/api/v1/jobs", json!({"type": "analyze"})))
+                    .await
+                    .unwrap()
+                    .status()
+            }));
+        }
+        let mut created = 0;
+        for request in requests {
+            let status = request.await.unwrap();
+            assert!(matches!(
+                status,
+                StatusCode::CREATED | StatusCode::TOO_MANY_REQUESTS
+            ));
+            created += usize::from(status == StatusCode::CREATED);
+        }
+        assert_eq!(created, 2);
+        assert_eq!(store.list().await.unwrap().len(), 2);
     }
 
     #[tokio::test]
@@ -212,7 +414,10 @@ mod tests {
         let app = create_router(test_state(dir.path()));
 
         let resp = app
-            .oneshot(post("/api/v1/jobs", json!({"type": "analyze", "description": "x"})))
+            .oneshot(post(
+                "/api/v1/jobs",
+                json!({"type": "analyze", "description": "x"}),
+            ))
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::CREATED);
@@ -241,7 +446,10 @@ mod tests {
             .unwrap();
         let id = body_json(created).await["id"].as_str().unwrap().to_string();
 
-        let resp = app.oneshot(get(&format!("/api/v1/jobs/{}", id))).await.unwrap();
+        let resp = app
+            .oneshot(get(&format!("/api/v1/jobs/{}", id)))
+            .await
+            .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
         let body = body_json(resp).await;
         assert_eq!(body["id"], id);
@@ -299,7 +507,10 @@ mod tests {
         assert_eq!(body_json(resp).await["status"], "cancelled");
 
         // And it stayed cancelled across a re-read.
-        let resp = app.oneshot(get(&format!("/api/v1/jobs/{}", id))).await.unwrap();
+        let resp = app
+            .oneshot(get(&format!("/api/v1/jobs/{}", id)))
+            .await
+            .unwrap();
         assert_eq!(body_json(resp).await["status"], "cancelled");
     }
 
@@ -343,5 +554,43 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
         let body = body_json(resp).await;
         assert_eq!(body["jobs"].as_array().unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn bearer_protected_when_token_configured() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = test_state(dir.path()).with_api_token("secret-123").unwrap();
+        let app = create_router(state);
+
+        // No token -> 401.
+        let resp = app
+            .clone()
+            .oneshot(post("/api/v1/jobs", json!({"type": "analyze"})))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
+
+        // Wrong token -> 401.
+        let resp = app
+            .clone()
+            .oneshot(post_authed(
+                "/api/v1/jobs",
+                json!({"type": "analyze"}),
+                "wrong",
+            ))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
+
+        // Correct token -> through to handler (201, scheduler disabled so no input validation).
+        let resp = app
+            .oneshot(post_authed(
+                "/api/v1/jobs",
+                json!({"type": "analyze"}),
+                "secret-123",
+            ))
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::CREATED);
     }
 }

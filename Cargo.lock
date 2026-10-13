@@ -489,6 +489,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "ghost-core",
+ "ghost-process",
  "serde",
  "serde_json",
  "tempfile",
@@ -499,6 +500,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "ghost-process"
+version = "0.1.0"
+dependencies = [
+ "tokio",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "ghost-runtime"
 version = "0.1.0"
 dependencies = [
@@ -506,6 +515,7 @@ dependencies = [
  "async-trait",
  "chrono",
  "ghost-core",
+ "ghost-process",
  "serde",
  "serde_json",
  "tempfile",

@@ -36,7 +36,10 @@ impl ghost_core::ports::WorkspaceManager for LocalWorkspaceManager {
     async fn create(&self, job_id: JobId) -> Result<PathBuf> {
         let path = self.root.join(job_id.to_string());
         fs::create_dir_all(&path).await.map_err(|e| {
-            Error::Execution(format!("Failed to create workspace for job {}: {}", job_id, e))
+            Error::Execution(format!(
+                "Failed to create workspace for job {}: {}",
+                job_id, e
+            ))
         })?;
         info!(job_id = %job_id, path = %path.display(), "Created workspace");
         Ok(path)
@@ -61,7 +64,10 @@ impl ghost_core::ports::WorkspaceManager for LocalWorkspaceManager {
         let path = self.root.join(job_id.to_string());
         if path.exists() {
             fs::remove_dir_all(&path).await.map_err(|e| {
-                Error::Execution(format!("Failed to delete workspace for job {}: {}", job_id, e))
+                Error::Execution(format!(
+                    "Failed to delete workspace for job {}: {}",
+                    job_id, e
+                ))
             })?;
             info!(job_id = %job_id, "Deleted workspace");
         }
@@ -69,15 +75,22 @@ impl ghost_core::ports::WorkspaceManager for LocalWorkspaceManager {
     }
 
     async fn list(&self) -> Result<Vec<JobId>> {
-        let mut entries = fs::read_dir(&self.root).await.map_err(|e| {
-            Error::Execution(format!("Failed to list workspaces: {}", e))
-        })?;
+        let mut entries = fs::read_dir(&self.root)
+            .await
+            .map_err(|e| Error::Execution(format!("Failed to list workspaces: {}", e)))?;
 
         let mut job_ids = Vec::new();
-        while let Some(entry) = entries.next_entry().await.map_err(|e| {
-            Error::Execution(format!("Failed to read workspace entry: {}", e))
-        })? {
-            if entry.file_type().await.map(|ft| ft.is_dir()).unwrap_or(false) {
+        while let Some(entry) = entries
+            .next_entry()
+            .await
+            .map_err(|e| Error::Execution(format!("Failed to read workspace entry: {}", e)))?
+        {
+            if entry
+                .file_type()
+                .await
+                .map(|ft| ft.is_dir())
+                .unwrap_or(false)
+            {
                 if let Some(name) = entry.file_name().to_str() {
                     if let Ok(job_id) = name.parse::<JobId>() {
                         job_ids.push(job_id);
@@ -95,20 +108,23 @@ impl ghost_core::ports::WorkspaceManager for LocalWorkspaceManager {
             return Err(Error::NotFound(format!(
                 "Workspace for job {} not found",
                 job_id
-)));
+            )));
         }
 
         let mut size = 0u64;
-        let mut entries = fs::read_dir(&path).await.map_err(|e| {
-            Error::Execution(format!("Failed to read workspace: {}", e))
-        })?;
+        let mut entries = fs::read_dir(&path)
+            .await
+            .map_err(|e| Error::Execution(format!("Failed to read workspace: {}", e)))?;
 
-        while let Some(entry) = entries.next_entry().await.map_err(|e| {
-            Error::Execution(format!("Failed to read entry: {}", e))
-        })? {
-            let metadata = entry.metadata().await.map_err(|e| {
-                Error::Execution(format!("Failed to read metadata: {}", e))
-            })?;
+        while let Some(entry) = entries
+            .next_entry()
+            .await
+            .map_err(|e| Error::Execution(format!("Failed to read entry: {}", e)))?
+        {
+            let metadata = entry
+                .metadata()
+                .await
+                .map_err(|e| Error::Execution(format!("Failed to read metadata: {}", e)))?;
             size += metadata.len();
         }
 

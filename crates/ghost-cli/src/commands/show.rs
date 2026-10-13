@@ -1,7 +1,10 @@
 // show.rs — `ghost show` command
 
 use clap::Args;
-use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog}};
+use ghost_core::{
+    ids::JobId,
+    runlog::{RunEvent, RunLog},
+};
 use std::path::PathBuf;
 use tokio::fs;
 
@@ -17,18 +20,50 @@ pub struct ShowArgs {
 /// Format an event for human-readable output
 fn format_event(index: usize, event: &RunEvent) -> String {
     let kind = match event {
-        RunEvent::RunCreated { spec_summary, .. } => format!("run_created spec=\"{}\"", spec_summary),
-        RunEvent::WorktreeCreated { path, base_branch } => format!("worktree_created path={} base_branch={}", path, base_branch),
-        RunEvent::WorkerSpawned { task_id, runtime, attempt } => format!("worker_spawned task={} runtime={} attempt={}", task_id, runtime, attempt),
-        RunEvent::WorkerEvent { attempt, event } => format!("worker_event attempt={} type={}", attempt, event_type(event)),
-        RunEvent::WorkerFinished { attempt, exit_code } => format!("worker_finished attempt={} exit_code={}", attempt, exit_code),
-        RunEvent::DiffCaptured { bytes, files_changed } => format!("diff_captured bytes={} files={}", bytes, files_changed),
+        RunEvent::RunCreated { spec_summary, .. } => {
+            format!("run_created spec=\"{}\"", spec_summary)
+        }
+        RunEvent::WorktreeCreated { path, base_branch } => {
+            format!("worktree_created path={} base_branch={}", path, base_branch)
+        }
+        RunEvent::WorkerSpawned {
+            task_id,
+            runtime,
+            attempt,
+        } => format!(
+            "worker_spawned task={} runtime={} attempt={}",
+            task_id, runtime, attempt
+        ),
+        RunEvent::WorkerEvent { attempt, event } => format!(
+            "worker_event attempt={} type={}",
+            attempt,
+            event_type(event)
+        ),
+        RunEvent::WorkerFinished { attempt, exit_code } => format!(
+            "worker_finished attempt={} exit_code={}",
+            attempt, exit_code
+        ),
+        RunEvent::DiffCaptured {
+            bytes,
+            files_changed,
+        } => format!("diff_captured bytes={} files={}", bytes, files_changed),
         RunEvent::TestsStarted { command } => format!("tests_started cmd=\"{}\"", command),
-        RunEvent::TestsFinished { verdict, output_tail } => format!("tests_finished verdict={:?} output=\"{}\"", verdict, output_tail),
-        RunEvent::RepairScheduled { attempt, reason } => format!("repair_scheduled attempt={} reason=\"{}\"", attempt, reason),
+        RunEvent::TestsFinished {
+            verdict,
+            output_tail,
+        } => format!(
+            "tests_finished verdict={:?} output=\"{}\"",
+            verdict, output_tail
+        ),
+        RunEvent::RepairScheduled { attempt, reason } => {
+            format!("repair_scheduled attempt={} reason=\"{}\"", attempt, reason)
+        }
         RunEvent::Escalated { reason } => format!("escalated reason=\"{}\"", reason),
         RunEvent::RunFinished { verdict, pr_url } => {
-            let pr = pr_url.as_ref().map(|u| format!(" pr={}", u)).unwrap_or_default();
+            let pr = pr_url
+                .as_ref()
+                .map(|u| format!(" pr={}", u))
+                .unwrap_or_default();
             format!("run_finished verdict={:?}{}", verdict, pr)
         }
     };
@@ -73,7 +108,8 @@ pub async fn show_command(args: ShowArgs) -> anyhow::Result<()> {
         }
     }
 
-    let run_log = matched_log.ok_or_else(|| anyhow::anyhow!("No run found matching ID prefix: {}", args.id))?;
+    let run_log = matched_log
+        .ok_or_else(|| anyhow::anyhow!("No run found matching ID prefix: {}", args.id))?;
     let job_id = matched_job_id.unwrap();
 
     println!("Run: {}", job_id);
@@ -91,7 +127,11 @@ pub async fn show_command(args: ShowArgs) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog, Verdict}, worker::WorkerEvent};
+    use ghost_core::{
+        ids::JobId,
+        runlog::{RunEvent, RunLog, Verdict},
+        worker::WorkerEvent,
+    };
     use tempfile::tempdir;
 
     #[tokio::test]
@@ -100,27 +140,39 @@ mod tests {
         let job_id = JobId::new();
         let run_log = RunLog::new(dir.path(), &job_id).unwrap();
 
-        run_log.append(&RunEvent::RunCreated {
-            job_id,
-            spec_summary: "add hello fn".into(),
-        }).unwrap();
-        run_log.append(&RunEvent::WorkerSpawned {
-            task_id: ghost_core::ids::TaskId::new(),
-            runtime: "noop".into(),
-            attempt: 1,
-        }).unwrap();
-        run_log.append(&RunEvent::WorkerEvent {
-            attempt: 1,
-            event: WorkerEvent::Message { text: "working".into() },
-        }).unwrap();
-        run_log.append(&RunEvent::TestsFinished {
-            verdict: Verdict::Pass,
-            output_tail: "ok".into(),
-        }).unwrap();
-        run_log.append(&RunEvent::RunFinished {
-            verdict: Verdict::Pass,
-            pr_url: None,
-        }).unwrap();
+        run_log
+            .append(&RunEvent::RunCreated {
+                job_id,
+                spec_summary: "add hello fn".into(),
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::WorkerSpawned {
+                task_id: ghost_core::ids::TaskId::new(),
+                runtime: "noop".into(),
+                attempt: 1,
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::WorkerEvent {
+                attempt: 1,
+                event: WorkerEvent::Message {
+                    text: "working".into(),
+                },
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::TestsFinished {
+                verdict: Verdict::Pass,
+                output_tail: "ok".into(),
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::RunFinished {
+                verdict: Verdict::Pass,
+                pr_url: None,
+            })
+            .unwrap();
 
         let events = run_log.replay().unwrap();
         assert_eq!(events.len(), 5);

@@ -3,7 +3,7 @@
 use crate::worker::adapter::{KillSwitch, SpawnHandle, WorkerRuntime};
 use async_trait::async_trait;
 use ghost_core::error::{Error, Result};
-use ghost_core::worker::{RuntimeCaps, RuntimeId, WorkerRequest, WorkerResult, UsageReport};
+use ghost_core::worker::{RuntimeCaps, RuntimeId, UsageReport, WorkerRequest, WorkerResult};
 use tokio::fs;
 use tokio::time::{sleep, Duration};
 use tracing::info;
@@ -55,16 +55,16 @@ impl WorkerRuntime for NoopRuntime {
 
         let future = Box::pin(async move {
             // Create event log file in temp dir
-            let event_log_path = std::env::temp_dir()
-                .join(format!("ghost-{}-{}.ndjson", job_id, 0));
+            let event_log_path =
+                std::env::temp_dir().join(format!("ghost-{}-{}.ndjson", job_id, 0));
 
             // Create an empty event log file
-            fs::File::create(&event_log_path).await
-                .map_err(|e| Error::Io(e))?;
+            fs::File::create(&event_log_path).await.map_err(Error::Io)?;
 
             // Write the GHOST_RESULT.md file with the prompt text
             let result_file = workspace.join("GHOST_RESULT.md");
-            fs::write(&result_file, prompt).await
+            fs::write(&result_file, prompt)
+                .await
                 .map_err(|e| Error::Execution(format!("Failed to write GHOST_RESULT.md: {}", e)))?;
 
             // Wait 10ms as specified
@@ -88,8 +88,8 @@ impl WorkerRuntime for NoopRuntime {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId};
     use ghost_core::ids::{JobId, TaskId};
+    use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId};
     use std::collections::HashMap;
     use tempfile::tempdir;
 

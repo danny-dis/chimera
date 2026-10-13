@@ -116,7 +116,11 @@ pub struct PRD {
 }
 
 impl PRD {
-    pub fn new(name: impl Into<String>, problem: impl Into<String>, solution: impl Into<String>) -> Self {
+    pub fn new(
+        name: impl Into<String>,
+        problem: impl Into<String>,
+        solution: impl Into<String>,
+    ) -> Self {
         Self {
             name: name.into(),
             problem: problem.into(),

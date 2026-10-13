@@ -63,7 +63,8 @@ class GhostFactory:
         Returns:
             A BuildReport object containing the results.
         """
-        logger.info(f"Starting BUILD mode for {spec.get('name', 'unnamed')}")
+        # The engine validates caller data inside its reporting boundary.
+        logger.info("Starting BUILD mode")
         
         from .modes.build_engine import BuildEngine
 

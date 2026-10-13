@@ -26,7 +26,11 @@ impl EvidenceBundle {
         // Acceptance Criteria
         md.push_str("## Acceptance Criteria\n\n");
         for (i, criterion) in self.acceptance_criteria.iter().enumerate() {
-            md.push_str(&format!("{}. [ ] {} — not independently assessed\n", i + 1, criterion));
+            md.push_str(&format!(
+                "{}. [ ] {} — not independently assessed\n",
+                i + 1,
+                criterion
+            ));
         }
         md.push('\n');
 
@@ -86,7 +90,8 @@ mod tests {
             ],
             diff_files_changed: 2,
             test_verdict: Verdict::Pass,
-            test_output_tail: "running 2 tests\ntest test_hello ... ok\n\ntest result: ok. 2 passed".to_string(),
+            test_output_tail:
+                "running 2 tests\ntest test_hello ... ok\n\ntest result: ok. 2 passed".to_string(),
             attempts: 1,
             usage: UsageReport {
                 input_tokens: Some(100),

@@ -1,5 +1,7 @@
 # Trusted local runs
 
+For the expanded integration worktree's scheduler, process ownership, failure recovery, verification commands and real model acceptance, see [Local control-plane verification](LOCAL-CONTROL-PLANE-VERIFICATION.md) and [the local 0.0.1 development milestone](LOCAL-001-ACCEPTANCE.md). The baseline CLI slice below does not by itself establish completion of those later gates.
+
 ## Principal workflow and scope
 
 An operator supplies a checkable Markdown spec, a Git repository, a trusted custom-protocol worker executable, and an actual verification command. `ghost-cli run` validates intake, creates a separate worktree from the repository's **committed HEAD**, invokes the configured worker, captures the candidate diff itself, executes verification, and retains the result and evidence locally.

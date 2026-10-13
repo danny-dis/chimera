@@ -49,7 +49,10 @@ impl std::str::FromStr for Gate {
             "G4" | "quality_bar" => Ok(Gate::QualityBar),
             "G5" | "human_approval" => Ok(Gate::HumanApproval),
             "G6" | "deployment" => Ok(Gate::Deployment),
-            _ => Err(crate::error::Error::Validation(format!("Unknown gate: {}", s))),
+            _ => Err(crate::error::Error::Validation(format!(
+                "Unknown gate: {}",
+                s
+            ))),
         }
     }
 }
@@ -120,7 +123,10 @@ impl std::str::FromStr for Role {
             "operator" => Ok(Role::Operator),
             "admin" => Ok(Role::Admin),
             "viewer" => Ok(Role::Viewer),
-            _ => Err(crate::error::Error::Validation(format!("Unknown role: {}", s))),
+            _ => Err(crate::error::Error::Validation(format!(
+                "Unknown role: {}",
+                s
+            ))),
         }
     }
 }
@@ -175,7 +181,10 @@ mod tests {
     #[test]
     fn gate_from_str() {
         assert_eq!("G0".parse::<Gate>().unwrap(), Gate::SpecValidation);
-        assert_eq!("human_approval".parse::<Gate>().unwrap(), Gate::HumanApproval);
+        assert_eq!(
+            "human_approval".parse::<Gate>().unwrap(),
+            Gate::HumanApproval
+        );
         assert!("invalid".parse::<Gate>().is_err());
     }
 

@@ -3,7 +3,9 @@
 use crate::worker::adapter::{KillSwitch, SpawnHandle, WorkerRuntime};
 use async_trait::async_trait;
 use ghost_core::error::{Error, Result};
-use ghost_core::worker::{RuntimeCaps, RuntimeId, WorkerEvent, WorkerRequest, WorkerResult, UsageReport};
+use ghost_core::worker::{
+    RuntimeCaps, RuntimeId, UsageReport, WorkerEvent, WorkerRequest, WorkerResult,
+};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::process::Stdio;
@@ -26,10 +28,9 @@ impl CustomRuntime {
 
     /// Resolve the executable path for a custom runtime name.
     fn resolve_executable(&self, name: &str) -> Result<(String, Vec<String>)> {
-        self.registry
-            .get(name)
-            .cloned()
-            .ok_or_else(|| Error::Configuration(format!("Custom runtime '{}' not found in registry", name)))
+        self.registry.get(name).cloned().ok_or_else(|| {
+            Error::Configuration(format!("Custom runtime '{}' not found in registry", name))
+        })
     }
 
     /// Build the stdin JSON payload for the custom agent.
@@ -40,7 +41,7 @@ impl CustomRuntime {
             "workspace": req.workspace.to_string_lossy(),
             "permissions": req.permissions,
         });
-        serde_json::to_string(&payload).map_err(|e| Error::Serialization(e))
+        serde_json::to_string(&payload).map_err(Error::Serialization)
     }
 
     /// Parse a line of stdout as a WorkerEvent.
@@ -59,14 +60,19 @@ impl CustomRuntime {
         }
 
         // Not JSON - treat as a message event
-        Some(WorkerEvent::Message { text: line.to_string() })
+        Some(WorkerEvent::Message {
+            text: line.to_string(),
+        })
     }
 
     /// Check if a line is a "final" message.
     fn is_final_message(&self, line: &str) -> Option<String> {
         if let Ok(value) = serde_json::from_str::<Value>(line) {
             if value.get("type").and_then(|v| v.as_str()) == Some("final") {
-                return value.get("message").and_then(|v| v.as_str()).map(|s| s.to_string());
+                return value
+                    .get("message")
+                    .and_then(|v| v.as_str())
+                    .map(|s| s.to_string());
             }
         }
         None
@@ -92,32 +98,49 @@ impl WorkerRuntime for CustomRuntime {
     ) {
         let (program, args) = match self.resolve_executable(&match &req.runtime {
             RuntimeId::Custom(name) => name.clone(),
-            _ => return (
-                Box::pin(async move {
-                    Err(Error::Configuration("CustomRuntime only supports RuntimeId::Custom".into()))
-                }),
-                SpawnHandle { kill: KillSwitch::default(), pid: None },
-            ),
+            _ => {
+                return (
+                    Box::pin(async move {
+                        Err(Error::Configuration(
+                            "CustomRuntime only supports RuntimeId::Custom".into(),
+                        ))
+                    }),
+                    SpawnHandle {
+                        kill: KillSwitch::default(),
+                        pid: None,
+                    },
+                )
+            }
         }) {
             Ok(p) => p,
-            Err(e) => return (
-                Box::pin(async move { Err(e) }),
-                SpawnHandle { kill: KillSwitch::default(), pid: None },
-            ),
+            Err(e) => {
+                return (
+                    Box::pin(async move { Err(e) }),
+                    SpawnHandle {
+                        kill: KillSwitch::default(),
+                        pid: None,
+                    },
+                )
+            }
         };
 
         let stdin_payload = match self.build_stdin_payload(&req) {
             Ok(payload) => payload,
-            Err(e) => return (
-                Box::pin(async move { Err(e) }),
-                SpawnHandle { kill: KillSwitch::default(), pid: None },
-            ),
+            Err(e) => {
+                return (
+                    Box::pin(async move { Err(e) }),
+                    SpawnHandle {
+                        kill: KillSwitch::default(),
+                        pid: None,
+                    },
+                )
+            }
         };
 
         // Create event log file in temp dir
         let job_id_str = req.job_id.to_string();
-        let event_log_path = std::env::temp_dir()
-            .join(format!("ghost-{}-{}.ndjson", job_id_str, req.task_id));
+        let event_log_path =
+            std::env::temp_dir().join(format!("ghost-{}-{}.ndjson", job_id_str, req.task_id));
 
         // Create kill switch
         let (kill_switch, kill_rx) = KillSwitch::new();
@@ -145,31 +168,37 @@ impl WorkerRuntime for CustomRuntime {
                 cmd.env(key, value);
             }
 
+            cmd.env_remove("GHOST_API_TOKEN");
+            ghost_process::prepare(&mut cmd);
             // Spawn the child process
-            let mut child = cmd.spawn()
+            let mut child = cmd
+                .spawn()
                 .map_err(|e| Error::Execution(format!("Failed to spawn '{}': {}", program, e)))?;
 
-            let _pid = child.id();
-
-            // Write stdin payload
-            if let Some(mut stdin) = child.stdin.take() {
-                stdin.write_all(stdin_payload.as_bytes()).await
-                    .map_err(|e| Error::Execution(format!("Failed to write to stdin: {}", e)))?;
+            let mut process_guard =
+                ghost_process::ProcessGuard::attach(&child).map_err(Error::Io)?;
+            let mut stdin = child
+                .stdin
+                .take()
+                .ok_or_else(|| Error::Execution("Failed to capture stdin".into()))?;
+            let stdin_task = tokio::spawn(async move {
+                stdin.write_all(stdin_payload.as_bytes()).await?;
                 stdin.flush().await
-                    .map_err(|e| Error::Execution(format!("Failed to flush stdin: {}", e)))?;
-                // stdin is dropped here, closing it
-            }
+            });
+            let _stdin_guard = ghost_process::AbortGuard::new(stdin_task.abort_handle());
 
             // Set up stdout reading
-            let stdout = child.stdout.take().ok_or_else(|| {
-                Error::Execution("Failed to capture stdout".into())
-            })?;
+            let stdout = child
+                .stdout
+                .take()
+                .ok_or_else(|| Error::Execution("Failed to capture stdout".into()))?;
             let mut reader = BufReader::new(stdout).lines();
 
             // Set up stderr reading (just drain to avoid blocking)
-            let stderr = child.stderr.take().ok_or_else(|| {
-                Error::Execution("Failed to capture stderr".into())
-            })?;
+            let stderr = child
+                .stderr
+                .take()
+                .ok_or_else(|| Error::Execution("Failed to capture stderr".into()))?;
             let mut stderr_reader = BufReader::new(stderr).lines();
 
             // Open event log file for writing
@@ -178,7 +207,7 @@ impl WorkerRuntime for CustomRuntime {
                 .append(true)
                 .open(&event_log_path)
                 .await
-                .map_err(|e| Error::Io(e))?;
+                .map_err(Error::Io)?;
 
             // Track final message
             let mut final_message = None;
@@ -187,16 +216,18 @@ impl WorkerRuntime for CustomRuntime {
             let stderr_task = tokio::spawn(async move {
                 while let Ok(Some(line)) = stderr_reader.next_line().await {
                     // stderr is logged at trace level to avoid noise
-                    tracing::trace!(stderr = %line, "Custom runtime stderr");
+                    tracing::trace!(stderr_bytes = line.len(), "Custom runtime stderr drained");
                 }
             });
 
+            let _stderr_guard = ghost_process::AbortGuard::new(stderr_task.abort_handle());
             // Main stdout reading loop with kill signal handling
             let mut kill_rx = kill_rx;
             loop {
                 tokio::select! {
                     _ = &mut kill_rx => {
                         warn!("Kill signal received, terminating child process");
+                        process_guard.terminate();
                         let _ = child.kill().await;
                         break;
                     }
@@ -204,9 +235,9 @@ impl WorkerRuntime for CustomRuntime {
                         match line {
                             Ok(Some(line)) => {
                                 // Tee to event log
-                                let _ = event_log_file.write_all(line.as_bytes()).await;
-                                let _ = event_log_file.write_all(b"\n").await;
-                                let _ = event_log_file.flush().await;
+                                event_log_file.write_all(line.as_bytes()).await.map_err(Error::Io)?;
+                                event_log_file.write_all(b"\n").await.map_err(Error::Io)?;
+                                event_log_file.flush().await.map_err(Error::Io)?;
 
                                 // Check for final message
                                 if let Some(msg) = runtime_clone.is_final_message(&line) {
@@ -219,8 +250,7 @@ impl WorkerRuntime for CustomRuntime {
                                 break;
                             }
                             Err(e) => {
-                                warn!(error = %e, "Error reading stdout");
-                                break;
+                                return Err(Error::Io(e));
                             }
                         }
                     }
@@ -228,15 +258,22 @@ impl WorkerRuntime for CustomRuntime {
             }
 
             // Wait for child to exit
-            let exit_status = child.wait().await
+            let exit_status = child
+                .wait()
+                .await
                 .map_err(|e| Error::Execution(format!("Failed to wait for child: {}", e)))?;
             let exit_code = exit_status.code().unwrap_or(-1);
+            process_guard.terminate();
+            stdin_task
+                .await
+                .map_err(|e| Error::Execution(format!("stdin task failed: {e}")))?
+                .map_err(Error::Io)?;
 
             // Wait for stderr drain
             let _ = stderr_task.await;
 
             // Flush event log
-            let _ = event_log_file.flush().await;
+            event_log_file.flush().await.map_err(Error::Io)?;
 
             let result = WorkerResult {
                 exit_code,
@@ -258,8 +295,8 @@ impl WorkerRuntime for CustomRuntime {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId};
     use ghost_core::ids::{JobId, TaskId};
+    use ghost_core::worker::{NodeBudgets, PermissionSet, RuntimeId};
     use std::collections::HashMap;
     use tempfile::tempdir;
 
@@ -319,10 +356,14 @@ mod tests {
 
     /// A test script that exits with a non-zero code.
     fn failing_script() -> (String, Vec<String>) {
-        ("cmd.exe".to_string(), vec![
-            "/C".to_string(),
-            "echo {\"type\":\"started\",\"worker_id\":\"test\",\"model\":null} && exit /b 3".to_string()
-        ])
+        (
+            "cmd.exe".to_string(),
+            vec![
+                "/C".to_string(),
+                "echo {\"type\":\"started\",\"worker_id\":\"test\",\"model\":null} && exit /b 3"
+                    .to_string(),
+            ],
+        )
     }
 
     /// A test script that emits an unknown event type.

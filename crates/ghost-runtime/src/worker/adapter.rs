@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use ghost_core::error::Result;
-use ghost_core::worker::{WorkerRequest, WorkerResult, RuntimeCaps, RuntimeId};
+use ghost_core::worker::{RuntimeCaps, RuntimeId, WorkerRequest, WorkerResult};
 use std::future::Future;
 use std::pin::Pin;
 use tokio::sync::oneshot;

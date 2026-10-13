@@ -10,7 +10,13 @@
 
 use ghost_core::error::{Error, Result};
 use std::path::Path;
+use std::time::Duration;
 use tokio::process::Command;
+
+use ghost_process as owned_process;
+
+const GIT_TIMEOUT: Duration = Duration::from_secs(60);
+const SHELL_TIMEOUT: Duration = Duration::from_secs(600);
 
 /// Path to git-bash (cached lookup).
 fn git_bash() -> &'static str {
@@ -42,15 +48,7 @@ fn native(path: &Path) -> std::path::PathBuf {
 
 /// Run a git command directly (no shell), scoped with -C to a native path.
 pub async fn git(cwd: &Path, args: &[&str]) -> Result<std::process::Output> {
-    let dir = native(cwd);
-    let mut all = vec!["-C".to_string(), dir.to_string_lossy().to_string()];
-    all.extend(args.iter().map(|s| s.to_string()));
-    let refs: Vec<&str> = all.iter().map(|s| s.as_str()).collect();
-    Command::new("git")
-        .args(&refs)
-        .output()
-        .await
-        .map_err(|e| Error::Execution(format!("git {:?} failed to spawn: {}", args, e)))
+    git_env(cwd, args, &[]).await
 }
 
 /// Run a git command with extra env vars.
@@ -68,22 +66,30 @@ pub async fn git_env(
     for (k, v) in envs {
         cmd.env(k, v);
     }
-    cmd.output()
+    owned_process::output(&mut cmd, GIT_TIMEOUT)
         .await
-        .map_err(|e| Error::Execution(format!("git {:?} failed to spawn: {}", args, e)))
+        .map_err(|e| Error::Execution(format!("git {:?} failed: {}", args, e)))
 }
 
 /// Run a shell command via git-bash (NOT WSL bash), cd'd into a native path.
 pub async fn shell(cwd: &Path, command: &str) -> Result<std::process::Output> {
+    shell_with_timeout(cwd, command, SHELL_TIMEOUT).await
+}
+
+/// Run a shell command with an owned subprocess and a caller-supplied deadline.
+pub async fn shell_with_timeout(
+    cwd: &Path,
+    command: &str,
+    deadline: Duration,
+) -> Result<std::process::Output> {
     let dir = native(cwd);
     let dir_str = dir.to_string_lossy().replace('\'', "'\\''");
     let full = format!("cd '{}' && {}", dir_str, command);
-    Command::new(git_bash())
-        .arg("-c")
-        .arg(&full)
-        .output()
+    let mut cmd = Command::new(git_bash());
+    cmd.arg("-c").arg(&full);
+    owned_process::output(&mut cmd, deadline)
         .await
-        .map_err(|e| Error::Execution(format!("shell {:?} failed to spawn: {}", command, e)))
+        .map_err(|e| Error::Execution(format!("shell {:?} failed: {}", command, e)))
 }
 
 #[cfg(test)]

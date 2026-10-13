@@ -21,8 +21,8 @@ pub use error::{Error, Result};
 pub use evaluator::CapabilityEvaluator;
 pub use event::{Event, EventType};
 pub use evolution::{
-    decide_candidate, Candidate, CapabilityKind, Evaluation, EvolutionBudget,
-    EvolutionDecision, ExperimentRecord, Metric, Objective, ObjectiveDirection,
+    decide_candidate, Candidate, CapabilityKind, Evaluation, EvolutionBudget, EvolutionDecision,
+    ExperimentRecord, Metric, Objective, ObjectiveDirection,
 };
 pub use governance::{Budget, Gate, GateStatus, Role};
 pub use ids::{EventId, JobId, RepositoryId, TaskId};

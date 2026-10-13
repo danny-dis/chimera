@@ -20,7 +20,8 @@ pub async fn capture(workspace: &Path) -> Result<CapturedDiff> {
     let add = shell::git(workspace, &["add", "-A"]).await?;
     if !add.status.success() {
         return Err(ghost_core::error::Error::Repository(format!(
-            "git add failed: {}", String::from_utf8_lossy(&add.stderr)
+            "git add failed: {}",
+            String::from_utf8_lossy(&add.stderr)
         )));
     }
     let diff_output = shell::git(workspace, &["diff", "--cached"]).await?;
@@ -36,7 +37,10 @@ pub async fn capture(workspace: &Path) -> Result<CapturedDiff> {
     let patch = String::from_utf8_lossy(&diff_output.stdout).to_string();
     let files_changed = patch.matches("diff --git").count();
     debug!(files_changed, bytes = patch.len(), "captured diff");
-    Ok(CapturedDiff { patch, files_changed })
+    Ok(CapturedDiff {
+        patch,
+        files_changed,
+    })
 }
 
 #[cfg(test)]

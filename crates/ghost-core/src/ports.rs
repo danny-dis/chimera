@@ -4,7 +4,7 @@ use crate::error::Result;
 use crate::event::Event;
 use crate::ids::JobId;
 use async_trait::async_trait;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 // === Executor ===
 
@@ -112,7 +112,7 @@ pub struct RepositoryInfo {
 #[async_trait]
 pub trait RepositoryProvider: Send + Sync {
     /// Clone a repository to a local path
-    async fn clone(&self, url: &str, dest: &PathBuf) -> Result<()>;
+    async fn clone(&self, url: &str, dest: &Path) -> Result<()>;
 
     /// Get repository information
     async fn info(&self, url: &str) -> Result<RepositoryInfo>;
@@ -183,6 +183,30 @@ pub trait JobStore: Send + Sync {
 
     /// True if a job with this id exists.
     async fn exists(&self, id: JobId) -> bool;
+
+    /// Atomically replace the stored record with `replacement` iff the stored
+    /// record's serialized state exactly equals `expected`.
+    ///
+    /// Returns `Ok(true)` when the replacement was committed, `Ok(false)` when
+    /// the stored state was absent or differed from `expected` (stale snapshot;
+    /// nothing is written in that case).
+    ///
+    /// The default implementation explicitly fails with an "unsupported" error.
+    /// Implementors MUST override this with an atomic check-and-set and MUST
+    /// NOT emulate it with a separate `get` followed by `update`: that
+    /// read/write split is racy and lets a stale worker erase a committed
+    /// cancellation. `FileJobStore` compares the exact serialized `expected`
+    /// state while holding a per-record inter-process lock before committing.
+    async fn compare_and_set(
+        &self,
+        expected: &crate::job::Job,
+        replacement: &crate::job::Job,
+    ) -> Result<bool> {
+        let _ = (expected, replacement);
+        Err(crate::error::Error::Validation(
+            "compare_and_set is not supported by this JobStore implementation".to_string(),
+        ))
+    }
 }
 
 // === Model Provider ===

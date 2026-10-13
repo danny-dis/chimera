@@ -58,9 +58,7 @@ impl Runtime {
         info!("Initializing Ghost Factory runtime");
 
         self.event_bus
-            .publish(Event::system(
-                ghost_core::event::EventType::SystemStartup,
-            ))
+            .publish(Event::system(ghost_core::event::EventType::SystemStartup))
             .await?;
 
         info!("Ghost Factory runtime initialized");
@@ -72,9 +70,7 @@ impl Runtime {
         info!("Shutting down Ghost Factory runtime");
 
         self.event_bus
-            .publish(Event::system(
-                ghost_core::event::EventType::SystemShutdown,
-            ))
+            .publish(Event::system(ghost_core::event::EventType::SystemShutdown))
             .await?;
 
         info!("Ghost Factory runtime shut down");

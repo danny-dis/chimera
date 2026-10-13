@@ -29,3 +29,11 @@ Thumbs.db
 
 # Local config overrides
 .cargo/config.toml
+.env
+.env.*
+!.env.example
+
+# Local worker reports, briefs, indexes and verification receipts
+.agent-work/
+.agent-briefs/
+.gitnexus/

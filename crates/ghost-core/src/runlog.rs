@@ -74,8 +74,18 @@ impl RunLog {
     /// Create (or open) the run log for a job.
     pub fn new(dir: impl AsRef<Path>, job_id: &JobId) -> std::io::Result<Self> {
         std::fs::create_dir_all(dir.as_ref())?;
-        let path = dir.as_ref().join(format!("{}.jsonl", job_id));
+        let path = std::path::absolute(dir.as_ref())?.join(format!("{}.jsonl", job_id));
         Ok(Self { path })
+    }
+
+    pub fn create_new(dir: impl AsRef<Path>, job_id: &JobId) -> std::io::Result<Self> {
+        let log = Self::new(dir, job_id)?;
+        std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&log.path)?
+            .sync_all()?;
+        Ok(log)
     }
 
     pub fn path(&self) -> &Path {

@@ -1,9 +1,9 @@
 pub mod adapter;
-pub mod supervisor;
 pub mod custom;
 pub mod noop;
+pub mod supervisor;
 
-pub use adapter::{WorkerRuntime, SpawnHandle, KillSwitch};
+pub use adapter::{KillSwitch, SpawnHandle, WorkerRuntime};
 pub use custom::CustomRuntime;
 pub use noop::NoopRuntime;
-pub use supervisor::{Supervisor, SupervisedOutcome, KillReason};
+pub use supervisor::{KillReason, SupervisedOutcome, Supervisor};

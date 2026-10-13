@@ -2,9 +2,13 @@
 
 use crate::bridge::RuntimeBridge;
 use clap::Args;
-use ghost_core::{error::{Error, Result}, runlog::Verdict, worker::RuntimeId};
-use std::path::PathBuf;
+use ghost_core::{
+    error::{Error, Result},
+    runlog::Verdict,
+    worker::RuntimeId,
+};
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 #[derive(Args)]
@@ -72,19 +76,26 @@ fn parse_spec_minimal(content: &str) -> Result<ParsedSpec> {
             }
             goal.push_str(line);
         } else if in_criteria && line.trim_start().starts_with("- [") {
-            let criterion = line.trim_start().trim_start_matches("- [ ]").trim_start_matches("- [x]").trim();
+            let criterion = line
+                .trim_start()
+                .trim_start_matches("- [ ]")
+                .trim_start_matches("- [x]")
+                .trim();
             if !criterion.is_empty() {
                 criteria.push(criterion.to_string());
             }
         }
     }
 
-    Ok(ParsedSpec { title, goal, criteria })
+    Ok(ParsedSpec {
+        title,
+        goal,
+        criteria,
+    })
 }
 
 pub fn dry_run_report(args: &RunArgs) -> Result<String> {
-    let content = std::fs::read_to_string(&args.spec)
-        .map_err(|e| ghost_core::error::Error::Io(e))?;
+    let content = std::fs::read_to_string(&args.spec).map_err(ghost_core::error::Error::Io)?;
     let parsed = parse_spec_minimal(&content)?;
 
     let runtime = requested_runtime(&args.runtime)?;
@@ -193,12 +204,11 @@ pub async fn run_command(args: RunArgs) -> Result<()> {
     Ok(())
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::NamedTempFile;
     use std::io::Write;
+    use tempfile::NamedTempFile;
 
     #[test]
     fn dry_run_report_contains_title_and_criteria() {
@@ -221,7 +231,10 @@ Add a hello world function to the codebase.
             runtime: "noop".to_string(),
             test_cmd: Some("cargo test".to_string()),
             dry_run: true,
-            worker_program: None, worker_arg: vec![], allow_trusted_local: false, worker_timeout_secs: 1800,
+            worker_program: None,
+            worker_arg: vec![],
+            allow_trusted_local: false,
+            worker_timeout_secs: 1800,
         };
 
         let report = dry_run_report(&args).unwrap();
@@ -244,7 +257,10 @@ Add a hello world function to the codebase.
             runtime: "noop".into(),
             test_cmd: None,
             dry_run: false,
-            worker_program: None, worker_arg: vec![], allow_trusted_local: false, worker_timeout_secs: 1800,
+            worker_program: None,
+            worker_arg: vec![],
+            allow_trusted_local: false,
+            worker_timeout_secs: 1800,
         };
         let error = run_command(args).await.unwrap_err();
         assert!(error.to_string().contains("UNCHECKABLE_CRITERION"));

@@ -1,7 +1,10 @@
 // status.rs — `ghost status` command
 
 use clap::Args;
-use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog}};
+use ghost_core::{
+    ids::JobId,
+    runlog::{RunEvent, RunLog},
+};
 use std::path::PathBuf;
 use tokio::fs;
 
@@ -103,7 +106,7 @@ pub async fn status_command(args: StatusArgs) -> anyhow::Result<()> {
     runs.sort_by(|a, b| a.run_id.cmp(&b.run_id));
 
     // Print table
-    println!("{:<10} {:<12} {:<50} {}", "RUN ID", "VERDICT", "SPEC", "PR URL");
+    println!("{:<10} {:<12} {:<50} PR URL", "RUN ID", "VERDICT", "SPEC");
     println!("{:-<10} {:-<12} {:-<50} {:-<30}", "", "", "", "");
     for run in runs {
         let pr_display = run.pr_url.unwrap_or_else(|| "-".to_string());
@@ -112,7 +115,10 @@ pub async fn status_command(args: StatusArgs) -> anyhow::Result<()> {
         } else {
             run.spec_summary
         };
-        println!("{:<10} {:<12} {:<50} {}", run.run_id, run.verdict, spec_truncated, pr_display);
+        println!(
+            "{:<10} {:<12} {:<50} {}",
+            run.run_id, run.verdict, spec_truncated, pr_display
+        );
     }
 
     Ok(())
@@ -121,7 +127,10 @@ pub async fn status_command(args: StatusArgs) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ghost_core::{ids::JobId, runlog::{RunEvent, RunLog, Verdict}};
+    use ghost_core::{
+        ids::JobId,
+        runlog::{RunEvent, RunLog, Verdict},
+    };
     use tempfile::tempdir;
 
     #[tokio::test]
@@ -130,14 +139,18 @@ mod tests {
         let job_id = JobId::new();
         let run_log = RunLog::new(dir.path(), &job_id).unwrap();
 
-        run_log.append(&RunEvent::RunCreated {
-            job_id,
-            spec_summary: "add hello fn".into(),
-        }).unwrap();
-        run_log.append(&RunEvent::RunFinished {
-            verdict: Verdict::Pass,
-            pr_url: Some("https://github.com/test/pr/1".into()),
-        }).unwrap();
+        run_log
+            .append(&RunEvent::RunCreated {
+                job_id,
+                spec_summary: "add hello fn".into(),
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::RunFinished {
+                verdict: Verdict::Pass,
+                pr_url: Some("https://github.com/test/pr/1".into()),
+            })
+            .unwrap();
 
         let events = run_log.replay().unwrap();
         let verdict = get_verdict_from_events(&events);
@@ -156,15 +169,19 @@ mod tests {
         let job_id = JobId::new();
         let run_log = RunLog::new(dir.path(), &job_id).unwrap();
 
-        run_log.append(&RunEvent::RunCreated {
-            job_id,
-            spec_summary: "add hello fn".into(),
-        }).unwrap();
-        run_log.append(&RunEvent::WorkerSpawned {
-            task_id: ghost_core::ids::TaskId::new(),
-            runtime: "noop".into(),
-            attempt: 1,
-        }).unwrap();
+        run_log
+            .append(&RunEvent::RunCreated {
+                job_id,
+                spec_summary: "add hello fn".into(),
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::WorkerSpawned {
+                task_id: ghost_core::ids::TaskId::new(),
+                runtime: "noop".into(),
+                attempt: 1,
+            })
+            .unwrap();
 
         let events = run_log.replay().unwrap();
         let verdict = get_verdict_from_events(&events);
@@ -177,13 +194,17 @@ mod tests {
         let job_id = JobId::new();
         let run_log = RunLog::new(dir.path(), &job_id).unwrap();
 
-        run_log.append(&RunEvent::RunCreated {
-            job_id,
-            spec_summary: "add hello fn".into(),
-        }).unwrap();
-        run_log.append(&RunEvent::Escalated {
-            reason: "max retries exceeded".into(),
-        }).unwrap();
+        run_log
+            .append(&RunEvent::RunCreated {
+                job_id,
+                spec_summary: "add hello fn".into(),
+            })
+            .unwrap();
+        run_log
+            .append(&RunEvent::Escalated {
+                reason: "max retries exceeded".into(),
+            })
+            .unwrap();
 
         let events = run_log.replay().unwrap();
         let verdict = get_verdict_from_events(&events);

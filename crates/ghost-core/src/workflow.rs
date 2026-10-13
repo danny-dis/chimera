@@ -39,12 +39,7 @@ impl Workflow {
         let mut visited = vec![false; self.tasks.len()];
         let mut order = Vec::new();
 
-        fn visit(
-            idx: usize,
-            tasks: &[WorkflowTask],
-            visited: &mut [bool],
-            order: &mut Vec<usize>,
-        ) {
+        fn visit(idx: usize, tasks: &[WorkflowTask], visited: &mut [bool], order: &mut Vec<usize>) {
             if visited[idx] {
                 return;
             }
@@ -186,7 +181,11 @@ mod tests {
             .add_task(WorkflowTask::new("a", "analyze"))
             .add_task(WorkflowTask::new("b1", "gen1").depends_on("a"))
             .add_task(WorkflowTask::new("b2", "gen2").depends_on("a"))
-            .add_task(WorkflowTask::new("c", "combine").depends_on("b1").depends_on("b2"));
+            .add_task(
+                WorkflowTask::new("c", "combine")
+                    .depends_on("b1")
+                    .depends_on("b2"),
+            );
         let order = workflow.execution_order();
         assert_eq!(order[0], 0); // a first
         assert_eq!(order[3], 3); // c last

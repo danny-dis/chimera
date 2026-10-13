@@ -2,82 +2,140 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   pull_request:
-    branches: ["main"]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
-  RUST_BACKTRACE: 1
+  RUST_BACKTRACE: '1'
+  CARGO_BUILD_JOBS: '1'
 
 jobs:
-  test:
-    name: Build and test (Windows / GNU)
-    runs-on: windows-latest
+  rust:
+    name: Rust ${{ matrix.gate.name }} (${{ matrix.platform.target }})
+    runs-on: ${{ matrix.platform.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - os: ubuntu-latest
+            toolchain: stable-x86_64-unknown-linux-gnu
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            toolchain: stable-x86_64-pc-windows-gnu
+            target: x86_64-pc-windows-gnu
+        gate:
+          - name: formatting
+            command: cargo fmt --all -- --check
+          - name: strict-clippy
+            command: cargo clippy --workspace --all-targets --locked -- -D warnings
+          - name: build
+            command: cargo build --workspace --all-targets --locked
+          - name: tests
+            command: cargo test --workspace --locked -- --test-threads=1
+    env:
+      # Override the repository's Windows-only rust-toolchain.toml on Linux.
+      RUSTUP_TOOLCHAIN: ${{ matrix.platform.toolchain }}
+      CARGO_BUILD_TARGET: ${{ matrix.platform.target }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-
-      # The GNU toolchain needs a real MinGW (as.exe/dlltool.exe) to build
-      # import libraries. windows-latest has the MSVC toolchain by default,
-      # so we use the bundled MSYS2 mingw64 gcc for linking.
-      - name: Install Rust (GNU toolchain)
+      - name: Install Linux GNU compiler and linker
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential
+          gcc --version
+      - name: Install Windows MinGW GNU compiler and binutils
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Configure Windows GNU linker
+        if: runner.os == 'Windows'
+        run: |
+          echo 'C:/msys64/mingw64/bin' >> "$GITHUB_PATH"
+          echo 'CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=C:/msys64/mingw64/bin/gcc.exe' >> "$GITHUB_ENV"
+      - name: Verify Windows GNU tools
+        if: runner.os == 'Windows'
+        run: |
+          gcc --version
+          as --version
+          dlltool --version
+      - name: Install platform-specific Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-pc-windows-gnu
+          toolchain: ${{ matrix.platform.toolchain }}
+          targets: ${{ matrix.platform.target }}
           components: rustfmt, clippy
+      - name: Required Rust quality gate
+        run: ${{ matrix.gate.command }}
 
-      - name: Use MSYS2 mingw64 gcc as linker
-        shell: bash
-        run: |
-          echo "C:/msys64/mingw64/bin" >> $GITHUB_PATH
-
-      - name: Cache cargo registry and target
-        uses: actions/cache@v4
+  python:
+    name: Python truthfulness and boundary tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
+          python-version: '3.11'
+      - name: Required Python tests
+        run: python -m unittest discover -s tests/python -p 'test_*.py' -v
 
-      - name: Configure GNU linker
-        shell: bash
-        run: |
-          mkdir -p .cargo
-          cat > .cargo/config.toml <<'EOF'
-          [build]
-          target = "x86_64-pc-windows-gnu"
-
-          [target.x86_64-pc-windows-gnu]
-          linker = "gcc"
-          rustflags = ["-C", "linker-flavor=gcc"]
-          EOF
-
-      - name: Format check
-        run: cargo fmt --all -- --check
-        continue-on-error: true
-
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-        continue-on-error: true
-
-      - name: Build
-        run: cargo build --workspace --verbose
-
-      - name: Test
-        run: cargo test --workspace --verbose
+  typescript:
+    name: TypeScript compiler build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.0.0'
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install locked TypeScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Required compiler build
+        run: pnpm build
 
   ci-status:
     name: CI status
     runs-on: ubuntu-latest
-    needs: [test]
+    needs: [rust, python, typescript]
     if: always()
+    timeout-minutes: 5
     steps:
-      - name: Fail if the test job did not succeed
+      - name: Require every quality job to succeed
+        env:
+          RUST_RESULT: ${{ needs.rust.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
         run: |
-          if [ "${{ needs.test.result }}" != "success" ]; then
-            echo "test job result: ${{ needs.test.result }}"
-            exit 1
-          fi
-          echo "All checks passed."
+          for result in "$RUST_RESULT" "$PYTHON_RESULT" "$TYPESCRIPT_RESULT"; do
+            if [ "$result" != success ]; then
+              echo "Required quality job did not succeed: $result"
+              exit 1
+            fi
+          done
+          echo 'All required quality gates passed.'

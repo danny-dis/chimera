@@ -1,13 +1,12 @@
 // specparse.rs - Minimal spec parser for NLSpec markdown files
 
-use ghost_core::spec::NLSpec;
 use ghost_core::error::Result;
+use ghost_core::spec::NLSpec;
 use std::path::Path;
 
 /// Parse a markdown NLSpec file into NLSpec
 pub fn parse(path: &Path) -> Result<NLSpec> {
-    let content = std::fs::read_to_string(path)
-        .map_err(|e| ghost_core::error::Error::Io(e))?;
+    let content = std::fs::read_to_string(path).map_err(ghost_core::error::Error::Io)?;
 
     let lines: Vec<&str> = content.lines().collect();
 
@@ -81,7 +80,10 @@ pub fn parse(path: &Path) -> Result<NLSpec> {
             }
             Some("out_of_scope") => {
                 if trimmed.starts_with("- ") {
-                    out_of_scope_lines.push(format!("OUT OF SCOPE: {}", trimmed.trim_start_matches("- ")));
+                    out_of_scope_lines.push(format!(
+                        "OUT OF SCOPE: {}",
+                        trimmed.trim_start_matches("- ")
+                    ));
                 } else if !trimmed.is_empty() {
                     out_of_scope_lines.push(format!("OUT OF SCOPE: {}", trimmed));
                 }
@@ -114,8 +116,8 @@ pub fn parse(path: &Path) -> Result<NLSpec> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tempfile::NamedTempFile;
     use std::io::Write;
+    use tempfile::NamedTempFile;
 
     #[test]
     fn specparse_roundtrip() {
@@ -146,18 +148,32 @@ Create a simple hello world function that returns a greeting string.
         let parsed = parse(temp_file.path()).unwrap();
 
         assert_eq!(parsed.acceptance_criteria.len(), 3);
-        assert!(parsed.acceptance_criteria.contains(&"Function hello() returns \"Hello, World!\"".to_string()));
-        assert!(parsed.acceptance_criteria.contains(&"Function is public".to_string()));
-        assert!(parsed.acceptance_criteria.contains(&"Unit test passes".to_string()));
+        assert!(parsed
+            .acceptance_criteria
+            .contains(&"Function hello() returns \"Hello, World!\"".to_string()));
+        assert!(parsed
+            .acceptance_criteria
+            .contains(&"Function is public".to_string()));
+        assert!(parsed
+            .acceptance_criteria
+            .contains(&"Unit test passes".to_string()));
 
         // Check constraints include context and out-of-scope
         assert!(parsed.constraints.iter().any(|c| c.contains("Use Rust")));
-        assert!(parsed.constraints.iter().any(|c| c.contains("OUT OF SCOPE: CLI argument parsing")));
-        assert!(parsed.constraints.iter().any(|c| c.contains("OUT OF SCOPE: Configuration files")));
+        assert!(parsed
+            .constraints
+            .iter()
+            .any(|c| c.contains("OUT OF SCOPE: CLI argument parsing")));
+        assert!(parsed
+            .constraints
+            .iter()
+            .any(|c| c.contains("OUT OF SCOPE: Configuration files")));
 
         // Check description includes title and goal
         assert!(parsed.description.contains("Add Hello Function"));
-        assert!(parsed.description.contains("Create a simple hello world function"));
+        assert!(parsed
+            .description
+            .contains("Create a simple hello world function"));
     }
 
     #[test]
@@ -199,7 +215,10 @@ No spec header here.
 
         let result = parse(temp_file.path());
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("No '# Spec:' header"));
+        assert!(result
+            .unwrap_err()
+            .to_string()
+            .contains("No '# Spec:' header"));
     }
 
     #[test]
@@ -222,8 +241,14 @@ Test
         let parsed = parse(temp_file.path()).unwrap();
 
         assert_eq!(parsed.acceptance_criteria.len(), 3);
-        assert!(parsed.acceptance_criteria.contains(&"With checkbox".to_string()));
-        assert!(parsed.acceptance_criteria.contains(&"Without checkbox".to_string()));
-        assert!(parsed.acceptance_criteria.contains(&"Another with checkbox".to_string()));
+        assert!(parsed
+            .acceptance_criteria
+            .contains(&"With checkbox".to_string()));
+        assert!(parsed
+            .acceptance_criteria
+            .contains(&"Without checkbox".to_string()));
+        assert!(parsed
+            .acceptance_criteria
+            .contains(&"Another with checkbox".to_string()));
     }
 }

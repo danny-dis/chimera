@@ -1,10 +1,10 @@
 // testrunner.rs - Run the repo's own tests
 
+use crate::slice::shell;
 use ghost_core::error::Result;
 use ghost_core::runlog::Verdict;
 use std::path::Path;
-use tokio::time::{timeout, Duration};
-use crate::slice::shell;
+use std::time::Duration;
 
 /// Test execution outcome
 #[derive(Debug, Clone)]
@@ -15,18 +15,16 @@ pub struct TestOutcome {
 
 /// Run tests in the workspace with the given command
 pub async fn run_tests(workspace: &Path, command: &str) -> Result<TestOutcome> {
-    let output = timeout(
-        Duration::from_secs(600),
-        shell::shell(workspace, command),
-    )
-    .await
-    .map_err(|_| ghost_core::error::Error::Execution("Test command timed out after 600s".to_string()))??;
+    let output = shell::shell_with_timeout(workspace, command, Duration::from_secs(600)).await?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     let combined = format!("{}\n{}", stdout, stderr);
     let output_tail: String = if combined.chars().count() > 2000 {
-        combined.chars().skip(combined.chars().count() - 2000).collect()
+        combined
+            .chars()
+            .skip(combined.chars().count() - 2000)
+            .collect()
     } else {
         combined.clone()
     };
@@ -38,7 +36,10 @@ pub async fn run_tests(workspace: &Path, command: &str) -> Result<TestOutcome> {
         Verdict::Fail
     };
 
-    Ok(TestOutcome { verdict, output_tail })
+    Ok(TestOutcome {
+        verdict,
+        output_tail,
+    })
 }
 
 #[cfg(test)]

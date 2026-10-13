@@ -6,4 +6,5 @@ pub mod intake;
 pub mod runner;
 pub mod shell;
 pub mod specparse;
+mod terminal_snapshot;
 pub mod testrunner;

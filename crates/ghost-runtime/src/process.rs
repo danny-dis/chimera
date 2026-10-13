@@ -3,8 +3,8 @@
 use ghost_core::error::{Error, Result};
 use ghost_core::ports::{Command, ExecutionResult, Executor};
 use std::process::Stdio;
+use std::time::Duration;
 use tokio::process::Command as TokioCommand;
-use tokio::time::{timeout, Duration};
 use tracing::{debug, info, warn};
 
 /// Local process executor
@@ -29,7 +29,7 @@ impl Executor for LocalProcessExecutor {
     async fn execute(&self, command: &Command) -> Result<ExecutionResult> {
         let program = &command.program;
         let args = &command.args;
-        debug!(program, args = ?args, "Executing command");
+        debug!(program, argument_count = args.len(), "Executing command");
 
         let mut cmd = TokioCommand::new(program);
         cmd.args(args);
@@ -46,24 +46,17 @@ impl Executor for LocalProcessExecutor {
 
         let start = std::time::Instant::now();
 
-        let output = if let Some(secs) = command.timeout_seconds {
-            match timeout(Duration::from_secs(secs), cmd.output()).await {
-                Ok(result) => result,
-                Err(_) => {
-                    warn!(program, args = ?args, "Command timed out");
-                    return Err(Error::Execution(format!(
-                        "Command '{}' timed out after {} seconds",
-                        program, secs
-                    )));
-                }
-            }
-        } else {
-            cmd.output().await
-        };
+        let seconds = command.timeout_seconds.unwrap_or(600);
+        let output = ghost_process::output(&mut cmd, Duration::from_secs(seconds)).await;
+        if output
+            .as_ref()
+            .is_err_and(|error| error.kind() == std::io::ErrorKind::TimedOut)
+        {
+            warn!(program, "Command timed out");
+        }
 
-        let output = output.map_err(|e| {
-            Error::Execution(format!("Failed to execute '{}': {}", program, e))
-        })?;
+        let output = output
+            .map_err(|e| Error::Execution(format!("Failed to execute '{}': {}", program, e)))?;
 
         let duration = start.elapsed();
 
@@ -134,7 +127,9 @@ mod tests {
     #[tokio::test]
     async fn execute_invalid_command_returns_error() {
         let executor = LocalProcessExecutor::new();
-        let result = executor.execute(&Command::new("nonexistent_command_xyz")).await;
+        let result = executor
+            .execute(&Command::new("nonexistent_command_xyz"))
+            .await;
         assert!(result.is_err());
     }
 

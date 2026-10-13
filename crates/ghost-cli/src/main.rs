@@ -16,6 +16,14 @@ struct Cli {
     #[arg(long, global = true, env = "GHOST_SERVER_URL")]
     server: Option<String>,
 
+    /// Bearer token for the configured server (never printed)
+    #[arg(long, global = true, env = "GHOST_API_TOKEN")]
+    token: Option<String>,
+
+    /// Total HTTP request deadline in seconds
+    #[arg(long, global = true, env = "GHOST_HTTP_TIMEOUT_SECS", default_value_t = 30, value_parser = clap::value_parser!(u64).range(1..=3600))]
+    timeout_secs: u64,
+
     #[command(subcommand)]
     command: Commands,
 }
@@ -59,6 +67,9 @@ enum JobCommands {
         /// Human-readable description
         #[arg(short, long)]
         description: Option<String>,
+        /// JSON file containing trusted-local execution input
+        #[arg(long)]
+        input: Option<PathBuf>,
     },
     /// Get job status
     Get {
@@ -77,7 +88,12 @@ enum JobCommands {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    let api = ApiClient::new(resolve_base_url(cli.server.as_deref()));
+    let base_url = resolve_base_url(cli.server.as_deref());
+    let api = ApiClient::with_options(
+        base_url,
+        cli.token,
+        std::time::Duration::from_secs(cli.timeout_secs),
+    )?;
 
     match cli.command {
         Commands::Health => {
@@ -85,8 +101,19 @@ async fn main() -> anyhow::Result<()> {
             println!("{}", serde_json::to_string_pretty(&body)?);
         }
         Commands::Job { action } => match action {
-            JobCommands::Create { r#type, description } => {
-                let body = api.create_job(&r#type, description.as_deref()).await?;
+            JobCommands::Create {
+                r#type,
+                description,
+                input,
+            } => {
+                let body = match input {
+                    Some(path) => {
+                        let input = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+                        api.create_job_with_input(&r#type, description.as_deref(), input)
+                            .await?
+                    }
+                    None => api.create_job(&r#type, description.as_deref()).await?,
+                };
                 println!("{}", serde_json::to_string_pretty(&body)?);
             }
             JobCommands::Get { id } => {

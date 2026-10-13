@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/ghost-core",
+    "crates/ghost-process",
     "crates/ghost-engine",
     "crates/ghost-runtime",
     "crates/ghost-api",
