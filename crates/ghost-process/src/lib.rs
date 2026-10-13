@@ -1,6 +1,7 @@
 use std::io;
 use std::process::{Output, Stdio};
 use std::time::Duration;
+use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::{Child, Command};
 
 #[cfg(windows)]
@@ -79,42 +80,86 @@ impl Drop for AbortGuard {
     }
 }
 
+pub struct OutputLimits {
+    pub stdout_bytes: usize,
+    pub stderr_bytes: usize,
+}
+
+impl Default for OutputLimits {
+    fn default() -> Self {
+        Self {
+            stdout_bytes: 8 * 1024 * 1024,
+            stderr_bytes: 8 * 1024 * 1024,
+        }
+    }
+}
+
 pub async fn output(command: &mut Command, deadline: Duration) -> io::Result<Output> {
+    output_with_limits(command, deadline, OutputLimits::default()).await
+}
+
+pub async fn output_with_limits(
+    command: &mut Command,
+    deadline: Duration,
+    limits: OutputLimits,
+) -> io::Result<Output> {
     prepare(command);
     command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let child = command.spawn()?;
+    let mut child = command.spawn()?;
     let guard = ProcessGuard::attach(&child)?;
-    let wait = OwnedOutput {
-        guard,
-        wait: Box::pin(child.wait_with_output()),
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| io::Error::other("stdout pipe unavailable"))?;
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| io::Error::other("stderr pipe unavailable"))?;
+    let capture = async {
+        let (status, stdout, stderr) = tokio::try_join!(
+            child.wait(),
+            read_bounded(stdout, limits.stdout_bytes, "stdout"),
+            read_bounded(stderr, limits.stderr_bytes, "stderr"),
+        )?;
+        Ok(Output {
+            status,
+            stdout,
+            stderr,
+        })
     };
-    tokio::time::timeout(deadline, wait).await.map_err(|_| {
+    let result = tokio::time::timeout(deadline, capture).await.map_err(|_| {
         io::Error::new(
             io::ErrorKind::TimedOut,
             "owned subprocess deadline exceeded",
         )
-    })?
+    })?;
+    drop(guard);
+    result
 }
 
-struct OwnedOutput<F> {
-    guard: ProcessGuard,
-    wait: std::pin::Pin<Box<F>>,
-}
+async fn read_bounded<R>(mut reader: R, limit: usize, stream: &'static str) -> io::Result<Vec<u8>>
+where
+    R: AsyncRead + Unpin,
+{
+    const CHUNK_BYTES: usize = 64 * 1024;
+    let mut output = Vec::new();
+    let mut chunk = vec![0_u8; CHUNK_BYTES];
 
-impl<F: std::future::Future<Output = io::Result<Output>>> std::future::Future for OwnedOutput<F> {
-    type Output = io::Result<Output>;
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.get_mut();
-        let result = this.wait.as_mut().poll(cx);
-        if result.is_ready() {
-            this.guard.terminate();
+    loop {
+        let read = reader.read(&mut chunk).await?;
+        if read == 0 {
+            return Ok(output);
         }
-        result
+
+        if read > limit.saturating_sub(output.len()) {
+            return Err(io::Error::other(format!(
+                "{stream} output exceeds {limit} byte limit"
+            )));
+        }
+
+        output.extend_from_slice(&chunk[..read]);
     }
 }
