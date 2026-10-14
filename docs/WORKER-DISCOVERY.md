@@ -70,6 +70,11 @@ Direct UNC/device inputs are rejected lexically before filesystem operations. **
 
 Existing `run --runtime custom:... --worker-program ...` remains explicit. Finding more CLIs does not make Ghost able to use them automatically.
 
+The separate opt-in [`workers probe` conformance harness](WORKER-PROBE.md) tests
+an explicitly approved custom-protocol program in a disposable retained workspace.
+It never launches inventory candidates automatically and always leaves readiness
+unqualified. It is not full T10b/T10d adapter or live-model qualification.
+
 ## Filesystem research
 
 [Rust PATH splitting](https://doc.rust-lang.org/std/env/fn.split_paths.html), [metadata](https://doc.rust-lang.org/std/fs/struct.Metadata.html), [canonicalization](https://doc.rust-lang.org/std/fs/fn.canonicalize.html), [Unix permission bits](https://doc.rust-lang.org/std/os/unix/fs/trait.PermissionsExt.html), [Microsoft executable lookup/PATHEXT](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where), [Claude local-bin troubleshooting](https://code.claude.com/docs/en/troubleshoot-install), [Grok installer](https://x.ai/cli/install.sh), [OpenClaw prefix installer](https://docs.openclaw.ai/install/installer#install-clish).

@@ -2,6 +2,7 @@ pub mod adapter;
 pub mod custom;
 pub mod discovery;
 pub mod noop;
+pub mod probe;
 pub mod supervisor;
 
 pub use adapter::{KillSwitch, SpawnHandle, WorkerRuntime};

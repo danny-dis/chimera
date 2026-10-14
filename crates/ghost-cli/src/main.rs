@@ -70,6 +70,22 @@ enum WorkerCommands {
         #[arg(long = "search-dir")]
         search_dirs: Vec<PathBuf>,
     },
+    /// Explicit trusted-local custom-protocol conformance; does not qualify readiness
+    Probe {
+        /// Required consent to execute this exact trusted program and arguments
+        #[arg(long)]
+        allow_execution: bool,
+        #[arg(long)]
+        worker_program: PathBuf,
+        /// Repeat for each argument; use --worker-arg=--flag for a leading hyphen
+        #[arg(long = "worker-arg")]
+        worker_args: Vec<String>,
+        /// Existing absolute local directory for a unique retained disposable workspace
+        #[arg(long)]
+        probe_root: PathBuf,
+        #[arg(long, default_value_t = 30, value_parser = clap::value_parser!(u64).range(1..=300))]
+        deadline_secs: u64,
+    },
 }
 
 #[derive(Subcommand)]
@@ -118,6 +134,34 @@ async fn main() -> anyhow::Result<()> {
         } => {
             let inventory = ghost_runtime::worker::discovery::inventory(&search_dirs)?;
             println!("{}", serde_json::to_string_pretty(&inventory)?);
+        }
+        Commands::Workers {
+            action:
+                WorkerCommands::Probe {
+                    allow_execution,
+                    worker_program,
+                    worker_args,
+                    probe_root,
+                    deadline_secs,
+                },
+        } => {
+            let report = ghost_runtime::worker::probe::probe_custom_worker(
+                ghost_runtime::worker::probe::ProbeOptions {
+                    allow_execution,
+                    program: worker_program,
+                    args: worker_args,
+                    root: probe_root,
+                    deadline_secs,
+                },
+            )
+            .await?;
+            println!("{}", serde_json::to_string_pretty(&report)?);
+            if !report.conformance_passed {
+                anyhow::bail!(
+                    "custom-protocol probe blocked: {}",
+                    report.failure.unwrap_or("unknown")
+                );
+            }
         }
         Commands::Health => {
             let body = api()?.health().await?;

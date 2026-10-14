@@ -1,6 +1,16 @@
 # Ghost Factory — verified status and maximum-throughput delivery plan
 
-## Active implementation — T10c common coding CLI inventory
+## Current local checkpoint — T10d1 explicit custom-worker conformance
+
+The user authorized continuing from `664a34634419bcee8524724f3e310a88351753a1` with subagents, then committing the completed work locally. T10d1 implements `workers probe` with explicit execution consent, an approved absolute native executable/interpreter and arguments, a retained disposable workspace, bounded process output/deadline, challenge-file verification and strict custom-protocol evidence. See `docs/WORKER-PROBE.md`. Discovery is unchanged and still non-executing; conformance always leaves readiness `unqualified`.
+
+Verified against the current source: 10 focused CLI integration tests passed with no failures/ignored tests; 14 immutable-CLI admission checks passed (12 invalid requests did not launch the marker worker, and both exact argument-budget boundaries passed); Windows handles acquired while fixture processes were alive proved worker/descendant exit after success, timeout, overflow and owner termination. Formatting, strict workspace/all-target Clippy, separate independent spec and quality source reviews passed. Current-source hashes were rechecked before staging. Raw evidence is retained in Clara cache `ghost-t7/t10d-*`.
+
+Qualification is not overstated: the complete workspace/build/Python pipeline was still running when this commit checkpoint was prepared; `t10d2-qualification.json` is its authoritative evolving receipt. An earlier unchanged 92-test Python run had one timing failure under contention; that failure is retained, not counted as a passing suite. No final all-workspace acceptance or full T10d readiness is claimed here. Native Windows file-symlink creation was denied by OS privilege policy; the Windows junction/reparse-point rejection test passed, while the separate Unix symlink test was not executed here.
+
+No executable/version/config binding, receipt expiry, new authenticated product adapter, live OpenCode/Hermes readiness, automatic selection/dispatch, OS/network sandbox or adversarial execution-history attestation is delivered by this card. T10b/T10d/T10e and the other unfinished milestones remain open. No installation, paid route, provider/profile change, push or deployment is part of this local checkpoint. Unrelated research and other worktrees remain preserved.
+
+## Previous completed implementation — T10c common coding CLI inventory
 
 The user authorized committing the verified OpenCode/Hermes feature, then finishing inventory for Claude Code, Codex, Pi, OpenClaw, Cursor, Grok Build and other common coding agents. The first checkpoint is committed locally at `1412c3cf9f2ee08423fc628ffd4df3cb53976313` (318 Rust tests, 92 Python tests, fmt, strict Clippy, source review and immutable CLI proof). Its published base remains `b47f1cb4ce6257c5602dc2ce99a817f404d7629a`.
 
