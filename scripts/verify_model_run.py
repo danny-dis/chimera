@@ -125,6 +125,18 @@ def main():
     spec.write_text(SPEC, encoding='utf-8')
     visible = root / 'visible.py'
     visible.write_text(VISIBLE, encoding='utf-8')
+    check_plan = {
+        'schema_version': 1, 'policy_id': 'trusted-local-visible-slug-v1',
+        'checks': [{'criterion_id': f'criterion-{index + 1}',
+                    'criterion_text': line.removeprefix('- [ ] ').strip(),
+                    'evaluator_id': f'visible-slug-check-{index + 1}',
+                    'command': '"' + sys.executable.replace('\\', '/') + '" "' + visible.as_posix() + '"'}
+                   for index, line in enumerate(line for line in SPEC.splitlines()
+                                                if line.startswith('- [ ] '))]
+    }
+    checks = Path(str(spec) + '.checks.json')
+    check_bytes = json.dumps(check_plan, indent=2).encode('utf-8')
+    checks.write_bytes(check_bytes)
     adapter = Path(__file__).resolve().parents[1] / 'examples/workers/opencode_worker.py'
     command = [str(args.cli.resolve()), 'run', '--spec', str(spec), '--repo', str(repo),
                '--runtime', 'custom:opencode', '--worker-program', sys.executable,
@@ -156,7 +168,8 @@ def main():
     report.update(
         program=args.program or 'opencode',
         verification_inputs_unchanged=(spec.read_text(encoding='utf-8') == SPEC
-                                       and visible.read_text(encoding='utf-8') == VISIBLE),
+                                       and visible.read_text(encoding='utf-8') == VISIBLE
+                                       and checks.read_bytes() == check_bytes),
         candidate_committed=(git(candidate, 'rev-parse', 'HEAD') != original_head
                              and git(candidate, 'status', '--porcelain') == ''),
         evidence_retained=all(logs[0].with_suffix(suffix).is_file()

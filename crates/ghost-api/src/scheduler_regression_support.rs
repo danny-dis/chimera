@@ -182,6 +182,16 @@ impl Fixture {
         git(&repo, &["commit", "-qm", "base"]);
         let spec = root.path().join("spec.md");
         std::fs::write(&spec, "# Spec: candidate\n## Goal\nWrite added.txt\n## Acceptance Criteria\n- [ ] added.txt exists\n## Out of Scope\n- publishing\n").unwrap();
+        std::fs::write(
+            format!("{}.checks.json", spec.display()),
+            serde_json::to_vec(&serde_json::json!({
+                "schema_version":1, "policy_id":"trusted-local-scheduler-fixture-v1",
+                "checks":[{"criterion_id":"criterion-1", "criterion_text":"added.txt exists",
+                    "evaluator_id":"local-added-file-v1", "command":"[ -f added.txt ]"}]
+            }))
+            .unwrap(),
+        )
+        .unwrap();
         let launches = root.path().join("launches.txt");
         let heartbeat = root.path().join("heartbeat.txt");
         let script = root.path().join("worker.py");

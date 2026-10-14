@@ -48,6 +48,20 @@ impl Fixture {
         let base = git(&repo, &["rev-parse", "HEAD"]);
         let runs = root.path().join("runs");
         std::fs::write(root.path().join("spec.md"), "# Spec: retained candidate\n\n## Goal\nWrite candidate files\n\n## Acceptance Criteria\n- [ ] added.txt exists\n\n## Out of Scope\n- publishing\n").unwrap();
+        std::fs::write(
+            root.path().join("spec.md.checks.json"),
+            r#"{
+  "schema_version": 1,
+  "policy_id": "failure-evidence-fixture",
+  "checks": [{
+    "criterion_id": "criterion-1",
+    "criterion_text": "added.txt exists",
+    "evaluator_id": "shell",
+    "command": "[ -f added.txt ]"
+  }]
+}"#,
+        )
+        .unwrap();
         Self {
             root,
             repo,

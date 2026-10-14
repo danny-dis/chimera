@@ -128,6 +128,13 @@ def main():
                       'runtime': 'custom:fixture', 'worker_program': sys.executable,
                       'worker_arg': [str(worker)], 'worker_timeout_secs': 45,
                       'allow_trusted_local': True}
+        Path(str(spec) + '.checks.json').write_text(json.dumps({
+            'schema_version': 1, 'policy_id': 'trusted-local-api-journey-v1',
+            'checks': [{'criterion_id': 'criterion-1',
+                        'criterion_text': 'greeting.txt contains hello\\n',
+                        'evaluator_id': 'local-greeting-content-v1',
+                        'command': input_data['test_cmd']}]
+        }), encoding='utf-8')
         invalid = dict(input_data, allow_trusted_local=False)
         check('unacknowledged execution rejected', http(base, '/api/v1/jobs', token, {'type': 'generate', 'input': invalid})[0] == 400)
         invalid = dict(input_data, worker_arg=['good', 42])

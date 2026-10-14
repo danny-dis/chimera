@@ -1,5 +1,6 @@
 // slice/mod.rs - Vertical slice runner module
 
+pub mod acceptance;
 pub mod diff;
 pub mod evidence;
 pub mod intake;

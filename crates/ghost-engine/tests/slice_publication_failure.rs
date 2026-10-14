@@ -38,6 +38,20 @@ async fn evidence_publication_failure_preserves_original_error_and_terminal_even
     }
     let spec = root.path().join("spec.md");
     std::fs::write(&spec, "# Spec: greeting\n## Goal\nCreate greeting.txt.\n## Acceptance Criteria\n- [ ] greeting.txt contains hello\n").unwrap();
+    std::fs::write(
+        format!("{}.checks.json", spec.display()),
+        r#"{
+  "schema_version": 1,
+  "policy_id": "publication-failure-fixture",
+  "checks": [{
+    "criterion_id": "criterion-1",
+    "criterion_text": "greeting.txt contains hello",
+    "evaluator_id": "shell",
+    "command": "grep -q hello greeting.txt"
+  }]
+}"#,
+    )
+    .unwrap();
     let runs = root.path().join("runs");
     let id = JobId::new();
     let outcome = run_controlled(

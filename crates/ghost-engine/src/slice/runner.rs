@@ -119,6 +119,8 @@ pub async fn run_controlled(
         ));
     }
     let base_head = checked_git(&cfg.repo, &["rev-parse", "--verify", "HEAD"], &[]).await?;
+    let acceptance =
+        crate::slice::acceptance::AcceptanceGate::freeze(&cfg.spec_path, &spec, &base_head)?;
     let job_id = job_id.unwrap_or_default();
     let run_log = RunLog::create_new(&cfg.runs_dir, &job_id)?;
     let spec_summary = spec.description.chars().take(120).collect::<String>();
@@ -126,6 +128,16 @@ pub async fn run_controlled(
         job_id,
         spec_summary: spec_summary.clone(),
     })?;
+    if let Err(error) = acceptance.persist_contract(run_log.path()) {
+        let _ = run_log.append(&RunEvent::Escalated {
+            reason: error.to_string(),
+        });
+        let _ = run_log.append(&RunEvent::RunFinished {
+            verdict: Verdict::Fail,
+            pr_url: None,
+        });
+        return Err(error);
+    }
     let mut evidence = EvidenceBundle {
         spec_title: spec_summary.clone(),
         acceptance_criteria: spec.acceptance_criteria.clone(),
@@ -136,10 +148,12 @@ pub async fn run_controlled(
         usage: Default::default(),
     };
     let mut cancellation = cancel.unwrap_or_else(|| Box::pin(std::future::pending()));
+    let mut last_assessment = None;
+    let mut last_assessment_attempt = 0;
     let result = tokio::select! {
         biased;
         _ = &mut cancellation => Err(Error::Execution("run cancelled by controller".into())),
-        result = run_candidate(&cfg, worker, &spec, &base_head, job_id, &run_log, &mut evidence) => result,
+        result = run_candidate(&cfg, worker, CandidateInputs { spec: &spec, base_head: &base_head, job_id, run_log: &run_log, acceptance: &acceptance }, &mut evidence, &mut last_assessment, &mut last_assessment_attempt) => result,
     };
     if let Err(error) = &result {
         let mut publication_errors = Vec::new();
@@ -166,6 +180,17 @@ pub async fn run_controlled(
         evidence
             .test_output_tail
             .push_str(&format!("\nTerminal error: {}", error));
+        if let Err(report_error) = acceptance.write_final_report(
+            run_log.path(),
+            last_assessment_attempt,
+            last_assessment.as_ref(),
+            false,
+            format!("terminal failure: {error}"),
+        ) {
+            publication_errors.push(format!(
+                "acceptance failure publication failed: {report_error}"
+            ));
+        }
         if let Err(error) = std::fs::write(
             run_log.path().with_extension("evidence.md"),
             format!("{}{}", evidence.render_markdown(), terminal_summary),
@@ -216,15 +241,30 @@ async fn checked_git(
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
+/// Immutable identity and policy inputs shared by all candidate attempts.
+struct CandidateInputs<'a> {
+    spec: &'a NLSpec,
+    base_head: &'a str,
+    job_id: JobId,
+    run_log: &'a RunLog,
+    acceptance: &'a crate::slice::acceptance::AcceptanceGate,
+}
+
 async fn run_candidate(
     cfg: &SliceRunnerConfig,
     worker: Arc<dyn SliceWorker>,
-    spec: &NLSpec,
-    base_head: &str,
-    job_id: JobId,
-    run_log: &RunLog,
+    inputs: CandidateInputs<'_>,
     evidence: &mut EvidenceBundle,
+    last_assessment: &mut Option<crate::slice::acceptance::CheckAssessment>,
+    last_assessment_attempt: &mut u32,
 ) -> Result<SliceRunOutcome> {
+    let CandidateInputs {
+        spec,
+        base_head,
+        job_id,
+        run_log,
+        acceptance,
+    } = inputs;
     let branch = format!("{}{}", cfg.branch_prefix, job_id);
     let worktree_path = cfg
         .repo
@@ -275,6 +315,7 @@ async fn run_candidate(
         // Spawn/configuration/timeout/cancellation errors stop immediately, rather than
         // repeatedly retrying an unavailable executable or a cancelled operation.
         let result = worker.execute(req).await?;
+        acceptance.ensure_unchanged()?;
         run_log.append(&RunEvent::WorkerFinished {
             attempt,
             exit_code: result.exit_code,
@@ -318,6 +359,32 @@ async fn run_candidate(
                 command: cfg.test_command.clone(),
             })?;
             let candidate_tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
+            let assessment = acceptance
+                .assess(&worktree_path, &candidate_tree, run_log.path(), attempt)
+                .await?;
+            *last_assessment = Some(assessment);
+            *last_assessment_attempt = attempt;
+            let assessment = last_assessment
+                .as_ref()
+                .expect("assessment was stored before it was read");
+            let criteria_passed =
+                acceptance.all_criteria_pass(&assessment.evidence, &candidate_tree);
+            let before_global_diff = diff::capture(&worktree_path).await?;
+            evidence.diff_files_changed = before_global_diff.files_changed;
+            let before_global = checked_git(&worktree_path, &["write-tree"], &[]).await?;
+            if before_global != candidate_tree {
+                last_test_tail =
+                    "criterion verification modified the candidate before global regression".into();
+                acceptance.write_report(
+                    run_log.path(),
+                    attempt,
+                    assessment,
+                    false,
+                    &last_test_tail,
+                )?;
+                evidence.test_output_tail = last_test_tail.clone();
+                continue;
+            }
             let outcome: TestOutcome =
                 testrunner::run_tests(&worktree_path, &cfg.test_command).await?;
             run_log.append(&RunEvent::TestsFinished {
@@ -332,13 +399,42 @@ async fn run_candidate(
             let after_tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
             evidence.diff_files_changed = after_tests.files_changed;
             std::fs::write(run_log.path().with_extension("patch"), &after_tests.patch)?;
-            if outcome.verdict == Verdict::Pass && after_tree == candidate_tree {
+            acceptance.ensure_unchanged()?;
+            let tree_stable = after_tree == candidate_tree;
+            let outputs_exist = acceptance.output_refs_exist(assessment);
+            let accepted =
+                outcome.verdict == Verdict::Pass && criteria_passed && tree_stable && outputs_exist;
+            let acceptance_reason = if !criteria_passed {
+                "one or more declared criterion checks failed"
+            } else if outcome.verdict != Verdict::Pass {
+                "global regression command failed"
+            } else if !tree_stable {
+                "verification modified the candidate"
+            } else if !outputs_exist {
+                "criterion output references disappeared before finalization"
+            } else {
+                "all declared criterion checks and the global regression command passed"
+            };
+            acceptance.write_report(
+                run_log.path(),
+                attempt,
+                assessment,
+                accepted,
+                acceptance_reason,
+            )?;
+            if accepted {
                 verified_tree = Some(candidate_tree);
                 passed = true;
                 evidence.test_output_tail = last_test_tail.clone();
                 break;
             }
-            if outcome.verdict == Verdict::Pass {
+            if !criteria_passed {
+                last_test_tail.push_str(
+                    "\nDeclared criterion checks did not all pass; see acceptance checklist.",
+                );
+                last_test_tail.push('\n');
+                last_test_tail.push_str(&acceptance.repair_feedback(assessment, run_log.path()));
+            } else if outcome.verdict == Verdict::Pass {
                 last_test_tail
                     .push_str("\nVerification modified the candidate; it must be verified again.");
             }
@@ -379,6 +475,8 @@ async fn run_candidate(
         ];
         let commit_msg = format!("ghost: {} (job {})", evidence.spec_title, job_id);
         checked_git(&worktree_path, &["commit", "-m", &commit_msg], &git_env).await?;
+        // Hooks execute after verification and can touch inputs outside the worktree.
+        acceptance.ensure_unchanged()?;
         let commit = checked_git(&worktree_path, &["rev-parse", "HEAD"], &[]).await?;
         let committed_tree =
             checked_git(&worktree_path, &["rev-parse", "HEAD^{tree}"], &[]).await?;
@@ -395,13 +493,32 @@ async fn run_candidate(
                 "Commit hooks left unverified working-tree/index changes".into(),
             ));
         }
-        let markdown = format!("{}\n## Local candidate\n\n- Branch: `{}`\n- Commit: `{}`\n- Worktree: `{}`\n- Verification command: `{}`\n", evidence.render_markdown(), branch, commit, wt, cfg.test_command);
+        let assessment = last_assessment.as_ref().ok_or_else(|| {
+            Error::Execution("accepted candidate has no factory criterion assessment".into())
+        })?;
+        if !acceptance.output_refs_exist(assessment) {
+            return Err(Error::Execution(
+                "criterion output references disappeared before finalization".into(),
+            ));
+        }
+        let markdown = format!("{}\n{}\n## Local candidate\n\n- Branch: `{}`\n- Commit: `{}`\n- Worktree: `{}`\n- Verification command: `{}`\n", evidence.render_markdown(), acceptance.checklist_markdown(assessment, run_log.path()), branch, commit, wt, cfg.test_command);
         std::fs::write(run_log.path().with_extension("evidence.md"), markdown)?;
     }
     run_log.append(&RunEvent::RunFinished {
         verdict,
         pr_url: None,
     })?;
+    acceptance.write_final_report(
+        run_log.path(),
+        *last_assessment_attempt,
+        last_assessment.as_ref(),
+        passed,
+        if passed {
+            "candidate committed, hooks left a clean worktree, and the run log finished"
+        } else {
+            "worker/change/verification checks did not pass within the attempt budget"
+        },
+    )?;
     Ok(SliceRunOutcome {
         verdict,
         pr_url: None,
@@ -483,6 +600,20 @@ mod tests {
         let spec = "# Spec: hello function\n\n## Goal\nAdd a hello function\n\n## Acceptance Criteria\n- [ ] GHOST_RESULT.md exists\n\n## Out of Scope\n- nothing\n";
         let p = dir.join("spec.md");
         std::fs::write(&p, spec).unwrap();
+        std::fs::write(
+            format!("{}.checks.json", p.display()),
+            r#"{
+  "schema_version": 1,
+  "policy_id": "runner-fixture",
+  "checks": [{
+    "criterion_id": "criterion-1",
+    "criterion_text": "GHOST_RESULT.md exists",
+    "evaluator_id": "shell",
+    "command": "[ -f GHOST_RESULT.md ]"
+  }]
+}"#,
+        )
+        .unwrap();
         p
     }
 

@@ -65,6 +65,20 @@ impl Fixture {
         );
         let spec = dir.path().join("spec.md");
         std::fs::write(&spec, "# Spec: Write result\n## Goal\nCreate result.txt.\n## Acceptance Criteria\n- [ ] result.txt exists\n## Out of Scope\n- Publishing\n").unwrap();
+        std::fs::write(
+            format!("{}.checks.json", spec.display()),
+            r#"{
+  "schema_version": 1,
+  "policy_id": "trusted-local-slice-truth-v1",
+  "checks": [{
+    "criterion_id": "criterion-1",
+    "criterion_text": "result.txt exists",
+    "evaluator_id": "local-result-file-v1",
+    "command": "[ -f result.txt ]"
+  }]
+}"#,
+        )
+        .unwrap();
         Self {
             dir,
             repo,

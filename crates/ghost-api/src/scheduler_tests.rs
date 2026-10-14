@@ -146,6 +146,14 @@ async fn worker_name_containing_cancelled_is_an_execution_failure() {
     }
     let spec = root.path().join("spec.md");
     std::fs::write(&spec, "# Spec: greeting\n## Goal\nCreate greeting.txt.\n## Acceptance Criteria\n- [ ] greeting.txt contains hello\n").unwrap();
+    std::fs::write(
+        format!("{}.checks.json", spec.display()),
+        serde_json::to_vec(&serde_json::json!({
+            "schema_version":1, "policy_id":"trusted-local-missing-worker-fixture-v1",
+            "checks":[{"criterion_id":"criterion-1", "criterion_text":"greeting.txt contains hello",
+                "evaluator_id":"local-greeting-content-v1", "command":"grep -qx hello greeting.txt"}]
+        })).unwrap(),
+    ).unwrap();
     let store = Arc::new(FileJobStore::new(root.path().join("jobs")));
     let sched = Scheduler::new(
         store.clone(),
