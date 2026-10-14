@@ -4,7 +4,10 @@ use std::path::{Path, PathBuf};
 use ghost_storage::{read_record, stage_record, RecordKey, StableLock};
 use thiserror::Error;
 
+use super::artifact_store::FileArtifactStore;
+use super::paths::validate_path;
 use crate::contracts::StudyPlan;
+use crate::ports::ArtifactStore;
 use crate::state::{StudyEvent, StudySnapshot, StudyStatus};
 use crate::{parse_strict, ResearchError};
 
@@ -46,10 +49,11 @@ impl FileStudyStore {
         if max_bytes == 0 {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "zero snapshot limit").into());
         }
-        validate_path(root.as_ref())?;
-        std::fs::create_dir_all(root.as_ref())?;
-        validate_path(root.as_ref())?;
-        let root = root.as_ref().canonicalize()?;
+        let root = std::path::absolute(root.as_ref())?;
+        validate_path(&root)?;
+        std::fs::create_dir_all(&root)?;
+        validate_path(&root)?;
+        let root = root.canonicalize()?;
         if !root.is_dir() {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
@@ -142,14 +146,38 @@ impl FileStudyStore {
         if snapshot.plan().study_id != key.as_str() {
             return Err(StoreError::IdentityMismatch);
         }
+        self.validate_artifacts(&snapshot)?;
         Ok(snapshot)
     }
 
     fn publish(&self, key: &RecordKey, snapshot: &StudySnapshot) -> Result<()> {
         snapshot.validate()?;
         let bytes = self.encode_fittable(snapshot)?;
+        self.validate_artifacts(snapshot)?;
         let staged = stage_record(&self.root, key, &bytes, self.max_bytes)?;
         staged.publish()?;
+        Ok(())
+    }
+
+    fn validate_artifacts(&self, snapshot: &StudySnapshot) -> Result<()> {
+        let mut store = None;
+        for event in snapshot.events() {
+            if let StudyEvent::RecordedWithArtifacts { artifacts, .. } = event {
+                if store.is_none() {
+                    let limit = usize::try_from(snapshot.plan().budgets.max_output_bytes).map_err(
+                        |_| io::Error::new(io::ErrorKind::InvalidInput, "artifact limit overflow"),
+                    )?;
+                    store = Some(FileArtifactStore::open(self.root.join("artifacts"), limit)?);
+                }
+                let store = store.as_ref().expect("artifact store initialized");
+                for reference in [&artifacts.stdout, &artifacts.stderr]
+                    .into_iter()
+                    .chain(artifacts.output.iter())
+                {
+                    store.read(reference)?;
+                }
+            }
+        }
         Ok(())
     }
 
@@ -174,32 +202,4 @@ impl FileStudyStore {
         }
         Ok(bytes)
     }
-}
-
-fn validate_path(path: &Path) -> io::Result<()> {
-    for ancestor in path.ancestors() {
-        if ancestor.as_os_str().is_empty() {
-            continue;
-        }
-        match std::fs::symlink_metadata(ancestor) {
-            Ok(metadata) => {
-                #[cfg(windows)]
-                let reparse = {
-                    use std::os::windows::fs::MetadataExt;
-                    metadata.file_attributes() & 0x400 != 0
-                };
-                #[cfg(not(windows))]
-                let reparse = false;
-                if metadata.file_type().is_symlink() || reparse {
-                    return Err(io::Error::new(
-                        io::ErrorKind::InvalidInput,
-                        "linked study roots are unsupported",
-                    ));
-                }
-            }
-            Err(error) if error.kind() == io::ErrorKind::NotFound => (),
-            Err(error) => return Err(error),
-        }
-    }
-    Ok(())
 }

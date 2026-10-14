@@ -5,6 +5,7 @@ mod reducer;
 use serde::{Deserialize, Serialize};
 
 use crate::contracts::{Digest, Phase, StudyPlan, TrialReceipt};
+use crate::evidence::TrialArtifacts;
 use crate::{ResearchError, Result};
 
 pub const MAX_EVENTS: usize = 4096;
@@ -33,6 +34,10 @@ pub enum StudyEvent {
     },
     Recorded {
         receipt: TrialReceipt,
+    },
+    RecordedWithArtifacts {
+        receipt: TrialReceipt,
+        artifacts: TrialArtifacts,
     },
     Interrupted {
         attempt_id: String,

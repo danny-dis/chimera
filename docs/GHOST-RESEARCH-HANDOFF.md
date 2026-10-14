@@ -100,3 +100,43 @@ Receipt: `.agent-work/research-r3a/verification.json`. Frozen executable: `.agen
 This verified R3a slice is included in the checkpoint containing this handoff. Resolve its commit with `git log -1 --oneline -- docs/GHOST-RESEARCH-HANDOFF.md`; its parent checkpoint is `98d0a2d`. No push, merge, deployment or model inference was performed. Local evidence remains ignored and preserved.
 
 Nonblocking review follow-ups remain: adapter-level rejection tests for duplicate keys, oversized records and linked/reparse paths; a combined near-capacity persisted cancellation/reopen test; and bounded parent-side child-test waits with cleanup. See the R3a task card. Closeout changes only documentation; the verified product source and frozen executable were independently rechecked with no drift before staging.
+
+## R3b continuation from `172a28a`
+
+The local continuation adds bounded content-addressed raw artifacts, strict artifact-backed receipt events, and snapshot reference verification before publication/on reopen. It closes the R3a rejection/capacity test inventory and changes the CAS parent to bounded owned-child handling. Four real child-process interruption boundaries cover synced staging, published orphan blobs, staged snapshot references and committed references before acknowledgement. See `docs/GHOST-RESEARCH-R3B.md` for exact scope/compatibility/limits.
+
+Status: the bounded R3b artifact/reference library slice is accepted and included in the checkpoint containing this handoff. Resolve that checkpoint with `git log -1 --oneline -- docs/GHOST-RESEARCH-HANDOFF.md`; its parent is `172a28a`. Isolated-target consuming verification completed and its source/binary/counts were independently read back. Earlier source-drifting focused runs are not final acceptance. Receipts/logs are under `.agent-work/research-r3b/`. The user authorized this local checkpoint commit after verification. No push, Factory-source modification, inference or deployment was performed.
+
+### Verification-target correction
+
+While a concurrent primary Factory build used the shared target, the named CLI executable consumed by the workspace test journey contained primary's newer check-plan requirement, whose enforcing code is absent from this Research checkout. This confirms cross-checkout executable contamination; it does not establish the precise overwrite timing. Preserve `workspace-tests.{log,json}` as failed cache-contamination evidence; do not weaken tests or patch unrelated Factory source. Resume using this worktree's existing target instead:
+
+```bash
+export PATH="/c/msys64/mingw64/bin:$PATH"
+export CARGO_BUILD_JOBS=1
+export CARGO_TARGET_DIR="C:/Users/pc/Documents/projects/ghost-research-m0/target"
+unset CARGO_PROFILE_DEV_DEBUG CARGO_PROFILE_TEST_DEBUG CARGO_INCREMENTAL
+cargo test --workspace --locked --offline -- --test-threads=1
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo build -p ghost-research-cli --locked --offline
+```
+
+Debug/cache settings do not weaken assertions. Use an exclusively frozen freshly built Research executable for smoke checks; this continuation's freeze/smoke receipts are in the same evidence directory. The earlier shared-cache commands are safe only with coordinated ownership of ALL executables used by tests.
+
+R3b remains a library slice: inline legacy receipts are not retroactively evidence-backed, raw bytes do not prove real execution, and the pilot still does not use this store. Full pre-sync crash/failure injection, process birth/nonce unknown-effect reconciliation, R4 cumulative reservations/dispatch cancellation and the later confirmation/evidence/CLI gates remain open. Do not automatically rerun a launched attempt or claim full GR-M0 acceptance.
+
+### R3b final consuming verification and readback
+
+- Receipt: `.agent-work/research-r3b/verification.json`; all required command receipts passed with exit zero and unchanged Rust/manifest identities.
+- `cargo test --workspace --no-fail-fast --locked --offline -- --test-threads=1`: 388 enumerated passing tests, zero failures/ignored, across 47 result groups (including empty groups). The five new test targets contribute 28 cases, including their child-probe case; do not add the overlapping historical 81-test focused run.
+- `cargo fmt --all -- --check`, strict workspace/all-target Clippy (`-D warnings`), and `cargo build -p ghost-research-cli --locked --offline`: passed on the Research-owned target with the default cached profiles and one build queue.
+- Python benchmark unit invocation and independent closeout rerun: each passed 33 named tests (not added together); log counts reconciled. The closeout rerun captured and rechecked Python/input identities. Supplementary receipt `.agent-work/research-r3b/closeout-checks.json` passed: frozen executable version/capabilities exited zero with PATH restricted to the OS-discovered Windows system directory, without MinGW on PATH.
+- Frozen executable `.agent-work/research-r3b/executable/ghost-research.exe`: help exited zero; all 50 uniquely named pilot smoke checks passed. SHA-256: `34735ce9ccc859de71e9d3c0506322fe9ee24fc93e6c5b1fd32573d12071eb6d`.
+- Exact inventory/readback: 145 Rust/manifest identities match the consuming source and build. All 75 smoke identities match; two are retained ignored `.test-work-qr377ss6` input files, not product source. Binary identity matches the freeze and smoke receipts.
+- Pilot result remains DEFER/no adoption: no candidate selected, baseline reconstruction matched. This smoke journey does not integrate the durable store or qualify model-driven research.
+- The failed shared-target run and first isolated scheduler-timing failures remain preserved. The unchanged complete isolated retry passed; this does not establish that the prior timing failures can never recur.
+- Independent spec and quality/security reviews passed; the separate closeout audit also passed after reconciling the complete source inventory and final receipts. Remaining nonblocking fixture-hardening work: bounded Windows junction creation, deadline-proof helper fixtures and strictly bounded cleanup if child termination fails. No production claim of hostile-writer or hardware-power-loss protection.
+- Pre-commit worktree-specific staged change analysis: 18 Research code/test/documentation files, 113 indexed symbols and eight affected state/persistence flows; risk HIGH. The graph footprint includes new artifact/test symbols as well as modified reducer/store consumers. Full unchanged-source workspace regressions passed; no shared Factory implementation/manifests or local evidence/build outputs are staged. Exact staged Rust identities match the passing receipt; the staged static secret/injection scan found no findings and formatting passed again.
+
+Next implementation slice remains R3/R4 runner integration and cumulative reservation/cancellation/unknown-effect reconciliation, followed by confirmation/evidence/lifecycle gates. Full GR-M0 is unfinished. Resume from this worktree; preserve the primary Factory checkout and all local evidence. Continuing implementation does not authorize commit, push, merge, deployment or model execution.

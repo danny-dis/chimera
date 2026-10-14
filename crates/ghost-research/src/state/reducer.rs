@@ -66,7 +66,8 @@ impl Projection {
                 require(!pending.launched, "attempt already launched")?;
                 pending.launched = true;
             }
-            StudyEvent::Recorded { receipt } => {
+            StudyEvent::Recorded { receipt }
+            | StudyEvent::RecordedWithArtifacts { receipt, .. } => {
                 receipt.validate_against(plan)?;
                 let pending = self.match_pending(&receipt.trial_id)?;
                 require(pending.launched, "receipt requires a launched attempt")?;
