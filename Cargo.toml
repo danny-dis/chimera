@@ -7,6 +7,9 @@ members = [
     "crates/ghost-api",
     "crates/ghost-cli",
     "crates/ghost-server",
+    "crates/ghost-storage",
+    "crates/ghost-research",
+    "crates/ghost-research-cli",
 ]
 resolver = "2"
 

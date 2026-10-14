@@ -1,0 +1,28 @@
+{
+  "candidates": [
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 4,
+      "min_match_score": 1,
+      "chunk_bytes": 128,
+      "overlap_bytes": 32
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 4,
+      "min_match_score": 1,
+      "chunk_bytes": 192,
+      "overlap_bytes": 64
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 4,
+      "min_match_score": 1,
+      "chunk_bytes": 256,
+      "overlap_bytes": 64
+    }
+  ]
+}

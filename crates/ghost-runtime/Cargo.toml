@@ -9,6 +9,7 @@ license.workspace = true
 [dependencies]
 ghost-core = { path = "../ghost-core" }
 ghost-process = { path = "../ghost-process" }
+ghost-storage = { path = "../ghost-storage" }
 tokio.workspace = true
 async-trait.workspace = true
 serde.workspace = true
