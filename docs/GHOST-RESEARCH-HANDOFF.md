@@ -88,3 +88,15 @@ Checkpoint verification completed on the corrected source:
 - Repository-correct GitNexus changed-symbol analysis ran on the staged Research worktree. It classifies the footprint CRITICAL because process capture feeds existing Factory execution flows; consuming workspace regressions were therefore exercised. The scope consists of the new Research/storage/benchmark modules and their explicit process/runtime integration, not the primary checkout's unrelated WIP.
 
 Full GR-M0 is STILL NOT accepted: the durable campaign/confirmation/recovery/adoption gates listed above remain open. No model-driven research, hostile-code sandbox, discovered improvement, merge, remote push or deployment is claimed.
+
+## R3a checkpoint after initial pilot `98d0a2d`
+
+R3a's study-state library foundation is implemented and verified in this worktree. See `docs/GHOST-RESEARCH-R3A.md` for its interface, scope, test commands, limitations and evidence paths. New code is confined to Research state/store modules, their tests and additive library exports; shared process/storage/Factory implementations are unchanged.
+
+Current consuming verification: 360 Rust tests (including 27 new state/store tests), formatting, strict workspace Clippy, build, independent source review and 50/50 live pilot smoke checks passed. Product source identities, smoke identities, named checks and the frozen executable digest were independently reconciled. No candidate was selected; baseline reconstruction passed. Python unit-test counts above remain checkpoint evidence, not a new unit-test run.
+
+Receipt: `.agent-work/research-r3a/verification.json`. Frozen executable: `.agent-work/research-r3a/executable/ghost-research.exe`. The existing pilot does NOT yet use the new durable state store, and its CLI command surface is unchanged. Continue with full R3 artifact/crash reconciliation and R4 cumulative reservations/cancellation integration before treating this as a durable research campaign.
+
+This verified R3a slice is included in the checkpoint containing this handoff. Resolve its commit with `git log -1 --oneline -- docs/GHOST-RESEARCH-HANDOFF.md`; its parent checkpoint is `98d0a2d`. No push, merge, deployment or model inference was performed. Local evidence remains ignored and preserved.
+
+Nonblocking review follow-ups remain: adapter-level rejection tests for duplicate keys, oversized records and linked/reparse paths; a combined near-capacity persisted cancellation/reopen test; and bounded parent-side child-test waits with cleanup. See the R3a task card. Closeout changes only documentation; the verified product source and frozen executable were independently rechecked with no drift before staging.
