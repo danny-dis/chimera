@@ -8,8 +8,9 @@ use ghost_core::worker::{
 };
 use serde_json::Value;
 use std::collections::HashMap;
+use std::io;
 use std::process::Stdio;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command as TokioCommand;
 use tracing::{info, warn};
 
@@ -18,12 +19,166 @@ use tracing::{info, warn};
 pub struct CustomRuntime {
     /// Registry mapping custom runtime names to (program, args) tuples.
     registry: HashMap<String, (String, Vec<String>)>,
+    output_limits: CustomOutputLimits,
+}
+
+/// Bounded output and event-log budgets for custom worker processes.
+#[derive(Debug, Clone, Copy)]
+pub struct CustomOutputLimits {
+    pub stdout_bytes: usize,
+    pub stderr_bytes: usize,
+    pub line_bytes: usize,
+    pub event_log_bytes: usize,
+}
+
+impl Default for CustomOutputLimits {
+    fn default() -> Self {
+        Self {
+            stdout_bytes: 8 * 1024 * 1024,
+            stderr_bytes: 8 * 1024 * 1024,
+            line_bytes: 1024 * 1024,
+            event_log_bytes: 8 * 1024 * 1024,
+        }
+    }
+}
+
+const STREAM_CHUNK_BYTES: usize = 64 * 1024;
+
+fn output_limit_error(quota: &str, limit: usize) -> Error {
+    Error::Execution(format!("{quota} exceeds {limit} byte limit"))
+}
+
+async fn drain_stderr<R>(mut stderr: R, limit: usize) -> Result<()>
+where
+    R: AsyncRead + Unpin,
+{
+    let mut total = 0_usize;
+    let mut chunk = [0_u8; STREAM_CHUNK_BYTES];
+
+    loop {
+        let read = stderr.read(&mut chunk).await.map_err(Error::Io)?;
+        if read == 0 {
+            return Ok(());
+        }
+        if read > limit.saturating_sub(total) {
+            return Err(output_limit_error("stderr output", limit));
+        }
+        total += read;
+        tracing::trace!(stderr_bytes = read, "Custom runtime stderr drained");
+    }
+}
+
+async fn append_event_log_line(
+    event_log_file: &mut tokio::fs::File,
+    line: &[u8],
+    written: &mut usize,
+    limit: usize,
+) -> Result<()> {
+    let serialized_bytes = line
+        .len()
+        .checked_add(1)
+        .ok_or_else(|| output_limit_error("event log", limit))?;
+    if serialized_bytes > limit.saturating_sub(*written) {
+        return Err(output_limit_error("event log", limit));
+    }
+
+    event_log_file.write_all(line).await.map_err(Error::Io)?;
+    event_log_file.write_all(b"\n").await.map_err(Error::Io)?;
+    event_log_file.flush().await.map_err(Error::Io)?;
+    *written += serialized_bytes;
+    Ok(())
+}
+
+async fn read_stdout<R>(
+    mut stdout: R,
+    limits: CustomOutputLimits,
+    runtime: CustomRuntime,
+    mut event_log_file: tokio::fs::File,
+) -> Result<Option<String>>
+where
+    R: AsyncRead + Unpin,
+{
+    let mut stdout_total = 0_usize;
+    let mut event_log_total = 0_usize;
+    let mut line = Vec::with_capacity(limits.line_bytes.min(STREAM_CHUNK_BYTES));
+    let mut chunk = [0_u8; STREAM_CHUNK_BYTES];
+    let mut final_message = None;
+
+    loop {
+        let read = stdout.read(&mut chunk).await.map_err(Error::Io)?;
+        if read == 0 {
+            if !line.is_empty() {
+                let text = std::str::from_utf8(&line).map_err(|error| {
+                    Error::Io(io::Error::new(io::ErrorKind::InvalidData, error))
+                })?;
+                append_event_log_line(
+                    &mut event_log_file,
+                    &line,
+                    &mut event_log_total,
+                    limits.event_log_bytes,
+                )
+                .await?;
+                if let Some(message) = runtime.is_final_message(text) {
+                    final_message = Some(message);
+                }
+            }
+            return Ok(final_message);
+        }
+
+        if read > limits.stdout_bytes.saturating_sub(stdout_total) {
+            return Err(output_limit_error("stdout output", limits.stdout_bytes));
+        }
+        stdout_total += read;
+
+        for byte in &chunk[..read] {
+            if line.len() >= limits.line_bytes {
+                return Err(output_limit_error("stdout line", limits.line_bytes));
+            }
+            line.push(*byte);
+
+            if *byte == b'\n' {
+                let content = if line.len() > 1 && line[line.len() - 2] == 13 {
+                    &line[..line.len() - 2]
+                } else {
+                    &line[..line.len() - 1]
+                };
+                let text = std::str::from_utf8(content).map_err(|error| {
+                    Error::Io(io::Error::new(io::ErrorKind::InvalidData, error))
+                })?;
+                append_event_log_line(
+                    &mut event_log_file,
+                    content,
+                    &mut event_log_total,
+                    limits.event_log_bytes,
+                )
+                .await?;
+                if let Some(message) = runtime.is_final_message(text) {
+                    final_message = Some(message);
+                }
+                line.clear();
+            }
+        }
+    }
 }
 
 impl CustomRuntime {
     /// Create a new custom runtime with the given registry.
     pub fn new(registry: HashMap<String, (String, Vec<String>)>) -> Self {
-        Self { registry }
+        Self {
+            registry,
+            output_limits: CustomOutputLimits::default(),
+        }
+    }
+
+    /// Create a custom runtime with explicit output and event-log quotas.
+    pub fn with_output_limits(
+        registry: HashMap<String, (String, Vec<String>)>,
+        output_limits: CustomOutputLimits,
+    ) -> Self {
+        Self {
+            registry,
+            output_limits,
+        }
     }
 
     /// Resolve the executable path for a custom runtime name.
@@ -150,6 +305,7 @@ impl WorkerRuntime for CustomRuntime {
         };
 
         let runtime_clone = self.clone();
+        let output_limits = self.output_limits;
         let req_workspace = req.workspace.clone();
         let req_env = req.env.clone();
 
@@ -187,93 +343,80 @@ impl WorkerRuntime for CustomRuntime {
             });
             let _stdin_guard = ghost_process::AbortGuard::new(stdin_task.abort_handle());
 
-            // Set up stdout reading
+            // Set up raw bounded stdout streaming.
             let stdout = child
                 .stdout
                 .take()
                 .ok_or_else(|| Error::Execution("Failed to capture stdout".into()))?;
-            let mut reader = BufReader::new(stdout).lines();
 
-            // Set up stderr reading (just drain to avoid blocking)
+            // Set up raw bounded stderr draining to avoid pipe backpressure.
             let stderr = child
                 .stderr
                 .take()
                 .ok_or_else(|| Error::Execution("Failed to capture stderr".into()))?;
-            let mut stderr_reader = BufReader::new(stderr).lines();
 
-            // Open event log file for writing
-            let mut event_log_file = tokio::fs::OpenOptions::new()
+            // Start a fresh, per-job/task log instead of retaining unbounded old output.
+            let event_log_file = tokio::fs::OpenOptions::new()
                 .create(true)
-                .append(true)
+                .write(true)
+                .truncate(true)
                 .open(&event_log_path)
                 .await
                 .map_err(Error::Io)?;
 
-            // Track final message
-            let mut final_message = None;
-
-            // Spawn stderr drain task
-            let stderr_task = tokio::spawn(async move {
-                while let Ok(Some(line)) = stderr_reader.next_line().await {
-                    // stderr is logged at trace level to avoid noise
-                    tracing::trace!(stderr_bytes = line.len(), "Custom runtime stderr drained");
-                }
-            });
-
+            let stdout_task = tokio::spawn(read_stdout(
+                stdout,
+                output_limits,
+                runtime_clone,
+                event_log_file,
+            ));
+            let _stdout_guard = ghost_process::AbortGuard::new(stdout_task.abort_handle());
+            let stderr_task = tokio::spawn(drain_stderr(stderr, output_limits.stderr_bytes));
             let _stderr_guard = ghost_process::AbortGuard::new(stderr_task.abort_handle());
-            // Main stdout reading loop with kill signal handling
+
             let mut kill_rx = kill_rx;
-            loop {
+            let completion = {
+                let completed = async {
+                    let (exit_status, final_message, ()) = tokio::try_join!(
+                        async {
+                            child.wait().await.map_err(|error| {
+                                Error::Execution(format!("Failed to wait for child: {error}"))
+                            })
+                        },
+                        async {
+                            stdout_task.await.map_err(|error| {
+                                Error::Execution(format!("stdout task failed: {error}"))
+                            })?
+                        },
+                        async {
+                            stderr_task.await.map_err(|error| {
+                                Error::Execution(format!("stderr task failed: {error}"))
+                            })?
+                        },
+                    )?;
+                    Ok::<_, Error>((exit_status, final_message))
+                };
+                tokio::pin!(completed);
                 tokio::select! {
-                    _ = &mut kill_rx => {
-                        warn!("Kill signal received, terminating child process");
-                        process_guard.terminate();
-                        let _ = child.kill().await;
-                        break;
-                    }
-                    line = reader.next_line() => {
-                        match line {
-                            Ok(Some(line)) => {
-                                // Tee to event log
-                                event_log_file.write_all(line.as_bytes()).await.map_err(Error::Io)?;
-                                event_log_file.write_all(b"\n").await.map_err(Error::Io)?;
-                                event_log_file.flush().await.map_err(Error::Io)?;
-
-                                // Check for final message
-                                if let Some(msg) = runtime_clone.is_final_message(&line) {
-                                    final_message = Some(msg);
-                                    // Don't break - wait for process to exit
-                                }
-                            }
-                            Ok(None) => {
-                                // EOF
-                                break;
-                            }
-                            Err(e) => {
-                                return Err(Error::Io(e));
-                            }
-                        }
-                    }
+                    result = &mut completed => Some(result),
+                    _ = &mut kill_rx => None,
                 }
-            }
+            };
 
-            // Wait for child to exit
-            let exit_status = child
-                .wait()
-                .await
-                .map_err(|e| Error::Execution(format!("Failed to wait for child: {}", e)))?;
+            let (exit_status, final_message) = match completion {
+                Some(result) => result?,
+                None => {
+                    warn!("Kill signal received, terminating child process");
+                    process_guard.terminate();
+                    return Err(Error::Execution("Custom runtime was killed".into()));
+                }
+            };
             let exit_code = exit_status.code().unwrap_or(-1);
             process_guard.terminate();
             stdin_task
                 .await
                 .map_err(|e| Error::Execution(format!("stdin task failed: {e}")))?
                 .map_err(Error::Io)?;
-
-            // Wait for stderr drain
-            let _ = stderr_task.await;
-
-            // Flush event log
-            event_log_file.flush().await.map_err(Error::Io)?;
 
             let result = WorkerResult {
                 exit_code,
