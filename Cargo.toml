@@ -2,6 +2,7 @@
 members = [
     "crates/ghost-core",
     "crates/ghost-process",
+    "crates/ghost-ree",
     "crates/ghost-engine",
     "crates/ghost-runtime",
     "crates/ghost-api",

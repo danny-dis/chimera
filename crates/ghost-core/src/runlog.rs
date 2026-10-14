@@ -15,6 +15,25 @@ pub enum Verdict {
     Escalated,
 }
 
+/// Static investigation outcome; never a reconstruction or runtime-equivalence verdict.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InvestigationState {
+    Complete,
+    Failed,
+    Cancelled,
+    /// Provider returned an error and its terminal manifest was not published.
+    PublicationFailed,
+}
+
+/// A retained, hash-bound file beside a Factory investigation run log.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InvestigationArtifact {
+    pub name: String,
+    pub bytes: u64,
+    pub sha256: String,
+}
+
 /// The factory lifecycle events for one run (the vertical slice subset).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -22,6 +41,16 @@ pub enum RunEvent {
     RunCreated {
         job_id: JobId,
         spec_summary: String,
+    },
+    InvestigationStarted {
+        target: String,
+        evidence_dir: String,
+    },
+    InvestigationFinished {
+        state: InvestigationState,
+        evidence_id: Option<String>,
+        artifacts: Vec<InvestigationArtifact>,
+        error: Option<String>,
     },
     WorktreeCreated {
         path: String,

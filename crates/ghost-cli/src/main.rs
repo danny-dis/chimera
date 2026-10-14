@@ -30,6 +30,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Trusted-local static investigation and retained evidence verification (no server dispatch)
+    Ree {
+        #[command(subcommand)]
+        action: commands::ree::ReeCommands,
+    },
     /// Check the health of Ghost Factory server
     Health,
     /// Job management
@@ -88,6 +93,10 @@ enum JobCommands {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
+    let command = match cli.command {
+        Commands::Ree { action } => return commands::ree::ree_command(action).await,
+        other => other,
+    };
     let base_url = resolve_base_url(cli.server.as_deref());
     let api = ApiClient::with_options(
         base_url,
@@ -95,7 +104,10 @@ async fn main() -> anyhow::Result<()> {
         std::time::Duration::from_secs(cli.timeout_secs),
     )?;
 
-    match cli.command {
+    match command {
+        Commands::Ree { .. } => {
+            unreachable!("local REE command dispatched before API initialization")
+        }
         Commands::Health => {
             let body = api.health().await?;
             println!("{}", serde_json::to_string_pretty(&body)?);

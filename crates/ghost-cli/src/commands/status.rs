@@ -29,6 +29,16 @@ fn get_verdict_from_events(events: &[RunEvent]) -> String {
     // Look for the last terminal event
     for event in events.iter().rev() {
         match event {
+            RunEvent::InvestigationFinished { state, .. } => {
+                use ghost_core::runlog::InvestigationState;
+                return match state {
+                    InvestigationState::Complete => "inspected",
+                    InvestigationState::Failed => "inspection-failed",
+                    InvestigationState::Cancelled => "cancelled",
+                    InvestigationState::PublicationFailed => "publication-failed",
+                }
+                .to_string();
+            }
             RunEvent::RunFinished { verdict, .. } => {
                 return format!("{:?}", verdict).to_lowercase();
             }
