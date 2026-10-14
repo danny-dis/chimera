@@ -11,14 +11,16 @@ Plan: `tasks/plan.md`, beginning with the active 2026-10-13 restart strategy. T0
 
 ## Wave 1 — safety and accepted throughput
 
-Current verified status: T5 is committed and fast-forwarded into local main at `46fde08015f42313124c8c626c66ef38d8e7d0c7`. Source-bound qualification passed 258 Rust tests, strict Clippy and formatting; separate spec and quality reviews passed. Committed candidate and canonical main each passed the 60-test core suite. Exactly the intended workflow implementation and new regression file were committed. This delivers validated ordering APIs; dependency-aware scheduler wiring remains T9. T4a is accepted in main at `aeb4b91f31f22e7e66a08f1d3b9d67e102d580c1`: final source passed 273 workspace tests, strict Clippy/formatting and separate spec/quality reviews; all 15 capture tests passed again in main, and all three worktrees were synchronized at that implementation commit. T4b remains permission-blocked with no implementation. The supervisor remains paused. Recovery archives and earlier failure evidence remain preserved. The earlier unchanged scheduler timeout is retained as an unresolved reliability issue: isolated repetition and the final full rerun passed without modifying its deadline, but no root cause is claimed.
+Current verified status: T4a/T4b output quotas, T5 graph validation, T6 immutable criterion/evidence contract and T7 engine acceptance are complete locally. Final integrated source passed 305 Rust tests (zero failed/ignored), 92 Python tests across 13 executed files, formatting, strict Clippy and independent source review. A rebuilt immutable CLI rejected an unmet requirement, accepted bounded repair, and completed the real Beyond batching-bug repair with eight criterion checks, five independent behavioral checks and five Node regression tests. Publication is authorized for this completed work; hosted CI, deployment, research and repository-context drafts remain outside this checkpoint. Evidence and remaining trust boundaries are recorded in `docs/CRITERION-ACCEPTANCE.md` and the current top section of `tasks/plan.md`.
+
+Historical pre-T7 status (superseded): T5 was accepted at `46fde08015f42313124c8c626c66ef38d8e7d0c7`; T4a was accepted at `aeb4b91f31f22e7e66a08f1d3b9d67e102d580c1`. The older T4b permission blocker was resolved by preserved work and final controller verification. Earlier scheduler timeout observations remain recorded without a claimed root-cause fix. Recovery archives and failed attempts remain preserved; the supervisor stayed paused.
 
 Historical supervisor observation (2026-10-13 16:55 EAT, superseded by the current status above): existing T4a and T5 workers were running with initial regressions queued and no task acceptance claimed. Original evidence is retained at Clara `services/ghost-build/20261013-162032/supervisor-20261013-165518.json`.
-- [ ] T4: Explicit subprocess stdout/stderr/line/log quotas with flood/deadline/cancellation regression coverage. Depends T3.
+- [x] T4: Explicit subprocess stdout/stderr/line/log quotas with flood/deadline/cancellation regression coverage. Depends T3.
 - [x] T5: Validate missing/duplicate/cyclic dependency graphs and return fail-closed checked execution order; preserve source compatibility. Merged at `46fde080`; scheduler integration remains T9. Depends T3.
-- [ ] T6: Versioned immutable criterion/evidence contract and negative schema tests. Depends T3.
-- [ ] T7: Engine acceptance consumes T6 and rejects incomplete/tampered criterion evidence; repairs cannot weaken intent. Depends T6.
-- [ ] Checkpoint 1: Integrated quotas/workflow/acceptance negative tests pass; at most two disjoint coding workers and one local build queue.
+- [x] T6: Versioned immutable criterion/evidence contract and negative schema tests. Depends T3.
+- [x] T7: Engine acceptance consumes T6 and rejects incomplete/tampered criterion evidence; repairs cannot weaken intent. Depends T6.
+- [x] Checkpoint 1: Integrated quotas/workflow/acceptance negative tests pass; at most two disjoint coding workers and one local build queue.
 
 ## Wave 2 — resumable execution and real project tasks
 - [ ] T8: Ownership/fencing/checkpoint/unknown-effect policy and canonical-store contract tests. Depends T3 and stable policy contract.

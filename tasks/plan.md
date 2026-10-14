@@ -1,6 +1,19 @@
 # Ghost Factory — verified status and maximum-throughput delivery plan
 
-## Latest accepted checkpoint
+## Current T7/T4b checkpoint — fully verified locally
+
+Implementation base: `983342baabb0a876dfee1f8ec3c9f6c816c9099a`. T7 criterion acceptance and preserved T4b quotas are integrated and qualified after the final cleanup. The user authorized committing and pushing the completed work; deployment, paid resources, deletion and new features remain outside this batch. Unrelated Worker B repository-context and research WIP stays excluded and preserved.
+
+- Complete Rust workspace: 305 passed, zero failed/ignored, seven workspace members and all 15 integration-test files executed. Complete Python suite: 92 passed across 13 executed test files.
+- Formatting and strict workspace/all-target Clippy passed. Fresh independent T7/T4b source review passed all five axes with no required findings; future SHA-256-format Git support remains optional.
+- Six criterion-acceptance regressions and all 73 runtime tests passed, including nine output/log quota tests. The commit-hook regression proves inputs are rechecked after finalization.
+- Final CLI snapshot SHA-256: `633d1a5e5e317fac90f49066aec2970ee11673b0e62faec88f58dc5c414d3f4f`. Both fresh end-to-end proofs ran on this immutable binary, not the earlier build.
+- Three-requirement proof: one unmet requirement is rejected with exit 1 despite optimistic worker prose and a passing global command; bounded repair passes all three on attempt 2 under the unchanged contract and exact accepted Git-tree binding.
+- Real Beyond batching-bug repair: eight criterion checks, five independent behavioral checks and five Node regression tests passed. The real coding worker was Hermes Agent, `gpt-5.6-terra` through the `openai-codex` subscription route. Original Beyond stayed unchanged; clean candidate commit `2eaeec9fea5052b1b9047793a62bf2dfd4d0dc31`, tree `b9d91e53317bae92ade88f19314a88c29a806515`. The retained patch passes `git apply --check` against the original.
+
+Aggregate receipt: `C:/Users/pc/AppData/Local/hermes/profiles/clara/cache/ghost-t7/final-qualification-20261014-144245/final-receipt.json`. Operator contract and reproducible criterion harness: `docs/CRITERION-ACCEPTANCE.md`. This is trusted-local acceptance, not hostile-code isolation, hosted CI, a packaged release or unattended production. Earlier zero-test Python discovery is excluded; the qualified full suite uses `tests/python`.
+
+## Previous accepted checkpoint (historical)
 
 T5 workflow validation and T4a bounded subprocess capture are integrated in local main at `aeb4b91f31f22e7e66a08f1d3b9d67e102d580c1`. T4a final source-bound qualification passed 273 workspace tests, strict Clippy, formatting and separate spec/quality reviews. Main passed all 15 capture tests again; all three retained worktrees were synchronized at that implementation commit. T4b streaming/log quotas remain permission-blocked with no implementation. The existing scheduler timeout remains an unresolved reliability issue; no root cause or fix is claimed. On user request, the controller is committing these planning updates and pushing main; deployment and paid resources remain outside authorization. Earlier counts, resource samples and blocked-worker descriptions below are historical observations, not current acceptance state.
 
