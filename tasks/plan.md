@@ -1,5 +1,13 @@
 # Ghost Factory — verified status and maximum-throughput delivery plan
 
+## Active implementation — T10c known-CLI inventory
+
+The user has now authorized researching and building the next feature. T10c is implemented and accepted locally on the existing published base without replacing T8–T12 or separate research/reverse-engineering work. Scope: new runtime inventory module, additive export, local CLI `workers list`, black-box discovery tests and `docs/WORKER-DISCOVERY.md`. No dependencies, scheduler, agent execution, provider config, publication or deployment changes. The earlier planning-only authorization paragraph below records the previous turn, not the current implementation authorization.
+
+GitNexus upstream analysis: CLI `main` and `Commands` initially LOW with zero indexed callers; the newly indexed inventory function is LOW, one direct CLI caller across seven indexed flow paths. The first missing-command RED check used the retained qualified binary; current-source Cargo then passed the local inventory test. Subsequent real RED/GREEN cycles cover relative roots, input bounds, installation fallbacks and Windows file-as-directory false success. Final qualification passed: 318 Rust tests, zero failed/ignored, all 16 integration files; 92 Python tests across 13 modules; formatting, strict workspace Clippy, independent source review and a fresh immutable binary inventory proof. Receipt: Clara cache `ghost-t7/discovery-final-receipt.json`. This does not establish T10d readiness, T10e selection, spec-to-app or PR automation.
+
+Receipts and research/task card: Clara cache `ghost-t7/discovery-*`. Existing primary build queue is serialized with one build job and source hashes. Unrelated worktrees have separate targets and are left untouched; discovery never launches their coding CLIs.
+
 ## Current T7/T4b checkpoint — fully verified locally
 
 Implementation base: `983342baabb0a876dfee1f8ec3c9f6c816c9099a`. T7 criterion acceptance and preserved T4b quotas are integrated and qualified after the final cleanup. The user authorized committing and pushing the completed work; deployment, paid resources, deletion and new features remain outside this batch. Unrelated Worker B repository-context and research WIP stays excluded and preserved.
@@ -12,6 +20,75 @@ Implementation base: `983342baabb0a876dfee1f8ec3c9f6c816c9099a`. T7 criterion ac
 - Real Beyond batching-bug repair: eight criterion checks, five independent behavioral checks and five Node regression tests passed. The real coding worker was Hermes Agent, `gpt-5.6-terra` through the `openai-codex` subscription route. Original Beyond stayed unchanged; clean candidate commit `2eaeec9fea5052b1b9047793a62bf2dfd4d0dc31`, tree `b9d91e53317bae92ade88f19314a88c29a806515`. The retained patch passes `git apply --check` against the original.
 
 Aggregate receipt: `C:/Users/pc/AppData/Local/hermes/profiles/clara/cache/ghost-t7/final-qualification-20261014-144245/final-receipt.json`. Operator contract and reproducible criterion harness: `docs/CRITERION-ACCEPTANCE.md`. This is trusted-local acceptance, not hostile-code isolation, hosted CI, a packaged release or unattended production. Earlier zero-test Python discovery is excluded; the qualified full suite uses `tests/python`.
+
+## Next delivery overlay — discovery, spec-to-app, and PR operations
+
+This extends the existing plan; it does not replace unfinished T8–T12 work or the separate Ghost Research draft at `.hermes/plans/2026-10-14_122214-ghost-research-autoresearch-build-plan.md`. The published implementation checkpoint is `b47f1cb4ce6257c5602dc2ce99a817f404d7629a`. This overlay is planning only: no new runtime, app builder, PR integration or load benchmark is delivered by writing it. No commit/push/deployment/spending/remote PR mutation is authorized by this planning request. Existing worker lanes and one serialized build queue remain the default; refresh live capacity before implementation.
+
+### Decision: discovery complements adapters
+
+Keep the existing worker protocol and Rust `WorkerRuntime` authority. Discovery locates known executables; version-aware adapters translate tasks, events, failure, cancellation and workspace behavior. Discovery is not authentication, provider readiness, enforced isolation or permission to execute arbitrary programs. Start with OpenCode and Hermes; reuse their existing custom-worker connections rather than introducing a competing orchestration layer. Retained live receipts prove earlier runs, not current readiness or full adapter conformance.
+
+**T10c — inventory known coding CLIs (small card).** Depends on the stable runtime contract; can run independently of T8 on disjoint files. Likely scope: a Rust runtime discovery module, its focused tests and controller-owned CLI registration, at most five files.
+- Acceptance: deterministic bounded search of PATH and explicit approved installation locations; record exact resolved path, source, adapter identity and supported version range. No whole-disk crawl, installs, arbitrary executable launch or secrets/config dump. Discovery does not execute a program just because its filename matches; probing requires an approved resolved path. Handle Windows executable/shim differences, paths with spaces, duplicates and multiple installations.
+- Verification: offline fixture tests for missing/duplicate/shadowed paths, unsupported versions and Windows path/shim handling. Listing alone makes no model call and changes no configuration. A proposed `workers list` interface is a design target, not an existing command.
+
+**T10d — explicit readiness and conformance (small card).** Depends T10c and T10b's adapter qualification; preserve T10b as unfinished until its full acceptance gate passes. Likely scope: readiness receipts, adapter probe harness and focused tests, at most five files.
+- Acceptance: distinguish discovered / supported / unprobed / ready / blocked. Explicit opt-in probes use the approved exact CLI/provider/model/profile in a disposable trusted workspace, with deadline and output limits. Prove a real file/tool operation and expected artifact, not a greeting or exit 0. Bind receipts to executable identity, version, adapter and configuration identity without storing secrets; expire readiness and invalidate changed identities. Report auth, quota, streaming, permission and protocol failures honestly.
+- Verification: fake-CLI conformance covers success, empty-success output, nonzero exit, malformed events, flood, hang, cancellation and workspace mismatch. Separately run OpenCode and Hermes through the same bounded real-tool fixture only on authorized free/subscription routes; no silent paid fallback or global permission change. Full conformance, focused consuming tests and final integrated gates precede acceptance.
+
+**T10e — policy-bound worker selection (small card).** Depends T10d. Likely scope: selection policy/fixtures, runtime dispatch integration and CLI tests, at most five files; one authoritative selector.
+- Acceptance: explicit project/user pin wins; otherwise select deterministically from approved, capability-compatible, currently ready workers within cost and concurrency limits. Log the selection and rejection reasons. Fail closed if none qualify; no blind fallback, simultaneous duplicate repairs or replay of unknown effects. Recheck identity/readiness before dispatch.
+- Verification: deterministic selection fixtures, pinned-unavailable failure, stale-readiness invalidation, incompatible capability and disallowed-cost rejection. End-to-end switching must preserve the same immutable intent and factory verification gates.
+
+Checkpoint D: find installed agents, qualify eligible ones, and run the same small task with either OpenCode or Hermes. This improves worker convenience; it does not itself implement app planning or GitHub operations.
+
+### Spec → working app: prove a narrow vertical journey first
+
+Current evidence is a checkable spec → configured worker → candidate worktree → real checks → bounded repair → exact-tree local candidate. Spec parsing and valid graph schemas are not automatic architecture/decomposition/execution of an entire application. The demonstrated Beyond repair is a brownfield task, not a greenfield spec-to-app proof. Operator-supplied criterion checks are useful but not automatic trustworthy test derivation. Do not revive the legacy unimplemented Python BUILD backend as a second factory.
+
+**A1 — executable app contract.** Depends T6/T7; repository context consumes T10a when relevant. Split shared contract/schema and planning consumers into successive small cards, each at most five files.
+- Acceptance: one deliberately narrow app profile with explicit stack/runtime/data requirements and non-goals; spec becomes an inspectable criterion-to-check map and dependency-validated tasks with file ownership. Ambiguities block/escalate instead of inventing requirements; intent/checker authority stays outside builder mutation. A trusted operator approves the initial app contract; automatic test derivation is a separately evaluated capability.
+- Verification: missing/contradictory requirement and incomplete-check fixtures; a saved app contract compiles into valid tasks with all criteria mapped. Proposed interfaces and new test paths are fixed in implementation task cards before coding.
+
+**A2 — integrated multi-slice execution.** Depends A1, T8/T9 and applicable T10a/runtime readiness. Split dispatch, integration and recovery changes into separately owned small cards.
+- Acceptance: Ghost schedules dependency-ready slices, collects candidates, integrates them serially and verifies the resulting whole-app snapshot. Stale results cannot finalize; crashes resume only at proven safe checkpoints. No operator manually stitches together the accepted product or acts as an invisible second scheduler.
+- Verification: fixture app with dependent slices, integration-conflict/failed-build injection, worker replacement and interruption/restart at defined checkpoints. Run full consuming build/tests after the last integration change; pin source and artifacts.
+
+**A3 — working-app acceptance.** Depends A2 and T7; hostile/untrusted workloads also require T11. Split evaluator/service/browser support into small cards.
+- Acceptance: independently build and boot the actual app, exercise its main user journey and persistent data against real disposable infrastructure, verify negative cases and migrations, and retain source-bound logs/traces. A non-running app or passing unit tests with a broken cross-layer seam cannot be accepted. App processes are supervised and owned cleanup is proven.
+- Verification: first benchmark is a small persistence-backed task-tracking web app, not ARGUS/ATHENA: create/list/update records through the real UI/API and verify persistence after app restart. Seed a known behavioral defect and prove rejection followed by bounded repair. Run a second clean build/start from the accepted artifact, not only the worker's environment.
+
+**A4 — repeatability and delivery.** Depends A3 and applicable T11/T12; packaging, hosted deployment and maintenance remain separate small cards.
+- Acceptance: repeated bounded app builds with retained failed attempts, measured acceptance/rework/cost/latency, clean-environment install/start instructions and an exact artifact. Deploy only to a separately approved target with rollback and post-delivery checks. Local working software is a milestone even before hosted deployment; neither is evidence of arbitrary-app autonomy.
+- Verification: reproduce the same scoped spec from clean input, inject provider/service failures, and retain exact source/artifact receipts. Report measured outcomes before expanding app profiles or removing routine human gates.
+
+Checkpoint A: one scoped spec produces a reproducibly runnable app with its full main journey checked and all orchestration owned by Ghost. A general unattended SaaS/large-app factory still needs broader app coverage, safe isolation, operational delivery and maintenance evidence. CLI discovery is not the critical path; app-contract compilation, multi-slice integration, recovery and whole-product acceptance are.
+
+### Hundreds of PRs: backlog handling, not hundreds of simultaneous workers
+
+“Closing” must distinguish merging correct changes from rejecting/superseding unsuitable PRs. A raw closed count is not accepted throughput. Current local candidate commits and controller-assisted pushes are not a demonstrated factory-managed PR lifecycle. Review research/roadmap headings are not proof of an implemented GitHub operator.
+
+**P1 — durable PR intake/reconciliation.** Depends T8 and the canonical store. Split provider client, normalized work contract and reconciliation tests into small cards.
+- Acceptance: scoped credentials and repository allowlist; paginated snapshot intake plus idempotent event/reconciliation handling keyed by repo/PR/head SHA. Duplicate/out-of-order events and restarted controllers do not lose or double-dispatch work. Provider limits cause bounded backoff/admission, not hot retries. Untrusted PR code receives no host secrets and requires T11-qualified execution before it runs.
+- Verification: offline provider fixtures for pagination, duplicates, head updates, rate limits and lost-event recovery; read-only authorized repository probe before any external mutation.
+
+**P2 — review/repair/CI/merge-or-close lifecycle.** Depends P1, T7/T9, T11 and applicable T12 approvals. Split independent review, repair/CI and finalization into separate small cards.
+- Acceptance: normalize actionable findings, repair within bounds, independently recheck current head/base and required CI, and finalize under branch protection and explicit repository policy. A head/base change invalidates stale acceptance. Unknown write outcomes are reconciled rather than replayed. Default is report/approval; automatic merge or close needs separate explicit authorization. Do not close an unaddressed PR merely to increase totals.
+- Verification: injected failing CI, review rejection, merge conflict, changed head/base, expired approval and ambiguous provider-write outcome. Authorized disposable-repository journey must read back exact merge/closure state and commit; no production bulk mutations during qualification.
+
+**P3 — sustained throughput qualification.** Depends P2 and measured local/remote capacity. Run successive benchmark cards, not a fleet expansion by assumption.
+- Acceptance: proposed staged backlog benchmarks of 10, then 25, then 100 PR-shaped work items with duplicate events, mixed difficulty, conflicts and injected outages; distinguish simulated lifecycle coverage from real coding/remote-PR acceptance. Report queued/processed/merged/rejected/escalated separately, accepted changes per elapsed time, regressions/false acceptance, retries, cost and resource pressure. Hundreds in a queue does not mean hundreds of concurrent agents.
+- Verification: begin with deterministic offline backlog/restart tests; then a separately authorized real low-risk pilot and extended soak with exact outcomes. Keep two hosted coding workers and one build queue until measured evidence permits more; additional remote execution must be discovered, isolated and cost-approved. Neither test counts nor installed CLI counts establish a PRs-per-day rate.
+
+Checkpoint P: reliable small-batch PR lifecycle first, sustained measured backlog operation second. No defensible calendar deadline or overall completion percentage exists before a full app journey and a real PR pilot expose their failure/rework rates.
+
+### Delivery order and explicit exclusions
+
+1. Complete the small T10c discovery card; T10b/T10d qualify existing adapters before T10e selection. Work on disjoint runtime files may overlap T8/T10a; no additional Cargo queue.
+2. T8/T9 plus T10a and A1 → A2 → A3: prioritize one working app journey over more adapters or dashboards.
+3. T11/T12 plus A4 establish trustworthy repeatable delivery. P1 read-only intake can overlap once its store/ownership contract is stable; untrusted execution and PR writes wait for their safety/authorization gates.
+4. P2 proves one complete PR lifecycle; P3 measures backlog scale. No promise of arbitrary app generation, automatic production deployment, hundreds of simultaneous agents, or bulk PR closure follows from this plan.
 
 ## Previous accepted checkpoint (historical)
 

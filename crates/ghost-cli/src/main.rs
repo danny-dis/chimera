@@ -30,6 +30,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Inventory known coding CLIs locally, without executing or qualifying them
+    Workers {
+        #[command(subcommand)]
+        action: WorkerCommands,
+    },
     /// Check the health of Ghost Factory server
     Health,
     /// Job management
@@ -54,6 +59,16 @@ enum Commands {
         id: String,
         #[arg(short, long, default_value = ".")]
         repo: PathBuf,
+    },
+}
+
+#[derive(Subcommand)]
+enum WorkerCommands {
+    /// List OpenCode/Hermes candidates as JSON; all remain unprobed
+    List {
+        /// Absolute approved directories; when supplied, replace PATH/default roots
+        #[arg(long = "search-dir")]
+        search_dirs: Vec<PathBuf>,
     },
 }
 
@@ -88,16 +103,24 @@ enum JobCommands {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    let base_url = resolve_base_url(cli.server.as_deref());
-    let api = ApiClient::with_options(
-        base_url,
-        cli.token,
-        std::time::Duration::from_secs(cli.timeout_secs),
-    )?;
+    // Local commands must not construct an HTTP client or require server settings.
+    let api = || {
+        ApiClient::with_options(
+            resolve_base_url(cli.server.as_deref()),
+            cli.token.clone(),
+            std::time::Duration::from_secs(cli.timeout_secs),
+        )
+    };
 
     match cli.command {
+        Commands::Workers {
+            action: WorkerCommands::List { search_dirs },
+        } => {
+            let inventory = ghost_runtime::worker::discovery::inventory(&search_dirs)?;
+            println!("{}", serde_json::to_string_pretty(&inventory)?);
+        }
         Commands::Health => {
-            let body = api.health().await?;
+            let body = api()?.health().await?;
             println!("{}", serde_json::to_string_pretty(&body)?);
         }
         Commands::Job { action } => match action {
@@ -109,23 +132,24 @@ async fn main() -> anyhow::Result<()> {
                 let body = match input {
                     Some(path) => {
                         let input = serde_json::from_str(&std::fs::read_to_string(path)?)?;
-                        api.create_job_with_input(&r#type, description.as_deref(), input)
+                        api()?
+                            .create_job_with_input(&r#type, description.as_deref(), input)
                             .await?
                     }
-                    None => api.create_job(&r#type, description.as_deref()).await?,
+                    None => api()?.create_job(&r#type, description.as_deref()).await?,
                 };
                 println!("{}", serde_json::to_string_pretty(&body)?);
             }
             JobCommands::Get { id } => {
-                let body = api.get_job(&id).await?;
+                let body = api()?.get_job(&id).await?;
                 println!("{}", serde_json::to_string_pretty(&body)?);
             }
             JobCommands::List => {
-                let body = api.list_jobs().await?;
+                let body = api()?.list_jobs().await?;
                 println!("{}", serde_json::to_string_pretty(&body)?);
             }
             JobCommands::Cancel { id } => {
-                let body = api.cancel_job(&id).await?;
+                let body = api()?.cancel_job(&id).await?;
                 println!("{}", serde_json::to_string_pretty(&body)?);
             }
         },

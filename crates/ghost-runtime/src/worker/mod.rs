@@ -1,5 +1,6 @@
 pub mod adapter;
 pub mod custom;
+pub mod discovery;
 pub mod noop;
 pub mod supervisor;
 

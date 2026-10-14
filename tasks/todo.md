@@ -39,6 +39,32 @@ Historical supervisor observation (2026-10-13 16:55 EAT, superseded by the curre
 - [ ] T12d: Observation-to-repair and extended bounded unattended fault benchmark.
 - [ ] Final checkpoint: Only measured, independently accepted low-risk profiles graduate to unattended operation. Wider dashboard/research/evolution capabilities remain separately scoped.
 
+## Next delivery overlay — adapters plus discovery
+
+See the current `tasks/plan.md` overlay for acceptance, verification, scope and dependencies. T10c's OpenCode/Hermes inventory is implemented and locally qualified; T10d/T10e and product milestones remain planned. Earlier T8–T12 tasks and separate Ghost Research work remain preserved.
+
+- [x] T10c: Bounded deterministic OpenCode/Hermes discovery through PATH/approved locations; resolved path and unqualified adapter hints; version remains null and readiness unprobed. No disk crawl, arbitrary launch or model call. Qualified on Windows GNU: 318 Rust tests, 92 Python tests, fmt, strict Clippy, source review and fresh immutable CLI proof.
+- [ ] T10d: Explicit readiness receipts plus common adapter conformance; start with OpenCode/Hermes; distinguish installed/supported/unprobed/ready/blocked and reject stale identity. Depends T10c/T10b.
+- [ ] T10e: Deterministic policy-bound selection; honor project/user pins, capabilities, cost and readiness; fail closed rather than blind fallback. Depends T10d.
+- [ ] Checkpoint D: Same bounded task passes through either qualified OpenCode or Hermes with identical factory acceptance rules.
+
+## Product milestone — spec to a working app
+
+- [ ] A1: One narrow app profile; inspectable immutable contract, complete criterion/check mapping and valid dependency/file-ownership plan; ambiguity rejected/escalated. Depends T6/T7; context uses T10a.
+- [ ] A2: Factory-owned multi-slice scheduling and serial integration with safe checkpoints, fencing and final whole-app verification; no manual product stitching. Depends A1/T8/T9 and runtime/context readiness.
+- [ ] A3: Build/boot and independently test real UI/API/data/migrations, negative cases and persistence after restart; seeded defect rejected/repaired. Depends A2/T7; untrusted execution requires T11.
+- [ ] A4: Repeatable clean-input/clean-environment artifact and measured outcomes; deployment/rollback separately approved under T11/T12. Depends A3 and applicable operational gates.
+- [ ] Checkpoint A: A small persistence-backed task-tracking app exits the full Ghost-managed journey as runnable software with source-bound evidence. Not arbitrary-app or unattended production certification.
+
+## Product milestone — sustained PR backlog handling
+
+- [ ] P1: Durable paginated PR intake, head-bound identity, event deduplication/reconciliation, allowlisted repos and bounded rate-limit recovery. Depends T8/canonical store; untrusted execution requires T11.
+- [ ] P2: Independent review → bounded repair → current-head/base CI → authorized merge-or-close with external readback and unknown-write reconciliation. Depends P1/T7/T9/T11 and applicable T12 approvals.
+- [ ] P3: Proposed 10 → 25 → 100 backlog benchmarks, followed by separately authorized real pilot/soak; measure acceptance, regressions, escalations, retries, cost and throughput. Depends P2/measured capacity. Simulated work items are not real merged PRs.
+- [ ] Checkpoint P: Proven small-batch lifecycle and then sustained measured backlog processing. No claimed hundreds-per-day rate or hundreds of simultaneous workers; retain two coding workers/one build queue until evidence supports expansion.
+
+The original overlay was planning only; the subsequently authorized T10c inventory is now implemented and accepted locally. Current authorization allows local commits and additional known-CLI inventory, not installation, agent execution, spending, push or deployment. Prioritize T8/T9/T10a and one app journey after the small discovery/qualification cards; more adapters and research/dashboard expansion do not substitute for integration and product acceptance.
+
 ## Standing acceptance rules
 - [ ] Every implementation task has exact base SHA, exclusive writable files, versioned shared contracts, acceptance criteria and expected test-file manifest.
 - [ ] Repository-correct upstream impact analysis before symbols; warn on HIGH/CRITICAL. Change-scope verification before authorized commits.
