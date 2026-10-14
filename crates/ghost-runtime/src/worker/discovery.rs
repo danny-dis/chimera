@@ -15,7 +15,7 @@ pub struct WorkerInventory {
 #[derive(Debug, Serialize)]
 pub struct DiscoveredWorker {
     pub id: &'static str,
-    pub adapter_hint: &'static str,
+    pub adapter_hint: Option<&'static str>,
     pub adapter_status: &'static str,
     pub status: &'static str,
     pub readiness: &'static str,
@@ -29,6 +29,8 @@ pub struct WorkerCandidate {
     pub resolved_path: PathBuf,
     pub source: &'static str,
     pub kind: &'static str,
+    /// A generic `agent` filename is shared by Cursor, Grok and unrelated programs.
+    pub name_match: &'static str,
 }
 
 /// Explicit roots replace PATH. No executable, shell, API or model is invoked.
@@ -91,12 +93,17 @@ pub fn inventory(search_dirs: &[PathBuf]) -> io::Result<WorkerInventory> {
             ("APPDATA", "npm"),
             ("APPDATA", "npm/node_modules/opencode-ai/bin"),
             ("LOCALAPPDATA", "hermes/hermes-agent/venv/Scripts"),
+            ("USERPROFILE", ".local/bin"),
+            ("USERPROFILE", ".grok/bin"),
+            ("USERPROFILE", ".openclaw/bin"),
         ];
         #[cfg(not(windows))]
         let layouts = [
             ("HOME", ".local/bin"),
             ("HOME", ".opencode/bin"),
             ("HOME", ".hermes/hermes-agent/venv/bin"),
+            ("HOME", ".grok/bin"),
+            ("HOME", ".openclaw/bin"),
         ];
         for (variable, suffix) in layouts {
             if let Some(value) = std::env::var_os(variable) {
@@ -131,18 +138,47 @@ pub fn inventory(search_dirs: &[PathBuf]) -> io::Result<WorkerInventory> {
             Err(error) => return Err(error),
         }
     }
+    // Exact documented command names only. Hints exist only for implemented connections.
+    let catalog: &[(&str, Option<&str>, &[&str])] = &[
+        ("opencode", Some("custom:opencode"), &["opencode"]),
+        ("hermes", Some("custom:hermes"), &["hermes"]),
+        ("claude", None, &["claude"]),
+        ("codex", None, &["codex"]),
+        ("pi", None, &["pi"]),
+        ("openclaw", None, &["openclaw"]),
+        ("cursor", None, &["cursor-agent", "agent"]),
+        ("grok", None, &["grok"]),
+        ("gemini", None, &["gemini"]),
+        ("aider", None, &["aider"]),
+        ("goose", None, &["goose"]),
+        ("continue", None, &["cn"]),
+        ("amp", None, &["amp"]),
+        ("qwen", None, &["qwen"]),
+        ("copilot", None, &["copilot"]),
+        ("cline", None, &["cline"]),
+    ];
     let mut workers = Vec::new();
-    for (id, adapter_hint) in [("opencode", "custom:opencode"), ("hermes", "custom:hermes")] {
+    for &(id, adapter_hint, aliases) in catalog {
         let mut seen = HashSet::new();
         let mut candidates = Vec::new();
         #[cfg(windows)]
-        let names = [
-            (format!("{id}.exe"), "native"),
-            (format!("{id}.cmd"), "cmd_shim"),
-            (format!("{id}.bat"), "bat_shim"),
-        ];
+        let names: Vec<_> = aliases
+            .iter()
+            .flat_map(|name| {
+                [
+                    (format!("{name}.exe"), "native"),
+                    (format!("{name}.cmd"), "cmd_shim"),
+                    (format!("{name}.bat"), "bat_shim"),
+                    (format!("{name}.ps1"), "powershell_shim"),
+                    (name.to_string(), "shell_shim"),
+                ]
+            })
+            .collect();
         #[cfg(not(windows))]
-        let names = [(id.to_string(), "native")];
+        let names: Vec<_> = aliases
+            .iter()
+            .map(|name| (name.to_string(), "native"))
+            .collect();
         for (root, source) in &directory_roots {
             for (name, kind) in &names {
                 let path = root.join(name);
@@ -169,6 +205,15 @@ pub fn inventory(search_dirs: &[PathBuf]) -> io::Result<WorkerInventory> {
                         resolved_path,
                         source,
                         kind,
+                        name_match: if id == "cursor"
+                            && matches!(
+                                name.as_str(),
+                                "agent" | "agent.exe" | "agent.cmd" | "agent.bat" | "agent.ps1"
+                            ) {
+                            "ambiguous"
+                        } else {
+                            "catalog_name"
+                        },
                     });
                 }
             }
@@ -179,6 +224,11 @@ pub fn inventory(search_dirs: &[PathBuf]) -> io::Result<WorkerInventory> {
             adapter_status: "not_qualified",
             status: if candidates.is_empty() {
                 "not_found"
+            } else if candidates
+                .iter()
+                .all(|candidate| candidate.name_match == "ambiguous")
+            {
+                "ambiguous"
             } else {
                 "discovered"
             },

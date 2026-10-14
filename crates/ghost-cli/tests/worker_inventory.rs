@@ -17,7 +17,7 @@ fn inventory_is_local_and_reports_missing_tools_without_readiness_claims() {
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["probed"], false);
     let workers = report["workers"].as_array().unwrap();
-    assert_eq!(workers.len(), 2);
+    assert_eq!(workers.len(), 16);
     assert_eq!(workers[0]["id"], "opencode");
     assert_eq!(workers[1]["id"], "hermes");
     for worker in workers {

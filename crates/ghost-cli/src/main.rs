@@ -64,7 +64,7 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum WorkerCommands {
-    /// List OpenCode/Hermes candidates as JSON; all remain unprobed
+    /// List known coding CLI candidates as JSON; all remain unprobed
     List {
         /// Absolute approved directories; when supplied, replace PATH/default roots
         #[arg(long = "search-dir")]
