@@ -1,4 +1,4 @@
-use super::{bundle, event, now_ms, ProgramResult, RunOptions, MAX_BYTES, SNAPSHOT_BYTES};
+use super::{bundle, now_ms, ProgramResult, RunOptions, MAX_BYTES, SNAPSHOT_BYTES};
 use crate::adapters::{artifact_store::FileArtifactStore, file_store::FileStudyStore};
 use crate::campaign::{project, CampaignEvent};
 use crate::ports::ArtifactStore;
@@ -42,20 +42,17 @@ pub async fn reproduce(
     let store = FileStudyStore::open(root, SNAPSHOT_BYTES)?;
     let mut plan = snapshot.plan().clone();
     plan.study_id = replication_id.into();
-    let new = store.create(plan)?;
-    {
-        let owner = store.try_own(replication_id)?;
-        store.apply(
-            &owner,
-            new.revision(),
-            event(CampaignEvent::Configure {
-                manifest,
-                started_ms: now_ms()?,
-                evidence_limit: 1024 * MAX_BYTES as u64,
-                bundle_bytes: total,
-            }),
-        )?;
-    }
+    super::runner::fault("before_replication_publication");
+    store.create_configured(
+        plan,
+        CampaignEvent::Configure {
+            manifest,
+            started_ms: now_ms()?,
+            evidence_limit: 1024 * MAX_BYTES as u64,
+            bundle_bytes: total,
+        },
+    )?;
+    super::runner::fault("after_replication_publication");
     let mut result = super::run(RunOptions {
         store: root.into(),
         study_id: replication_id.into(),

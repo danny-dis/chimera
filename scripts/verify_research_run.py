@@ -110,6 +110,9 @@ def main():
     check("registry_blocks_new_campaign_label", code != 0 and refused["finding"]["adoption_eligible"] is False)
 
     for fault in ("after_begin", "after_reservation", "after_launch_intent", "after_output", "after_receipt", "before_finding", "after_finding"):
+        # Each unresolved crash must fence its entire store, including other IDs.
+        # Independent cases need independent stores, not a recovery bypass.
+        store = root / "fault-stores" / fault
         study = "fault-" + fault.replace("_", "-")
         cli("init", "--store", store, "--study-id", study, "--benchmark-root", benchmark, "--python", sys.executable)
         env = dict(os.environ, GHOST_RESEARCH_TEST_FAILPOINT=fault)
@@ -119,6 +122,16 @@ def main():
         code, _ = cli("run", "--store", store, "--study-id", study, "--allow-trusted-local", expected=None)
         check(f"crash_{fault}_never_auto_replays", code != 0 and before == (store / f"{study}.json").read_bytes())
         check(f"crash_{fault}_cannot_forge_adoption", state["report"] is None or not state["report"]["finding"]["adoption_eligible"])
+        cli("init", "--store", store, "--study-id", "different-study", "--benchmark-root", benchmark, "--python", sys.executable)
+        other_before = (store / "different-study.json").read_bytes()
+        code, _ = cli("run", "--store", store, "--study-id", "different-study", "--allow-trusted-local",
+                      env=dict(os.environ, GHOST_RESEARCH_TEST_FAILPOINT="after_begin"), expected=None)
+        if fault == "after_finding":
+            check("completed_root_allows_fresh_study", code == 86 and other_before != (store / "different-study.json").read_bytes())
+        else:
+            check(f"crash_{fault}_fences_other_study", code == 2 and other_before == (store / "different-study.json").read_bytes()
+                  and not (store / "runs/different-study").exists())
+        check(f"crash_{fault}_preserves_parent", before == (store / f"{study}.json").read_bytes())
     check("binary_unchanged", digest(binary.read_bytes()) == identity)
     check("check_names_unique", len({c["name"] for c in checks}) == len(checks))
     print(json.dumps({"passed": len(checks), "receipt": str(root / "receipt.json"), "scope": "fixture conformance only"}))

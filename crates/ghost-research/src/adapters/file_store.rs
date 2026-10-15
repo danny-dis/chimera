@@ -27,6 +27,8 @@ pub enum StoreError {
     IdentityMismatch,
     #[error("terminal study cannot acquire execution ownership")]
     Terminal,
+    #[error("store blocked by unresolved campaign {0}; external reconciliation required")]
+    UnresolvedCampaign(String),
 }
 
 type Result<T> = std::result::Result<T, StoreError>;
@@ -83,6 +85,88 @@ impl FileStudyStore {
         self.read(&key)
     }
 
+    pub fn create_configured(
+        &self,
+        plan: StudyPlan,
+        configuration: crate::campaign::CampaignEvent,
+    ) -> Result<StudySnapshot> {
+        if !matches!(
+            configuration,
+            crate::campaign::CampaignEvent::Configure { .. }
+        ) {
+            return Err(
+                ResearchError::Validation("initial event must configure campaign".into()).into(),
+            );
+        }
+        let key = RecordKey::parse(&plan.study_id)?;
+        let snapshot = StudySnapshot::new(plan)?.apply(StudyEvent::Campaign {
+            event: configuration,
+        })?;
+        validate_path(&self.root)?;
+        let _owner = StableLock::try_acquire(&self.root.join(".campaign.lock"))?;
+        let _record = self.record_lock(&key)?;
+        match std::fs::symlink_metadata(self.root.join(format!("{}.json", key.as_str()))) {
+            Ok(_) => return Err(StoreError::AlreadyExists),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+            Err(error) => return Err(error.into()),
+        }
+        self.publish(&key, &snapshot)?;
+        Ok(snapshot)
+    }
+
+    fn check_campaign_effects(&self, requested: &RecordKey) -> Result<()> {
+        let mut count = 0usize;
+        for entry in std::fs::read_dir(&self.root)? {
+            let path = entry?.path();
+            if path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_none_or(|e| !e.eq_ignore_ascii_case("json"))
+            {
+                continue;
+            }
+            count += 1;
+            if count > 4096 {
+                return Err(ResearchError::Validation(
+                    "store campaign inventory exceeds bound".into(),
+                )
+                .into());
+            }
+            let id = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .ok_or(StoreError::IdentityMismatch)?;
+            let snapshot = self.load(id)?;
+            let ledger = crate::campaign::project(&snapshot)?;
+            if id == requested.as_str() && ledger.manifest.is_none() {
+                continue;
+            }
+            let mut pending = std::collections::BTreeSet::new();
+            for event in snapshot.events() {
+                match event {
+                    StudyEvent::Prepare { attempt_id, .. } => {
+                        pending.insert(attempt_id);
+                    }
+                    StudyEvent::Recorded { receipt }
+                    | StudyEvent::RecordedWithArtifacts { receipt, .. } => {
+                        pending.remove(&receipt.trial_id);
+                    }
+                    _ => (),
+                }
+            }
+            if snapshot.status() == StudyStatus::Running
+                || !pending.is_empty()
+                || ledger
+                    .attempts
+                    .values()
+                    .any(|a| !a.observed || a.unknown_effect)
+            {
+                return Err(StoreError::UnresolvedCampaign(id.into()));
+            }
+        }
+        Ok(())
+    }
+
     pub fn try_own(&self, study_id: &str) -> Result<CampaignGuard> {
         let key = RecordKey::parse(study_id)?;
         validate_path(&self.root)?;
@@ -94,6 +178,7 @@ impl FileStudyStore {
         ) {
             return Err(StoreError::Terminal);
         }
+        self.check_campaign_effects(&key)?;
         Ok(CampaignGuard {
             root: self.root.clone(),
             key,

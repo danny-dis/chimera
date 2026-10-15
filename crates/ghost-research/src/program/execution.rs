@@ -113,7 +113,23 @@ impl Trial<'_> {
     }
     async fn work(&self, started: Instant) -> ProgramResult<Scores> {
         let frozen = self.directory.join("bundle");
-        bundle::reconstruct(self.root, self.bundle, &frozen)?;
+        let names = self.authorized_names()?;
+        let artifacts = FileArtifactStore::open(self.root.join("artifacts"), MAX_BYTES)?;
+        let captured = names
+            .iter()
+            .map(|name| {
+                let reference = self
+                    .bundle
+                    .files
+                    .get(*name)
+                    .ok_or("incomplete phase bundle")?;
+                Ok((*name, artifacts.read(reference)?))
+            })
+            .collect::<ProgramResult<Vec<_>>>()?;
+        std::fs::create_dir(&frozen)?;
+        for (name, bytes) in captured {
+            bundle::write_new(&frozen.join(name), &bytes)?;
+        }
         self.verify(&frozen)?;
         let raw = bundle::read(&frozen.join(self.dataset))?;
         let benchmark: Benchmark = crate::parse_strict(&raw, MAX_BYTES)?;
@@ -174,12 +190,40 @@ impl Trial<'_> {
         if actual != self.bundle.python_digest {
             return Err("qualified interpreter identity changed".into());
         }
-        for (name, reference) in &self.bundle.files {
+        let names = self.authorized_names()?;
+        let entries = std::fs::read_dir(frozen)?.collect::<std::io::Result<Vec<_>>>()?;
+        if entries.len() != names.len()
+            || entries
+                .iter()
+                .any(|e| !names.iter().any(|n| e.file_name() == *n))
+        {
+            return Err("phase workspace contains unauthorized members".into());
+        }
+        for name in names {
+            let reference = self
+                .bundle
+                .files
+                .get(name)
+                .ok_or("incomplete phase bundle")?;
             if artifact_digest(&bundle::read(&frozen.join(name))?) != reference.digest {
                 return Err("frozen execution bundle changed".into());
             }
         }
         Ok(())
+    }
+    fn authorized_names(&self) -> ProgramResult<[&str; 4]> {
+        let datasets = ["benchmark.json", "exploration.json", "confirmation.json"];
+        let scripts = ["ranker.py", "evaluator.py", "protocol.py"];
+        if !datasets.contains(&self.dataset)
+            || self
+                .bundle
+                .files
+                .keys()
+                .any(|n| !datasets.contains(&n.as_str()) && !scripts.contains(&n.as_str()))
+        {
+            return Err("unregistered phase dataset or bundle member".into());
+        }
+        Ok([scripts[0], scripts[1], scripts[2], self.dataset])
     }
     async fn process(
         &self,

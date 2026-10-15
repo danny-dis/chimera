@@ -136,9 +136,20 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
         }
     };
     let ledger = project(&cx.snapshot)?;
+    let execution_status = if ledger
+        .attempts
+        .values()
+        .any(|a| a.unknown_effect || !a.observed)
+    {
+        "blocked_unknown_effect"
+    } else if baseline.is_none() || !matches || ledger.attempts.values().any(|a| !a.successful) {
+        "failed"
+    } else {
+        "completed"
+    };
     let trials=ledger.attempts.iter().map(|(id,a)|serde_json::json!({"trial_id":id,"purpose":a.purpose,"candidate_digest":a.candidate_digest,"successful":a.successful,"unknown_effect":a.unknown_effect,"reserved_bytes":a.reserved_bytes,"artifacts":a.artifacts})).collect::<Vec<_>>();
     Ok(
-        serde_json::json!({"schema_version":1,"study_id":cx.id,"status":"completed","claim_scope":cx.snapshot.plan().claim_scope,"evidence_kind":"fixture_conformance","finding":finding,"baseline":baseline,"candidates":observations,"selected_candidate_index":selected,"reproduction":{"executed":reproduced.is_some(),"matches":matches,"scores":reproduced},"confirmation":confirmed,"trials":trials,"manifest":ledger.manifest,"reserved_bytes":ledger.reserved_bytes(),"controller_network_calls":0,"controller_model_calls":0,"subprocess_network_model_activity":"unmeasured","limitations":["trusted cooperative local execution, not hostile-code isolation","runtime executable pinned; full OS/stdlib not hermetic","fixture conformance is not scientific discovery","no automatic consumer adoption","no hardware power-loss guarantee"]}),
+        serde_json::json!({"schema_version":1,"study_id":cx.id,"status":execution_status,"claim_scope":cx.snapshot.plan().claim_scope,"evidence_kind":"fixture_conformance","finding":finding,"baseline":baseline,"candidates":observations,"selected_candidate_index":selected,"reproduction":{"executed":reproduced.is_some(),"matches":matches,"scores":reproduced},"confirmation":confirmed,"trials":trials,"manifest":ledger.manifest,"reserved_bytes":ledger.reserved_bytes(),"controller_network_calls":0,"controller_model_calls":0,"subprocess_network_model_activity":"unmeasured","limitations":["trusted cooperative local execution, not hostile-code isolation","runtime executable pinned; full OS/stdlib not hermetic","fixture conformance is not scientific discovery","no automatic consumer adoption","no hardware power-loss guarantee"]}),
     )
 }
 pub(super) fn fault(name: &str) {

@@ -1,4 +1,4 @@
-use super::{event, now_ms, ProgramResult, MAX_BYTES, SNAPSHOT_BYTES};
+use super::{now_ms, ProgramResult, MAX_BYTES, SNAPSHOT_BYTES};
 use crate::adapters::{artifact_store::FileArtifactStore, file_store::FileStudyStore};
 use crate::campaign::{project, CampaignEvent};
 use crate::contracts::*;
@@ -180,18 +180,17 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
     let bytes = serde_json::to_vec(&bundle)?;
     let manifest = artifacts.put(&bytes)?;
     total += bytes.len() as u64;
-    let snapshot = store.create(plan)?;
-    let owner = store.try_own(&options.study_id)?;
-    store.apply(
-        &owner,
-        snapshot.revision(),
-        event(CampaignEvent::Configure {
+    super::runner::fault("before_init_publication");
+    store.create_configured(
+        plan,
+        CampaignEvent::Configure {
             manifest,
             started_ms: now_ms()?,
             evidence_limit: 1024 * MAX_BYTES as u64,
             bundle_bytes: total,
-        }),
+        },
     )?;
+    super::runner::fault("after_init_publication");
     super::status(&options.store, &options.study_id)
 }
 pub fn load(root: &Path, id: &str) -> ProgramResult<(crate::state::StudySnapshot, Bundle)> {
