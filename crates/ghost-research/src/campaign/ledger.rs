@@ -18,6 +18,7 @@ pub struct Attempt {
 #[derive(Clone, Debug, Default)]
 pub struct CampaignProjection {
     pub manifest: Option<ArtifactRef>,
+    pub cancel_requested: bool,
     pub started_ms: u64,
     pub last_ms: u64,
     pub evidence_limit: u64,
@@ -38,7 +39,19 @@ impl CampaignProjection {
     }
     fn reduce(&mut self, plan: &StudyPlan, event: &CampaignEvent) -> Result<()> {
         require(self.report.is_none(), "campaign finding is immutable")?;
+        require(
+            !self.cancel_requested
+                || matches!(
+                    event,
+                    CampaignEvent::Observed { .. } | CampaignEvent::Conclude { .. }
+                ),
+            "requested cancellation accepts only cleanup and final report",
+        )?;
         match event {
+            CampaignEvent::CancelRequested {} => {
+                require(self.manifest.is_some(), "campaign not configured")?;
+                self.cancel_requested = true;
+            }
             CampaignEvent::Configure {
                 manifest,
                 started_ms,
@@ -82,6 +95,7 @@ impl CampaignProjection {
                 bytes,
             } => {
                 require(self.manifest.is_some(), "campaign not configured")?;
+                require(!self.cancel_requested, "campaign cancellation requested")?;
                 require(
                     *now_ms >= self.last_ms
                         && now_ms.saturating_sub(self.started_ms) < plan.budgets.max_wall_time_ms,
@@ -207,6 +221,7 @@ impl CampaignProjection {
                 nonce,
                 now_ms,
             } => {
+                require(!self.cancel_requested, "campaign cancellation requested")?;
                 require(
                     *now_ms >= self.last_ms
                         && now_ms.saturating_sub(self.started_ms) < plan.budgets.max_wall_time_ms,
@@ -235,7 +250,14 @@ impl CampaignProjection {
                     .attempts
                     .get_mut(attempt_id)
                     .ok_or_else(|| crate::ResearchError::Validation("missing attempt".into()))?;
-                require(a.launched && !a.observed, "observation requires one launch")?;
+                require(
+                    !a.observed && (a.launched || (self.cancel_requested && !*successful)),
+                    "observation requires one launch or cancellation cleanup",
+                )?;
+                require(
+                    !self.cancel_requested || !*successful,
+                    "cancelled success is inadmissible",
+                )?;
                 let bytes = artifacts
                     .iter()
                     .try_fold(0u64, |n, r| n.checked_add(r.byte_len));

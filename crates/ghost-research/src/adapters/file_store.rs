@@ -1,5 +1,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
+mod cancellation;
+mod capacity;
 
 use ghost_storage::{read_record, stage_record, RecordKey, StableLock};
 use thiserror::Error;
@@ -237,6 +239,7 @@ impl FileStudyStore {
 
     fn publish(&self, key: &RecordKey, snapshot: &StudySnapshot) -> Result<()> {
         snapshot.validate()?;
+        capacity::admit(snapshot, self.max_bytes)?;
         let bytes = self.encode_fittable(snapshot)?;
         self.validate_artifacts(snapshot)?;
         let staged = stage_record(&self.root, key, &bytes, self.max_bytes)?;

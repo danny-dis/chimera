@@ -55,8 +55,19 @@ impl Projection {
                 )?;
                 self.campaign.apply(plan, event)?;
             }
+            StudyEvent::Campaign {
+                event: event @ crate::campaign::CampaignEvent::CancelRequested {},
+            } => self.campaign.apply(plan, event)?,
+            StudyEvent::Campaign {
+                event: event @ crate::campaign::CampaignEvent::Conclude { .. },
+            } if self.status == StudyStatus::Created && self.campaign.cancel_requested => {
+                self.campaign.apply(plan, event)?;
+            }
             StudyEvent::Begin => {
-                require(self.status == StudyStatus::Created, "study already began")?;
+                require(
+                    self.status == StudyStatus::Created && !self.campaign.cancel_requested,
+                    "study already began or cancellation requested",
+                )?;
                 self.status = StudyStatus::Running;
             }
             _ => {
@@ -72,7 +83,9 @@ impl Projection {
             StudyEvent::Campaign { event } => {
                 require(self.pending.is_none(), "legacy attempt blocks campaign")?;
                 self.campaign.apply(plan, event)?;
-                if matches!(event, crate::campaign::CampaignEvent::Conclude { .. }) {
+                if matches!(event, crate::campaign::CampaignEvent::Conclude { .. })
+                    && !self.campaign.cancel_requested
+                {
                     self.status = StudyStatus::Completed;
                 }
             }
