@@ -260,7 +260,17 @@ pub fn verify_investigation(repo: &Path, id: JobId) -> Result<FactoryReceipt> {
 pub async fn inspect_in_factory(
     config: &Config,
     request: &FactoryRequest,
+    cancel: Cancellation,
+) -> Result<FactoryReceipt> {
+    inspect_in_factory_with_id(config, request, cancel, JobId::new()).await
+}
+
+/// Scheduler-owned identity; create-new logs prevent duplicate effects/overwriting.
+pub async fn inspect_in_factory_with_id(
+    config: &Config,
+    request: &FactoryRequest,
     mut cancel: Cancellation,
+    id: JobId,
 ) -> Result<FactoryReceipt> {
     validate_config(config)?;
     ensure!(
@@ -276,7 +286,6 @@ pub async fn inspect_in_factory(
     inventory(&target, config)?;
     let repo = std::fs::canonicalize(&request.repo)?;
     let runs = records(&repo, true, Some(&target))?;
-    let id = JobId::new();
     let output = runs.join(format!("{id}.ree"));
     let log = RunLog::create_new(&runs, &id)?;
     log.append(&RunEvent::RunCreated {

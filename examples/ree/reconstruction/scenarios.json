@@ -1,0 +1,9 @@
+{
+  "schema": "ghost-ree-scenarios-v1",
+  "scenarios": [
+    { "id": "empty", "obligation_id": "bounded-sum", "input": { "values": [] }, "expected": 0 },
+    { "id": "positive", "obligation_id": "bounded-sum", "input": { "values": [2, 5, 9] }, "expected": 16 },
+    { "id": "signed", "obligation_id": "bounded-sum", "input": { "values": [-8, 3, 1] }, "expected": -4 },
+    { "id": "bounds", "obligation_id": "bounded-sum", "input": { "values": [1000, -1000, -2] }, "expected": -2 }
+  ]
+}

@@ -1,5 +1,7 @@
 # REE execution checkpoint — 2026-10-14
 
+> Continuation: [REE-HANDOVER.md](REE-HANDOVER.md) records the later selected-library checkpoint, exact commit/WIP split and outstanding failures. Historical test/build/live receipts below must not be interpreted as verification of the current unfinished expansion.
+
 ## Scope
 
 Branch `feat/reverse-engineering-engine`, isolated worktree `C:/Users/pc/Documents/projects/ghost-reverse-engineering`, base `983342baabb0a876dfee1f8ec3c9f6c816c9099a`. This checkpoint records the researched plan and first working REA-backed operator slice, not the complete reverse-engineering/reconstruction roadmap. No commit, push, PR update, deployment or global agent configuration change was performed.

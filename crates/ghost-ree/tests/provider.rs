@@ -4,6 +4,15 @@ use std::path::PathBuf;
 use tempfile::TempDir;
 
 // Controlled fake dispatcher tests. They never establish REA host readiness.
+#[cfg(windows)]
+#[tokio::test]
+async fn verbatim_dispatcher_path_from_server_configuration_is_executable() {
+    let mut fixture = Fixture::new("success");
+    fixture.config.dispatcher = std::fs::canonicalize(&fixture.config.dispatcher).unwrap();
+    let result = inspect(&fixture.config, &fixture.request).await;
+    assert!(result.is_ok(), "canonical server dispatcher failed: {result:?}");
+}
+
 struct Fixture {
     root: TempDir,
     config: Config,
@@ -93,6 +102,7 @@ async fn retains_raw_bytes_report_and_explicit_unknown_coverage() {
     assert_eq!(report.coverage["status"], "unknown");
     assert!(!report.runtime_verified);
     assert_eq!(f.receipt()["state"], "complete");
+    assert_eq!(f.receipt()["analysis_capture"], "file-streamed");
     assert_eq!(f.receipt()["cleanup"], "guarded-not-independently-verified");
     assert!(f.request.output.join("analysis.stdout").is_file());
     assert!(f.request.output.join("report.json").is_file());

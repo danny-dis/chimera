@@ -1,3 +1,6 @@
+mod file_output;
+pub use file_output::{output_to_files, FileOutput};
+
 use std::io;
 use std::process::{Output, Stdio};
 use std::time::Duration;

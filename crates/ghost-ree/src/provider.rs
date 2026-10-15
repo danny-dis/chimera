@@ -1,6 +1,6 @@
 use crate::evidence::sha256;
 use crate::scope::{atomic_write, inventory, output_path, validate_config};
-use crate::{summarize, Report};
+use crate::Report;
 use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 use serde_json::json;
@@ -28,7 +28,9 @@ pub struct Request {
     pub trusted_local: bool,
 }
 
-fn command(config: &Config, output: &Path) -> Result<Command> {
+pub(crate) fn command(config: &Config, output: &Path) -> Result<Command> {
+    // Process identity remains canonical in receipts. Node's script resolver
+    // requires the equivalent ordinary Win32 spelling of verbatim paths.
     let runtime = output.join("runtime");
     for path in [
         runtime.join("home"),
@@ -73,7 +75,12 @@ fn command(config: &Config, output: &Path) -> Result<Command> {
     Ok(cmd)
 }
 
-async fn capture(config: &Config, output: &Path, stage: &str, args: &[String]) -> Result<Vec<u8>> {
+pub(crate) async fn capture(
+    config: &Config,
+    output: &Path,
+    stage: &str,
+    args: &[String],
+) -> Result<Vec<u8>> {
     let mut cmd = command(config, output)?;
     cmd.args(args);
     let result = ghost_process::output_with_limits(
@@ -103,6 +110,48 @@ async fn capture(config: &Config, output: &Path, stage: &str, args: &[String]) -
     );
     Ok(result.stdout)
 }
+async fn capture_analysis(config: &Config, output: &Path, args: &[String]) -> Result<()> {
+    let mut cmd = command(config, output)?;
+    cmd.args(args);
+    let stdout = output.join("analysis.stdout");
+    let stderr = output.join("analysis.stderr");
+    let result = ghost_process::output_to_files(
+        &mut cmd,
+        Duration::from_millis(config.deadline_ms),
+        ghost_process::OutputLimits {
+            stdout_bytes: config.stdout_bytes,
+            stderr_bytes: config.stderr_bytes,
+        },
+        &stdout,
+        &stderr,
+    )
+    .await
+    .context("analysis: capture failed; partial files are not complete evidence")?;
+    let stdout_sha256 = crate::workflows::file_hash(&stdout, config.stdout_bytes as u64)?;
+    let stderr_sha256 = crate::workflows::file_hash(&stderr, config.stderr_bytes as u64)?;
+    atomic_write(
+        output,
+        "analysis.json",
+        &serde_json::to_vec_pretty(
+            &json!({"exit_code":result.status.code(),"stdout_bytes":result.stdout_bytes,"stderr_bytes":result.stderr_bytes,"stdout_sha256":stdout_sha256,"stderr_sha256":stderr_sha256,"capture":"file-streamed"}),
+        )?,
+    )?;
+    ensure!(
+        result.status.success(),
+        "analysis: provider exited unsuccessfully; see retained diagnostics"
+    );
+    Ok(())
+}
+
+pub(crate) fn node_script_path(path: &Path) -> Result<String> {
+    let text = path.to_str().context("Node script path must be UTF-8")?;
+    #[cfg(windows)] {
+        if let Some(rest) = text.strip_prefix(r"\\?\UNC\") { return Ok(format!(r"\\{}", rest)); }
+        if let Some(rest) = text.strip_prefix(r"\\?\") { return Ok(rest.to_owned()); }
+    }
+    Ok(text.to_owned())
+}
+
 fn runtime_supported(version: &str) -> bool {
     let parts: Vec<_> = version.trim().split('.').collect();
     if parts.len() != 3 {
@@ -135,7 +184,7 @@ pub async fn inspect(config: &Config, request: &Request) -> Result<Report> {
     let output = output_path(&request.output, &target)?;
     std::fs::create_dir(&output).context("cannot reserve unique output directory")?;
     let start = Instant::now();
-    let mut manifest = json!({"schema":"ghost-ree-investigation-v1","state":"started","config":config,"target":target,"allowed_root":root,"input_inventory":before,"cleanup":"guarded-not-independently-verified","trust_mode":"trusted-local-not-sandboxed"});
+    let mut manifest = json!({"schema":"ghost-ree-investigation-v1","state":"started","analysis_capture":"file-streamed","config":config,"target":target,"allowed_root":root,"input_inventory":before,"cleanup":"guarded-not-independently-verified","trust_mode":"trusted-local-not-sandboxed"});
     atomic_write(
         &output,
         "manifest.json",
@@ -160,7 +209,7 @@ pub async fn inspect(config: &Config, request: &Request) -> Result<Report> {
         let node = std::str::from_utf8(&node)?.trim();
         ensure!(runtime_supported(node), "unsupported Node runtime {node}");
         manifest["node_version"] = json!(node);
-        let launcher = config.dispatcher.to_string_lossy().to_string();
+        let launcher = node_script_path(&config.dispatcher)?;
         let version = capture(
             config,
             &output,
@@ -199,10 +248,9 @@ pub async fn inspect(config: &Config, request: &Request) -> Result<Report> {
                 "required CLI contract missing {token}"
             );
         }
-        let bytes = capture(
+        capture_analysis(
             config,
             &output,
-            "analysis",
             &[
                 launcher,
                 "analyze-javascript-application".into(),
@@ -219,7 +267,11 @@ pub async fn inspect(config: &Config, request: &Request) -> Result<Report> {
             ],
         )
         .await?;
-        let report = summarize(&bytes, &target)?;
+        let report = crate::streaming::summarize_file(
+            &output.join("analysis.stdout"),
+            &target,
+            config.stdout_bytes as u64,
+        )?;
         let after = inventory(&target, config)?;
         ensure!(before == after, "target changed during analysis");
         manifest["target_unchanged"] = json!(true);

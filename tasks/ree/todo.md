@@ -1,5 +1,7 @@
 # REE task list
 
+> Current continuation: [handover](../../docs/REE-HANDOVER.md). The 319-test/full live-provider receipts below describe the earlier accepted checkpoint, not acceptance of the unfinished expansion. The new local checkpoint commits selected library foundations only; API/server/CLI and derived-workflow WIP remain on disk.
+
 Plan: `.hermes/plans/2026-10-14-rea-backed-reverse-engineering.md`. Independent scoped list; preserve the existing Factory plan/todo.
 
 - [x] S0: Source research, compatibility baseline and saved phased plan.
