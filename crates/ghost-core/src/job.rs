@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Hash)]
 #[serde(rename_all = "snake_case")]
 pub enum JobType {
+    /// Authorized static inspection; never a builder execution or reconstruction verdict.
+    InspectStatic,
     /// Analyze a repository
     Analyze,
     /// Generate a new application
@@ -29,6 +31,7 @@ pub enum JobType {
 impl std::fmt::Display for JobType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            JobType::InspectStatic => write!(f, "inspect_static"),
             JobType::Analyze => write!(f, "analyze"),
             JobType::Generate => write!(f, "generate"),
             JobType::Modify => write!(f, "modify"),
@@ -45,6 +48,7 @@ impl std::str::FromStr for JobType {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.to_lowercase().as_str() {
+            "inspect_static" => Ok(JobType::InspectStatic),
             "analyze" => Ok(JobType::Analyze),
             "generate" => Ok(JobType::Generate),
             "modify" => Ok(JobType::Modify),

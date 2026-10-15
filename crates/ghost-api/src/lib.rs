@@ -2,6 +2,7 @@
 
 pub mod cas;
 pub mod handlers;
+pub mod ree;
 pub mod router;
 pub mod scheduler;
 pub mod scheduler_config;

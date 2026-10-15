@@ -63,8 +63,19 @@ def main():
         raise RuntimeError("Cargo emitted the CLI outside the expected local target directory")
     if not any(m.get("reason") == "build-finished" and m.get("success") is True for m in messages):
         raise RuntimeError("Cargo has no successful build-finished event")
+    server_artifacts = [m for m in messages if m.get("reason") == "compiler-artifact"
+                        and m.get("target", {}).get("name") == "ghost-server" and m.get("executable")]
+    if len(server_artifacts) != 1:
+        raise RuntimeError("Cargo did not report exactly one ghost-server binary")
+    server_artifact = server_artifacts[0]
+    server_binary = pathlib.Path(server_artifact["executable"])
+    server_expected = root / ("target/debug/ghost-server.exe" if os.name == "nt" else "target/debug/ghost-server")
+    if (not server_binary.samefile(server_expected)
+            or not pathlib.Path(server_artifact["target"]["src_path"]).samefile(root / "crates/ghost-server/src/main.rs")):
+        raise RuntimeError("Cargo server artifact belongs to another workspace")
     result = {"schema": "ghost-ree-build-v1", "root": str(root), "command": COMMAND,
               "returncode": build.returncode, "source_sha256": before,
+              "server_artifact": server_artifact, "server_binary_sha256": digest(server_binary),
               "binary_sha256": digest(binary), "cli_artifact": artifact,
               "cargo_stdout_sha256": digest(stdout_path), "cargo_stderr_sha256": digest(stderr_path),
               "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),

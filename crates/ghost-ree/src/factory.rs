@@ -69,7 +69,19 @@ fn plain(path: &Path, directory: bool) -> Result<()> {
     Ok(())
 }
 
-fn records(repo: &Path, create: bool, target: Option<&Path>) -> Result<PathBuf> {
+/// Check prospective Factory record placement without creating directories or logs.
+/// Existing ancestry is resolved exactly as it is during record creation.
+pub fn validate_record_placement(repo: &Path, target: &Path) -> Result<()> {
+    let target = std::fs::canonicalize(target)?;
+    record_directories(repo, true, Some(&target))?;
+    Ok(())
+}
+
+fn record_directories(
+    repo: &Path,
+    allow_missing: bool,
+    target: Option<&Path>,
+) -> Result<Vec<PathBuf>> {
     let repo = std::fs::canonicalize(repo).context("Factory record root unavailable")?;
     ensure!(repo.is_dir(), "Factory record root must be a directory");
     let mut path = repo;
@@ -83,7 +95,7 @@ fn records(repo: &Path, create: bool, target: Option<&Path>) -> Result<PathBuf> 
                 plain(&path, true)?;
                 path = std::fs::canonicalize(&path)?;
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound && create => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound && allow_missing => {}
             Err(e) => return Err(e.into()),
         }
         directories.push(path.clone());
@@ -94,11 +106,17 @@ fn records(repo: &Path, create: bool, target: Option<&Path>) -> Result<PathBuf> 
             "Factory records cannot be inside target"
         );
     }
-    for directory in directories {
+    Ok(directories)
+}
+
+fn records(repo: &Path, create: bool, target: Option<&Path>) -> Result<PathBuf> {
+    let directories = record_directories(repo, create, target)?;
+    let path = directories.last().context("Factory record path missing")?;
+    for directory in &directories {
         if create && !directory.try_exists()? {
-            std::fs::create_dir(&directory)?;
+            std::fs::create_dir(directory)?;
         }
-        plain(&directory, true)?;
+        plain(directory, true)?;
     }
     Ok(std::fs::canonicalize(path)?)
 }

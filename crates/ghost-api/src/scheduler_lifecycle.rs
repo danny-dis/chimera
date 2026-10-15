@@ -143,8 +143,15 @@ impl Scheduler {
             }
         };
         let mut result = self
-            .retained_result(claimed.id, "fail")
-            .unwrap_or_else(|| serde_json::json!({"verdict":"fail"}));
+            .retained_job_result(claimed, "fail")
+            .unwrap_or_else(|| {
+                if claimed.job_type == ghost_core::job::JobType::InspectStatic {
+                    serde_json::json!({"kind":"static_inspection", "investigation_state":"unresolved",
+                        "investigation_id":claimed.id, "runtime_verified":false})
+                } else {
+                    serde_json::json!({"verdict":"fail"})
+                }
+            });
         result
             .as_object_mut()
             .expect("retained result is an object")

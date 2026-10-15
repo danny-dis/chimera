@@ -1,4 +1,55 @@
-# REE handover — verified library checkpoint and preserved integration WIP
+# REE handover — tested integration checkpoint; live qualification pending
+
+## Current checkpoint scope
+
+The commit containing this update saves the implemented and independently reviewed integration on `feat/reverse-engineering-engine`, following library checkpoint `55e1fee`. It is a **tested implementation checkpoint**, not acceptance of the complete real-provider workflow, a release, or full REA parity. No push or merge is authorized.
+
+### Saved implementation
+
+- Server-owned, opt-in trusted-local static inspection admission and scheduler/engine routing. Inspection results remain distinct from builder verdicts through success, failure, cancellation and interrupted/unresolved records.
+- Admission checks the actual prospective `.ghost/runs` ancestry without writes, including Windows `.GHOST` cases. Builder parsing explicitly rejects inspection jobs even with otherwise valid builder input.
+- Bounded derived evidence validation and admitted-request binding for feature/semantic traces, version/export comparison and views. Unknowns cannot claim complete coverage; no-match requires complete coverage but can have matched seeds when an expected sink is absent. JavaScript numeric round-trip matching uses comparison copies, rejecting lossy integers without rewriting provider evidence.
+- CLI workflow, approved reconstruction-handoff and protected-comparison commands. These expose existing libraries; an exported task or passed fixed scenario is not general automatic reconstruction/equivalence.
+- Local qualification guards for fresh scratch output, retained timeout diagnostics, and build-time server digest/artifact binding.
+- Pre-commit lint repairs share a single test-helper module, remove now-unused test imports, box the large comparison argument variant, and use fixed-size pairs in the required-argument test. Runtime command behavior and unique test coverage are preserved.
+
+### Verification and source identity
+
+Receipts are local ignored files under `.agent-work/ree/resume-20261015-221424/`.
+
+- Initial integrated run: **435 Rust tests passed**, including 59 API tests; **104 Python tests and 119 subtests passed**. Its strict Clippy failure exposed test-helper duplication, then final lint checks exposed the large CLI variant and fixed-pair test style. These were repaired, not suppressed.
+- Final strict scoped Clippy: `commit-verified-clippy.log`, exit 0, `ghost-process`, `ghost-ree`, `ghost-api`, `ghost-cli` and `ghost-server`, all targets, `-D warnings`. Earlier successful confirmation is also retained in `commit-clippy-final.log`.
+- Final workspace regression: `commit-verified-workspace.log`, **434 passed, zero failed/ignored**, exit 0. The count is one lower than 435 because the same helper-test instance is no longer compiled twice; no unique test was deleted. Final Python regression: `commit-python-final.log`, **104 passed and 119 subtests passed**, exit 0. The first queued Python attempt selected an interpreter without pytest and ran no tests; its actual failure remains in `commit-verified-python.log` and `commit-gates-interpreter-failure.json`. The successful retry explicitly used the verified Hermes test interpreter, without installing or changing global packages. `commit-gates.json` records the final successful stages and hashed logs.
+- Independent reviews passed for inspection result preservation, derived/numeric/coverage fixes, admission/routing placement, CLI wiring and qualification guards. Complete boundary/CLI reports are `boundary-final-review.json` and `cli-final-review.json`; the final lint-only follow-up is `commit-final-lint-review.json`. Reviews do not substitute for execution qualification.
+- Final controlled CLI/server build: `commit-build-final.log` and `commit-build.json`, exit 0, **132 workspace Rust/Cargo/configuration inputs** bound to actual Cargo compiler-artifact/build-finished output and both executable digests. The final candidate check validates current source/binary binding before committing. The older `build-current.json` predates the lint-only cleanup and must not be used to qualify current sources.
+- Index/archive comparison and race snapshots must demonstrate the committed source matches the tested checkout, allowing only confirmed text line-ending conversion. `commit-before.json` preserves the prior HEAD, stashes and working-file hashes; `commit-candidate.json` records the explicit 35-file selection and comparison of all 228 tracked files. Final candidate identity is retained separately in `commit-candidate-final.json`.
+- Refreshed GitNexus staged change detection (`commit-impact-final.txt`): **35 files, 306 symbols, 112 affected execution flows, CRITICAL aggregate scope**. The affected areas include API admission, scheduler cancellation/shutdown, Factory records, CLI reconstruction and derived workflows. This is an explicit broad-change warning, not a defect finding or merge/release approval. An inconsistent FTS search index was repaired and the index fully rebuilt before this result; the earlier low/zero-process result from the failed refresh is not accepted.
+
+### What is still unfinished
+
+1. Current-source real REA qualification of CLI feature/semantic traces, views, comparisons and output above the former in-memory default.
+2. Authenticated real HTTP inspection completion, actual cancellation, server restart and exact durable read-back. A provider that finishes before cancellation is coordinated must be recorded as cancellation-unexercised, not a passed cancellation gate or a product defect.
+3. Real inspection -> approved handoff -> existing builder -> independently protected correct/wrong candidate comparison. The prepared builder qualifier uses an authored deterministic custom worker, **not an LLM or automatic product reconstruction**.
+4. Source-bound reconciliation of all live receipts and any repairs these runs require. No `run_live.py` stage has been accepted for this expansion.
+5. Broader upstream profiles/full parity, hostile-code confinement, complete semantic authentication, measured peak-RSS/speedup evidence, and automatic upstream upgrade detection/testing remain outside this checkpoint. Installed REA stays pinned at 6.4.0.
+
+Prepared local scripts remain preserved under `.agent-work/ree/`: `resume_qualify.py`, `resume_http_qualify.py`, `resume_reconstruction_qualify.py`; the session directory contains `run_live.py`. Read them before running, use fresh outputs and a current source-bound build receipt, and retain actual failures. The canonical qualification programs for the prior inspection-only surface remain under `scripts/`.
+
+The earlier deliberate commit/working-tree split in `ghost-ree/src/lib.rs` and `workflows.rs` is **resolved by saving their full tested working versions in this checkpoint**. Do not replace them with the old library-only versions. Existing stashes and other worktrees remain outside this commit. The historical sections below describe prior states and are not current acceptance claims.
+
+## Previous continuation history — before the integration checkpoint
+
+The original checkpoint/WIP split below is preserved. The next continuation has made additional local edits; none is committed, pushed or merged. Session receipts are under `.agent-work/ree/resume-20261015-221424/`; `initial-state.json` pins initial source hashes, HEAD and stashes.
+
+- Fixed inspection-specific retained results across cancellation, ordinary provider failure, late-success cancellation winners and pre-execution interruption. Builder result handling and CAS precedence are unchanged. RED: `api-red.log` (8 passed / 4 failed); GREEN: `api-green.log` (**53 API tests passed**). Independent read-only API review passed; optional additional interruption/publication-failure tests were suggested.
+- Repaired derived coverage and exact admitted-query binding, including JavaScript numeric round trips without rewriting provider bytes. Precision-losing integer literals are rejected before dispatch. Semantic unknowns cannot claim complete coverage; unsupported/unavailable and partial status implications are enforced. No-match requires complete coverage, but may legitimately have matched seeds when an expected sink is absent. `review-final-green.log`: **28 tests passed** across four focused suites. Independent final follow-up review passed (`deleg_6aafd54f` transcript in the active profile's delegation cache); this is selected-contract review, not full graph authentication.
+- Broader integration review (`deleg_aa114d7d`) found admission accepted targets under the actual `.ghost/runs` publication ancestry, and the builder parser accepted inspection jobs with otherwise valid builder input. `boundary-red-admission-parser.log`: **1 passed / 5 failed**, including Windows `.GHOST` present/absent-runs cases. Repairs share side-effect-free Factory placement resolution with execution and reject `InspectStatic` in `ExecutionSpec::parse`. The repair worker's green compilation was interrupted; the parent took over full verification. No green boundary/workspace claim yet.
+- Fresh serialized workspace tests, strict scoped Clippy and source-bound CLI/server build are queued by `run_gates.py`. Exact stage outcomes will be recorded in `gates-current.json`; a started process is not a pass. Earlier `workspace-tests.log` stopped during CLI tests and is not accepted as a complete workspace run. Other worktrees/services must not be stopped to speed up these checks.
+- `python-expansion-current.log`: **104 tests and 119 subtests passed**, exit 0, 30.09 seconds. Includes new synthetic guards for fresh ignored output placement, timeout-byte retention, and build-time server artifact/digest binding. These tests are not real-provider evidence. Earlier baseline timing failure and successful retry are retained.
+- Operational qualifier audit required server build-time hashing, non-overlapping output, and timeout-log retention; these are repaired using `scripts/ree_qualification_support.py` and updated build receipts. HTTP fast-completion races are labelled cancellation-unexercised/incomplete, never passing cancellation evidence. Final follow-up review passed; an optional suggestion remains to use the timeout wrapper for CLI HTTP readback too.
+- No new current-source real-provider expansion qualification is accepted yet. Next: complete Rust gates, then run the hardened CLI workflows/large-evidence, authenticated HTTP cancellation/restart, and approved handoff/builder/protected correct-vs-wrong comparison qualifiers. The builder qualifier is an authored deterministic custom worker, **not general LLM reconstruction**.
+
+The sections below preserve the original checkpoint and its initial unfinished-state findings; the current continuation above supersedes historical failure/status statements.
 
 ## Start here
 

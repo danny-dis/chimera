@@ -10,6 +10,9 @@ ghost-core = { path = "../ghost-core" }
 ghost-engine = { path = "../ghost-engine" }
 ghost-runtime = { path = "../ghost-runtime" }
 ghost-api = { path = "../ghost-api" }
+ghost-ree = { path = "../ghost-ree" }
+serde.workspace = true
+serde_json.workspace = true
 tokio.workspace = true
 axum.workspace = true
 tracing.workspace = true

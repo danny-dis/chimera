@@ -1,6 +1,18 @@
 # REE task list
 
-> Current continuation: [handover](../../docs/REE-HANDOVER.md). The 319-test/full live-provider receipts below describe the earlier accepted checkpoint, not acceptance of the unfinished expansion. The new local checkpoint commits selected library foundations only; API/server/CLI and derived-workflow WIP remain on disk.
+> Current checkpoint: [handover](../../docs/REE-HANDOVER.md). The new integration checkpoint saves implemented API/server/CLI wiring, cancellation evidence, bounded request-bound workflows and qualification guards. Full real-provider expansion qualification is still pending; the unchecked roadmap gates below are not satisfied by unit tests or source review alone. Older 319-test/live-provider receipts describe the earlier accepted inspection-only checkpoint.
+
+## Implemented expansion checkpoint
+
+- [x] Inspection-specific cancellation/failure results, without builder verdict confusion.
+- [x] Strict server-owned admission, shared side-effect-free record placement and inspection/builder routing boundaries.
+- [x] Bounded derived validation and admitted-request matching, including semantic coverage and exact JavaScript numeric round trips.
+- [x] CLI workflow and approved handoff/protected comparison wiring, independently reviewed.
+- [x] Qualification output/timeout/build-artifact guards; final code verification is recorded in the handover.
+- [ ] Current-source real-provider CLI/large-evidence and authenticated API cancellation/restart qualification.
+- [ ] Actual inspection -> approval -> builder -> protected correct/wrong candidate comparison qualification.
+
+## Original roadmap / acceptance gates
 
 Plan: `.hermes/plans/2026-10-14-rea-backed-reverse-engineering.md`. Independent scoped list; preserve the existing Factory plan/todo.
 
