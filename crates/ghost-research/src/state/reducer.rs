@@ -45,7 +45,9 @@ impl Projection {
         match event {
             StudyEvent::Cancel => self.status = StudyStatus::Cancelled,
             StudyEvent::Campaign {
-                event: event @ crate::campaign::CampaignEvent::Configure { .. },
+                event:
+                    event @ (crate::campaign::CampaignEvent::Configure { .. }
+                    | crate::campaign::CampaignEvent::LegacyConfigure { .. }),
             } => {
                 require(
                     self.status == StudyStatus::Created,

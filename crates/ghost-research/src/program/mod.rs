@@ -47,7 +47,7 @@ pub fn status(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {
         None
     };
     Ok(
-        serde_json::json!({"study_id":id,"status":state,"revision":snapshot.revision(),"attempts":ledger.attempts.len(),"reserved_bytes":ledger.reserved_bytes(),"unresolved_attempts":unresolved,"report":report,"snapshot":snapshot}),
+        serde_json::json!({"study_id":id,"status":state,"revision":snapshot.revision(),"attempts":ledger.attempts.len(),"reserved_bytes":ledger.reserved_bytes(),"report_capacity_bytes":ledger.report_capacity,"unresolved_attempts":unresolved,"report":report,"snapshot":snapshot}),
     )
 }
 pub fn cancel(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {

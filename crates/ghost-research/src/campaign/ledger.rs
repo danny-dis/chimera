@@ -21,6 +21,7 @@ pub struct CampaignProjection {
     pub started_ms: u64,
     pub last_ms: u64,
     pub evidence_limit: u64,
+    pub report_capacity: u64,
     reserved: u64,
     pub attempts: BTreeMap<String, Attempt>,
     pub report: Option<ArtifactRef>,
@@ -43,20 +44,34 @@ impl CampaignProjection {
                 started_ms,
                 evidence_limit,
                 bundle_bytes,
+            }
+            | CampaignEvent::LegacyConfigure {
+                manifest,
+                started_ms,
+                evidence_limit,
+                bundle_bytes,
             } => {
+                let report_capacity = if matches!(event, CampaignEvent::Configure { .. }) {
+                    plan.budgets.max_output_bytes
+                } else {
+                    0
+                };
                 require(
                     self.manifest.is_none() && *started_ms > 0,
                     "campaign already configured or invalid clock",
                 )?;
                 require(
-                    *bundle_bytes <= *evidence_limit
+                    bundle_bytes
+                        .checked_add(report_capacity)
+                        .is_some_and(|n| n <= *evidence_limit)
                         && manifest.byte_len <= plan.budgets.max_output_bytes,
-                    "bundle exceeds evidence admission",
+                    "bundle must leave final report capacity",
                 )?;
                 self.manifest = Some(manifest.clone());
                 self.started_ms = *started_ms;
                 self.last_ms = *started_ms;
                 self.evidence_limit = *evidence_limit;
+                self.report_capacity = report_capacity;
                 self.reserved = *bundle_bytes;
             }
             CampaignEvent::Reserve {
@@ -99,6 +114,7 @@ impl CampaignProjection {
                 } else {
                     0
                 };
+                let dispatch_limit = self.evidence_limit.saturating_sub(self.report_capacity);
                 require(
                     remaining > reserved_final,
                     "trial budget reserves reconstruction",
@@ -121,7 +137,7 @@ impl CampaignProjection {
                         bytes
                             .checked_mul(reserved_final + 1)
                             .and_then(|n| self.reserved.checked_add(n))
-                            .is_some_and(|n| n <= self.evidence_limit),
+                            .is_some_and(|n| n <= dispatch_limit),
                         "evidence capacity reserves final verification",
                     )?;
                 }
@@ -130,7 +146,7 @@ impl CampaignProjection {
                         && self
                             .reserved
                             .checked_add(*bytes)
-                            .is_some_and(|n| n <= self.evidence_limit),
+                            .is_some_and(|n| n <= dispatch_limit),
                     "campaign evidence budget exhausted",
                 )?;
                 if *purpose == Purpose::Baseline {
@@ -256,6 +272,14 @@ impl CampaignProjection {
                     self.manifest.is_some() && report.byte_len <= plan.budgets.max_output_bytes,
                     "unconfigured or oversized finding",
                 )?;
+                if self.report_capacity > 0 {
+                    let total = self.reserved.checked_add(report.byte_len);
+                    require(
+                        total.is_some_and(|n| n <= self.evidence_limit),
+                        "final report exceeds campaign evidence budget",
+                    )?;
+                    self.reserved = total.expect("validated evidence total");
+                }
                 self.report = Some(report.clone());
             }
         }

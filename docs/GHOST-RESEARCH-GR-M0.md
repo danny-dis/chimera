@@ -38,6 +38,10 @@ The runner persists a reservation and launch intent before process execution. Fa
 
 Campaign wall accounting starts at initialization and includes downtime. Live monotonic deadlines additionally bound active execution. Attempt and evidence reservations are cumulative, include baseline/failure/verification work, and are not refunded after an uncertain interruption. Discretionary selection preserves final-phase capacity. The trusted workload adapter bounds input/cardinality, captured streams and controller-owned artifacts; it does not enforce arbitrary child RAM, CPU, network or filesystem consumption.
 
+New initialization uses the persisted `configure_budgeted` accounting policy. Bundle and trial admission must leave `max_output_bytes` available for the final report; conclusion charges the report's actual serialized bytes. Status exposes that maximum as `report_capacity_bytes`. A report's own `reserved_bytes` is the reservation total before its publication; the authoritative status total includes the charged report afterward. This is evidence accounting, not a complete on-disk materialization quota.
+
+Historical `configure` records retain their original interpretation, including report-excluded reservation totals (`report_capacity_bytes: 0`), and remain readable/exportable. The runner refuses a fresh legacy-accounting record before Begin rather than silently upgrading or executing it. Initialize a separate new study; an eligible immutable completed parent can instead be used for separately acknowledged linked reproduction. Original history is never rewritten to claim the newer accounting guarantee.
+
 ## Evidence and decisions
 
 The candidate changes configuration only. Ranker and evaluator are separate real subprocesses with cleared environments, explicit arguments, bounded raw stream sinks and shared owned-process cleanup. Successful exit alone is insufficient: both streams must be complete, all expected query/cohort identities and denominators must reconcile, summary metrics must match per-case observations, and the frozen inputs/configuration/scripts must still match their captured bytes.

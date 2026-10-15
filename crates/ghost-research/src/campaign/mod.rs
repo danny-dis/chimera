@@ -18,6 +18,14 @@ pub enum Purpose {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CampaignEvent {
+    #[serde(rename = "configure")]
+    LegacyConfigure {
+        manifest: ArtifactRef,
+        started_ms: u64,
+        evidence_limit: u64,
+        bundle_bytes: u64,
+    },
+    #[serde(rename = "configure_budgeted")]
     Configure {
         manifest: ArtifactRef,
         started_ms: u64,
@@ -54,7 +62,9 @@ pub enum CampaignEvent {
 impl CampaignEvent {
     pub fn artifacts(&self) -> Vec<&ArtifactRef> {
         match self {
-            Self::Configure { manifest, .. } => vec![manifest],
+            Self::Configure { manifest, .. } | Self::LegacyConfigure { manifest, .. } => {
+                vec![manifest]
+            }
             Self::Observed { artifacts, .. } => artifacts.iter().collect(),
             Self::Conclude { report } => vec![report],
             _ => vec![],

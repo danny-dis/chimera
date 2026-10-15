@@ -26,6 +26,9 @@ pub async fn run(options: RunOptions) -> ProgramResult<serde_json::Value> {
     if snapshot.status() != StudyStatus::Created {
         return Err("run refuses replay: study already started or is terminal; inspect status and use separately authorized linked reproduction".into());
     }
+    if project(&snapshot)?.report_capacity != snapshot.plan().budgets.max_output_bytes {
+        return Err("legacy accounting is inspection-only; initialize a new budgeted study".into());
+    }
     let store = FileStudyStore::open(&root, SNAPSHOT_BYTES)?;
     let owner = store.try_own(&options.study_id)?;
     let mut cx = Context {
