@@ -64,6 +64,23 @@ pub async fn capture(
             return finish(receipt, sink);
         }
     };
+    if let Err(error) = sink.started(receipt.process_id) {
+        receipt.termination = Termination::IoFailure;
+        receipt.sink_error = Some(error);
+        guard.terminate();
+        stop(&mut child, &mut receipt).await;
+        if let (Some(mut stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) {
+            Box::pin(drain_failure(
+                &mut stdout,
+                &mut stderr,
+                &limits,
+                &mut receipt,
+                sink,
+            ))
+            .await;
+        }
+        return finish(receipt, sink);
+    }
     match (child.stdout.take(), child.stderr.take()) {
         (Some(mut stdout), Some(mut stderr)) => {
             Box::pin(drain(

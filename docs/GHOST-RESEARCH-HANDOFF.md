@@ -1,5 +1,7 @@
 # Ghost Research — next-session handoff
 
+**Resume from the final "Local unfinished-implementation checkpoint" section below.** Earlier accepted checkpoints and their verification remain historical. This handoff now also preserves an unfinished GR-M0 continuation; committing it does not accept the milestone.
+
 ## Resume location and ownership
 
 - Repository/worktree: `C:/Users/pc/Documents/projects/ghost-research-m0`.
@@ -140,3 +142,78 @@ R3b remains a library slice: inline legacy receipts are not retroactively eviden
 - Pre-commit worktree-specific staged change analysis: 18 Research code/test/documentation files, 113 indexed symbols and eight affected state/persistence flows; risk HIGH. The graph footprint includes new artifact/test symbols as well as modified reducer/store consumers. Full unchanged-source workspace regressions passed; no shared Factory implementation/manifests or local evidence/build outputs are staged. Exact staged Rust identities match the passing receipt; the staged static secret/injection scan found no findings and formatting passed again.
 
 Next implementation slice remains R3/R4 runner integration and cumulative reservation/cancellation/unknown-effect reconciliation, followed by confirmation/evidence/lifecycle gates. Full GR-M0 is unfinished. Resume from this worktree; preserve the primary Factory checkout and all local evidence. Continuing implementation does not authorize commit, push, merge, deployment or model execution.
+
+## GR-M0 completion continuation — IN PROGRESS, not accepted
+
+This continuation started from `2fac9d5`. The user authorized finishing the remaining GR-M0 engineering gates, not model autonomy, hostile-code isolation or Factory adoption. Subsequently the user explicitly requested a local checkpoint commit and handoff. No push, merge or deployment is authorized. The checkpoint below preserves incomplete work; it is not a fully accepted milestone.
+
+New code: `src/campaign`, pure `src/compare`, `src/confirmation_registry`, `src/program` (bundle, execution, context, runner, confirmation, reproduction/control), CLI lifecycle commands, new Rust negatives and `scripts/verify_research_run.py`. The kernel/store remain the authoritative truth. A backward-compatible `EvidenceSink.started` callback and consuming process-birth tests have also been added in `ghost-process`; no primary Factory checkout source was edited. See `docs/GHOST-RESEARCH-GR-M0.md` for the implemented interface and explicit limitations.
+
+Evidence under `.agent-work/gr-m0-completion/`:
+
+- `integration-check-1.log`: Research CLI/all-target check passed before subsequent corrections; historical now.
+- `research-tests-1`: failed link, NOT an assertion failure. Interrupted incremental `campaign_cli` object files had zeroed COFF headers. Disk was not full; no caches/evidence were deleted.
+- `research-tests-no-incremental-1`: Research and CLI suites passed, including the real init/run/reproduction/export journey, registry tests and decision matrix. Exact Rust/manifest identities matched before/after. Subsequent safety corrections make this historical, not acceptance of current source.
+- `frozen-1/identity.json` binds that source snapshot and executable. `lifecycle-smoke-1` actually passed ordinary lifecycle, moved-input reproduction, linked immutable replication and paired independent synthetic controls, then reproduced a CLI exit-code bug: consumed-confirmation reuse produced a failed report but exit zero. This is a RED receipt, not full smoke acceptance.
+- `python-audit-1`: all 35 benchmark/scorer tests passed, including independent control labels and three deliberately defective scorer mutations. Counts overlap historical unit invocations; do not add them together.
+- `safety-red-2` reproduced missing absolute-clock/unknown-cleanup evidence contracts; the three corrected safety tests then passed in `safety-cancel-1`. That run also reproduced real cancellation failures under short record-lock contention. Bounded control retries are implemented but require consuming rerun.
+- `birth-red-2` reproduced the missing process-start callback. Birth callback/source changes and their new tests still require GREEN verification. The earlier foreground `birth-red-1` was interrupted while compiling a different feature graph; its running receipt is not a pass.
+
+Current build path is the Research-owned `target`, MSYS2 MinGW, `CARGO_BUILD_JOBS=1`, and command-local `CARGO_INCREMENTAL=0` to avoid the demonstrated corrupt incremental objects. Do not delete prior evidence or switch to the concurrent primary target. Selecting the same Research/CLI/process package set preserves dependency-feature unification; an isolated process-only invocation started a needless cold macro/runtime rebuild. The verification supervisor records continuous logs and source manifests; source drift invalidates a stage.
+
+Open corrections before full acceptance: root-wide unknown-effect fencing across different study IDs; complete cancellation intent/cleanup/final-report accounting without weakening legacy terminal cancellation; materialize only the authorized dataset in a trial workspace rather than copying confirmation data into selection directories; verify init validation against the registered Python adapter; finish CLI failure/interrupt exit semantics and source-bound crash inventory; close independent review findings and run full unchanged-source workspace/fmt/strict Clippy/build/old pilot/new lifecycle acceptance. A successful subset or synthetic control is not a scientific discovery, unseen holdout qualification or complete GR-M0. Preserve all local evidence and the checkpointed continuation.
+
+## Local unfinished-implementation checkpoint — authoritative resume section
+
+### Identity and scope
+
+- Directory: `C:/Users/pc/Documents/projects/ghost-research-m0`; branch: `feat/ghost-research-m0`; parent: `2fac9d5`.
+- Resolve this checkpoint ID with `git log -1 --oneline -- docs/GHOST-RESEARCH-HANDOFF.md`. Do not copy a guessed ID into the handoff.
+- The user requested saving completed implementation work and preparing another session, not continuing to implement new gates in this closeout.
+- Research campaign/CLI/comparator/confirmation modules, their tests, shared process birth callback, Research-only CI additions and documentation are included. No manifests/dependencies or unrelated Factory implementation files changed.
+- **Status: incomplete implementation checkpoint, not GR-M0 acceptance.** R3b at `2fac9d5` is still the last fully accepted engineering slice. Neither the old test receipts nor a local checkpoint commit certify this continuation.
+
+### Priority work for the next session
+
+1. Read the final closeout verification below before starting any compiler. The latest admission, process-birth, deadline/unknown-cleanup and cancellation changes must be judged by consuming receipts, not earlier RED invocations. Never sum overlapping test runs.
+2. Finish **store-root unknown-effect fencing**: `program/runner.rs` refuses replay of the same study, and `program/reproduction.rs` rejects its unresolved parent; a differently named study can still acquire root ownership after a crash. Root ownership alone is not reconciliation. Do not kill an old PID without process-birth/nonce proof; the stored PID explicitly is not PID-reuse-safe kill authority.
+3. Close cancellation accounting and dispatch-boundary races. Current code rereads cancellation before each capture and retries short record-lock contention; raw output is retained. Terminal Cancel still rejects later receipt/finding events, so cancellation may leave reserved/unknown attempts and no persisted final report. Preserve legacy terminal immutability while defining durable cancellation intent, final cleanup evidence and a safe dispatch admission boundary. Add cancellation between ranker/evaluator and before-spawn regressions.
+4. Enforce phase isolation: `program/execution.rs::work` calls `bundle::reconstruct`, which writes **all** captured datasets into each trial workspace, including confirmation during selection. Materialize/verify only the authorized dataset and scripts. This is a trusted-local protocol exposure issue, not a claim of hostile-code sandboxing.
+5. Close ledger contract gaps: final report bytes are not charged in `CampaignEvent::Conclude`; non-selection reservations are not bound by the reducer to a frozen finalist/session/phase schedule. Final selection capacity is now protected in count/time/bytes, but report/cancellation metadata and total on-disk materialization need explicit accounting. Reject arbitrary replay digests, repeated confirmation roles and unconfigured confirmation.
+6. Make init/manual-replication creation safe under busy ownership and interruption: both currently create the study before acquiring lifetime ownership/configuring it (`program/bundle.rs`, `program/reproduction.rs`). A busy owner/crash can leave an unusable unconfigured study. Add busy-owner and create-before-configure crash regressions.
+7. Verify complete CLI exit semantics. A previous smoke failure was **exit zero for a refused consumed confirmation**, not evidence that the registry admitted reuse. The CLI now maps returned `failed` to 4 and cancellation/interruption/blocked-unknown to 3; caught failed-baseline paths can still be returned as `completed` by the runner. Test missing/changed interpreter, failed baseline, reuse, cancellation, interrupts and reports together.
+8. Complete fault injection and full milestone acceptance: all workspace consumers, strict workspace Clippy, build, original pilot smoke and the entire new lifecycle/crash harness on one unchanged source snapshot. The harness stops at its first failure: earlier RED smoke does not cover later interruption cases.
+
+Bounded read-only scientific review found no HIGH/MED issue in confirmation freezing, paired schedule, registry binding or immutable linked reproduction; it explicitly did not verify the whole downstream evaluator/lifecycle. Lifecycle review returned NEEDS_REVISION with the concrete issues above. An earlier broad scientific review timed out and is not a PASS.
+
+### Proven build environment and commands
+
+```bash
+export PATH="/c/msys64/mingw64/bin:$PATH"
+export CARGO_BUILD_JOBS=1
+export CARGO_TARGET_DIR="C:/Users/pc/Documents/projects/ghost-research-m0/target"
+export CARGO_INCREMENTAL=0
+cargo test -p ghost-research -p ghost-research-cli -p ghost-process --no-fail-fast --locked --offline -- --test-threads=1
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo test --workspace --no-fail-fast --locked --offline -- --test-threads=1
+cargo build -p ghost-research-cli --locked --offline
+python -m unittest discover -s research/context-selection/tests -p 'test_*.py' -v
+```
+
+Use one Cargo queue. The local ignored supervisor `.agent-work/gr-m0-completion/run_check.py` captures Rust/manifest identities, command, log, exit and source drift; it is available on this host, not a committed runtime dependency. Save each new invocation under a unique evidence name. The earlier `birth-red-1.json` was left with `running` after interruption; this is not a live process indicator or a pass. Check actual processes.
+
+After a source-bound build, freeze `target/debug/ghost-research.exe` under a new evidence directory and run `python scripts/verify_research_run.py --binary <absolute-frozen-exe> --benchmark-root research/context-selection --output <new-output-directory>`. Also rerun `scripts/verify_research_pilot.py` against that same frozen binary. Preserve earlier failed logs/receipts and all raw streams. Do not reuse the primary Factory target or delete caches to manufacture a pass.
+
+### Closeout verification
+
+- `handoff-research-process-tests.json` / `.log`: completed with exit zero and unchanged Rust/manifest identities. **147 named Rust tests passed, zero failed/ignored**, reconciled against 30 result groups. Scope is exactly `ghost-research`, `ghost-research-cli`, and `ghost-process`, **not the entire workspace**. This includes the latest three adapter-admission regressions, three deadline/cleanup safety cases, two cancellation cases, four process-birth cases, decision matrix/registry tests and the real ordinary CLI journey. These supersede the corresponding RED receipts for this source; they do not certify every open review gate.
+- `handoff-format.json`: `cargo fmt --all -- --check` passed on unchanged Rust/manifest identities. The closeout ran the formatter before tests; no further implementation changes were made afterward.
+- `handoff-clippy.json`: strict Clippy passed for the same three packages with `--all-targets --locked --offline -- -D warnings`. Full workspace Clippy is still pending; do not expand the verified scope.
+- `handoff-python-complete.json` / `.log`: fresh invocation completed with exit zero; **35 tests passed**. The earlier foreground `handoff-python.json` was interrupted by its 90-second tool deadline and remains a non-passing receipt. The successful retry was backgrounded. The supervisor's before/after manifest covers Rust/manifests, not Python; no Python source edits were made during closeout.
+- `handoff-closeout-summary.json`: local reduced command statuses/counts. The 147 Rust named results exactly reconcile with aggregate results; all recorded Rust/manifest hashes were independently recomputed after checks and still match. Do not add overlapping historic suites to these totals.
+- Worktree-specific `detect_changes --scope staged --repo ghost-research-m0`: completed after reindexing this worktree, and flagged **CRITICAL** because shared `ghost-process::capture` feeds existing Factory/runtime flows. Initial staged analysis reported 39 files, 424 indexed symbols and 105 flows. This is graph risk/scope, not proof of a newly observed Factory defect. Full consuming workspace regressions remain a required acceptance gate.
+- Exact staged paths were reviewed for scope and scanned for private keys/provider credentials/credential literals: no findings. `.env`, `.agent-work`, temporary benchmark inputs, binary copies and raw evidence are not staged. The original build plan remains committed at `.hermes/plans/2026-10-14_122214-ghost-research-autoresearch-build-plan.md`.
+- **Not rerun in this closeout:** full workspace tests/Clippy, a separate fresh binary build/freeze, the old pilot smoke and the full new lifecycle/crash smoke. `lifecycle-smoke-1` remains failed/historical. The passing current CLI integration test is narrower; it does not supersede that complete harness requirement.
+
+Local evidence directory: `.agent-work/gr-m0-completion/`. Generated data, executable copies, raw logs and helper prompts are intentionally ignored, retained locally and excluded from Git. No remote CI, push, merge, deployment, model inference or scientific discovery is claimed. The next session should continue the priority corrections above, not restart implementation from the R3b libraries or assume this checkpoint is full GR-M0.

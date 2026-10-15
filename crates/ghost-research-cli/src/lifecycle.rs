@@ -1,0 +1,108 @@
+use clap::Subcommand;
+use ghost_research::program::{self, bundle::InitOptions, RunOptions};
+use std::path::PathBuf;
+#[derive(Subcommand)]
+pub enum Command {
+    /// Capture an immutable, fixture-scoped study without executing it.
+    Init {
+        #[arg(long)]
+        store: PathBuf,
+        #[arg(long)]
+        study_id: String,
+        #[arg(long)]
+        benchmark_root: PathBuf,
+        #[arg(long)]
+        python: PathBuf,
+        #[arg(long)]
+        exploration_root: Option<PathBuf>,
+        #[arg(long)]
+        confirmation_root: Option<PathBuf>,
+    },
+    /// Execute a fresh campaign; interrupted attempts are never silently replayed.
+    Run {
+        #[arg(long)]
+        store: PathBuf,
+        #[arg(long)]
+        study_id: String,
+        #[arg(long)]
+        allow_trusted_local: bool,
+    },
+    /// Read authoritative study history, including failures and unknown effects.
+    Status {
+        #[arg(long)]
+        store: PathBuf,
+        #[arg(long)]
+        study_id: String,
+    },
+    /// Persist cancellation; a running controller observes it and stops its child.
+    Cancel {
+        #[arg(long)]
+        store: PathBuf,
+        #[arg(long)]
+        study_id: String,
+    },
+    /// Execute a separately acknowledged linked replication, preserving the original.
+    Reproduce {
+        #[arg(long)]
+        store: PathBuf,
+        #[arg(long)]
+        study_id: String,
+        #[arg(long)]
+        replication_id: String,
+        #[arg(long)]
+        allow_trusted_local: bool,
+    },
+    /// Export a bounded sanitized report without restricted raw artifacts.
+    Export {
+        #[arg(long)]
+        store: PathBuf,
+        #[arg(long)]
+        study_id: String,
+        #[arg(long)]
+        output: PathBuf,
+    },
+}
+pub async fn execute(command: Command) -> program::ProgramResult<serde_json::Value> {
+    match command {
+        Command::Init {
+            store,
+            study_id,
+            benchmark_root,
+            python,
+            exploration_root,
+            confirmation_root,
+        } => program::bundle::init(InitOptions {
+            store,
+            study_id,
+            benchmark_root,
+            python,
+            exploration_root,
+            confirmation_root,
+        }),
+        Command::Run {
+            store,
+            study_id,
+            allow_trusted_local,
+        } => {
+            program::run(RunOptions {
+                store,
+                study_id,
+                allow_trusted_local,
+            })
+            .await
+        }
+        Command::Status { store, study_id } => program::status(&store, &study_id),
+        Command::Cancel { store, study_id } => program::cancel(&store, &study_id),
+        Command::Reproduce {
+            store,
+            study_id,
+            replication_id,
+            allow_trusted_local,
+        } => program::reproduce(&store, &study_id, &replication_id, allow_trusted_local).await,
+        Command::Export {
+            store,
+            study_id,
+            output,
+        } => program::export(&store, &study_id, &output),
+    }
+}

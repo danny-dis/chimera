@@ -1,0 +1,264 @@
+use super::{require, CampaignEvent, Purpose};
+use crate::contracts::{Digest, StudyPlan};
+use crate::evidence::ArtifactRef;
+use crate::{identity::artifact_digest, Result};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Debug)]
+pub struct Attempt {
+    pub candidate_digest: Digest,
+    pub purpose: Purpose,
+    pub reserved_bytes: u64,
+    pub launched: bool,
+    pub observed: bool,
+    pub successful: bool,
+    pub unknown_effect: bool,
+    pub artifacts: Vec<ArtifactRef>,
+}
+#[derive(Clone, Debug, Default)]
+pub struct CampaignProjection {
+    pub manifest: Option<ArtifactRef>,
+    pub started_ms: u64,
+    pub last_ms: u64,
+    pub evidence_limit: u64,
+    reserved: u64,
+    pub attempts: BTreeMap<String, Attempt>,
+    pub report: Option<ArtifactRef>,
+}
+impl CampaignProjection {
+    pub fn reserved_bytes(&self) -> u64 {
+        self.reserved
+    }
+    pub fn apply(&mut self, plan: &StudyPlan, event: &CampaignEvent) -> Result<()> {
+        let mut next = self.clone();
+        next.reduce(plan, event)?;
+        *self = next;
+        Ok(())
+    }
+    fn reduce(&mut self, plan: &StudyPlan, event: &CampaignEvent) -> Result<()> {
+        require(self.report.is_none(), "campaign finding is immutable")?;
+        match event {
+            CampaignEvent::Configure {
+                manifest,
+                started_ms,
+                evidence_limit,
+                bundle_bytes,
+            } => {
+                require(
+                    self.manifest.is_none() && *started_ms > 0,
+                    "campaign already configured or invalid clock",
+                )?;
+                require(
+                    *bundle_bytes <= *evidence_limit
+                        && manifest.byte_len <= plan.budgets.max_output_bytes,
+                    "bundle exceeds evidence admission",
+                )?;
+                self.manifest = Some(manifest.clone());
+                self.started_ms = *started_ms;
+                self.last_ms = *started_ms;
+                self.evidence_limit = *evidence_limit;
+                self.reserved = *bundle_bytes;
+            }
+            CampaignEvent::Reserve {
+                attempt_id,
+                candidate_digest,
+                purpose,
+                now_ms,
+                bytes,
+            } => {
+                require(self.manifest.is_some(), "campaign not configured")?;
+                require(
+                    *now_ms >= self.last_ms
+                        && now_ms.saturating_sub(self.started_ms) < plan.budgets.max_wall_time_ms,
+                    "campaign clock regressed or deadline expired",
+                )?;
+                require(
+                    !attempt_id.is_empty()
+                        && attempt_id.len() <= 64
+                        && attempt_id
+                            .bytes()
+                            .all(|c| c.is_ascii_alphanumeric() || c == b'-'),
+                    "invalid attempt identity",
+                )?;
+                require(
+                    !self.attempts.contains_key(attempt_id),
+                    "attempt identity reused",
+                )?;
+                require(
+                    self.attempts
+                        .values()
+                        .all(|a| a.observed && !a.unknown_effect),
+                    "unresolved launch blocks dispatch",
+                )?;
+                let remaining =
+                    u64::from(plan.budgets.max_trials).saturating_sub(self.attempts.len() as u64);
+                let reserved_final = if *purpose == Purpose::Selection {
+                    u64::from(plan.budgets.max_trials)
+                        .saturating_sub(u64::from(plan.budgets.max_candidates) + 1)
+                        .clamp(1, 3)
+                } else {
+                    0
+                };
+                require(
+                    remaining > reserved_final,
+                    "trial budget reserves reconstruction",
+                )?;
+                if reserved_final > 0 {
+                    require(
+                        plan.budgets
+                            .max_trial_time_ms
+                            .checked_mul(reserved_final + 1)
+                            .is_some_and(|required| {
+                                required
+                                    <= plan
+                                        .budgets
+                                        .max_wall_time_ms
+                                        .saturating_sub(now_ms.saturating_sub(self.started_ms))
+                            }),
+                        "campaign time reserves final verification",
+                    )?;
+                    require(
+                        bytes
+                            .checked_mul(reserved_final + 1)
+                            .and_then(|n| self.reserved.checked_add(n))
+                            .is_some_and(|n| n <= self.evidence_limit),
+                        "evidence capacity reserves final verification",
+                    )?;
+                }
+                require(
+                    *bytes > 0
+                        && self
+                            .reserved
+                            .checked_add(*bytes)
+                            .is_some_and(|n| n <= self.evidence_limit),
+                    "campaign evidence budget exhausted",
+                )?;
+                if *purpose == Purpose::Baseline {
+                    require(
+                        self.attempts.is_empty() && *candidate_digest == plan.baseline_digest,
+                        "baseline must be first and frozen",
+                    )?;
+                } else {
+                    require(
+                        self.attempts
+                            .values()
+                            .any(|a| a.purpose == Purpose::Baseline && a.successful),
+                        "completed baseline required",
+                    )?;
+                }
+                if *purpose == Purpose::Selection {
+                    require(
+                        *candidate_digest != plan.baseline_digest,
+                        "baseline is not a novel candidate",
+                    )?;
+                    let digests: BTreeSet<_> = self
+                        .attempts
+                        .values()
+                        .filter(|a| a.purpose == Purpose::Selection)
+                        .map(|a| a.candidate_digest.as_str())
+                        .collect();
+                    require(
+                        !digests.contains(candidate_digest.as_str())
+                            && digests.len() < plan.budgets.max_candidates as usize,
+                        "duplicate or over-budget candidate",
+                    )?;
+                    require(
+                        plan.candidate_search_space.candidates.iter().any(|c| {
+                            serde_json::to_vec(c)
+                                .is_ok_and(|b| artifact_digest(&b) == *candidate_digest)
+                        }),
+                        "candidate outside frozen search space",
+                    )?;
+                }
+                self.last_ms = *now_ms;
+                self.reserved += bytes;
+                self.attempts.insert(
+                    attempt_id.clone(),
+                    Attempt {
+                        candidate_digest: candidate_digest.clone(),
+                        purpose: *purpose,
+                        reserved_bytes: *bytes,
+                        launched: false,
+                        observed: false,
+                        successful: false,
+                        unknown_effect: false,
+                        artifacts: vec![],
+                    },
+                );
+            }
+            CampaignEvent::LaunchIntent {
+                attempt_id,
+                nonce,
+                now_ms,
+            } => {
+                require(
+                    *now_ms >= self.last_ms
+                        && now_ms.saturating_sub(self.started_ms) < plan.budgets.max_wall_time_ms,
+                    "launch crossed campaign deadline or clock regressed",
+                )?;
+                let a = self.attempts.get_mut(attempt_id).ok_or_else(|| {
+                    crate::ResearchError::Validation("missing reservation".into())
+                })?;
+                require(
+                    !a.launched && !a.observed && !nonce.is_empty(),
+                    "duplicate launch or missing nonce",
+                )?;
+                a.launched = true;
+                a.unknown_effect = true;
+                self.last_ms = *now_ms;
+            }
+            CampaignEvent::Observed {
+                attempt_id,
+                successful,
+                unknown_effect,
+                now_ms,
+                elapsed_ms,
+                artifacts,
+            } => {
+                let a = self
+                    .attempts
+                    .get_mut(attempt_id)
+                    .ok_or_else(|| crate::ResearchError::Validation("missing attempt".into()))?;
+                require(a.launched && !a.observed, "observation requires one launch")?;
+                let bytes = artifacts
+                    .iter()
+                    .try_fold(0u64, |n, r| n.checked_add(r.byte_len));
+                require(
+                    !artifacts.is_empty()
+                        && artifacts.len() <= 32
+                        && bytes.is_some_and(|n| n <= a.reserved_bytes),
+                    "receipt exceeds reservation",
+                )?;
+                require(
+                    *now_ms >= self.last_ms
+                        && (!*successful
+                            || (!*unknown_effect
+                                && *elapsed_ms <= plan.budgets.max_trial_time_ms
+                                && now_ms.saturating_sub(self.started_ms)
+                                    < plan.budgets.max_wall_time_ms)),
+                    "late success is not admissible",
+                )?;
+                a.observed = true;
+                a.successful = *successful;
+                a.unknown_effect = *unknown_effect;
+                a.artifacts = artifacts.clone();
+                self.last_ms = *now_ms;
+            }
+            CampaignEvent::Interrupted { attempt_id } => {
+                let a = self.attempts.get_mut(attempt_id).ok_or_else(|| {
+                    crate::ResearchError::Validation("missing interrupted attempt".into())
+                })?;
+                require(!a.observed, "cannot rewrite observed attempt")?;
+                a.unknown_effect = true;
+            }
+            CampaignEvent::Conclude { report } => {
+                require(
+                    self.manifest.is_some() && report.byte_len <= plan.budgets.max_output_bytes,
+                    "unconfigured or oversized finding",
+                )?;
+                self.report = Some(report.clone());
+            }
+        }
+        Ok(())
+    }
+}

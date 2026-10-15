@@ -14,6 +14,7 @@ struct Pending {
 }
 
 pub(super) struct Projection {
+    campaign: crate::campaign::CampaignProjection,
     pub(super) status: StudyStatus,
     attempts: HashSet<String>,
     candidates: HashMap<String, (Digest, Phase)>,
@@ -24,6 +25,7 @@ pub(super) struct Projection {
 impl Projection {
     pub(super) fn new() -> Self {
         Self {
+            campaign: crate::campaign::CampaignProjection::default(),
             status: StudyStatus::Created,
             attempts: HashSet::new(),
             candidates: HashMap::new(),
@@ -34,11 +36,23 @@ impl Projection {
 
     pub(super) fn apply(&mut self, plan: &StudyPlan, event: &StudyEvent) -> Result<()> {
         require(
-            !matches!(self.status, StudyStatus::Cancelled | StudyStatus::Deferred),
+            !matches!(
+                self.status,
+                StudyStatus::Cancelled | StudyStatus::Deferred | StudyStatus::Completed
+            ),
             "terminal study is immutable",
         )?;
         match event {
             StudyEvent::Cancel => self.status = StudyStatus::Cancelled,
+            StudyEvent::Campaign {
+                event: event @ crate::campaign::CampaignEvent::Configure { .. },
+            } => {
+                require(
+                    self.status == StudyStatus::Created,
+                    "campaign configuration must precede execution",
+                )?;
+                self.campaign.apply(plan, event)?;
+            }
             StudyEvent::Begin => {
                 require(self.status == StudyStatus::Created, "study already began")?;
                 self.status = StudyStatus::Running;
@@ -53,6 +67,13 @@ impl Projection {
 
     fn apply_running(&mut self, plan: &StudyPlan, event: &StudyEvent) -> Result<()> {
         match event {
+            StudyEvent::Campaign { event } => {
+                require(self.pending.is_none(), "legacy attempt blocks campaign")?;
+                self.campaign.apply(plan, event)?;
+                if matches!(event, crate::campaign::CampaignEvent::Conclude { .. }) {
+                    self.status = StudyStatus::Completed;
+                }
+            }
             StudyEvent::Prepare {
                 attempt_id,
                 candidate_id,
@@ -107,6 +128,10 @@ impl Projection {
         digest: &Digest,
         phase: Phase,
     ) -> Result<()> {
+        require(
+            self.campaign.manifest.is_none(),
+            "legacy attempts cannot bypass campaign accounting",
+        )?;
         valid_id(attempt)?;
         valid_id(candidate)?;
         require(

@@ -48,6 +48,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Install Linux GNU compiler and linker
         if: runner.os == 'Linux'
         run: |
@@ -86,6 +89,13 @@ jobs:
           components: rustfmt, clippy
       - name: Required Rust quality gate
         run: ${{ matrix.gate.command }}
+      - name: Research durable lifecycle conformance
+        if: matrix.gate.name == 'tests'
+        run: |
+          cargo build -p ghost-research-cli --locked
+          suffix=''
+          if [ "$RUNNER_OS" = Windows ]; then suffix='.exe'; fi
+          python scripts/verify_research_run.py --binary "target/$CARGO_BUILD_TARGET/debug/ghost-research$suffix" --benchmark-root research/context-selection --output .agent-work/ci-research-lifecycle
 
   python:
     name: Python truthfulness and boundary tests (${{ matrix.os }})
@@ -102,6 +112,8 @@ jobs:
           python-version: '3.11'
       - name: Required Python tests
         run: python -m unittest discover -s tests/python -p 'test_*.py' -v
+      - name: Research benchmark and scorer oracle audit
+        run: python -m unittest discover -s research/context-selection/tests -p 'test_*.py' -v
 
   typescript:
     name: TypeScript compiler build (${{ matrix.os }})

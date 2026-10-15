@@ -108,6 +108,11 @@ impl CaptureReceipt {
 /// have partially written a chunk; capture does not retry it. There is no terminal
 /// receipt guarantee on unexpected future drop, nor a power-loss durability guarantee.
 pub trait EvidenceSink: Send {
+    /// Called after owned-child attachment and before stream delivery. A failure
+    /// stops the owned process. It supplies an observed PID, not PID-reuse proof.
+    fn started(&mut self, _process_id: Option<u32>) -> io::Result<()> {
+        Ok(())
+    }
     fn write_chunk(&mut self, stream: Stream, bytes: &[u8]) -> io::Result<()>;
     /// Called once on a returned receipt, even after failure, to flush completion.
     /// Inspect per-stream completeness before interpreting stored prefixes. The

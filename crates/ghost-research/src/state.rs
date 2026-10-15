@@ -17,11 +17,15 @@ pub enum StudyStatus {
     Running,
     Cancelled,
     Deferred,
+    Completed,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum StudyEvent {
+    Campaign {
+        event: crate::campaign::CampaignEvent,
+    },
     Begin,
     Prepare {
         attempt_id: String,

@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand};
+mod lifecycle;
 use ghost_research::contracts::{CandidateConfig, StudyPlan};
 use ghost_research::parse_strict;
 use std::io::Read;
@@ -19,6 +20,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    #[command(flatten)]
+    Lifecycle(lifecycle::Command),
     /// Execute a bounded synthetic CPU pilot, never authorize adoption.
     Pilot {
         #[arg(long)]
@@ -62,6 +65,7 @@ fn bounded_read(
 
 async fn execute(cli: Cli) -> Result<serde_json::Value, Box<dyn std::error::Error + Send + Sync>> {
     match cli.command {
+        Command::Lifecycle(command) => lifecycle::execute(command).await,
         Command::Pilot {
             benchmark_root,
             python,
@@ -106,11 +110,27 @@ async fn execute(cli: Cli) -> Result<serde_json::Value, Box<dyn std::error::Erro
 
 #[tokio::main]
 async fn main() {
-    match execute(Cli::parse()).await {
-        Ok(result) => println!(
-            "{}",
-            serde_json::to_string_pretty(&result).expect("JSON serialization")
-        ),
+    let cli = Cli::parse();
+    let execution_requested = matches!(
+        &cli.command,
+        Command::Lifecycle(lifecycle::Command::Run { .. } | lifecycle::Command::Reproduce { .. })
+    );
+    match execute(cli).await {
+        Ok(result) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&result).expect("JSON serialization")
+            );
+            if execution_requested {
+                match result.get("status").and_then(|v| v.as_str()) {
+                    Some("cancelled" | "interrupted" | "blocked_unknown_effect") => {
+                        std::process::exit(3)
+                    }
+                    Some("failed") => std::process::exit(4),
+                    _ => (),
+                }
+            }
+        }
         Err(error) => {
             eprintln!(
                 "{}",

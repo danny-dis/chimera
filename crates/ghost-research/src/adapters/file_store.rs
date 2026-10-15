@@ -90,7 +90,7 @@ impl FileStudyStore {
         let snapshot = self.load(study_id)?;
         if matches!(
             snapshot.status(),
-            StudyStatus::Cancelled | StudyStatus::Deferred
+            StudyStatus::Cancelled | StudyStatus::Deferred | StudyStatus::Completed
         ) {
             return Err(StoreError::Terminal);
         }
@@ -162,6 +162,17 @@ impl FileStudyStore {
     fn validate_artifacts(&self, snapshot: &StudySnapshot) -> Result<()> {
         let mut store = None;
         for event in snapshot.events() {
+            if let StudyEvent::Campaign { event } = event {
+                let artifacts = FileArtifactStore::open(
+                    self.root.join("artifacts"),
+                    usize::try_from(snapshot.plan().budgets.max_output_bytes).map_err(|_| {
+                        io::Error::new(io::ErrorKind::InvalidInput, "artifact limit overflow")
+                    })?,
+                )?;
+                for reference in event.artifacts() {
+                    artifacts.read(reference)?;
+                }
+            }
             if let StudyEvent::RecordedWithArtifacts { artifacts, .. } = event {
                 if store.is_none() {
                     let limit = usize::try_from(snapshot.plan().budgets.max_output_bytes).map_err(
