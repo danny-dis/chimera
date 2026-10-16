@@ -1,0 +1,281 @@
+{
+  "schema": "ghost-ree-scenarios-v1",
+  "scenarios": [
+    {
+      "id": "empty",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": []},
+      "expected": {"ok": true, "items": [], "totals": {"on_hand": 0, "reserved": 0, "available": 0}, "applied": 0}
+    },
+    {
+      "id": "sixteen-initial-sorted-retain-zero",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {
+        "initial": [
+          {"sku": "P", "on_hand": 1, "reserved": 0},
+          {"sku": "O", "on_hand": 1, "reserved": 0},
+          {"sku": "N", "on_hand": 1, "reserved": 0},
+          {"sku": "M", "on_hand": 1, "reserved": 0},
+          {"sku": "L", "on_hand": 1, "reserved": 0},
+          {"sku": "K", "on_hand": 1, "reserved": 0},
+          {"sku": "J", "on_hand": 1, "reserved": 0},
+          {"sku": "I", "on_hand": 1, "reserved": 0},
+          {"sku": "H", "on_hand": 1, "reserved": 0},
+          {"sku": "G", "on_hand": 1, "reserved": 0},
+          {"sku": "F", "on_hand": 1, "reserved": 0},
+          {"sku": "E", "on_hand": 1, "reserved": 0},
+          {"sku": "D", "on_hand": 1, "reserved": 0},
+          {"sku": "C", "on_hand": 1, "reserved": 0},
+          {"sku": "B", "on_hand": 1, "reserved": 1},
+          {"sku": "A", "on_hand": 0, "reserved": 0}
+        ],
+        "ops": []
+      },
+      "expected": {
+        "ok": true,
+        "items": [
+          {"sku": "A", "on_hand": 0, "reserved": 0, "available": 0},
+          {"sku": "B", "on_hand": 1, "reserved": 1, "available": 0},
+          {"sku": "C", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "D", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "E", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "F", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "G", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "H", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "I", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "J", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "K", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "L", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "M", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "N", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "O", "on_hand": 1, "reserved": 0, "available": 1},
+          {"sku": "P", "on_hand": 1, "reserved": 0, "available": 1}
+        ],
+        "totals": {"on_hand": 15, "reserved": 1, "available": 14},
+        "applied": 0
+      }
+    },
+    {
+      "id": "receive-new-max-quantity",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "Z_9", "qty": 1000}]},
+      "expected": {"ok": true, "items": [{"sku": "Z_9", "on_hand": 1000, "reserved": 0, "available": 1000}], "totals": {"on_hand": 1000, "reserved": 0, "available": 1000}, "applied": 1}
+    },
+    {
+      "id": "receive-existing-exact-stock-cap",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 999, "reserved": 10}], "ops": [{"op": "receive", "sku": "A", "qty": 1}]},
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 1000, "reserved": 10, "available": 990}], "totals": {"on_hand": 1000, "reserved": 10, "available": 990}, "applied": 1}
+    },
+    {
+      "id": "reserve-exact-available-then-release",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 10, "reserved": 2}], "ops": [{"op": "reserve", "sku": "A", "qty": 8}, {"op": "release", "sku": "A", "qty": 3}]},
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 10, "reserved": 7, "available": 3}], "totals": {"on_hand": 10, "reserved": 7, "available": 3}, "applied": 2}
+    },
+    {
+      "id": "ship-exact-reserved-retains-zero-row",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 5, "reserved": 5}], "ops": [{"op": "ship", "sku": "A", "qty": 5}]},
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 0, "reserved": 0, "available": 0}], "totals": {"on_hand": 0, "reserved": 0, "available": 0}, "applied": 1}
+    },
+    {
+      "id": "all-four-operations-sequential",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 10, "reserved": 2}], "ops": [{"op": "receive", "sku": "A", "qty": 5}, {"op": "reserve", "sku": "A", "qty": 6}, {"op": "ship", "sku": "A", "qty": 3}, {"op": "release", "sku": "A", "qty": 2}]},
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 12, "reserved": 3, "available": 9}], "totals": {"on_hand": 12, "reserved": 3, "available": 9}, "applied": 4}
+    },
+    {
+      "id": "interleaved-skus-and-aggregate-totals",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "B", "on_hand": 4, "reserved": 1}, {"sku": "A", "on_hand": 6, "reserved": 2}], "ops": [{"op": "receive", "sku": "C", "qty": 3}, {"op": "reserve", "sku": "B", "qty": 3}, {"op": "ship", "sku": "A", "qty": 2}, {"op": "release", "sku": "B", "qty": 1}]},
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 4, "reserved": 0, "available": 4}, {"sku": "B", "on_hand": 4, "reserved": 3, "available": 1}, {"sku": "C", "on_hand": 3, "reserved": 0, "available": 3}], "totals": {"on_hand": 11, "reserved": 3, "available": 8}, "applied": 4}
+    },
+    {
+      "id": "thirty-two-operations-accepted",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {
+        "initial": [],
+        "ops": [
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1}
+        ]
+      },
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 32, "reserved": 0, "available": 32}], "totals": {"on_hand": 32, "reserved": 0, "available": 32}, "applied": 32}
+    },
+    {
+      "id": "order-sensitive-reserve-ship-restock",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 4, "reserved": 0}], "ops": [{"op": "reserve", "sku": "A", "qty": 4}, {"op": "ship", "sku": "A", "qty": 4}, {"op": "receive", "sku": "A", "qty": 2}, {"op": "reserve", "sku": "A", "qty": 1}]},
+      "expected": {"ok": true, "items": [{"sku": "A", "on_hand": 2, "reserved": 1, "available": 1}], "totals": {"on_hand": 2, "reserved": 1, "available": 1}, "applied": 4}
+    },
+    {
+      "id": "null-root-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": null,
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "unexpected-top-level-key-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [], "debug": true},
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "initial-nonarray-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": {}, "ops": []},
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "seventeen-initial-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {
+        "initial": [
+          {"sku":"A","on_hand":0,"reserved":0}, {"sku":"B","on_hand":0,"reserved":0},
+          {"sku":"C","on_hand":0,"reserved":0}, {"sku":"D","on_hand":0,"reserved":0},
+          {"sku":"E","on_hand":0,"reserved":0}, {"sku":"F","on_hand":0,"reserved":0},
+          {"sku":"G","on_hand":0,"reserved":0}, {"sku":"H","on_hand":0,"reserved":0},
+          {"sku":"I","on_hand":0,"reserved":0}, {"sku":"J","on_hand":0,"reserved":0},
+          {"sku":"K","on_hand":0,"reserved":0}, {"sku":"L","on_hand":0,"reserved":0},
+          {"sku":"M","on_hand":0,"reserved":0}, {"sku":"N","on_hand":0,"reserved":0},
+          {"sku":"O","on_hand":0,"reserved":0}, {"sku":"P","on_hand":0,"reserved":0},
+          {"sku":"Q","on_hand":0,"reserved":0}
+        ],
+        "ops": []
+      },
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "duplicate-initial-sku-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 0, "reserved": 0}, {"sku": "A", "on_hand": 1, "reserved": 0}], "ops": []},
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "reserved-exceeds-on-hand-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 1, "reserved": 2}], "ops": []},
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "thirty-three-operations-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {
+        "initial": [],
+        "ops": [
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}, {"op":"receive","sku":"A","qty":1},
+          {"op":"receive","sku":"A","qty":1}
+        ]
+      },
+      "expected": {"ok": false, "error": {"code": "BAD_REQUEST", "at": -1}}
+    },
+    {
+      "id": "unexpected-operation-key-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "A", "qty": 1, "memo": "ignored-by-wrong-implementations"}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "unknown-operation-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "adjust", "sku": "A", "qty": 1}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "lowercase-sku-rejected-not-normalized",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "a", "qty": 1}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "boolean-quantity-rejected-not-coerced",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "A", "qty": true}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "fractional-quantity-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "A", "qty": 0.5}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "zero-quantity-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "A", "qty": 0}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "quantity-above-limit-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "receive", "sku": "A", "qty": 1001}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 0}}
+    },
+    {
+      "id": "reserve-unknown-sku-rejected",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "reserve", "sku": "A", "qty": 1}]},
+      "expected": {"ok": false, "error": {"code": "UNKNOWN_SKU", "at": 0}}
+    },
+    {
+      "id": "receive-overflow-second-operation-no-partial-state",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 1000, "reserved": 0}], "ops": [{"op": "receive", "sku": "B", "qty": 2}, {"op": "receive", "sku": "A", "qty": 1}]},
+      "expected": {"ok": false, "error": {"code": "STOCK_LIMIT", "at": 1}}
+    },
+    {
+      "id": "reserve-exceeds-available-not-on-hand",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 5, "reserved": 4}], "ops": [{"op": "reserve", "sku": "A", "qty": 2}]},
+      "expected": {"ok": false, "error": {"code": "INSUFFICIENT_AVAILABLE", "at": 0}}
+    },
+    {
+      "id": "release-exceeds-reserved",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 5, "reserved": 1}], "ops": [{"op": "release", "sku": "A", "qty": 2}]},
+      "expected": {"ok": false, "error": {"code": "INSUFFICIENT_RESERVED", "at": 0}}
+    },
+    {
+      "id": "ship-exceeds-reserved-despite-available-stock",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [{"sku": "A", "on_hand": 5, "reserved": 1}], "ops": [{"op": "ship", "sku": "A", "qty": 2}]},
+      "expected": {"ok": false, "error": {"code": "INSUFFICIENT_RESERVED", "at": 0}}
+    },
+    {
+      "id": "later-shape-error-precedes-earlier-business-error",
+      "obligation_id": "inventory-ledger-v1",
+      "input": {"initial": [], "ops": [{"op": "ship", "sku": "A", "qty": 1}, {"op": "receive", "sku": "A"}]},
+      "expected": {"ok": false, "error": {"code": "BAD_OPERATION", "at": 1}}
+    }
+  ]
+}

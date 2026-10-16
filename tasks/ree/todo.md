@@ -14,6 +14,17 @@
 - [x] Review repairs: actual-reader unsafe-path sentinel/mutant, strict typed builder/log digest, returned workflow bindings and 13 boundary/rejection cases on both programs.
 - [x] Final Python regression: 213 tests and 202 subtests; independent source-bound follow-ups and real canonical receipts.
 
+## Next reconstruction/qualification slices (2026-10-16 continuation)
+
+- [x] AI reconstruction qualification (authored inventory fixture): real REA identity/evidence -> explicitly approved contract -> actual free-model builder -> all 30 protected cases passed; wrong candidate rejected on 29. Final current-source live and independent review receipts are recorded in the [AI lane](../../docs/REE-AI-RECONSTRUCTION.md). This does not infer requirements or establish general reconstruction.
+- [ ] Expand approved-contract reconstruction to separately authored features and unseen holdouts; qualify failures, repair attempts and model/version changes before any broader claim.
+- [ ] Derive proposed behavioral requirements from stronger evidence, explicitly separating observations, inferences and unknowns; no automatic/self-approval.
+- [ ] Qualify browser/native/managed/mobile/firmware individually; authorized real APK/tool/device runs remain separate from the pinned helper pack.
+- [ ] Hostile-program isolation, semantic evidence authentication and crash/power-loss guarantees need separate designs and failure-injection evidence.
+- [ ] Low-priority review follow-up: make persisted-receipt metadata equality type-sensitive as well as authored scenario equality. Existing independent CLI verdict checks and byte hashes remain; no acceptance bypass was demonstrated in the trusted fixture scope.
+- [x] Record per-stage wall times and sampled AI process-tree RSS on the accepted authored fixture; no exact peak-RSS or speedup claim.
+- [ ] Representative matched-input performance baseline/optimization, safe upstream upgrades and per-operation internalization remain open.
+
 ## Original roadmap / acceptance gates
 
 Plan: `.hermes/plans/2026-10-14-rea-backed-reverse-engineering.md`. Independent scoped list; preserve the existing Factory plan/todo.

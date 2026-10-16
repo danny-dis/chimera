@@ -1,6 +1,21 @@
-# REE handover — real-provider qualification and Android skill
+# REE handover — inspection and AI-assisted reconstruction
 
-## Current worktree status — 2026-10-16
+## Current AI reconstruction checkpoint — 2026-10-16
+
+This checkpoint extends `e79b227` with a qualified **authored JavaScript inventory example built by a real AI model**. It does not enable arbitrary-program recreation, automatic requirement derivation or a native OpenCode runtime adapter. The existing Ghost custom-worker path is reused; Rust/Cargo inputs and the source-bound CLI/server build remain unchanged.
+
+- Entry points: `scripts/verify_ree_ai_reconstruction.py`, `scripts/ree_ai_worker.py` and independent `scripts/ree_ai_qualification.py`; usage/limits: [REE-AI-RECONSTRUCTION.md](REE-AI-RECONSTRUCTION.md).
+- Final current-source real run passed: `.agent-work/ree/ai-continuation/commit-final/live-004/qualification.json`. Actual REA inspection and read-back -> authored approved inventory contract -> free Muse Spark builder -> protected comparisons. Both original and AI candidate matched all **30** authored expectations; the wrong candidate was rejected on **29**. Original/protected inventories stayed unchanged. Exact model streams/request/report and last-write candidate bytes were independently bound and rechecked.
+- The contract was explicitly authored. REA's selected source-module observation binds location/identity, not those behavioral requirements. The model was not supplied the original implementation or protected expected outputs. Finite parsed-JSON scenarios do not qualify malformed-JSON/wrong-argv invocation clauses or general equivalence.
+- Final full Python regression: **230 tests and 305 subtests passed**, exit 0, `commit-final/final-python.stdout`. Focused final new tests separately passed **17 tests and 103 subtests**. The historical **434 Rust tests** remain the Rust checkpoint, not a fresh run; there were no Rust/Cargo source changes.
+- Independent full follow-up review passed at its recorded source hashes; a subsequent narrow Windows-environment follow-up also passed and is copied to `commit-final/final-review.json`. Prior blocking review findings were repaired and regression-tested. Low-priority type-sensitive persisted-receipt metadata equality and extra environment failure/exclusion tests remain documented maintenance suggestions; no scoped acceptance bypass was demonstrated.
+- Retained `live-001` failed an obligation-ID mismatch; `live-002` passed before final guard edits. `live-003` failed the unchanged allowed-file check because PowerShell created `Microsoft/Windows/PowerShell/ModuleAnalysisCache` relative to cwd without LOCALAPPDATA. Its exact trace records no model write of that directory. The repair moves Windows app-data, temporary and module-cache paths into owned runtime storage; an actual native PowerShell probe exited 0 with an empty candidate. Failed records are preserved, not relabelled passing.
+- Final measured model invocation: **124.203 seconds**, **$0.00 reported cost**, **690,176,000 bytes (658.2 MiB) sampled summed process-tree RSS**. This is approximate sampled RSS, not exact peak/total host memory or a measured speedup. Full stage timings are in the accepted receipt.
+- Gate/index/commit identity receipts live below `.agent-work/ree/ai-continuation/commit-final/`: `commit-gates.json`, `commit-impact.json`, `commit-candidate.json` and `commit-result.json`. These are local ignored receipts, not signed supply-chain/model attestations. The requested commit is local only; no push or merge is authorized. Existing stashes, other worktrees and prior evidence remain preserved.
+
+Broader browser/native/managed/mobile/firmware workflows, real APK/device qualification, hostile-code confinement, complete semantic authentication, power-loss guarantees, general reconstruction and representative optimization/upstream-maintenance gates remain unfinished. See `tasks/ree/todo.md`.
+
+## Previous qualified worktree status — e79b227 / 2026-10-16
 
 - Worktree: `C:/Users/pc/Documents/projects/ghost-reverse-engineering`; branch `feat/reverse-engineering-engine`, parent implementation checkpoint `1fbe0e4`.
 - Rust/Cargo inputs and CLI/server binaries remain bound to `.agent-work/ree/resume-20261015-221424/commit-build.json` (132 source/configuration inputs). No Rust/Cargo changes were required for the qualification repairs. The checkpoint's 434 Rust-test result is retained historical verification, not a freshly rerun test count for Python-only work.
