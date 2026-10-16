@@ -14,13 +14,16 @@ Implementation commits:
 - `39dc089`: stale scheduler claim, completion, shutdown and cancellation fencing.
 - `c7c9ac9`: durable serial workflows, CLI controls, regression tests and an
   independently evaluated task-tracker journey.
-- The documentation closeout commit containing this file follows those commits;
-  identify its full hash with `git log -3 --oneline` rather than assuming a hash.
+- `8c659ea`: initial documentation closeout and handoff.
+- A follow-up documentation commit records the completed workspace qualification;
+  identify it with `git log --oneline` rather than assuming its hash.
 
 The implementation and bounded app journeys passed their scoped acceptance.
-Full-workspace qualification of the combined source was still running at this
-handoff's initial write. That broader gate is not implied by either commit.
-Read the latest receipts below before giving a newer status report.
+The formerly pending combined-source qualification has now completed PASS:
+356 Rust tests, zero failures/ignored, and strict workspace/all-target Clippy.
+Readback verified unchanged source, log hashes and the frozen executable hash.
+No broad verification gate for this implemented slice remains pending. The
+unbuilt/unproven product capabilities below remain separate milestones.
 
 ## In simple English: what works
 
@@ -85,6 +88,12 @@ receipts too; do not overwrite them with a new run.
    `C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/delegation/live/deleg_ed4e2618/task-0.log`.
    The earlier NEEDS_REVISION findings were reproduced and fixed with regressions;
    do not count the initial red test as a current regression.
+8. `workflow-workspace-final-v1.json`: 356 Rust tests passed across 35 test-result
+   groups, zero failed or ignored. This includes the focused tests above; do not
+   add their counts again. `workflow-workspace-clippy-final-v1.json`: strict
+   workspace/all-target Clippy passed with warnings denied. Both exited zero,
+   retained unchanged source, and their recorded log hashes were checked.
+   `workflow-qualification-v1.json` records all six stages completed PASS.
 
 Closeout readback matched the passing receipts to current source and log hashes.
 The frozen CLI hash, worker adapter hash, app input identities and reconstructed
@@ -106,36 +115,34 @@ worker adapter and scratch crash harness are local qualification artifacts, not
 shipped generic discovery/readiness adapters. Do not silently substitute template
 bytes or a hosted model when qualifying an offline/local model.
 
-## Immediate remaining gate: reconcile the existing verification queue
+## Completed verification queue and future reruns
 
-Supervisor: `proc_7212c03f6b78`, command
+Completed supervisor: `proc_7212c03f6b78`, exit zero, command
 `python .agent-work/factory-recovery/workflow_qualification.py`.
-At closeout inspection the owned supervisor PID was 6012 and its Cargo test child
-was 11072, running `test --workspace --no-fail-fast --locked --offline -- --test-threads=1`.
-These are provenance hints, not permission to act on a reused PID. Verify live
-executable, command, creation time and parent/descendant ownership before control.
+The workspace test and lint stages both completed, not merely started. Historical
+PIDs were supervisor 6012, Cargo test 11072 and Cargo Clippy 10180; none is a live
+ownership claim or permission to act on a reused PID.
 
 Read these exact receipts first:
-- `.agent-work/factory-recovery/workflow-qualification-v1.json`: aggregate status.
-- `.agent-work/factory-recovery/workflow-workspace-final-v1.json` and `.log`.
+- `.agent-work/factory-recovery/workflow-qualification-v1.json`: aggregate PASS.
+- `.agent-work/factory-recovery/workflow-workspace-final-v1.json` and `.log`: PASS.
 - `.agent-work/factory-recovery/workflow-workspace-clippy-final-v1.json` and `.log`
-  when the serialized queue reaches lint.
+  are also PASS.
 
-Require terminal PASS, exit zero, unchanged source and matching log hashes.
-A running receipt, a passing last test group or the aggregate's partially saved
-stage list is not completion. The Python stage already passed even if an older
-aggregate save omits it. If the supervisor dies, preserve its evidence, inspect
-live ownership and the actual failure before using a fresh label for a rerun.
-Do not start a second Cargo queue or rerun `workflow_qualification.py` over its
-existing receipts: it intentionally refuses to overwrite them.
+Readback checked terminal PASS, exit zero, unchanged source and matching log
+hashes. The aggregate contains formatting, CLI build, app fixture, Python tests,
+workspace tests and workspace Clippy. The earlier running status is superseded.
+Do not rerun the completed queue just because an older handoff said pending.
+Preserve these receipts; `workflow_qualification.py` refuses to overwrite them.
+Any later code change requires new source-bound acceptance with fresh labels.
 
 The installed toolchain worked; rustup proxies previously stalled. Reuse:
 - `C:/Users/pc/.rustup/toolchains/stable-x86_64-pc-windows-gnu/bin/{cargo,rustc,rustdoc}.exe`
 - Native GNU tools: `C:/msys64/mingw64/bin`.
 - `CARGO_BUILD_JOBS=1`, existing Factory `target` directory.
 - `.agent-work/factory-recovery/run_check.py` records source/log identities and
-  sets the proven process-local toolchain environment. After the existing owner
-  exits, a necessary rerun must use a NEW evidence label, for example:
+  sets the proven process-local toolchain environment. First check that no other
+  owner is building; a necessary future rerun must use a NEW label, for example:
 
 ```bash
 python .agent-work/factory-recovery/run_check.py handoff-workspace-v1 test --workspace --no-fail-fast --locked --offline -- --test-threads=1
@@ -165,9 +172,9 @@ app databases or evidence is authorized. Tool timeout is not a compiler failure.
 - Original safety fault tests do not newly cover commit-success/ack-loss injection.
   Keep that hardening distinct from ordinary pre-commit storage fault tests.
 
-Next agent: finish the existing qualification closeout before proposing another
-bounded milestone. Then prioritize remaining readiness/selection and recovery
-contracts with the user; do not mark all T8/T9 roadmap work complete.
+Next agent: start from the completed qualification, not a duplicate build queue.
+Prioritize remaining readiness/selection and recovery contracts with the user;
+do not mark all T8/T9 roadmap work complete just because this slice passed.
 
 ## Scope, Git and preservation checks
 
