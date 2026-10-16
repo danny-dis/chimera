@@ -40,6 +40,12 @@ use std::sync::Arc;
 #[path = "scheduler_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+#[path = "scheduler_fencing_metadata_tests.rs"]
+mod fencing_metadata_tests;
+#[cfg(test)]
+#[path = "scheduler_fencing_tests.rs"]
+mod fencing_tests;
 #[path = "scheduler_lifecycle.rs"]
 mod lifecycle;
 #[path = "scheduler_persistence.rs"]
@@ -538,6 +544,11 @@ struct SupervisedBridge {
 impl ghost_engine::slice::runner::SliceWorker for SupervisedBridge {
     async fn execute(&self, req: WorkerRequest) -> Result<WorkerResult> {
         use ghost_runtime::worker::WorkerRuntime;
+        if self.cancelled.load(Ordering::SeqCst) {
+            return Err(Error::Execution(
+                "job cancelled before worker dispatch".into(),
+            ));
+        }
         let mut budgets: NodeBudgets = req.budgets.clone();
         budgets.wall_clock_secs = budgets.wall_clock_secs.min(self.wall_clock_secs);
         // Supervisor bridge: map budgets into a wall-clock deadline the same

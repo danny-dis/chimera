@@ -66,6 +66,17 @@ impl Scheduler {
     ) {
         let id = claimed.id;
         match self.read_with_retry(id).await {
+            Ok(current)
+                if !same_request(&current, &claimed)
+                    || (current.status == JobStatus::Running && !same_job(&current, &claimed)) =>
+            {
+                self.interrupt_owned(
+                    &claimed,
+                    "execution claim changed before dispatch; stale worker not executed",
+                )
+                .await;
+                return;
+            }
             Ok(current) if current.status == JobStatus::Running => {}
             Ok(current) if current.status == JobStatus::Cancelled => {
                 let mut replacement = current.clone();
@@ -177,6 +188,10 @@ impl Scheduler {
                     return true;
                 }
                 Ok(current) if current.status == JobStatus::Cancelled => {
+                    if !same_request(&current, &write.expected) {
+                        tracing::error!(id = %current.id, "cancelled request changed; stale evidence retained without attachment");
+                        return false;
+                    }
                     let Some(result) = write.cancellation_result.clone() else {
                         return true;
                     };
@@ -190,16 +205,10 @@ impl Scheduler {
                 }
                 Ok(current) if current.status.is_terminal() => return true,
                 Ok(current) if current.status == JobStatus::Running => {
-                    // Preserve other writer's fields, carrying only the completed
-                    // outcome forward against the newly read active CAS snapshot.
-                    let saved = &write.replacement;
-                    let mut replacement = current.clone();
-                    replacement.status = saved.status;
-                    replacement.error = saved.error.clone();
-                    replacement.result = saved.result.clone();
-                    replacement.updated_at = saved.updated_at;
-                    write.expected = current;
-                    write.replacement = replacement;
+                    if !same_job(&current, &write.expected) {
+                        tracing::error!(id = %current.id, "running claim changed; completed outcome retained without overwriting current authority");
+                        return false;
+                    }
                 }
                 Ok(current) => {
                     tracing::warn!(id = %current.id, status = %current.status, "unexpected active state; completed outcome retained, not replayed");
@@ -216,10 +225,18 @@ impl Scheduler {
     }
 }
 
-fn same_job(left: &Job, right: &Job) -> bool {
+pub(super) fn same_job(left: &Job, right: &Job) -> bool {
     // Job's whole-snapshot CAS uses this same serialized comparison contract.
     match (serde_json::to_value(left), serde_json::to_value(right)) {
         (Ok(left), Ok(right)) => left == right,
         _ => false,
     }
+}
+
+pub(super) fn same_request(left: &Job, right: &Job) -> bool {
+    left.id == right.id
+        && left.job_type == right.job_type
+        && left.created_at == right.created_at
+        && left.input == right.input
+        && left.description == right.description
 }

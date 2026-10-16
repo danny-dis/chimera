@@ -1,3 +1,4 @@
+use super::persistence::{same_job, same_request};
 use super::*;
 use ghost_core::event::{Event, EventType};
 use std::time::Duration;
@@ -50,7 +51,7 @@ impl Scheduler {
     }
 
     async fn cancel_owned(&self, claimed: &Job) {
-        let mut expected = claimed.clone();
+        let expected = claimed.clone();
         for attempt in 0..3 {
             let mut replacement = expected.clone();
             replacement.mark_cancelled();
@@ -72,7 +73,7 @@ impl Scheduler {
             }
             match self.store.get(claimed.id).await {
                 Ok(current) if current.status.is_terminal() => return,
-                Ok(current) if current.status == JobStatus::Running => expected = current,
+                Ok(current) if same_job(&current, &expected) => {}
                 Ok(current) => {
                     tracing::warn!(id = %current.id, status = %current.status, "shutdown preserves unexpected committed state");
                     return;
@@ -136,7 +137,17 @@ impl Scheduler {
                 self.running.lock().await.remove(&claimed.id);
                 return;
             }
-            Ok(current) => current,
+            Ok(current)
+                if same_job(&current, claimed)
+                    || (current.status == JobStatus::Cancelled
+                        && same_request(&current, claimed)) =>
+            {
+                current
+            }
+            Ok(current) => {
+                tracing::error!(id = %current.id, "interrupted claim changed; preserving current authority and retaining old outcome");
+                claimed.clone()
+            }
             Err(error) => {
                 tracing::warn!(id = %claimed.id, %error, "interrupted owned job retained against its last known snapshot");
                 claimed.clone()
