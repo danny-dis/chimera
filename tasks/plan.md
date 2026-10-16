@@ -1,5 +1,33 @@
 # Ghost Factory — verified status and maximum-throughput delivery plan
 
+## Factory workflow closeout — 2026-10-16
+
+The user authorized committing completed Factory work and preparing a handoff.
+See [`../docs/FACTORY-HANDOFF.md`](../docs/FACTORY-HANDOFF.md) for current
+verification, exact remaining gates and resume commands, and
+[`factory-workflow-execution.md`](factory-workflow-execution.md) for the bounded
+implementation contract. The stale-snapshot fencing patch is verified; serial
+workflow execution and both deterministic and live-Hermes task-tracker journeys
+passed their scoped checks. This is not general arbitrary-app autonomy, an
+offline-model demonstration or deployment. Research/REE remain out of scope.
+No push is authorized. Older authorization and running-status statements below
+are historical; the handoff and completed source-bound receipts take precedence.
+
+## Active Factory-only recovery slice
+
+User authorized research, planning and execution after handing Research/REE to
+other agents. The bounded implementation plan is
+[`factory-recovery-execution.md`](factory-recovery-execution.md): stale-snapshot
+execution/finalization fences, shutdown ownership preservation and persistent-flag
+cancellation at worker dispatch. It is a T8 prerequisite, not completed T8/T9 or
+spec-to-app acceptance. No commit, push, deployment or other-worktree changes are
+authorized by this continuation. Exact tests/results will be recorded there.
+
+The T10d1 qualification mentioned as running below subsequently completed:
+`t10d2-qualification.json` records 332 Rust tests, 92 Python tests, formatting,
+strict workspace Clippy, build and process proof passing. Those are inherited
+checkpoint results, not acceptance of this new continuation.
+
 ## Current local checkpoint — T10d1 explicit custom-worker conformance
 
 The user authorized continuing from `664a34634419bcee8524724f3e310a88351753a1` with subagents, then committing the completed work locally. T10d1 implements `workers probe` with explicit execution consent, an approved absolute native executable/interpreter and arguments, a retained disposable workspace, bounded process output/deadline, challenge-file verification and strict custom-protocol evidence. See `docs/WORKER-PROBE.md`. Discovery is unchanged and still non-executing; conformance always leaves readiness `unqualified`.
