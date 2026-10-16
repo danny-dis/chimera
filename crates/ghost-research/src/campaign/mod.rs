@@ -1,9 +1,12 @@
+pub mod disk;
 mod ledger;
+mod schedule;
 use crate::contracts::{Digest, StudyPlan};
 use crate::evidence::ArtifactRef;
 use crate::state::{StudyEvent, StudySnapshot};
 use crate::{ResearchError, Result};
 pub use ledger::{Attempt, CampaignProjection};
+pub use schedule::FinalSchedule;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +35,24 @@ pub enum CampaignEvent {
         started_ms: u64,
         evidence_limit: u64,
         bundle_bytes: u64,
+    },
+    ConfigureScheduled {
+        manifest: ArtifactRef,
+        started_ms: u64,
+        evidence_limit: u64,
+        bundle_bytes: u64,
+        confirmation_dataset: Option<Digest>,
+    },
+    FreezeSchedule {
+        schedule: FinalSchedule,
+    },
+    ReserveScheduled {
+        attempt_id: String,
+        candidate_digest: Digest,
+        purpose: Purpose,
+        now_ms: u64,
+        bytes: u64,
+        dataset_digest: Digest,
     },
     Reserve {
         attempt_id: String,
@@ -63,7 +84,9 @@ pub enum CampaignEvent {
 impl CampaignEvent {
     pub fn artifacts(&self) -> Vec<&ArtifactRef> {
         match self {
-            Self::Configure { manifest, .. } | Self::LegacyConfigure { manifest, .. } => {
+            Self::Configure { manifest, .. }
+            | Self::LegacyConfigure { manifest, .. }
+            | Self::ConfigureScheduled { manifest, .. } => {
                 vec![manifest]
             }
             Self::Observed { artifacts, .. } => artifacts.iter().collect(),

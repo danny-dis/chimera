@@ -92,18 +92,18 @@ impl FileStudyStore {
         plan: StudyPlan,
         configuration: crate::campaign::CampaignEvent,
     ) -> Result<StudySnapshot> {
-        if !matches!(
-            configuration,
-            crate::campaign::CampaignEvent::Configure { .. }
-        ) {
-            return Err(
-                ResearchError::Validation("initial event must configure campaign".into()).into(),
-            );
-        }
+        self.create_configured_with(plan, || Ok(configuration))
+    }
+
+    /// Hold root ownership before admission/content publication, then atomically
+    /// publish initial configuration. Failed preparation evidence is retained.
+    pub fn create_configured_with(
+        &self,
+        plan: StudyPlan,
+        prepare: impl FnOnce() -> Result<crate::campaign::CampaignEvent>,
+    ) -> Result<StudySnapshot> {
         let key = RecordKey::parse(&plan.study_id)?;
-        let snapshot = StudySnapshot::new(plan)?.apply(StudyEvent::Campaign {
-            event: configuration,
-        })?;
+        plan.validate()?;
         validate_path(&self.root)?;
         let _owner = StableLock::try_acquire(&self.root.join(".campaign.lock"))?;
         let _record = self.record_lock(&key)?;
@@ -112,6 +112,19 @@ impl FileStudyStore {
             Err(error) if error.kind() == io::ErrorKind::NotFound => (),
             Err(error) => return Err(error.into()),
         }
+        let configuration = prepare()?;
+        if !matches!(
+            configuration,
+            crate::campaign::CampaignEvent::Configure { .. }
+                | crate::campaign::CampaignEvent::ConfigureScheduled { .. }
+        ) {
+            return Err(
+                ResearchError::Validation("initial event must configure campaign".into()).into(),
+            );
+        }
+        let snapshot = StudySnapshot::new(plan)?.apply(StudyEvent::Campaign {
+            event: configuration,
+        })?;
         self.publish(&key, &snapshot)?;
         Ok(snapshot)
     }

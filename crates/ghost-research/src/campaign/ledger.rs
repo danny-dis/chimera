@@ -17,6 +17,9 @@ pub struct Attempt {
 }
 #[derive(Clone, Debug, Default)]
 pub struct CampaignProjection {
+    pub schedule_required: bool,
+    pub confirmation_dataset: Option<Digest>,
+    pub schedule: Option<super::FinalSchedule>,
     pub manifest: Option<ArtifactRef>,
     pub cancel_requested: bool,
     pub started_ms: u64,
@@ -48,6 +51,10 @@ impl CampaignProjection {
             "requested cancellation accepts only cleanup and final report",
         )?;
         match event {
+            CampaignEvent::FreezeSchedule { schedule } => {
+                schedule.validate(plan, self)?;
+                self.schedule = Some(schedule.clone());
+            }
             CampaignEvent::CancelRequested {} => {
                 require(self.manifest.is_some(), "campaign not configured")?;
                 self.cancel_requested = true;
@@ -58,13 +65,20 @@ impl CampaignProjection {
                 evidence_limit,
                 bundle_bytes,
             }
+            | CampaignEvent::ConfigureScheduled {
+                manifest,
+                started_ms,
+                evidence_limit,
+                bundle_bytes,
+                ..
+            }
             | CampaignEvent::LegacyConfigure {
                 manifest,
                 started_ms,
                 evidence_limit,
                 bundle_bytes,
             } => {
-                let report_capacity = if matches!(event, CampaignEvent::Configure { .. }) {
+                let report_capacity = if !matches!(event, CampaignEvent::LegacyConfigure { .. }) {
                     plan.budgets.max_output_bytes
                 } else {
                     0
@@ -73,8 +87,19 @@ impl CampaignProjection {
                     self.manifest.is_none() && *started_ms > 0,
                     "campaign already configured or invalid clock",
                 )?;
+                let initial = bundle_bytes
+                    .checked_add(
+                        if matches!(event, CampaignEvent::ConfigureScheduled { .. }) {
+                            super::disk::METADATA_CAPACITY
+                        } else {
+                            0
+                        },
+                    )
+                    .ok_or_else(|| {
+                        crate::ResearchError::Validation("initial disk reservation overflow".into())
+                    })?;
                 require(
-                    bundle_bytes
+                    initial
                         .checked_add(report_capacity)
                         .is_some_and(|n| n <= *evidence_limit)
                         && manifest.byte_len <= plan.budgets.max_output_bytes,
@@ -85,7 +110,15 @@ impl CampaignProjection {
                 self.last_ms = *started_ms;
                 self.evidence_limit = *evidence_limit;
                 self.report_capacity = report_capacity;
-                self.reserved = *bundle_bytes;
+                self.reserved = initial;
+                if let CampaignEvent::ConfigureScheduled {
+                    confirmation_dataset,
+                    ..
+                } = event
+                {
+                    self.schedule_required = true;
+                    self.confirmation_dataset = confirmation_dataset.clone();
+                }
             }
             CampaignEvent::Reserve {
                 attempt_id,
@@ -93,8 +126,53 @@ impl CampaignProjection {
                 purpose,
                 now_ms,
                 bytes,
+            }
+            | CampaignEvent::ReserveScheduled {
+                attempt_id,
+                candidate_digest,
+                purpose,
+                now_ms,
+                bytes,
+                ..
             } => {
                 require(self.manifest.is_some(), "campaign not configured")?;
+                if self.schedule_required {
+                    require(
+                        *bytes >= super::disk::TRIAL_CAPACITY,
+                        "trial reservation must cover all controlled materialization",
+                    )?;
+                    let CampaignEvent::ReserveScheduled { dataset_digest, .. } = event else {
+                        return Err(crate::ResearchError::Validation(
+                            "legacy reservation cannot bypass frozen schedule".into(),
+                        ));
+                    };
+                    if matches!(purpose, Purpose::Baseline | Purpose::Selection) {
+                        require(
+                            self.schedule.is_none() && *dataset_digest == plan.benchmark_digest,
+                            "selection closed or wrong dataset",
+                        )?;
+                    } else {
+                        let schedule = self.schedule.as_ref().ok_or_else(|| {
+                            crate::ResearchError::Validation(
+                                "final schedule must be frozen before non-selection dispatch"
+                                    .into(),
+                            )
+                        })?;
+                        schedule.admit(
+                            plan,
+                            self,
+                            attempt_id,
+                            *purpose,
+                            candidate_digest,
+                            dataset_digest,
+                        )?;
+                    }
+                } else {
+                    require(
+                        matches!(event, CampaignEvent::Reserve { .. }),
+                        "scheduled reservation requires versioned configuration",
+                    )?;
+                }
                 require(!self.cancel_requested, "campaign cancellation requested")?;
                 require(
                     *now_ms >= self.last_ms

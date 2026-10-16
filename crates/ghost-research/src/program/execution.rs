@@ -237,6 +237,7 @@ impl Trial<'_> {
         let mut command = Command::new(&self.bundle.python);
         command
             .arg("-I")
+            .arg("-B")
             .arg(script)
             .current_dir(self.directory)
             .env_clear();

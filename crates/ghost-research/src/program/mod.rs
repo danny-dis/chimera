@@ -5,6 +5,7 @@ mod context;
 mod control;
 mod execution;
 mod input;
+pub mod materialization;
 mod reproduction;
 mod runner;
 use crate::adapters::{artifact_store::FileArtifactStore, file_store::FileStudyStore};
@@ -49,8 +50,15 @@ pub fn status(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {
     } else {
         None
     };
+    let disk = if ledger.schedule_required {
+        Some(
+            serde_json::json!({"version":1,"store_inventory":materialization::inventory(root)?,"retained_reservation_bytes":ledger.reserved_bytes(),"scope":"whole-store regular-file payload; cooperative registered workload; not filesystem allocation or a hostile-writer quota"}),
+        )
+    } else {
+        None
+    };
     Ok(
-        serde_json::json!({"study_id":id,"status":state,"revision":snapshot.revision(),"attempts":ledger.attempts.len(),"reserved_bytes":ledger.reserved_bytes(),"report_capacity_bytes":ledger.report_capacity,"cancel_requested":ledger.cancel_requested,"unresolved_attempts":unresolved,"report":report,"snapshot":snapshot}),
+        serde_json::json!({"study_id":id,"status":state,"revision":snapshot.revision(),"attempts":ledger.attempts.len(),"reserved_bytes":ledger.reserved_bytes(),"report_capacity_bytes":ledger.report_capacity,"cancel_requested":ledger.cancel_requested,"unresolved_attempts":unresolved,"report":report,"snapshot":snapshot,"frozen_schedule":ledger.schedule,"disk_accounting":disk}),
     )
 }
 pub fn cancel(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {
@@ -61,6 +69,15 @@ pub fn export(root: &Path, id: &str, output: &Path) -> ProgramResult<serde_json:
     let report = value["report"]
         .as_object()
         .ok_or("study has no terminal report")?;
+    if value["disk_accounting"].is_object() {
+        let parent = output
+            .parent()
+            .ok_or("export requires an existing parent")?
+            .canonicalize()?;
+        if parent.starts_with(root.canonicalize()?) {
+            return Err("managed exports must be outside the accounted store root".into());
+        }
+    }
     let json = serde_json::to_vec_pretty(report)?;
     if json.len() > MAX_BYTES {
         return Err("export exceeds bounded destination budget".into());

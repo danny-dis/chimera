@@ -97,6 +97,13 @@ pub(super) fn finish(
                     std::io::Error::other("no normal outcome or cancellation intent")
                 })?
             };
+            if let Some(parent) = normal
+                .and_then(|report| report.get("parent_study"))
+                .and_then(Value::as_str)
+            {
+                value["parent_study"] = parent.into();
+                value["original_finding_mutated"] = false.into();
+            }
             let limit = snapshot
                 .plan()
                 .budgets

@@ -37,29 +37,39 @@ pub async fn reproduce(
     frozen.parent_study = Some(id.into());
     let artifacts = FileArtifactStore::open(root.join("artifacts"), MAX_BYTES)?;
     let bytes = serde_json::to_vec(&frozen)?;
-    let manifest = artifacts.put(&bytes)?;
-    let total = frozen.files.values().map(|r| r.byte_len).sum::<u64>() + bytes.len() as u64;
+
     let store = FileStudyStore::open(root, SNAPSHOT_BYTES)?;
     let mut plan = snapshot.plan().clone();
     plan.study_id = replication_id.into();
     super::runner::fault("before_replication_publication");
-    store.create_configured(
-        plan,
-        CampaignEvent::Configure {
-            manifest,
-            started_ms: now_ms()?,
-            evidence_limit: 1024 * MAX_BYTES as u64,
-            bundle_bytes: total,
-        },
-    )?;
+    let report_capacity = plan.budgets.max_output_bytes;
+    store.create_configured_with(plan, || {
+        let prepare = || -> ProgramResult<CampaignEvent> {
+            let retained = super::materialization::initial(
+                root,
+                replication_id,
+                bytes.len() as u64,
+                report_capacity,
+            )?;
+            let manifest = artifacts.put(&bytes)?;
+            Ok(CampaignEvent::ConfigureScheduled {
+                manifest,
+                started_ms: now_ms()?,
+                evidence_limit: super::materialization::STORE_LIMIT,
+                bundle_bytes: retained,
+                confirmation_dataset: frozen
+                    .files
+                    .get("confirmation.json")
+                    .map(|r| r.digest.clone()),
+            })
+        };
+        prepare().map_err(|error| std::io::Error::other(error.to_string()).into())
+    })?;
     super::runner::fault("after_replication_publication");
-    let mut result = super::run(RunOptions {
+    super::run(RunOptions {
         store: root.into(),
         study_id: replication_id.into(),
         allow_trusted_local: allow,
     })
-    .await?;
-    result["parent_study"] = id.into();
-    result["original_finding_mutated"] = false.into();
-    Ok(result)
+    .await
 }

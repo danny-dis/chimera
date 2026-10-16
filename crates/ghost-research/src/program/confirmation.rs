@@ -87,6 +87,14 @@ pub async fn confirm(cx: &mut Context, config: &CandidateConfig) -> ProgramResul
     let registry = Registry::open(&cx.root, MAX_BYTES)?;
     let (manifest, frozen) = session(cx, config)?;
     let digest = frozen.digest()?;
+    cx.apply(super::event(
+        crate::campaign::CampaignEvent::FreezeSchedule {
+            schedule: crate::campaign::FinalSchedule {
+                finalist_digest: frozen.finalist_digest.clone(),
+                confirmation_session: Some(frozen.clone()),
+            },
+        },
+    ))?;
     registry.reserve(manifest, frozen.clone())?;
     super::runner::fault("after_confirmation_reservation");
     let baseline_config = cx.bundle.baseline.clone();
@@ -128,7 +136,7 @@ pub async fn confirm(cx: &mut Context, config: &CandidateConfig) -> ProgramResul
     let qualifies = finalist
         .as_ref()
         .is_some_and(|s| crate::compare::selection_improves(&baseline, s));
-    if qualifies {
+    if finalist.is_some() {
         registry.begin_access(
             &cx.id,
             &digest,

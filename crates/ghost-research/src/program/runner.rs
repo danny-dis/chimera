@@ -26,8 +26,13 @@ pub async fn run(options: RunOptions) -> ProgramResult<serde_json::Value> {
     if snapshot.status() != StudyStatus::Created {
         return Err("run refuses replay: study already started or is terminal; inspect status and use separately authorized linked reproduction".into());
     }
-    if project(&snapshot)?.report_capacity != snapshot.plan().budgets.max_output_bytes {
-        return Err("legacy accounting is inspection-only; initialize a new budgeted study".into());
+    if !project(&snapshot)?.schedule_required
+        || project(&snapshot)?.report_capacity != snapshot.plan().budgets.max_output_bytes
+    {
+        return Err(
+            "legacy accounting/scheduling is inspection-only; initialize a new scheduled study"
+                .into(),
+        );
     }
     let store = FileStudyStore::open(&root, SNAPSHOT_BYTES)?;
     let owner = store.try_own(&options.study_id)?;
@@ -47,12 +52,16 @@ pub async fn run(options: RunOptions) -> ProgramResult<serde_json::Value> {
         }
         Err(error) => Err(error),
     };
-    let report = match outcome {
+    let mut report = match outcome {
         Ok(v) => v,
         Err(error) => {
             serde_json::json!({"schema_version":1,"study_id":cx.id,"status":"failed","claim_scope":cx.snapshot.plan().claim_scope,"finding":{"decision":"defer","adoption_eligible":false,"reasons":["execution_or_integrity_failure"]},"error":error.to_string(),"unknown_effect":project(&cx.snapshot)?.attempts.values().any(|a|a.unknown_effect),"automatic_replay":false})
         }
     };
+    if let Some(parent) = &cx.bundle.parent_study {
+        report["parent_study"] = parent.clone().into();
+        report["original_finding_mutated"] = false.into();
+    }
     super::cancellation::finish(&cx.root, &cx.id, &cx.store, &cx.owner, Some(&report))
 }
 async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
@@ -92,10 +101,22 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
         .map(|index| cx.bundle.candidates[index].clone())
         .unwrap_or(baseline_config);
     let mut confirmed = false;
-    if best.is_some() && cx.bundle.files.contains_key("confirmation.json") {
+    let paired = best.is_some() && cx.bundle.files.contains_key("confirmation.json");
+    if paired {
         confirmed = super::confirmation::confirm(cx, &config).await?;
+    } else if baseline.is_some() {
+        cx.apply(super::event(
+            crate::campaign::CampaignEvent::FreezeSchedule {
+                schedule: crate::campaign::FinalSchedule {
+                    finalist_digest: crate::identity::artifact_digest(&serde_json::to_vec(
+                        &config,
+                    )?),
+                    confirmation_session: None,
+                },
+            },
+        ))?;
     }
-    let dataset = if confirmed {
+    let dataset = if paired {
         "confirmation.json"
     } else {
         "benchmark.json"
@@ -106,7 +127,7 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
     } else {
         None
     };
-    let expected = if confirmed {
+    let expected = if paired {
         super::confirmation::expected(cx)?
     } else {
         best.as_ref().map(|(_, s)| s).or(baseline.as_ref()).cloned()
@@ -115,7 +136,7 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
         (Some(a), Some(b)) => serde_json::to_value(a)? == serde_json::to_value(b)?,
         _ => false,
     };
-    if confirmed {
+    if paired {
         super::confirmation::finish(cx, &config, matches)?;
     }
     let finding = if let Some((_, score)) = &best {

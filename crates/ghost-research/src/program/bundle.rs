@@ -156,17 +156,22 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
     plan.validate()?;
     validate_path(&options.store)?;
     let store = FileStudyStore::open(&options.store, SNAPSHOT_BYTES)?;
-    let artifacts = FileArtifactStore::open(options.store.join("artifacts"), MAX_BYTES)?;
     let mut files = BTreeMap::new();
     let mut total = 0u64;
-    for (name, bytes) in captured {
+    for (name, bytes) in &captured {
         total = total
             .checked_add(bytes.len() as u64)
             .ok_or("bundle sum overflow")?;
         if total > 16 * MAX_BYTES as u64 {
             return Err("bundle admission exceeded".into());
         }
-        files.insert(name, artifacts.put(&bytes)?);
+        files.insert(
+            name.clone(),
+            ArtifactRef {
+                digest: artifact_digest(bytes),
+                byte_len: bytes.len() as u64,
+            },
+        );
     }
     let bundle = Bundle {
         schema_version: 1,
@@ -178,18 +183,43 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
         parent_study: None,
     };
     let bytes = serde_json::to_vec(&bundle)?;
-    let manifest = artifacts.put(&bytes)?;
+    let manifest = ArtifactRef {
+        digest: artifact_digest(&bytes),
+        byte_len: bytes.len() as u64,
+    };
     total += bytes.len() as u64;
     super::runner::fault("before_init_publication");
-    store.create_configured(
-        plan,
-        CampaignEvent::Configure {
-            manifest,
-            started_ms: now_ms()?,
-            evidence_limit: 1024 * MAX_BYTES as u64,
-            bundle_bytes: total,
-        },
-    )?;
+    let report_capacity = plan.budgets.max_output_bytes;
+    store.create_configured_with(plan, || {
+        let prepare = || -> ProgramResult<CampaignEvent> {
+            let retained = super::materialization::initial(
+                &options.store,
+                &options.study_id,
+                total,
+                report_capacity,
+            )?;
+            let artifacts = FileArtifactStore::open(options.store.join("artifacts"), MAX_BYTES)?;
+            for (name, raw) in &captured {
+                if artifacts.put(raw)? != bundle.files[name] {
+                    return Err("initial artifact identity mismatch".into());
+                }
+            }
+            if artifacts.put(&bytes)? != manifest {
+                return Err("initial manifest identity mismatch".into());
+            }
+            Ok(CampaignEvent::ConfigureScheduled {
+                manifest,
+                started_ms: now_ms()?,
+                evidence_limit: super::materialization::STORE_LIMIT,
+                bundle_bytes: retained,
+                confirmation_dataset: bundle
+                    .files
+                    .get("confirmation.json")
+                    .map(|r| r.digest.clone()),
+            })
+        };
+        prepare().map_err(|error| std::io::Error::other(error.to_string()).into())
+    })?;
     super::runner::fault("after_init_publication");
     super::status(&options.store, &options.study_id)
 }

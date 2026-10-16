@@ -47,7 +47,8 @@ impl Projection {
             StudyEvent::Campaign {
                 event:
                     event @ (crate::campaign::CampaignEvent::Configure { .. }
-                    | crate::campaign::CampaignEvent::LegacyConfigure { .. }),
+                    | crate::campaign::CampaignEvent::LegacyConfigure { .. }
+                    | crate::campaign::CampaignEvent::ConfigureScheduled { .. }),
             } => {
                 require(
                     self.status == StudyStatus::Created,

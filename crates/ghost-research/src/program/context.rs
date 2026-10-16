@@ -98,13 +98,25 @@ impl Context {
             return Err("campaign deadline reached".into());
         }
         let digest = artifact_digest(&serde_json::to_vec(config)?);
-        let bytes = reservation_bytes(plan)?;
-        self.apply(event(CampaignEvent::Reserve {
+        super::materialization::before_trial(&self.root, ledger.evidence_limit)?;
+        let bytes = if ledger.schedule_required {
+            crate::campaign::disk::TRIAL_CAPACITY
+        } else {
+            reservation_bytes(plan)?
+        };
+        self.apply(event(CampaignEvent::ReserveScheduled {
             attempt_id: id.into(),
             candidate_digest: digest,
             purpose,
             now_ms: now_ms()?,
             bytes,
+            dataset_digest: self
+                .bundle
+                .files
+                .get(dataset)
+                .ok_or("missing authorized dataset")?
+                .digest
+                .clone(),
         }))?;
         fault("after_reservation");
         let nonce = artifact_digest(
@@ -141,6 +153,7 @@ impl Context {
         .execute()
         .await?;
         fault("after_output");
+        super::materialization::verify(&self.root, project(&self.snapshot)?.reserved_bytes())?;
         let current = super::control::retry(|| self.store.load(&self.id), false)?;
         if current.status() == StudyStatus::Cancelled {
             return Err(
