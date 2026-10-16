@@ -1,6 +1,6 @@
 # Ghost Research durable campaign journey
 
-Status: GR-M0 remains unfinished. This document describes implemented interfaces, not complete milestone acceptance. The final section of `docs/GHOST-RESEARCH-HANDOFF.md` distinguishes the accepted checkpoint at `8d50c8a` from its cancellation continuation, records current verification, and lists the remaining interruption/recovery, frozen phase-schedule and total materialization-accounting gates. A commit alone does not close those gates.
+Status: the remaining engineering-gate continuation is under final verification. This document describes implemented interfaces, not complete milestone acceptance. The final section of `docs/GHOST-RESEARCH-HANDOFF.md` records the authoritative source-bound results and remaining limits. A commit or focused test pass alone does not close a gate.
 
 ## Boundary
 
@@ -38,9 +38,15 @@ The runner persists a reservation and launch intent before process execution. Fa
 
 Campaign wall accounting starts at initialization and includes downtime. Live monotonic deadlines additionally bound active execution. Attempt and evidence reservations are cumulative, include baseline/failure/verification work, and are not refunded after an uncertain interruption. Discretionary selection preserves final-phase capacity. The trusted workload adapter bounds input/cardinality, captured streams and controller-owned artifacts; it does not enforce arbitrary child RAM, CPU, network or filesystem consumption.
 
-New initialization uses the persisted `configure_budgeted` accounting policy. Bundle and trial admission must leave `max_output_bytes` available for the final report; conclusion charges the report's actual serialized bytes. Status exposes that maximum as `report_capacity_bytes`. A report's own `reserved_bytes` is the reservation total before its publication; the authoritative status total includes the charged report afterward. This is evidence accounting, not a complete on-disk materialization quota.
+New initialization uses persisted `configure_scheduled`. Store ownership is acquired before content publication. An immutable `.materialization/<study-id>.json` admission journal precedes content writes and survives failed initialization. Initial accounting includes existing store payload, new captured content, conservative snapshot/registry/staging/termination allowances and final-report capacity. Each trial additionally reserves controlled bundle copies, inputs, generated files, captured streams and duplicated artifact evidence. Inventory includes unreferenced files and partial materialization; reservations are not refunded after failure.
 
-Historical `configure` records retain their original interpretation, including report-excluded reservation totals (`report_capacity_bytes: 0`), and remain readable/exportable. The runner refuses a fresh legacy-accounting record before Begin rather than silently upgrading or executing it. Initialize a separate new study; an eligible immutable completed parent can instead be used for separately acknowledged linked reproduction. Original history is never rewritten to claim the newer accounting guarantee.
+Bundle and trial admission leave `max_output_bytes` available for the final report; conclusion charges its actual serialized bytes. Status exposes that maximum as `report_capacity_bytes`, and `disk_accounting` exposes the whole-store inventory and retained reservation. A report's own `reserved_bytes` is the total before its publication; authoritative status includes the report afterward. This is bounded **regular-file payload** accounting for cooperative registered workloads, not a filesystem-allocation quota or protection against a malicious interpreter. Managed exports must be outside the accounted store root; their own bounded destination is separate.
+
+Historical `configure` records retain report-excluded reservation totals (`report_capacity_bytes: 0`); `configure_budgeted` retains its report-inclusive, pre-schedule interpretation. Both remain readable/exportable without claiming new compliance. The runner refuses old Created accounting/scheduling records before Begin. Initialize a separate new study; an eligible immutable completed parent can instead be used for separately acknowledged linked reproduction. Original history is never rewritten to claim the newer guarantee.
+
+## Frozen final phases
+
+Current-policy campaigns freeze one successful, observed selection finalist before non-selection dispatch. The persisted contract binds finalist, dataset, confirmation session identity, exact attempt IDs, roles and order. Paired runs admit confirmation-baseline, confirmation-finalist and finalist reconstruction in that order; non-paired runs admit only finalist reconstruction. Failed or unresolved phases cannot authorize later access, duplicate roles and arbitrary replay digests are rejected, and selection is closed after freezing. Historical event histories do not retroactively acquire this schedule requirement.
 
 ## Cancellation lifecycle
 
@@ -51,6 +57,12 @@ The owner saves actual cleanup observations and a bounded cancellation report, t
 Ranker and evaluator dispatch each acquire the short record lock and hold it through the first poll of the actual subprocess capture future, which performs spawn. Merely constructing an async future is not dispatch admission. A cancellation request that wins this lock prevents that process from starting; a dispatch that wins first is handled by capture cancellation and cleanup.
 
 Prospective current-policy publication additionally reserves 8 KiB of snapshot metadata and three or four event slots for the complete cancellation suffix, depending on whether cleanup is pending. This is separate from final-report artifact bytes. Reopen and historical inspection do not retroactively impose the new admission reserve; the legacy one-slot terminal-cancel contract remains supported. Neither reserve is a total filesystem quota.
+
+For `run` and `reproduce`, catchable signal listeners register before polling execution. Windows Ctrl+C/Ctrl+Break request durable cancellation; the pinned execution future remains alive through cleanup and report publication. Reproduction targets the new replication ID, never its parent. Linked lineage fields are included before final report publication, so returned, persisted and exported reports agree. The source also installs Unix SIGINT/SIGTERM listeners; Windows-host execution does not establish Unix acceptance.
+
+If a signal wins before execution is first polled, an existing Created study returns its saved cancellation report without starting work. Pre-initialization reproduction instead returns an explicit interrupted acknowledgement: this invocation created or cancelled no study. It does not create a replication merely to cancel it, nor cancel an existing colliding identity. A command that has already begun execution still drains cleanup and returns the saved terminal cancellation report. The deterministic pre-first-poll test barrier is debug-build-only.
+
+Console signals must actually be delivered: an inherited Windows Ctrl+C-ignore flag can suppress Ctrl+C. Closing a console, logoff, shutdown, task-manager termination and power loss do not have a graceful-completion guarantee. Abrupt death retains unresolved-effect fences even when fixture-owned process handles independently prove process exit; the application never treats saved PIDs as recovery kill authority.
 
 ## Evidence and decisions
 
@@ -63,6 +75,8 @@ Fresh reconstruction recreates experiment files from captured bytes in a new dir
 ## Acceptance evidence
 
 The live conformance harness is `scripts/verify_research_run.py`. It preserves every command's stdout/stderr, exit code and runtime under a new output directory, plus a reconciled named-check receipt. It exercises the ordinary journey, moved original inputs, separately acknowledged immutable linked replication, independent known-wrong/known-good paired controls, confirmation-reuse refusal and controller interruption boundaries.
+
+Windows console acceptance additionally uses `scripts/verify_research_interrupt.py` for both pre-admission stages and `scripts/verify_research_interrupt_active.py` for active ranker/evaluator, Ctrl+C, controller death and linked-replication cases. Each signal broker owns a private console. The active harness uses the explicitly instrumented `tests/fixtures/interrupt_python.rs` interpreter proxy, with unchanged registered scripts, and acquires live child/descendant handles before signalling. It is an engineering fixture, not a qualified production Python interpreter. `scripts/verify_research_disk.py` checks interrupted initialization, retained journal payload, independent whole-store inventory and export scope against a frozen executable.
 
 Known-good controls are explicitly synthetic fixtures, not manufactured scientific results. The scorer oracle audit has independent hand-labelled cases and deliberately defective scorer mutations; the source-registration gate rejects substituted evaluator implementations.
 

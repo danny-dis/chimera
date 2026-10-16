@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand};
+mod interrupt;
 mod lifecycle;
 use ghost_research::contracts::{CandidateConfig, StudyPlan};
 use ghost_research::parse_strict;
@@ -115,7 +116,16 @@ async fn main() {
         &cli.command,
         Command::Lifecycle(lifecycle::Command::Run { .. } | lifecycle::Command::Reproduce { .. })
     );
-    match execute(cli).await {
+    let cancellation_target = match &cli.command {
+        Command::Lifecycle(command) => interrupt::target(command),
+        _ => None,
+    };
+    let execution = Box::pin(execute(cli));
+    let result = match cancellation_target {
+        Some(target) => interrupt::execute(target, execution).await,
+        None => execution.await,
+    };
+    match result {
         Ok(result) => {
             println!(
                 "{}",
