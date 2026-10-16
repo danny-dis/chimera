@@ -8,6 +8,8 @@ Implementation plan: [saved plan](../.hermes/plans/2026-10-14-rea-backed-reverse
 
 The original expanded CLI, file-backed large evidence, opt-in server/API inspection, actual cancellation/restart read-back, feature/semantic traces, views/comparisons and approved handoff/builder/protected comparison were exercised on this host with pinned real REA and authored fixtures. That original builder was a deterministic custom worker. A separate opt-in [AI reconstruction lane](REE-AI-RECONSTRUCTION.md) now adds a real free-model builder and independent protected inventory-program checks; its exact verification state and limits are recorded there. Neither lane establishes automatically inferred requirements, full REA parity, hostile-input isolation or a release approval.
 
+A separate [public behavioral discovery lane](REE-BEHAVIOR-DISCOVERY.md) adds original-only runtime observations and **unapproved, exact-input proposals**. It does not infer general rules, approve a contract or feed a model/builder; static REA evidence and runtime observations retain separate authority. Qualification state is recorded in that document and the handover.
+
 An additional [Android skill extension](REE-ANDROID.md) supplies pinned `apk-reverse` procedures/helpers and a passive integrity/status command. It is **not** an execution-qualified Android provider or an APK HTTP endpoint. Its entry is [`skills/ree-apk-reverse/SKILL.md`](../skills/ree-apk-reverse/SKILL.md).
 
 ## First slice

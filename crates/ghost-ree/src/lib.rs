@@ -5,6 +5,8 @@ mod evidence;
 pub mod factory;
 pub mod handoff;
 pub mod parity;
+pub mod observation;
+mod observation_json;
 mod provider;
 pub mod reconstruction;
 mod scope;

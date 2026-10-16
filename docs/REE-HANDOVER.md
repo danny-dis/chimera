@@ -1,5 +1,35 @@
 # REE handover — inspection and AI-assisted reconstruction
 
+## Qualified finite behavioral discovery — continuation from 5259c16
+
+This checkpoint adds a separate original-only trusted-local JavaScript observation lane:
+`ghost-ree-observe`, `scripts/ree_behavior_proposals.py` and
+`scripts/verify_ree_behavior_discovery.py`. Input-only public probes supply no expected answers.
+Repeated retained executions yield unapproved exact-input proposals, not general inferred rules.
+No REA provider, external model, approval or builder is invoked by this lane.
+
+Actual qualification passed at `.agent-work/ree/behavior-live-001/qualification.json`:
+eight public probes, eight proposals and twenty target executions including changing-output and
+nonzero-exit fixtures. Changing output yielded no fixed proposals; exit code 7 was preserved;
+altered raw captures were rejected. All accepted evidence, sources, helpers, runtime and built
+observer identities were reconciled before acceptance.
+
+Current-source regression gates passed: **444 Rust tests**, zero failed/ignored;
+**316 Python tests and 377 subtests**; strict REE all-target Clippy and scoped formatting.
+Independent source-bound Rust and final Python reviews found no remaining scoped blockers.
+Earlier identity-binding, final-evidence-recheck and Windows UTF-8 output findings were repaired
+and regression-tested. Evidence is under `.agent-work/ree/observation-dev/`; `commit-gates.json`
+checks current build/review identities and retained live results before the local commit.
+
+Existing authored AI repair examples remain separate. Automatic probe selection, general-rule
+inference, separately approved runtime-backed builder handoff, recovery from the AI's own failed
+first candidate, broader program families, hostile-code isolation, stronger authentication and
+crash/power-loss guarantees remain open. No measured speedup is claimed. See
+[REE-BEHAVIOR-DISCOVERY.md](REE-BEHAVIOR-DISCOVERY.md) for commands, boundaries and optional follow-ups.
+
+This checkpoint saves completed local work only. Existing stashes, ignored evidence and other
+worktrees are preserved; no push or merge is authorized. Sections below are historical checkpoints.
+
 ## Qualified authored expansion — continuation from 8723af1
 
 The current continuation from `8723af1` adds the interval-union/query fixture, explicit one-attempt
