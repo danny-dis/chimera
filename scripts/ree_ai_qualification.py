@@ -20,12 +20,14 @@ def read_bounded(path, limit):
     return raw
 
 
-def validate_scenario_inventory(data):
-    check(data.get('schema') == 'ghost-ree-scenarios-v1', 'wrong scenario schema')
+def validate_scenario_inventory(data, *, obligation_id=OBLIGATION_ID, count=30):
+    check(isinstance(data, dict) and data.get('schema') == 'ghost-ree-scenarios-v1', 'wrong scenario schema')
     rows = data.get('scenarios')
-    check(isinstance(rows, list) and len(rows) == 30, 'authored case inventory changed')
+    check(isinstance(rows, list) and len(rows) == count, 'authored case inventory changed')
+    check(all(isinstance(row, dict) and isinstance(row.get('id'), str) and bool(row['id'])
+              and all(key in row for key in ['input', 'expected']) for row in rows), 'invalid authored scenario')
     check(len({row['id'] for row in rows}) == len(rows), 'duplicate scenario identity')
-    check(all(row.get('obligation_id') == OBLIGATION_ID for row in rows), 'scenario obligation binding mismatch')
+    check(all(row.get('obligation_id') == obligation_id for row in rows), 'scenario obligation binding mismatch')
 
 
 def bind_scenarios(receipt, scenarios):
@@ -40,7 +42,9 @@ def bind_scenarios(receipt, scenarios):
 
 def bind_comparison(receipt, path, identity, scenarios):
     raw = read_bounded(path, 4 * 1024 * 1024)
-    check(strict_json(raw) == receipt, 'persisted comparison differs from CLI stdout')
+    check(json.dumps(strict_json(raw), sort_keys=True, allow_nan=False) ==
+          json.dumps(receipt, sort_keys=True, allow_nan=False),
+          'persisted comparison differs from CLI stdout')
     returned = receipt.get('run_identity', {})
     check(set(returned) == set(identity), 'comparison identity fields mismatch')
     for name, expected in identity.items():

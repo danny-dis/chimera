@@ -253,7 +253,7 @@ def main():
               'prompt_sha256': hashlib.sha256(request['prompt'].encode()).hexdigest(),
               'limitations': 'Agent permissions are not a sandbox or signed model attestation.'}
     try:
-        permissions = {'*': 'deny', 'read': 'allow', 'edit': 'allow', 'glob': 'allow', 'grep': 'allow',
+        permissions = {'*': 'deny', 'read': 'allow', 'edit': 'allow', 'glob': 'deny', 'grep': 'deny',
                        'external_directory': 'deny', 'bash': 'deny', 'task': 'deny', 'webfetch': 'deny', 'websearch': 'deny'}
         config = {'snapshot': False, 'share': 'disabled', 'autoupdate': False, 'enabled_providers': ['opencode'],
                   'permission': permissions, 'agent': {'ree-build': {'mode': 'primary', 'permission': permissions}},

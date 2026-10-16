@@ -1,6 +1,38 @@
 # REE handover — inspection and AI-assisted reconstruction
 
-## Current AI reconstruction checkpoint — 2026-10-16
+## Qualified authored expansion — continuation from 8723af1
+
+The current continuation from `8723af1` adds the interval-union/query fixture, explicit one-attempt
+repair from a deliberately faulty seed, type-sensitive persisted metadata, Windows environment
+failure regressions, complete pre-model seed binding and a stricter read/write-only tool policy.
+No Rust/Cargo source, server/API routing, upstream installation or other worktree is changed.
+
+Final source-bound live/regression gates passed at `.agent-work/ree/ai-expansion-8723af1/gates-002/`.
+Space Bunny and Muse Spark each repaired the faulty interval program in one attempt and passed all
+36 cases (35 inputs withheld, including 24 labelled holdouts); the seed failed 34. The default inventory
+run passed 30 cases and rejected the wrong candidate on 29. Separate exact-output/argv/invalid-JSON
+checks passed 92 original/candidate executions for each interval run.
+
+The full Python suite passed **298 tests and 339 subtests**. Independent full review plus final narrow
+follow-up passed; prior suggestions were fixed and the follow-up had no remaining findings. Final
+read-back (`final-audit.json`) verified 55 frozen inputs, 14 reviewed-file hashes, exact model output/
+candidate bindings, comparison receipts, unchanged original/protected files and the existing source-bound
+CLI build. Historical 434-test Rust verification remains relevant; Rust was not changed or freshly tested.
+
+Space Bunny's earlier `glob` run remains rejected; final permission controls were tightened, not acceptance
+relaxed. The earlier successful Muse runs predate that final hardening and are not final-source receipts.
+The accepted interval model calls took 64.828/122.297 seconds, reported $0.00 each, and sampled
+627.1/669.8 MiB summed process-tree RSS. These are observations, not exact peaks or measured speedups.
+
+The commit containing this update saves completed local work only; no push or merge is authorized.
+The commit read-back is retained separately under the expansion evidence root as `commit-result.json`.
+Recovery from a model's own failed first implementation, automatic requirement derivation, broader
+program families, real Android testing, hostile-code confinement and maintenance/optimization remain open.
+See [REE-AI-EXPANSION.md](REE-AI-EXPANSION.md) for scope, exact counts, failed-run explanations and remaining gates.
+
+The earlier sections below are historical checkpoints, not new qualification for modified scripts.
+
+## Previous inventory checkpoint — 8723af1 / 2026-10-16
 
 This checkpoint extends `e79b227` with a qualified **authored JavaScript inventory example built by a real AI model**. It does not enable arbitrary-program recreation, automatic requirement derivation or a native OpenCode runtime adapter. The existing Ghost custom-worker path is reused; Rust/Cargo inputs and the source-bound CLI/server build remain unchanged.
 

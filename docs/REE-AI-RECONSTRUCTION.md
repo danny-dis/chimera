@@ -1,5 +1,9 @@
 # AI reconstruction qualification (trusted authored inventory fixture)
 
+> This records the `8723af1` inventory checkpoint. The subsequent [authored expansion](REE-AI-EXPANSION.md)
+> adds interval/query reconstruction, explicit bounded seeded repair and the review follow-up fixes.
+> Its separate source-bound receipts determine acceptance for the newer scripts; historical results below are not fresh reruns.
+
 ## Scope
 
 `scripts/verify_ree_ai_reconstruction.py` adds an opt-in qualification lane to the existing Ghost CLI. It does not replace REA, change the Rust scheduler or enable a native OpenCode runtime automatically. `ghost run` uses its existing custom-worker protocol through `scripts/ree_ai_worker.py`.
