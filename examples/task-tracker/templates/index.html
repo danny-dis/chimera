@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Tracker</title>
+<link rel="icon" href="data:,">
+<style>
+body { font: 16px system-ui; background:#f4f5f7; color:#17202c; max-width:640px; margin:64px auto; padding:0 20px; }
+main { background:white; padding:28px; border-radius:12px; box-shadow:0 2px 16px #17202c12; }
+form { display:flex; gap:10px; margin:20px 0; } input[type=text] { flex:1; min-width:0; }
+input,button { font:inherit; padding:10px; } button { background:#164cc0; color:white; border:0; border-radius:5px; cursor:pointer; }
+ul { padding:0; list-style:none; } li { padding:12px 0; border-top:1px solid #e2e5e9; display:flex; gap:12px; }
+li.done span { text-decoration:line-through; color:#596273; } #status { min-height:24px; } h1 { margin:0; }
+</style>
+<main>
+<h1>Task Tracker</h1><p>Create a task, finish it, and keep your progress.</p>
+<form id="create"><label for="title" hidden>Task title</label><input id="title" name="title" aria-label="Task title" placeholder="What needs doing?" required maxlength="200"><button>Add task</button></form>
+<p id="status" role="status" aria-live="polite"></p><ul id="tasks" aria-label="Tasks"></ul>
+</main>
+<script>
+const form = document.querySelector('#create'), title = document.querySelector('#title');
+const list = document.querySelector('#tasks'), status = document.querySelector('#status');
+async function api(path, method='GET', data) {
+  const response = await fetch(path, {method, headers:{'Content-Type':'application/json'}, body:data === undefined ? undefined : JSON.stringify(data)});
+  const value = await response.json();
+  if (!response.ok) throw Error(value.error || 'Request failed');
+  return value;
+}
+async function refresh() {
+  const tasks = await api('/api/tasks'); list.replaceChildren();
+  for (const task of tasks) {
+    const item = document.createElement('li'), check = document.createElement('input'), text = document.createElement('span');
+    item.classList.toggle('done', task.done); check.type='checkbox'; check.checked=task.done;
+    check.setAttribute('aria-label', `Complete ${task.title}`); text.textContent=task.title;
+    check.onchange=async () => { check.disabled=true; try { await api(`/api/tasks/${task.id}`, 'PATCH', {done:check.checked}); await refresh(); status.textContent='Task updated'; } catch(e) { status.textContent=e.message; check.disabled=false; } };
+    item.append(check,text); list.append(item);
+  }
+  if (!tasks.length) status.textContent='No tasks yet';
+}
+form.onsubmit=async event => { event.preventDefault(); try { await api('/api/tasks','POST',{title:title.value}); title.value=''; await refresh(); status.textContent='Task added'; } catch(e) { status.textContent=e.message; } };
+refresh().catch(error => status.textContent=error.message);
+</script>
+</html>

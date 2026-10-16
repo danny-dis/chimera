@@ -30,6 +30,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Durable dependency-aware app execution through the existing slice runner
+    Workflow {
+        #[command(subcommand)]
+        action: commands::workflow::WorkflowCommand,
+    },
     /// Inventory known coding CLIs locally, without executing or qualifying them
     Workers {
         #[command(subcommand)]
@@ -129,6 +134,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     match cli.command {
+        Commands::Workflow { action } => commands::workflow::command(action).await?,
         Commands::Workers {
             action: WorkerCommands::List { search_dirs },
         } => {
