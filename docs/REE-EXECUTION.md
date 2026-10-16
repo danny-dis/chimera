@@ -1,6 +1,6 @@
 # REE execution checkpoint — 2026-10-14
 
-> Continuation: [REE-HANDOVER.md](REE-HANDOVER.md) records the later selected-library checkpoint, exact commit/WIP split and outstanding failures. Historical test/build/live receipts below must not be interpreted as verification of the current unfinished expansion.
+> Historical inspection-only checkpoint. The [current handover](REE-HANDOVER.md) and [2026-10-16 qualification record](REE-QUALIFICATION-2026-10-16.md) supersede its status and remaining-work list. Historical test/build/live receipts below must not be interpreted as fresh verification of the expanded implementation. The later real-provider checks and their precise limits are recorded separately.
 
 ## Scope
 

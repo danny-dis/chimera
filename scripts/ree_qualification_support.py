@@ -21,11 +21,11 @@ def qualification_output(root, output):
     return output
 
 
-def capture_run(command, stdout_path, stderr_path, *, cwd, timeout):
+def capture_run(command, stdout_path, stderr_path, *, cwd, timeout, env=None):
     """Persist real captured bytes on success, nonzero exit, and timeout."""
     stdout_path, stderr_path = Path(stdout_path), Path(stderr_path)
     try:
-        result = subprocess.run(command, cwd=cwd, capture_output=True, timeout=timeout)
+        result = subprocess.run(command, cwd=cwd, capture_output=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as error:
         stdout_path.write_bytes(error.stdout or b'')
         stderr_path.write_bytes(error.stderr or b'')

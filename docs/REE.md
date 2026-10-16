@@ -4,7 +4,11 @@
 
 REE reuses [REA](https://github.com/morluto/rea) as its initial inspection provider. Ghost owns the investigation interface, scope, budgets, receipts and interpretation; REA owns specialist artifact inspection. Selected operations may become internal only after independent acceptance, benchmarks and rollback qualification. This is not a wholesale REA rewrite.
 
-Implementation plan: [saved plan](../.hermes/plans/2026-10-14-rea-backed-reverse-engineering.md). Tasks: [scoped checklist](../tasks/ree/todo.md). The first operator slice and local Factory record/read-back integration (S4-A) are implemented. Their tested acceptance surface, receipts and remaining gates are recorded in `REE-EXECUTION.md`; this does not establish complete reverse engineering or reconstruction.
+Implementation plan: [saved plan](../.hermes/plans/2026-10-14-rea-backed-reverse-engineering.md). Tasks: [scoped checklist](../tasks/ree/todo.md). The current source checkpoint is `1fbe0e4`. The [current handover](REE-HANDOVER.md) and [2026-10-16 execution record](REE-QUALIFICATION-2026-10-16.md) supersede the older inspection-only execution notes.
+
+The expanded CLI, file-backed large evidence, opt-in server/API inspection, actual cancellation/restart read-back, feature/semantic traces, views/comparisons and approved handoff/builder/protected comparison have been exercised on this host with the pinned real REA and authored fixtures. Partial coverage stays partial. The builder is a deterministic authored custom worker, not an LLM or general automatic reconstruction. This is not full REA parity, hostile-input isolation or a release approval.
+
+An additional [Android skill extension](REE-ANDROID.md) supplies pinned `apk-reverse` procedures/helpers and a passive integrity/status command. It is **not** an execution-qualified Android provider or an APK HTTP endpoint. Its entry is [`skills/ree-apk-reverse/SKILL.md`](../skills/ree-apk-reverse/SKILL.md).
 
 ## First slice
 
@@ -22,7 +26,7 @@ cargo run -p ghost-ree --locked --offline -- \
 
 Use a supported explicitly configured Node executable, not an assumed installation path. The host's PATH-selected Node 26 is `C:/Users/pc/bin/node.exe`; a separate `C:/Program Files/nodejs/node.exe` reports Node 24.15.0 and exceeded the first live adapter's version-probe deadline. This is a retained failed investigation, not a successful inspection or evidence of a process-guard defect. Per-process deadlines are configurable up to 300000 ms; no automatic fallback chooses another runtime.
 
-An additive `ghost-ree` Rust library and standalone operator CLI perform one read-only static JavaScript directory investigation through a configured REA CLI. The S4-A integration also exposes the same provider through the existing Factory CLI and `RunLog` convention (below). Server scheduling and shared process supervision remain unchanged. REE does not add a scheduler or evidence database.
+An additive `ghost-ree` Rust library and standalone operator CLI perform read-only static JavaScript directory investigations through a configured REA CLI. Factory CLI and opt-in server/API integration reuse that library and the existing scheduler, process supervisor and `RunLog` convention. REE does not add a second scheduler or evidence database.
 
 ## Factory integration (S4-A)
 
@@ -49,9 +53,9 @@ Three typed events are written: `run_created`, `investigation_started`, `investi
 
 Controller cancellation (Ctrl-C registered before invocation) drops the guarded provider future and publishes a cancelled receipt when publication succeeds. An abruptly dropped/killed controller leaves a started/unresolved operation; read-back rejects it rather than resuming or promoting it. This is restart-readable evidence, not resumable sessions or independently verified descendant cleanup. An ordinary provider failure retains failed evidence. A final provider manifest publication failure retains the stale `started` bytes and an explicit `publication_failed` terminal event with the underlying error; it cannot claim completed evidence. Further inability to publish/hash/read back fails loudly and may leave unresolved records.
 
-RunLog appends are single-writer and do not fsync each event. File publication is staged/fsynced, but neither logs nor receipts claim a power-loss guarantee. Evidence can contain target secrets; no automatic model forwarding exists. Provider capture still has the original in-memory quota: this integration does **not** deliver large-evidence streaming/paging, server/API dispatch, or a general artifact store. See `REE-EXECUTION.md` for execution gates.
+RunLog appends are single-writer and do not fsync each event. File publication is staged/fsynced, but neither logs nor receipts claim a power-loss guarantee. Evidence can contain target secrets; no automatic model forwarding exists. Current provider capture is file-streamed with explicit quotas and bounded summary/module projection; see [REE-STREAMING.md](REE-STREAMING.md) for exact resource/integrity limits and the current execution record for the real large-evidence run. There is no general artifact store.
 
-The adapter uses `ghost-process::output_with_limits` for owned processes, concurrent bounded stdout/stderr and deadlines. It uses explicit Node and dispatcher paths and a pinned expected package version; there is no shell evaluation, floating `npx`, implicit setup/install/update, automatic provider substitution, target execution or model call.
+The adapter uses `ghost-process::output_to_files` for analysis capture and `output_with_limits` for small probes, reusing owned-process guards, bounded stdout/stderr and deadlines. It uses explicit Node and dispatcher paths and a pinned expected package version; static inspection has no shell evaluation, floating `npx`, implicit setup/install/update, automatic provider substitution, target execution or model call. Reconstruction comparison is a separate explicitly authorized execution path.
 
 An investigation must have explicit caller authorization, a trusted-local acknowledgement and an allowed filesystem root. The target is canonicalized beneath that root. Initial support is intentionally only a directory; archives, browser interaction and native decompilers are deferred. Internal links/reparse points and special files are rejected during bounded input inventory. This is conservative admission, not kernel-enforced confinement.
 
@@ -75,11 +79,11 @@ A nonzero provider exit, deadline, output overflow, malformed result, incompatib
 - Trusted-local only. No filesystem/network sandbox, total RSS/CPU quota, hostile-artifact guarantee, or protection from a privileged concurrent filesystem writer.
 - Shared process guards request owned descendant cleanup, but v0 does not independently verify every descendant exited. Receipts state `guarded-not-independently-verified`.
 - Input inventory and before/after hashes compare directory/file paths, entry types and file contents, including empty directories. `target_unchanged` is scoped to that inventory; it does not claim unchanged permissions, timestamps, alternate streams or every filesystem attribute. It does not freeze the target or close every TOCTOU race.
-- Bounded in-memory stdout capture limits this release to small/medium evidence. Very large REA reports fail closed; streaming and paging are later work.
+- File-streamed stdout and bounded projections support larger retained evidence within explicit quotas. Over-budget results fail closed. Provider-internal result budgets can produce legitimate partial coverage even when Ghost captures all output; streaming is not complete-analysis or constant-memory proof.
 - Narrow Rust validation checks selected envelope, operation, identity, target, digest, application graph and coverage fields. It is not a second complete implementation of upstream semantic Evidence authentication/schema validation.
 - CLI version/launcher digests record the selected local installation. They are not an independent supply-chain attestation or proof of equivalence to the researched source SHA.
 - Local raw evidence may contain sensitive target content. Do not forward it to external models or public reports without separate privacy/redaction review. No automatic external model use exists in this slice.
-- Server job/API dispatch, large-evidence streaming/paging, resumable sessions, browser/native/mobile targets, feature tracing, reconstruction and differential verification remain future slices. S4-A currently integrates only local CLI records and restart read-back through the existing RunLog.
+- Server static-job/API dispatch, large-evidence capture, selected feature/semantic workflows and approved handoff/protected comparison are implemented and narrowly exercised. Resumable provider sessions, broader browser/native/mobile profiles, full REA parity and general automatic reconstruction remain unqualified. The Android knowledge pack does not change that boundary.
 
 ## Provisioning
 
@@ -104,6 +108,26 @@ python scripts/verify_ree_factory.py \
 ```
 
 This host's observed REA version startup exceeded the 60000 ms default during a retained failed run. The example explicitly chooses 180000 ms for each probe/analysis stage; it does not change the adapter default or select another runtime/provider. Qualification records end-to-end time, complete evidence and bounded report sizes, exact source/runtime/binary identity, expected static module/import observations, preserved uncertainty, unchanged fixture and restarted read-back. It is not a general performance benchmark or reconstruction-equivalence test.
+
+## Repeatable expanded qualification
+
+The expanded checks are separate entry points:
+
+- `scripts/verify_ree_cli.py`: source-bound local CLI, all five selected workflows, positive semantic traversal and a deliberately large authored fixture; partial provider coverage is retained, not upgraded to complete.
+- `scripts/verify_ree_http.py`: authenticated completion, observed active-analysis cancellation, actual server restart and exact retained HTTP response bodies. It requires `psutil` for owned-process observation.
+- `scripts/verify_ree_reconstruction.py`: actual REA inspection, an explicitly authored approved contract, scripted Factory worker, typed terminal verdict/log hash, protected correct/wrong comparisons and additional valid/rejection cases against the built candidate. This is not an LLM or automatically inferred contract.
+
+All take explicit `--build-receipt`, `--node`, `--rea` and fresh `--output` paths. For example, after creating the source-bound build receipt above:
+
+```bash
+python scripts/verify_ree_cli.py \
+  --build-receipt C:/Users/pc/Documents/projects/ghost-reverse-engineering/.agent-work/ree/qualification-build.json \
+  --node C:/Users/pc/bin/node.exe \
+  --rea C:/Users/pc/Documents/projects/ghost-reverse-engineering/.agent-work/rea-runtime/node_modules/rea-agents/scripts/rea.mjs \
+  --output C:/Users/pc/Documents/projects/ghost-reverse-engineering/.agent-work/ree/qualification-cli
+```
+
+Use the HTTP/reconstruction entry point with a different fresh output name for each. The output parent must already exist below the local ignored REE evidence directory. The authored verifiers explicitly select 300000 ms per provider stage; the adapter default remains unchanged. Use a verified Python interpreter with the required dependencies; no automatic package/runtime/tool installation occurs. Preserve failed/interrupted output rather than reusing its directory. Final records must bind the exact current source/helper and binary identities; exit code 0 or a started background runner is not acceptance. See the [execution record](REE-QUALIFICATION-2026-10-16.md) for real results and limitations.
 
 ## Evolution boundary
 

@@ -1,6 +1,38 @@
-# REE handover — tested integration checkpoint; live qualification pending
+# REE handover — real-provider qualification and Android skill
 
-## Current checkpoint scope
+## Current worktree status — 2026-10-16
+
+- Worktree: `C:/Users/pc/Documents/projects/ghost-reverse-engineering`; branch `feat/reverse-engineering-engine`, parent implementation checkpoint `1fbe0e4`.
+- Rust/Cargo inputs and CLI/server binaries remain bound to `.agent-work/ree/resume-20261015-221424/commit-build.json` (132 source/configuration inputs). No Rust/Cargo changes were required for the qualification repairs. The checkpoint's 434 Rust-test result is retained historical verification, not a freshly rerun test count for Python-only work.
+- The commit containing this handover saves the completed Android knowledge/helper integration, Python qualification tools/tests and documentation after their recorded verification. The broader unfinished capabilities below are not included as completed work. No push or merge is authorized; existing stashes, ignored evidence and other worktrees remain preserved.
+- Detailed verified facts, failed-attempt explanations, authority limits and receipts: [REE-QUALIFICATION-2026-10-16.md](REE-QUALIFICATION-2026-10-16.md). This current section supersedes the historical checkpoint/WIP sections below.
+
+### Real runs already completed
+
+- Initial expanded CLI: all five workflow commands ran against actual pinned REA; a positive parameter-seeded semantic trace traversed 3 nodes/2 relations while retaining one unknown. The large output captured 10,052,890 exact bytes. Its provider graph was partial (152 source modules from 161 authored JS files); the original all-161 assertion remains a retained failed qualifier, not a passed completeness claim. Separate scoped reconciliation verified exact retention/read-back and honest partial coverage.
+- Initial HTTP completion, cancellation and restart checks passed. A later separate run observed an actual owned Node application-analysis process before cancellation and verified the cancelled typed result after restart. These are not resumed investigations or independently verified all-descendant cleanup.
+- Actual inspection -> authored approved contract -> scripted Factory worker -> protected comparison passed four JSON-output scenarios for the correct candidate and rejected the wrong candidate. The static source-module observation proves file identity/location, not the authored sum contract or independently authenticated human approval. This is not LLM reconstruction or general equivalence.
+- Android integration: pinned upstream skill subtree plus MIT license, 126 files / 2,101,629 bytes, passive integrity/PATH status, project wrapper and a small reviewed archive-helper smoke test. The ZIP fixtures are not installable APKs. Mobile-provider/native CLI/HTTP Android execution remains unqualified. See [REE-ANDROID.md](REE-ANDROID.md).
+
+### Review-gap repairs and canonical qualification
+
+New repeatable entry points are `scripts/verify_ree_cli.py`, `scripts/verify_ree_http.py` and `scripts/verify_ree_reconstruction.py`. They require explicit `--build-receipt`, `--node`, `--rea` and a **fresh** `--output` below an existing `.agent-work/ree` parent. Use the verified test interpreter; do not implicitly install/change runtime or provider.
+
+Evidence root for this repair run: `.agent-work/ree/review-fixes-20261016-092044/`.
+
+- Fixed the unsafe-path test to intercept `Path.open`, not the unused `read_bytes` route. A premature vendor-read mutant survived the old test; the corrected test catches it on every unsafe path and passes against the actual reader.
+- Added typed builder-log acceptance and exact log hashing; exit code 0 alone is insufficient. The canonical reconstruction tool also adds explicit valid-boundary/rejection checks against the actual built candidate, with Node heap and minimal environment, retaining exact streams and program hashes.
+- The canonical HTTP real run **passed** and retained **1,687 response bodies / 406,369 bytes**, with bound method/path/request/status metadata and no bearer headers. Both completed/cancelled GET bodies had matching raw body hashes across restart, as well as whole-JSON and CLI/artifact equality. Active cancellation recorded the owned `analyze-javascript-application` process. Receipt: `http/qualification.json` and `http/http/index.jsonl`.
+- Canonical CLI and reconstruction reruns **passed**: `final/qualification-stages.json`, `final/cli/qualification.json`, `final/reconstruction/qualification.json`. Fresh large capture is 10,052,908 bytes, still honestly partial (152/161 source modules). Returned workflow identity/parent/query binding is now checked for every workflow.
+- The actual builder ended with typed test/terminal `pass`, bound to its exact log digest and job/worktree. Correct/wrong protected comparisons behaved as expected. All 13 added boundary/rejection cases matched on both original and built candidate (26 executions); originals and protected evaluator/evidence stayed unchanged. This does not establish general equivalence.
+- Final Python regression: **213 tests and 202 subtests passed**. Independent CLI/builder follow-ups and HTTP source/evidence review passed at their recorded current-source hashes. The first repair-run CLI attempt was deliberately interrupted to address review findings; its evidence remains distinct from the passing fresh run. See the detailed execution record and `final-audit.json` for final reconciliation.
+- Canonical tools do not promote partial provider coverage or unknown export shapes to complete/equivalent, and do not claim full pagination or automatic requirement derivation. Originals, approval/evaluator files and previous failed attempts remain preserved.
+
+### Still outside the qualified scope
+
+Broader browser/native/managed/mobile/firmware profiles, real authorized APK/device qualification, hostile-code sandboxing, complete semantic authentication, power-loss guarantees, general AI reconstruction, full REA parity, upstream upgrade automation and governed internalization remain unqualified. No measured speedup or reduced peak-RSS claim is made. Android tools not found on PATH are not thereby proven absent elsewhere on the host.
+
+## Historical checkpoint scope — 1fbe0e4
 
 The commit containing this update saves the implemented and independently reviewed integration on `feat/reverse-engineering-engine`, following library checkpoint `55e1fee`. It is a **tested implementation checkpoint**, not acceptance of the complete real-provider workflow, a release, or full REA parity. No push or merge is authorized.
 

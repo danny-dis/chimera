@@ -1,0 +1,2 @@
+# Preserve pinned upstream blobs byte-for-byte, including on Windows.
+third_party/apk-reverse/** -text

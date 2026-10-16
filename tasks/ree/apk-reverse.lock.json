@@ -1,0 +1,772 @@
+{
+  "schema_version": 1,
+  "source": {
+    "url": "https://github.com/newliver666/apk-reverse",
+    "commit": "4aaa586725313b4b58b653df72635925fcad2be1",
+    "skill_tree": "skills/apk-reverse"
+  },
+  "vendor_root": "third_party/apk-reverse",
+  "tree_mapping": {
+    "skills/apk-reverse/": "third_party/apk-reverse/",
+    "LICENSE": "third_party/apk-reverse/LICENSE"
+  },
+  "inventory_sha256": "6551043645f433b7f3483a68100ca6f7d880f1bd1c473e24cce2842820e7a373",
+  "files": [
+    {
+      "path": "LICENSE",
+      "upstream_path": "LICENSE",
+      "sha256": "ed9f20bb2778d834ff8c66f7c61b345e7a88c25354845aed1555b445df188b1f",
+      "bytes": 1081
+    },
+    {
+      "path": "SKILL.md",
+      "upstream_path": "skills/apk-reverse/SKILL.md",
+      "sha256": "d31099e44faabdaa27293cc689474022f050563c84846a44debff27653e8ff40",
+      "bytes": 49747
+    },
+    {
+      "path": "evals/evals.json",
+      "upstream_path": "skills/apk-reverse/evals/evals.json",
+      "sha256": "d32ab1740a86448a4519e26bd6e4c6bc6c3171207cd5d1de92e1d8d81edd30e3",
+      "bytes": 8340
+    },
+    {
+      "path": "evidence/capability-matrix.json",
+      "upstream_path": "skills/apk-reverse/evidence/capability-matrix.json",
+      "sha256": "03b0df19274fb6998e876557ab3711858db8d014708c8a3af062032b351f90e3",
+      "bytes": 41117
+    },
+    {
+      "path": "evidence/known-limitations.md",
+      "upstream_path": "skills/apk-reverse/evidence/known-limitations.md",
+      "sha256": "f7179ebd7967acb78749973479804eef4cff0ee908dd42175b61444e14f534cf",
+      "bytes": 10423
+    },
+    {
+      "path": "evidence/tested-tool-versions.json",
+      "upstream_path": "skills/apk-reverse/evidence/tested-tool-versions.json",
+      "sha256": "8e156abea8c2f4692c30923ef338487e67c6b846170bc958e1d394102a33e954",
+      "bytes": 11312
+    },
+    {
+      "path": "references/account-gates.md",
+      "upstream_path": "skills/apk-reverse/references/account-gates.md",
+      "sha256": "98cc2540e77aa1e8249c767d36382ca8cb1b7779693e7ff51a6caff319158181",
+      "bytes": 9523
+    },
+    {
+      "path": "references/ad-removal.md",
+      "upstream_path": "skills/apk-reverse/references/ad-removal.md",
+      "sha256": "a93246ef89d2670c645402df126f6adbaed4ddc5157ad63c089c1acaafb87799",
+      "bytes": 14859
+    },
+    {
+      "path": "references/advanced-unpacking.md",
+      "upstream_path": "skills/apk-reverse/references/advanced-unpacking.md",
+      "sha256": "8b48ba652d5ef9207048bf09bc505af874484881dc1e3e7ba3947d22f6c962f4",
+      "bytes": 41751
+    },
+    {
+      "path": "references/byte-level-patching.md",
+      "upstream_path": "skills/apk-reverse/references/byte-level-patching.md",
+      "sha256": "3f7c3bd2fa4b25767a6f564697d78370f790596397ffdff1395ea79ae666fca0",
+      "bytes": 11819
+    },
+    {
+      "path": "references/code-virtualization-and-custom-linkers.md",
+      "upstream_path": "skills/apk-reverse/references/code-virtualization-and-custom-linkers.md",
+      "sha256": "06f25c7855d0968cc0a23c7fbc143d6fa311ae5e8dfa89dd9a5313ab872d8b64",
+      "bytes": 11561
+    },
+    {
+      "path": "references/coverage-and-limits.md",
+      "upstream_path": "skills/apk-reverse/references/coverage-and-limits.md",
+      "sha256": "a9970085c6bcc899ebafb59d759b47df80672be5952802e30bf19993498f43f9",
+      "bytes": 19330
+    },
+    {
+      "path": "references/coverage/route-inventory.md",
+      "upstream_path": "skills/apk-reverse/references/coverage/route-inventory.md",
+      "sha256": "69b0cf81e86da60141ac7f65a3206cf6320d2111c901e94a76bbec2e3778320a",
+      "bytes": 7522
+    },
+    {
+      "path": "references/dart-aot.md",
+      "upstream_path": "skills/apk-reverse/references/dart-aot.md",
+      "sha256": "4557b4e3dafcb33f038d5fdf866375cfd1916bfd484a3f7fdef89ee683b27029",
+      "bytes": 23754
+    },
+    {
+      "path": "references/desensitization-and-leak-scans.md",
+      "upstream_path": "skills/apk-reverse/references/desensitization-and-leak-scans.md",
+      "sha256": "edcfba6121d4bedc0f53fce3c5459a1f5dffae00b909662832d6f4c4456784b7",
+      "bytes": 18021
+    },
+    {
+      "path": "references/detection-and-anti-analysis.md",
+      "upstream_path": "skills/apk-reverse/references/detection-and-anti-analysis.md",
+      "sha256": "7639eb93066e2a1a090b2ed7b6a2bfb5abb72ef06bc02d5467e4a358e14dda32",
+      "bytes": 22701
+    },
+    {
+      "path": "references/dex-patching.md",
+      "upstream_path": "skills/apk-reverse/references/dex-patching.md",
+      "sha256": "ebced793d8496c18f4276cc415a48c54d4f8575610f7b7f9faa83ed2a78cedd0",
+      "bytes": 11476
+    },
+    {
+      "path": "references/dexsql-sql-query-layer.md",
+      "upstream_path": "skills/apk-reverse/references/dexsql-sql-query-layer.md",
+      "sha256": "28a7997e78ab84cdbc41c7d17389b31da9c271c6ea9562cdf47b0484fa77e501",
+      "bytes": 12440
+    },
+    {
+      "path": "references/dynamic-frida.md",
+      "upstream_path": "skills/apk-reverse/references/dynamic-frida.md",
+      "sha256": "692339bfdf7185e9e7f337c7729cd918467acede2a681e2cb655ac99c45f87f0",
+      "bytes": 27852
+    },
+    {
+      "path": "references/emulation-and-rpc.md",
+      "upstream_path": "skills/apk-reverse/references/emulation-and-rpc.md",
+      "sha256": "2f95756413338d973426db0bc51484d09d23ee8959c91c2489b108e9ad9c9917",
+      "bytes": 22524
+    },
+    {
+      "path": "references/environment.md",
+      "upstream_path": "skills/apk-reverse/references/environment.md",
+      "sha256": "066e4a71d200fa77dc9f59978139ee66751ff96fedad1a4f2f768290617b9111",
+      "bytes": 16738
+    },
+    {
+      "path": "references/ete-diff-tracing.md",
+      "upstream_path": "skills/apk-reverse/references/ete-diff-tracing.md",
+      "sha256": "484d5eaa2d151e0e982b1fd071bf07adaa0df418cb575954cf5e454f926696db",
+      "bytes": 13013
+    },
+    {
+      "path": "references/evidence-summary.md",
+      "upstream_path": "skills/apk-reverse/references/evidence-summary.md",
+      "sha256": "99658fee2752a8d216d221cc2878ef001c9e7da26582f9814f5f14207e8fce70",
+      "bytes": 16415
+    },
+    {
+      "path": "references/framework-runtimes.md",
+      "upstream_path": "skills/apk-reverse/references/framework-runtimes.md",
+      "sha256": "04cdf9c5d980a2daebd57639e13860f51b2d7309e51e2853cabf35e76879bc63",
+      "bytes": 7170
+    },
+    {
+      "path": "references/handoff-boundaries.md",
+      "upstream_path": "skills/apk-reverse/references/handoff-boundaries.md",
+      "sha256": "00c6423474ff523c2b19ea54be54a00b94a84250d07b90bf1e930ff51ec80fc6",
+      "bytes": 5753
+    },
+    {
+      "path": "references/hardware-sampling-and-crash.md",
+      "upstream_path": "skills/apk-reverse/references/hardware-sampling-and-crash.md",
+      "sha256": "ab5fd0b7a42534c976a81dcf7fce573552bd0febddac1eb24e3d343b6f79c4af",
+      "bytes": 9480
+    },
+    {
+      "path": "references/hardware-watchpoints.md",
+      "upstream_path": "skills/apk-reverse/references/hardware-watchpoints.md",
+      "sha256": "7260bc619e2c47553f48c0c94334b5625ca48adc2c997acfc983afc4e074c586",
+      "bytes": 10735
+    },
+    {
+      "path": "references/java2c-and-jni-sinking.md",
+      "upstream_path": "skills/apk-reverse/references/java2c-and-jni-sinking.md",
+      "sha256": "93a552e0fc40ae4fed764dec70e2c61a8c060255591ad534554cba4b71d4e40b",
+      "bytes": 12135
+    },
+    {
+      "path": "references/kernel-and-environment-hardening.md",
+      "upstream_path": "skills/apk-reverse/references/kernel-and-environment-hardening.md",
+      "sha256": "412a8dec2167b6894b078d7769278b44f1ce8cc71aa51bd4f3dd4ed3f3f2747f",
+      "bytes": 24248
+    },
+    {
+      "path": "references/kernel-event-injection.md",
+      "upstream_path": "skills/apk-reverse/references/kernel-event-injection.md",
+      "sha256": "94ab73f7f1840f6c168a7e55c767da60e35be1199fa904c32e9871685de696ec",
+      "bytes": 8883
+    },
+    {
+      "path": "references/long-task-discipline.md",
+      "upstream_path": "skills/apk-reverse/references/long-task-discipline.md",
+      "sha256": "69f6e7691346095dcaed033e3b1efcc6425a2670e2e4fc4f1e3ebfb0f5c497fd",
+      "bytes": 22226
+    },
+    {
+      "path": "references/lsposed-and-modules.md",
+      "upstream_path": "skills/apk-reverse/references/lsposed-and-modules.md",
+      "sha256": "c08e2ab27167ec29b768a30e945f669308e20f70f533bfa0b33a5cabaaca0971",
+      "bytes": 23546
+    },
+    {
+      "path": "references/membership-and-limits.md",
+      "upstream_path": "skills/apk-reverse/references/membership-and-limits.md",
+      "sha256": "7ff3b755035911915b0d34ad0d329d1c46460512445c816dacae441ee5baf250",
+      "bytes": 5441
+    },
+    {
+      "path": "references/native-and-so.md",
+      "upstream_path": "skills/apk-reverse/references/native-and-so.md",
+      "sha256": "bfb505d1eaf3f65318c470a7fcf36f064fd411c59dfecbeb25591d8c3de4c881",
+      "bytes": 11194
+    },
+    {
+      "path": "references/native-dbi-and-deobfuscation.md",
+      "upstream_path": "skills/apk-reverse/references/native-dbi-and-deobfuscation.md",
+      "sha256": "b26b2fc0d6a3ca73feb8512db0b2fde49e291426a20f39d5216d6c49abdd0202",
+      "bytes": 24284
+    },
+    {
+      "path": "references/native-tamper-and-suicide.md",
+      "upstream_path": "skills/apk-reverse/references/native-tamper-and-suicide.md",
+      "sha256": "bf11d2d600b235daeb4ab8c4144296fa5fa6cf16d3d37aea7011df5cc1b6e556",
+      "bytes": 16551
+    },
+    {
+      "path": "references/on-device-tooling.md",
+      "upstream_path": "skills/apk-reverse/references/on-device-tooling.md",
+      "sha256": "7ef275001f3fa09a8a8946eeb18881c9ccfad9156d71f8409f9469b1241986f4",
+      "bytes": 10030
+    },
+    {
+      "path": "references/packers.md",
+      "upstream_path": "skills/apk-reverse/references/packers.md",
+      "sha256": "7879d908d5db6954ac9fb68cbc129ce9939ae96d8a2e320ae71769e65b7b6cbd",
+      "bytes": 8917
+    },
+    {
+      "path": "references/patch-audit.md",
+      "upstream_path": "skills/apk-reverse/references/patch-audit.md",
+      "sha256": "578053db400989347df6053eb1a603d88456ba6ec4acf0b401fcec2cd47c7566",
+      "bytes": 8378
+    },
+    {
+      "path": "references/pitfalls.md",
+      "upstream_path": "skills/apk-reverse/references/pitfalls.md",
+      "sha256": "ff9672079dbdd2403c2ba32f7d1b6c2884ee52930c7d71882d13ae9d2907d7b2",
+      "bytes": 63157
+    },
+    {
+      "path": "references/precedents/README.md",
+      "upstream_path": "skills/apk-reverse/references/precedents/README.md",
+      "sha256": "82d0560aa3b789eba7316334d5f2c3cccd38fa51115447e1cbc40cd94faf6984",
+      "bytes": 6273
+    },
+    {
+      "path": "references/precedents/flutter-plus-shell-case-1.md",
+      "upstream_path": "skills/apk-reverse/references/precedents/flutter-plus-shell-case-1.md",
+      "sha256": "fff8f8956f7f7d4b82791c14cff5bd785f64e9365698482f9c93ecede33f51e8",
+      "bytes": 7092
+    },
+    {
+      "path": "references/precedents/frida-spawn-hangs-zero-events-case-2.md",
+      "upstream_path": "skills/apk-reverse/references/precedents/frida-spawn-hangs-zero-events-case-2.md",
+      "sha256": "5aa28cfd116e0afc6174487d45d1c1c211947a6bb62fcb8d357727357fbd2df1",
+      "bytes": 7326
+    },
+    {
+      "path": "references/precedents/l1-equal-length-patch-case-4.md",
+      "upstream_path": "skills/apk-reverse/references/precedents/l1-equal-length-patch-case-4.md",
+      "sha256": "ea030b086f1e15310595d2da878ea5b1fcaafe3f291780837dd1725d68a35150",
+      "bytes": 8223
+    },
+    {
+      "path": "references/precedents/logd-broken-module-never-ran-case-3.md",
+      "upstream_path": "skills/apk-reverse/references/precedents/logd-broken-module-never-ran-case-3.md",
+      "sha256": "5d4e25f37db2a9ee02489f7943056a6307b4b8f10ae6d70484df3a2687555979",
+      "bytes": 6665
+    },
+    {
+      "path": "references/precedents/manual-grep-finds-what-nobody-grepped-case-5.md",
+      "upstream_path": "skills/apk-reverse/references/precedents/manual-grep-finds-what-nobody-grepped-case-5.md",
+      "sha256": "d751ee40e88a6bdba54e2977a13b15f88bbe0de40ef1dc7e0e01fbf95d65850d",
+      "bytes": 8607
+    },
+    {
+      "path": "references/protocol-reverse.md",
+      "upstream_path": "skills/apk-reverse/references/protocol-reverse.md",
+      "sha256": "f33ac0ccf86cef6fb8b22f82f7df495b48c81a7c0f5ca008e2273e87bd60538d",
+      "bytes": 23585
+    },
+    {
+      "path": "references/rasc-and-droidsaw.md",
+      "upstream_path": "skills/apk-reverse/references/rasc-and-droidsaw.md",
+      "sha256": "9b595564d57736045f3d54885537006347c2bcc1a92c62b0d6eb43535521b6a1",
+      "bytes": 9334
+    },
+    {
+      "path": "references/recon.md",
+      "upstream_path": "skills/apk-reverse/references/recon.md",
+      "sha256": "37c1c502fa832da6319e62c2e4e057a3d966eb3445528faf85f5959260bd3aa2",
+      "bytes": 11942
+    },
+    {
+      "path": "references/repack-and-sign.md",
+      "upstream_path": "skills/apk-reverse/references/repack-and-sign.md",
+      "sha256": "84ea7eb05f3b42c9ed0d255b3c15a565473a4cea4c42a2304f1219e46381d67d",
+      "bytes": 14391
+    },
+    {
+      "path": "references/routing.md",
+      "upstream_path": "skills/apk-reverse/references/routing.md",
+      "sha256": "ff74c730c3e1698bf3cd622ac3382f1f8d659dd4a7a3efcbed8171f419051063",
+      "bytes": 39041
+    },
+    {
+      "path": "references/runtime-data.md",
+      "upstream_path": "skills/apk-reverse/references/runtime-data.md",
+      "sha256": "bf247e60879283fd1d0da8b9b34ce8d4eec870cd4c1907a07a710baa907b2ace",
+      "bytes": 12319
+    },
+    {
+      "path": "references/server-api.md",
+      "upstream_path": "skills/apk-reverse/references/server-api.md",
+      "sha256": "1842c5962421d6ef4fed75f83ed1736034ce78bc5aa254e3dc9b59d972159735",
+      "bytes": 5187
+    },
+    {
+      "path": "references/server-config-and-updates.md",
+      "upstream_path": "skills/apk-reverse/references/server-config-and-updates.md",
+      "sha256": "19818c34ba7c3e4c9f982c4eafff97427507c787b9028025fd8b7b848b32c2a4",
+      "bytes": 7967
+    },
+    {
+      "path": "references/signature-derived-keys.md",
+      "upstream_path": "skills/apk-reverse/references/signature-derived-keys.md",
+      "sha256": "859c2c39cafe7f77c458468931c4ed9948723fb3a8e98c408606b648e1ffd19e",
+      "bytes": 7425
+    },
+    {
+      "path": "references/split-apk.md",
+      "upstream_path": "skills/apk-reverse/references/split-apk.md",
+      "sha256": "828870b8ec0547707af26813821c7f236c4023d6b330e45954dcafeb4df34149",
+      "bytes": 21081
+    },
+    {
+      "path": "references/third-party-builds.md",
+      "upstream_path": "skills/apk-reverse/references/third-party-builds.md",
+      "sha256": "28ae42ef1775178fc63454ee347b8124e9cc91716602ba5d463122fa6db51d2d",
+      "bytes": 6929
+    },
+    {
+      "path": "references/tls-and-cert.md",
+      "upstream_path": "skills/apk-reverse/references/tls-and-cert.md",
+      "sha256": "8d5f662b704df985f53c418f3b5fd62361f39add9586f77cf9bba6529c35fda3",
+      "bytes": 13225
+    },
+    {
+      "path": "references/toolchain.md",
+      "upstream_path": "skills/apk-reverse/references/toolchain.md",
+      "sha256": "5d1be5750b6bbb27b776d83468e72e4eb694a309c38cfbe80355b4b0aedc063c",
+      "bytes": 44938
+    },
+    {
+      "path": "references/updates-and-forced-upgrade.md",
+      "upstream_path": "skills/apk-reverse/references/updates-and-forced-upgrade.md",
+      "sha256": "5f117e5f54848a57eac4676cb5e437548bca80cb58cd723f914b0fce7bc58522",
+      "bytes": 14354
+    },
+    {
+      "path": "references/verification.md",
+      "upstream_path": "skills/apk-reverse/references/verification.md",
+      "sha256": "228db84c50834910a30c0d53a23c46696feab718915d44390a9bdd6cc0940cfd",
+      "bytes": 7907
+    },
+    {
+      "path": "references/vmp-differential-analysis.md",
+      "upstream_path": "skills/apk-reverse/references/vmp-differential-analysis.md",
+      "sha256": "f8f560727c672f6f432c48a263995a39905a988f6b0a0f56afb4307835f0baac",
+      "bytes": 17962
+    },
+    {
+      "path": "scripts/anti_detect_probe.js",
+      "upstream_path": "skills/apk-reverse/scripts/anti_detect_probe.js",
+      "sha256": "4c8328a74e1fb470d242d33438434bd2bcebb606557425df85a59284647c88ad",
+      "bytes": 14827
+    },
+    {
+      "path": "scripts/apk_diff.py",
+      "upstream_path": "skills/apk-reverse/scripts/apk_diff.py",
+      "sha256": "ae37529c7a82963da4e00e9bdd46617d29a609c9f0862399b47972c75e0ccc6e",
+      "bytes": 5676
+    },
+    {
+      "path": "scripts/blob_decode.py",
+      "upstream_path": "skills/apk-reverse/scripts/blob_decode.py",
+      "sha256": "f0f6d39b87e881fc4f29cab07adecefcf847f07117f63700a4c248639f9064d4",
+      "bytes": 11124
+    },
+    {
+      "path": "scripts/capabilities.py",
+      "upstream_path": "skills/apk-reverse/scripts/capabilities.py",
+      "sha256": "6c763ffbef18b9413cabd225b5a9fab1ec1a0eb0d7bf31a59ee2d0ce79b4d85e",
+      "bytes": 54250
+    },
+    {
+      "path": "scripts/coldstart.py",
+      "upstream_path": "skills/apk-reverse/scripts/coldstart.py",
+      "sha256": "9449ae420d63a8db186294d7758de1678046bb0329ce16931ea75243f569f052",
+      "bytes": 12820
+    },
+    {
+      "path": "scripts/dart_disasm.py",
+      "upstream_path": "skills/apk-reverse/scripts/dart_disasm.py",
+      "sha256": "f619c370baa2bf982928d039d050d2576ec8b457b10cf992407da440baa2dfe7",
+      "bytes": 8501
+    },
+    {
+      "path": "scripts/dart_pool_strings.py",
+      "upstream_path": "skills/apk-reverse/scripts/dart_pool_strings.py",
+      "sha256": "c1d72666ddc9be38b88b52a87a9f3473ef6ef9f769f6d0244bfc2bf3a93826f5",
+      "bytes": 10923
+    },
+    {
+      "path": "scripts/dart_pprefs.py",
+      "upstream_path": "skills/apk-reverse/scripts/dart_pprefs.py",
+      "sha256": "c85915d85a4b39ee0f2e70074ec6030f417ccf56997d4b8f0ba0a31601c2b017",
+      "bytes": 7814
+    },
+    {
+      "path": "scripts/datastore_inject.py",
+      "upstream_path": "skills/apk-reverse/scripts/datastore_inject.py",
+      "sha256": "45b9b5a21f50795c067bfdb4033b64b8f0464743b3cf1abeed6c65943278529f",
+      "bytes": 13203
+    },
+    {
+      "path": "scripts/device_shell.py",
+      "upstream_path": "skills/apk-reverse/scripts/device_shell.py",
+      "sha256": "0fc03c98d08dcc8044bd720c214006459f2542d19cc9ffa26e7e3a6511296b38",
+      "bytes": 13223
+    },
+    {
+      "path": "scripts/devsh.py",
+      "upstream_path": "skills/apk-reverse/scripts/devsh.py",
+      "sha256": "2a055555017c272c4422fd88ffd9a0260bd32a1be401730723215bb1f35749d0",
+      "bytes": 4654
+    },
+    {
+      "path": "scripts/dex_check_verifier.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_check_verifier.py",
+      "sha256": "bc852bcd5cc977a40d9ad90bd7cf57fca9ffeb31de8ddfdeab3999d104c68455",
+      "bytes": 7248
+    },
+    {
+      "path": "scripts/dex_classdiff.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_classdiff.py",
+      "sha256": "50b652b7c69f5372e5b8520b514cf5c7fedec8ce6125d126a03d266f8568b42b",
+      "bytes": 4848
+    },
+    {
+      "path": "scripts/dex_dump_validate.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_dump_validate.py",
+      "sha256": "274acb9e86514e0856b9348df88c7e476c4f8369f2d1cba1893029647d505a29",
+      "bytes": 19631
+    },
+    {
+      "path": "scripts/dex_find_insn.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_find_insn.py",
+      "sha256": "0b4b29f71a75de4adde53a693c2e1ae2118ecffe9f3171c857892962e87998b5",
+      "bytes": 11389
+    },
+    {
+      "path": "scripts/dex_mem_scan.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_mem_scan.py",
+      "sha256": "e906d806e3831a1caca8e485c099497e8b4d71b1323f393c7e1b75463232ea6e",
+      "bytes": 9974
+    },
+    {
+      "path": "scripts/dex_patch_bytes.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_patch_bytes.py",
+      "sha256": "66386df3c3fbf4675008c004b4604af1efc9b3ca6dc50d89efe11f6d10525717",
+      "bytes": 17341
+    },
+    {
+      "path": "scripts/dex_strings.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_strings.py",
+      "sha256": "10d1e8cdc043a25b0e35145da8787ca2263506b9d723f74e645a19c13558d8ca",
+      "bytes": 6350
+    },
+    {
+      "path": "scripts/dex_strpatch.py",
+      "upstream_path": "skills/apk-reverse/scripts/dex_strpatch.py",
+      "sha256": "a63b373047ddf33691f708162d7c75d423d72a838594fa120f3edda47134dbf1",
+      "bytes": 5125
+    },
+    {
+      "path": "scripts/dexpatch/PatchMethod.java",
+      "upstream_path": "skills/apk-reverse/scripts/dexpatch/PatchMethod.java",
+      "sha256": "142cc0b81fe4269030c12c0902581064949bf867e021fabe7d4f9fefdf1ac733",
+      "bytes": 4732
+    },
+    {
+      "path": "scripts/dexpatch/PatchMethodExample.java",
+      "upstream_path": "skills/apk-reverse/scripts/dexpatch/PatchMethodExample.java",
+      "sha256": "0668e03a42f717259232732680d4b9059bb53631baf451fcd7f941c4a1ba7fbe",
+      "bytes": 10392
+    },
+    {
+      "path": "scripts/dexpatch/README.md",
+      "upstream_path": "skills/apk-reverse/scripts/dexpatch/README.md",
+      "sha256": "24f91dfeccd3ac522ad50264e2a278d732a8241c2d26076c0d6284493743487c",
+      "bytes": 3359
+    },
+    {
+      "path": "scripts/dexutil.py",
+      "upstream_path": "skills/apk-reverse/scripts/dexutil.py",
+      "sha256": "6d578966dc5c44f40d173263db32db697c9a18e6b5852f4df23efbd50675928a",
+      "bytes": 32775
+    },
+    {
+      "path": "scripts/doctor.py",
+      "upstream_path": "skills/apk-reverse/scripts/doctor.py",
+      "sha256": "5138e6bc3a0791c4343b4395eb52ab0580a20be7f491ab8a0fb456343b6cebed",
+      "bytes": 29273
+    },
+    {
+      "path": "scripts/elf_plt.py",
+      "upstream_path": "skills/apk-reverse/scripts/elf_plt.py",
+      "sha256": "a1c26d2ab7f480842503d14dc447449c626393aeb9c3313c3094a1548ad9591d",
+      "bytes": 15615
+    },
+    {
+      "path": "scripts/ete_capture.py",
+      "upstream_path": "skills/apk-reverse/scripts/ete_capture.py",
+      "sha256": "9ab39e104be7fe082c16921907e31760a729e498752b25a133a873a06f38aa87",
+      "bytes": 18344
+    },
+    {
+      "path": "scripts/find_refs.py",
+      "upstream_path": "skills/apk-reverse/scripts/find_refs.py",
+      "sha256": "8011820f78febcd7fa7b1e108d38028fe96d795bc4d196ae10651c204f48db61",
+      "bytes": 10571
+    },
+    {
+      "path": "scripts/frida_probe.js",
+      "upstream_path": "skills/apk-reverse/scripts/frida_probe.js",
+      "sha256": "64ca0428e586f606ee25011fef4a88af0734ae0b910a0cebde0c4f311f2437f6",
+      "bytes": 23663
+    },
+    {
+      "path": "scripts/frida_rpc_serve.py",
+      "upstream_path": "skills/apk-reverse/scripts/frida_rpc_serve.py",
+      "sha256": "2d59822b7c14b8cfb756563344627a955539677d1353db42bfcdb0d2009f9dfb",
+      "bytes": 17593
+    },
+    {
+      "path": "scripts/grab_crash.py",
+      "upstream_path": "skills/apk-reverse/scripts/grab_crash.py",
+      "sha256": "d040ad9f01e21a4f91e36e436ca680201036b66ba26ae3fd53b0338c8a5fcd40",
+      "bytes": 3691
+    },
+    {
+      "path": "scripts/hook_patch_only.js",
+      "upstream_path": "skills/apk-reverse/scripts/hook_patch_only.js",
+      "sha256": "9e0ca8631819a99d7292ce0526bd4fe176f67a02a420bfc8b18eb1a29e43da30",
+      "bytes": 3034
+    },
+    {
+      "path": "scripts/hw_watch.py",
+      "upstream_path": "skills/apk-reverse/scripts/hw_watch.py",
+      "sha256": "486b84c835c233bce26fda3e6e8916eef9214602ac345d17eb6a80a9fdfcbe2f",
+      "bytes": 40798
+    },
+    {
+      "path": "scripts/install_test.py",
+      "upstream_path": "skills/apk-reverse/scripts/install_test.py",
+      "sha256": "4f92526327f36880e4e5b4e18caccf19918a42aa706c85f669557245c6c3f58d",
+      "bytes": 4689
+    },
+    {
+      "path": "scripts/java2c_probe.py",
+      "upstream_path": "skills/apk-reverse/scripts/java2c_probe.py",
+      "sha256": "d1f7b89bd234c1f03c9cd727d0f8304e8363368d72912338ff08e002e559681d",
+      "bytes": 44097
+    },
+    {
+      "path": "scripts/kernel_instrument_scaffold.py",
+      "upstream_path": "skills/apk-reverse/scripts/kernel_instrument_scaffold.py",
+      "sha256": "7a9d0b9c804273e760f5019d2670aa2e62af046bc2cb5b6bd392be86c947e1a4",
+      "bytes": 25955
+    },
+    {
+      "path": "scripts/kernelsu_syscall_mask.py",
+      "upstream_path": "skills/apk-reverse/scripts/kernelsu_syscall_mask.py",
+      "sha256": "f59a9573baa7d80730ece4ef10f642e43dd326818c5e47e63d7d0c83637bd403",
+      "bytes": 38381
+    },
+    {
+      "path": "scripts/lib_map.py",
+      "upstream_path": "skills/apk-reverse/scripts/lib_map.py",
+      "sha256": "6037331fac2ecd2cfdbc52926cc0bd47a4a2e16fc913cfa48631b05b411b0f5d",
+      "bytes": 9397
+    },
+    {
+      "path": "scripts/lsposed_scaffold.py",
+      "upstream_path": "skills/apk-reverse/scripts/lsposed_scaffold.py",
+      "sha256": "eb40578368854ac56e91d07a1ad1a5e49eef8bcf9a6cc8a1c3491d9c46435b34",
+      "bytes": 19225
+    },
+    {
+      "path": "scripts/mt_mcp_probe.py",
+      "upstream_path": "skills/apk-reverse/scripts/mt_mcp_probe.py",
+      "sha256": "ae8787039324122b3680709c6e5b463182bcd7b6d63e79b0f0087721069127e6",
+      "bytes": 8681
+    },
+    {
+      "path": "scripts/native_crash.py",
+      "upstream_path": "skills/apk-reverse/scripts/native_crash.py",
+      "sha256": "496a2e000bca11df79c20c747d1bef6c67a5ed089bb4f9cb9a5fdefe1d6b7649",
+      "bytes": 11867
+    },
+    {
+      "path": "scripts/patch_smali.py",
+      "upstream_path": "skills/apk-reverse/scripts/patch_smali.py",
+      "sha256": "1e38ae4a48d06e2c1771d240b51831b42e120bff071b3a08216f2145e38b6556",
+      "bytes": 3993
+    },
+    {
+      "path": "scripts/preflight.py",
+      "upstream_path": "skills/apk-reverse/scripts/preflight.py",
+      "sha256": "366bc68c8cb1d0f917498a06231cfd186928a5bf4d594141072c09c3b16dcdc1",
+      "bytes": 11849
+    },
+    {
+      "path": "scripts/probe_api.py",
+      "upstream_path": "skills/apk-reverse/scripts/probe_api.py",
+      "sha256": "fbc3b0a3f0a409e92fac9edfd9fc99f3958219da53f65ba4c18f7e78560eba4b",
+      "bytes": 4464
+    },
+    {
+      "path": "scripts/protobuf_decode_raw.py",
+      "upstream_path": "skills/apk-reverse/scripts/protobuf_decode_raw.py",
+      "sha256": "2c9a4e88476538c1c459baabc7c8510da717769213d6ef1783cfc64b16e50fef",
+      "bytes": 54332
+    },
+    {
+      "path": "scripts/rasc_build.py",
+      "upstream_path": "skills/apk-reverse/scripts/rasc_build.py",
+      "sha256": "8b520b1a12155e60cf5bd30f89f97d1648984ad87bc0eac07afe52ca6f4ca3d1",
+      "bytes": 12989
+    },
+    {
+      "path": "scripts/repack.py",
+      "upstream_path": "skills/apk-reverse/scripts/repack.py",
+      "sha256": "1a3d0122625427fd9d2adc60a870c02006ee32ccbc6d7941839a5c2c82cf80f3",
+      "bytes": 65891
+    },
+    {
+      "path": "scripts/rpc_template.js",
+      "upstream_path": "skills/apk-reverse/scripts/rpc_template.js",
+      "sha256": "10a420f565c77c08ccb39f45936af8acf25d7a28f12326d57720e64273cfc0a8",
+      "bytes": 3197
+    },
+    {
+      "path": "scripts/run_probe.py",
+      "upstream_path": "skills/apk-reverse/scripts/run_probe.py",
+      "sha256": "40712e8cc9d367196111de161f1d6550c6d8eab76217c5b2bc2dad8135edf5d8",
+      "bytes": 15265
+    },
+    {
+      "path": "scripts/scan_leaks.py",
+      "upstream_path": "skills/apk-reverse/scripts/scan_leaks.py",
+      "sha256": "da4ede5c9aafe17e8ac7a864a48da6c123df35cf1220c5bdb31820758a12bd6d",
+      "bytes": 35182
+    },
+    {
+      "path": "scripts/sig_probe.py",
+      "upstream_path": "skills/apk-reverse/scripts/sig_probe.py",
+      "sha256": "46b4ddfe7193ec1204943742bfed59ab7d9fc50880b5b75f6936be4c104101db",
+      "bytes": 10288
+    },
+    {
+      "path": "scripts/smali_cp.txt",
+      "upstream_path": "skills/apk-reverse/scripts/smali_cp.txt",
+      "sha256": "eaa849de4cb3e4333fbc8a6cd315db75f0e76c2c62ef9fdf39cc116251bacf16",
+      "bytes": 309
+    },
+    {
+      "path": "scripts/smtool.py",
+      "upstream_path": "skills/apk-reverse/scripts/smtool.py",
+      "sha256": "f9e496695214facffa4d5a1b27d60cd70418f1e5f4b402f77e451b127a443221",
+      "bytes": 3792
+    },
+    {
+      "path": "scripts/snap.py",
+      "upstream_path": "skills/apk-reverse/scripts/snap.py",
+      "sha256": "f1104d55de01b9e13e3c213f9993bebe95f64b64d9df11aa8e02a826aed1e937",
+      "bytes": 8937
+    },
+    {
+      "path": "scripts/so_constpatch.py",
+      "upstream_path": "skills/apk-reverse/scripts/so_constpatch.py",
+      "sha256": "1b049ffaa4e7d7c90ee399c516db0c8bfeaf569742b593ae1eea845bc66a8c01",
+      "bytes": 54809
+    },
+    {
+      "path": "scripts/spawn_patch_detach.py",
+      "upstream_path": "skills/apk-reverse/scripts/spawn_patch_detach.py",
+      "sha256": "f697a944c9ad5979c5073119e41b8d88ea61183bbd400639573254e75ebe5a93",
+      "bytes": 10857
+    },
+    {
+      "path": "scripts/stalker_report.py",
+      "upstream_path": "skills/apk-reverse/scripts/stalker_report.py",
+      "sha256": "7f6f89cb1d73f1747ed6697e0a4d6a76e60e68339222c819b22ed3e4852e11d0",
+      "bytes": 10007
+    },
+    {
+      "path": "scripts/stalker_trace.js",
+      "upstream_path": "skills/apk-reverse/scripts/stalker_trace.js",
+      "sha256": "4cf506302eb3015974d3dbbcc712d1d3eece5eb7d34a4d38b5d08b6397796fad",
+      "bytes": 24349
+    },
+    {
+      "path": "scripts/svc_scan.py",
+      "upstream_path": "skills/apk-reverse/scripts/svc_scan.py",
+      "sha256": "328f1ce48dff5de12208af22f8094aa688342ea4e133ac2378081700fa48b1d2",
+      "bytes": 21585
+    },
+    {
+      "path": "scripts/tls_check.py",
+      "upstream_path": "skills/apk-reverse/scripts/tls_check.py",
+      "sha256": "becaefbeca838387dd72fb528e4c6991517cfdbc0308ab1d79b7421da4fe7eb8",
+      "bytes": 13002
+    },
+    {
+      "path": "scripts/trace_addr2sym.py",
+      "upstream_path": "skills/apk-reverse/scripts/trace_addr2sym.py",
+      "sha256": "41df252a0756365fc93e957fa4ca86ead093fbb1ab4df3008adbbb46bdd28d18",
+      "bytes": 18145
+    },
+    {
+      "path": "scripts/trace_diff.py",
+      "upstream_path": "skills/apk-reverse/scripts/trace_diff.py",
+      "sha256": "afe85f2761e3ab3c61da3ec40f3ce33a119736c4510013280d4cb7d858077be8",
+      "bytes": 13410
+    },
+    {
+      "path": "scripts/usb_net_proxy.py",
+      "upstream_path": "skills/apk-reverse/scripts/usb_net_proxy.py",
+      "sha256": "dca9a5fba4780bb531036b2ec0f7ffb75dcb1540f9d64bd76c1e9b60715bcdf2",
+      "bytes": 5516
+    },
+    {
+      "path": "scripts/vm_handler_slice.py",
+      "upstream_path": "skills/apk-reverse/scripts/vm_handler_slice.py",
+      "sha256": "9aabcbf47c833a8a74c9eb123241ca069312c69f73ec5b2b9dc512b1b81a9892",
+      "bytes": 13395
+    },
+    {
+      "path": "scripts/vmp_diff_harness.py",
+      "upstream_path": "skills/apk-reverse/scripts/vmp_diff_harness.py",
+      "sha256": "c125f87130cda9a09437caad69fdc81d411488194a2bf0378b60ef4257eb4af3",
+      "bytes": 73793
+    }
+  ]
+}
