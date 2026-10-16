@@ -1,5 +1,69 @@
 # Ghost Factory handoff — 2026-10-16
 
+## Latest checkpoint: local-worker qualification
+
+Previous committed checkpoint: `30c8024`. The user subsequently authorized
+"Commit done work and advice on next step". The commit containing this addendum
+checkpoints the completed Factory-only local-worker implementation, tests and
+plan; identify its hash with `git log -1 --oneline`. No push, installation or
+deployment is included. Research/REE and the unrelated task-note/Research-plan
+edits remain untouched and outside the commit.
+
+What is now implemented:
+- A native Ollama custom worker with explicit numeric-loopback endpoint, exact
+  installed model/digest, local GGUF/completion metadata checks and refusal of
+  declared cloud/remote-backed entries. No installs/downloads, proxy, redirect,
+  credentials, hosted fallback or implicit model choice.
+- Bounded explicit-file JSON generation through the existing Factory worker
+  boundary. Model text never selects shell commands. Traversal, unsafe Windows
+  names, symlinks/junctions and existing hardlinks are rejected.
+- Ordered qualification of explicitly supplied models through real Factory
+  coding acceptance and separate held-out checks. Only an accepted candidate
+  earns a selected digest-pinned recipe. No persistent/global readiness claim.
+- Timeouts requiring inspection stop selection instead of trying another model;
+  changed/missing qualification inputs block dispatch/selection.
+
+Current consuming verification: `.agent-work/local-worker/verification-v3.json`
+is PASS, **132 Python tests**, zero failures/skips, unchanged recorded source,
+matching log hash and the previously frozen CLI hash. The suite includes a real
+Factory/scripted-loopback-Ollama integration: wrong code rejected, error worker
+rejected, good candidate accepted with all 22 separate held-out checks; input
+repositories and verification files remained unchanged. The service is a
+scripted fixture, **not actual model inference**. The initial hardlink regression
+was reproduced and fixed; v1/v2 receipts are historical, superseded by v3.
+Principal receipts, selected recipes and acceptance reports now explicitly label
+scripted-fixture versus unverified-local-service provenance; neither attests real
+inference. Ollama reports correctly name the Python interpreter, not OpenCode.
+Follow-up review returned PASS before these final reporting corrections; its log
+is `C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/delegation/live/deleg_179d5780/task-0.log`.
+
+Actual local attempt: `.agent-work/local-worker/actual-local-attempt-v3/qualification.json`
+is correctly BLOCKED with `selected: null` and `URLError`. No local runtime was
+running, standard local ports were closed, and `.ollama/models` was empty.
+The requested example candidate was not served or qualified. Nothing was
+installed or started. The milestone "real local model builds/verifies an app and
+resumes" remains **open**. Loopback metadata alone never attests offline execution,
+open-weight licensing or hostile-code isolation (`offline_attested` stays false).
+
+Resume with `docs/LOCAL-WORKER-QUALIFICATION.md` and
+`.hermes/plans/factory-local-worker-qualification.md`. Provision an explicitly
+approved open-weight local model/runtime, run fresh coding qualification, then
+extend the proven serial app journey to that worker and test resume. Do not
+repeat the unchanged Rust build: this continuation changed Python only and
+reused the exact frozen tested CLI. Earlier Rust counts below remain historical.
+
+Commit closeout rechecked all v3 source/interpreter/CLI hashes and the test-log
+hash; no implementation changed after the 132-test pass. The Git index was
+reviewed for exact scope and secret patterns; new modules remain outside the
+historical GitNexus index, so changed-symbol analysis is incomplete for them.
+
+Next milestone: qualify an actual local open-weight coding model, then build a
+small app and prove stop/resume without repeating accepted work. Recheck machine
+headroom before provisioning: at closeout this host had about 8 GiB total RAM,
+1.8 GiB available RAM and 6.8 GiB free disk. Start with a small quantized model,
+not a large-model download. Model licensing and real inference must be checked
+separately; none was qualified by the scripted fixture.
+
 ## Start here
 
 Resume directory: `C:/Users/pc/Documents/projects/ghost-factory`.

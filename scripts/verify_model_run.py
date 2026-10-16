@@ -106,7 +106,14 @@ def main():
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--model', default='opencode/longcat-2.5-preview-free')
     parser.add_argument('--program', help='OpenCode executable; use a native executable on Windows')
+    parser.add_argument('--adapter', choices=['opencode', 'ollama'], default='opencode')
+    parser.add_argument('--endpoint', help='Literal loopback Ollama endpoint, without API path')
+    parser.add_argument('--expected-digest', help='Pinned installed Ollama model digest')
+    parser.add_argument('--inference-source', choices=['unverified-local-service', 'scripted-fixture'],
+                        default='unverified-local-service', help='Operator-declared provenance, not attestation')
     args = parser.parse_args()
+    if args.adapter == 'ollama' and (not args.endpoint or not args.expected_digest or args.program):
+        parser.error('Ollama requires --endpoint and --expected-digest, and forbids --program')
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     repo = root / 'target'
@@ -137,21 +144,28 @@ def main():
     checks = Path(str(spec) + '.checks.json')
     check_bytes = json.dumps(check_plan, indent=2).encode('utf-8')
     checks.write_bytes(check_bytes)
-    adapter = Path(__file__).resolve().parents[1] / 'examples/workers/opencode_worker.py'
+    adapter = Path(__file__).resolve().parents[1] / f'examples/workers/{args.adapter}_worker.py'
     command = [str(args.cli.resolve()), 'run', '--spec', str(spec), '--repo', str(repo),
-               '--runtime', 'custom:opencode', '--worker-program', sys.executable,
+               '--runtime', 'custom:' + args.adapter, '--worker-program', sys.executable,
                '--worker-arg=' + str(adapter), '--worker-arg=--model', '--worker-arg=' + args.model,
                '--worker-timeout-secs', '240', '--allow-trusted-local',
                '--test-cmd', '"' + sys.executable.replace('\\', '/') + '" "' + visible.as_posix() + '"']
     if args.program:
         command.extend(['--worker-arg=--program', '--worker-arg=' + args.program])
+    if args.adapter == 'ollama':
+        command.extend(['--worker-arg=--endpoint', '--worker-arg=' + args.endpoint,
+                        '--worker-arg=--expected-digest', '--worker-arg=' + args.expected_digest,
+                        '--worker-arg=--file', '--worker-arg=slug.py'])
     env = os.environ.copy()
     env.pop('GHOST_API_TOKEN', None)
     env.pop('GHOST_SERVER_URL', None)
     with (root / 'factory.log').open('wb') as log:
         result = subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=1000)
     logs = list((repo / '.ghost/runs').glob('*.jsonl'))
-    report = {'model': args.model, 'factory_exit': result.returncode, 'artifact_root': str(root)}
+    report = {'model': args.model, 'adapter': args.adapter,
+              'inference_source': args.inference_source if args.adapter == 'ollama' else 'external-worker-unverified',
+              'inference_attested': False,
+              'factory_exit': result.returncode, 'artifact_root': str(root)}
     if len(logs) != 1:
         raise AssertionError('Expected one retained run record')
     events = [json.loads(line) for line in logs[0].read_text(encoding='utf-8').splitlines()]
@@ -166,7 +180,7 @@ def main():
     except json.JSONDecodeError:
         report['heldout_error'] = heldout.stderr
     report.update(
-        program=args.program or 'opencode',
+        program=sys.executable if args.adapter == 'ollama' else args.program or 'opencode',
         verification_inputs_unchanged=(spec.read_text(encoding='utf-8') == SPEC
                                        and visible.read_text(encoding='utf-8') == VISIBLE
                                        and checks.read_bytes() == check_bytes),
@@ -183,4 +197,8 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except subprocess.TimeoutExpired:
+        print('Factory verification timed out; inspect retained work before continuing.', file=sys.stderr)
+        raise SystemExit(75)
