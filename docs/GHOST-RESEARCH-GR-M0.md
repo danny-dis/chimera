@@ -1,6 +1,6 @@
 # Ghost Research durable campaign journey
 
-Status: unfinished implementation checkpoint continued from `2fac9d5`. This document describes implemented interfaces, not complete acceptance. R3b is still the last fully accepted engineering slice. Read the final section of `docs/GHOST-RESEARCH-HANDOFF.md` for current verification and open root-wide unknown-effect fencing, cancellation finalization, phase-isolated datasets, ledger accounting/phase validation, atomic initialization and execution-exit gates. A commit preserves the work; it does not close those gates.
+Status: GR-M0 remains unfinished. This document describes implemented interfaces, not complete milestone acceptance. The final section of `docs/GHOST-RESEARCH-HANDOFF.md` distinguishes the accepted checkpoint at `8d50c8a` from its cancellation continuation, records current verification, and lists the remaining interruption/recovery, frozen phase-schedule and total materialization-accounting gates. A commit alone does not close those gates.
 
 ## Boundary
 
@@ -41,6 +41,16 @@ Campaign wall accounting starts at initialization and includes downtime. Live mo
 New initialization uses the persisted `configure_budgeted` accounting policy. Bundle and trial admission must leave `max_output_bytes` available for the final report; conclusion charges the report's actual serialized bytes. Status exposes that maximum as `report_capacity_bytes`. A report's own `reserved_bytes` is the reservation total before its publication; the authoritative status total includes the charged report afterward. This is evidence accounting, not a complete on-disk materialization quota.
 
 Historical `configure` records retain their original interpretation, including report-excluded reservation totals (`report_capacity_bytes: 0`), and remain readable/exportable. The runner refuses a fresh legacy-accounting record before Begin rather than silently upgrading or executing it. Initialize a separate new study; an eligible immutable completed parent can instead be used for separately acknowledged linked reproduction. Original history is never rewritten to claim the newer accounting guarantee.
+
+## Cancellation lifecycle
+
+Configured current-policy cancellation first persists the strict, fieldless `cancel_requested` campaign event. Status remains `cancelling` while the active owner performs cleanup. New reservations and launch intents are rejected; only failed cleanup observations and conclusion are admitted afterward. An unstarted study can conclude cancellation without Begin. Repeated control requests do not append duplicate events, including concurrent requests whose owner finishes before another caller acquires ownership.
+
+The owner saves actual cleanup observations and a bounded cancellation report, then atomically publishes campaign Conclude followed by legacy terminal Cancel. Unknown effects remain unknown and continue to fence the store after cancellation; neither a request nor a report proves an unconfirmed process stopped. Direct legacy terminal Cancel remains immutable and does not authorize later report or receipt writes. Abrupt owner death is not silently resumed or declared reconciled.
+
+Ranker and evaluator dispatch each acquire the short record lock and hold it through the first poll of the actual subprocess capture future, which performs spawn. Merely constructing an async future is not dispatch admission. A cancellation request that wins this lock prevents that process from starting; a dispatch that wins first is handled by capture cancellation and cleanup.
+
+Prospective current-policy publication additionally reserves 8 KiB of snapshot metadata and three or four event slots for the complete cancellation suffix, depending on whether cleanup is pending. This is separate from final-report artifact bytes. Reopen and historical inspection do not retroactively impose the new admission reserve; the legacy one-slot terminal-cancel contract remains supported. Neither reserve is a total filesystem quota.
 
 ## Evidence and decisions
 

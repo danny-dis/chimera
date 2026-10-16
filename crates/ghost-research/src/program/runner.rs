@@ -1,10 +1,10 @@
-use super::{bundle, event, ProgramResult, MAX_BYTES, SNAPSHOT_BYTES};
-use crate::adapters::{artifact_store::FileArtifactStore, file_store::FileStudyStore};
-use crate::campaign::{project, CampaignEvent, Purpose};
+use super::{bundle, ProgramResult, SNAPSHOT_BYTES};
+use crate::adapters::file_store::FileStudyStore;
+use crate::campaign::{project, Purpose};
 use crate::compare;
 use crate::contracts::FindingDecision;
 use crate::pilot::wire::Scores;
-use crate::ports::ArtifactStore;
+
 use crate::state::{StudyEvent, StudyStatus};
 use std::path::PathBuf;
 use std::time::Instant;
@@ -40,26 +40,20 @@ pub async fn run(options: RunOptions) -> ProgramResult<serde_json::Value> {
         bundle,
         live: Instant::now(),
     };
-    cx.apply(StudyEvent::Begin)?;
-    fault("after_begin");
-    let outcome = campaign(&mut cx).await;
-    if super::control::retry(|| cx.store.load(&cx.id), false)?.status() == StudyStatus::Cancelled {
-        return Ok(
-            serde_json::json!({"study_id":cx.id,"status":"cancelled","finding":{"decision":"defer","adoption_eligible":false},"evidence_preserved":true}),
-        );
-    }
+    let outcome = match cx.apply(StudyEvent::Begin) {
+        Ok(()) => {
+            fault("after_begin");
+            campaign(&mut cx).await
+        }
+        Err(error) => Err(error),
+    };
     let report = match outcome {
         Ok(v) => v,
         Err(error) => {
             serde_json::json!({"schema_version":1,"study_id":cx.id,"status":"failed","claim_scope":cx.snapshot.plan().claim_scope,"finding":{"decision":"defer","adoption_eligible":false,"reasons":["execution_or_integrity_failure"]},"error":error.to_string(),"unknown_effect":project(&cx.snapshot)?.attempts.values().any(|a|a.unknown_effect),"automatic_replay":false})
         }
     };
-    let artifacts = FileArtifactStore::open(cx.root.join("artifacts"), MAX_BYTES)?;
-    let reference = artifacts.put(&serde_json::to_vec(&report)?)?;
-    fault("before_finding");
-    cx.apply(event(CampaignEvent::Conclude { report: reference }))?;
-    fault("after_finding");
-    Ok(report)
+    super::cancellation::finish(&cx.root, &cx.id, &cx.store, &cx.owner, Some(&report))
 }
 async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
     let baseline_config = cx.bundle.baseline.clone();

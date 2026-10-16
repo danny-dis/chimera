@@ -52,10 +52,17 @@ impl Context {
     pub fn apply(&mut self, event: StudyEvent) -> ProgramResult<()> {
         self.snapshot = super::control::retry(
             || {
-                self.store
-                    .apply(&self.owner, self.snapshot.revision(), event.clone())
+                let current = self.store.load(&self.id)?;
+                let mut effective = event.clone();
+                if let StudyEvent::Campaign {
+                    event: CampaignEvent::Observed { successful, .. },
+                } = &mut effective
+                {
+                    *successful &= !project(&current)?.cancel_requested;
+                }
+                self.store.apply(&self.owner, current.revision(), effective)
             },
-            false,
+            true,
         )?;
         Ok(())
     }
@@ -67,9 +74,10 @@ impl Context {
         dataset: &str,
     ) -> ProgramResult<Option<Scores>> {
         let current = super::control::retry(|| self.store.load(&self.id), false)?;
-        if current.status() == StudyStatus::Cancelled {
+        if current.status() == StudyStatus::Cancelled || project(&current)?.cancel_requested {
             return Err("study cancelled; retained raw evidence is not late success".into());
         }
+        self.snapshot = current;
         let plan = self.snapshot.plan();
         let ledger = project(&self.snapshot)?;
         let elapsed = now_ms()?
@@ -140,8 +148,11 @@ impl Context {
                     .into(),
             );
         }
+        let cancelled = project(&current)?.cancel_requested;
+        self.snapshot = current;
         let scores = observation.scores.filter(|_| {
-            !observation.unknown_effect
+            !cancelled
+                && !observation.unknown_effect
                 && self.remaining().is_ok()
                 && observation.elapsed_ms <= self.snapshot.plan().budgets.max_trial_time_ms
         });
@@ -154,6 +165,9 @@ impl Context {
             artifacts: observation.artifacts,
         }))?;
         fault("after_receipt");
+        if project(&self.snapshot)?.cancel_requested {
+            return Err("cancellation cleanup observation persisted".into());
+        }
         Ok(scores)
     }
     pub(super) fn comparison(

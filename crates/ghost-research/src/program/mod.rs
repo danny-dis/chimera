@@ -1,4 +1,5 @@
 pub mod bundle;
+mod cancellation;
 mod confirmation;
 mod context;
 mod control;
@@ -32,7 +33,9 @@ pub fn status(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {
         .filter(|(_, a)| !a.observed || a.unknown_effect)
         .map(|(id, _)| id)
         .collect::<Vec<_>>();
-    let state = if snapshot.status() != StudyStatus::Cancelled && !unresolved.is_empty() {
+    let state = if ledger.cancel_requested && snapshot.status() != StudyStatus::Cancelled {
+        "cancelling".into()
+    } else if snapshot.status() != StudyStatus::Cancelled && !unresolved.is_empty() {
         "blocked_unknown_effect".into()
     } else {
         format!("{:?}", snapshot.status()).to_lowercase()
@@ -47,22 +50,11 @@ pub fn status(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {
         None
     };
     Ok(
-        serde_json::json!({"study_id":id,"status":state,"revision":snapshot.revision(),"attempts":ledger.attempts.len(),"reserved_bytes":ledger.reserved_bytes(),"report_capacity_bytes":ledger.report_capacity,"unresolved_attempts":unresolved,"report":report,"snapshot":snapshot}),
+        serde_json::json!({"study_id":id,"status":state,"revision":snapshot.revision(),"attempts":ledger.attempts.len(),"reserved_bytes":ledger.reserved_bytes(),"report_capacity_bytes":ledger.report_capacity,"cancel_requested":ledger.cancel_requested,"unresolved_attempts":unresolved,"report":report,"snapshot":snapshot}),
     )
 }
 pub fn cancel(root: &Path, id: &str) -> ProgramResult<serde_json::Value> {
-    let store = FileStudyStore::open(root, SNAPSHOT_BYTES)?;
-    control::retry(
-        || {
-            let snapshot = store.load(id)?;
-            if snapshot.status() == StudyStatus::Cancelled {
-                return Ok(snapshot);
-            }
-            store.cancel(id, snapshot.revision())
-        },
-        true,
-    )?;
-    status(root, id)
+    cancellation::request(root, id)
 }
 pub fn export(root: &Path, id: &str, output: &Path) -> ProgramResult<serde_json::Value> {
     let value = status(root, id)?;

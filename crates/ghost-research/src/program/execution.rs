@@ -5,9 +5,10 @@ use crate::evidence::ArtifactRef;
 use crate::identity::artifact_digest;
 use crate::pilot::wire::{Benchmark, Scores};
 use crate::ports::ArtifactStore;
-use crate::state::StudyStatus;
+
 use ghost_process::{capture, CaptureReceipt, EvidenceSink, OutputLimits, Stream, Termination};
 use std::fs::{File, OpenOptions};
+use std::future::Future;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -259,11 +260,28 @@ impl Trial<'_> {
             birth: self.directory.join(format!("{key}-birth.json")),
             nonce: self.nonce.to_owned(),
         };
-        let initially_cancelled = FileStudyStore::open(self.root, SNAPSHOT_BYTES)
-            .and_then(|s| super::control::retry(|| s.load(self.study_id), false))
-            .map(|s| s.status() == StudyStatus::Cancelled)
-            .unwrap_or(true);
-        let (send, cancel) = watch::channel(initially_cancelled);
+        if std::env::var("GHOST_RESEARCH_TEST_PAUSE_BEFORE_SPAWN").as_deref() == Ok(key) {
+            bundle::write_new(
+                &self.directory.join(format!("{key}-admission-ready")),
+                b"ready",
+            )?;
+            while !self
+                .directory
+                .join(format!("{key}-admission-release"))
+                .is_file()
+            {
+                if setup_started.elapsed() >= deadline {
+                    return Err("dispatch test barrier exceeded deadline".into());
+                }
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+        }
+        let store = FileStudyStore::open(self.root, SNAPSHOT_BYTES)?;
+        let mut admission = Some(super::control::retry(
+            || store.dispatch_guard(self.study_id),
+            false,
+        )?);
+        let (send, cancel) = watch::channel(false);
         let deadline = deadline
             .checked_sub(setup_started.elapsed())
             .filter(|d| !d.is_zero())
@@ -279,12 +297,18 @@ impl Trial<'_> {
             &mut sink,
         );
         tokio::pin!(future);
+        let guarded = std::future::poll_fn(|context| {
+            let result = future.as_mut().poll(context);
+            drop(admission.take());
+            result
+        });
+        tokio::pin!(guarded);
         let receipt = loop {
             tokio::select! {
-             receipt=&mut future=>break receipt,
+             receipt=&mut guarded=>break receipt,
              _=tokio::time::sleep(Duration::from_millis(25))=>{
-              let cancelled=match FileStudyStore::open(self.root,SNAPSHOT_BYTES).and_then(|s|s.load(self.study_id)) {
-               Ok(s)=>s.status()==StudyStatus::Cancelled,
+              let cancelled=match store.cancellation_requested(self.study_id) {
+               Ok(cancelled)=>cancelled,
                Err(crate::adapters::file_store::StoreError::Io(e)) if e.kind()==std::io::ErrorKind::WouldBlock=>false,
                Err(_)=>true,
               };
