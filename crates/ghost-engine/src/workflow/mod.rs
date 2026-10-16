@@ -1,9 +1,12 @@
-//! Durable, serial dependency execution using the canonical verified slice runner.
+//! Durable dependency execution using the canonical verified slice runner.
+mod batch;
 mod candidate;
 mod contract;
 mod execute;
+mod integrate;
 mod journal;
+mod provenance;
 
 pub use contract::{frontier, Node, Plan};
-pub use execute::{abort, execute, step, RunOptions};
+pub use execute::{abort, execute, execute_with_limit, step, step_with_limit, RunOptions};
 pub use journal::{NodeState, WorkflowState};

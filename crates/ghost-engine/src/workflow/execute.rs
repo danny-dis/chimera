@@ -1,12 +1,8 @@
-use super::{candidate, frontier, journal::Journal, NodeState, Plan, WorkflowState};
-use crate::slice::{
-    runner::{self, SliceRunnerConfig, SliceWorker},
-    shell,
-};
+use super::{batch, candidate, frontier, journal::Journal, NodeState, Plan, WorkflowState};
+use crate::slice::{runner::SliceWorker, shell};
 use ghost_core::{
     error::{Error, Result},
     ids::JobId,
-    runlog::Verdict,
     worker::RuntimeId,
 };
 use std::{path::PathBuf, sync::Arc};
@@ -24,7 +20,7 @@ pub async fn execute(
     options: &RunOptions,
     worker: Arc<dyn SliceWorker>,
 ) -> Result<WorkflowState> {
-    drive(plan, options, worker, false).await
+    drive(plan, options, worker, false, 1).await
 }
 
 /// Stop after one durable accepted node, so restart needs no effect replay.
@@ -33,7 +29,27 @@ pub async fn step(
     options: &RunOptions,
     worker: Arc<dyn SliceWorker>,
 ) -> Result<WorkflowState> {
-    drive(plan, options, worker, true).await
+    drive(plan, options, worker, true, 1).await
+}
+
+/// Run at most two isolated builders, with serial exact-tree integration.
+pub async fn execute_with_limit(
+    plan: &Plan,
+    options: &RunOptions,
+    worker: Arc<dyn SliceWorker>,
+    max_workers: usize,
+) -> Result<WorkflowState> {
+    drive(plan, options, worker, false, max_workers).await
+}
+
+/// Checkpoint after one dependency-ready wave (at most max_workers nodes).
+pub async fn step_with_limit(
+    plan: &Plan,
+    options: &RunOptions,
+    worker: Arc<dyn SliceWorker>,
+    max_workers: usize,
+) -> Result<WorkflowState> {
+    drive(plan, options, worker, true, max_workers).await
 }
 
 async fn drive(
@@ -41,7 +57,11 @@ async fn drive(
     options: &RunOptions,
     worker: Arc<dyn SliceWorker>,
     one_node: bool,
+    max_workers: usize,
 ) -> Result<WorkflowState> {
+    if !(1..=2).contains(&max_workers) {
+        return Err(Error::Configuration("max_workers must be 1 or 2".into()));
+    }
     plan.ensure_unchanged()?;
     let repo = options.repo.canonicalize()?;
     let common = candidate::common(&repo).await?;
@@ -51,7 +71,11 @@ async fn drive(
             "workflow state must be outside the target repository".into(),
         ));
     }
-    let contract = serde_json::to_value(plan)?;
+    let mut contract = serde_json::to_value(plan)?;
+    if max_workers > 1 {
+        contract["execution"] =
+            serde_json::json!({"max_workers": max_workers, "integration_checks": 1});
+    }
     let mut state = match journal.load()? {
         Some(state) => {
             if state.schema_version != 1
@@ -134,77 +158,22 @@ async fn drive(
     }
     loop {
         let ready = frontier(&plan.nodes, &state.nodes);
-        let Some(&index) = ready.first() else { break };
+        if ready.is_empty() {
+            break;
+        }
         plan.ensure_unchanged()?;
         candidate::validate_checkpoints(&state).await?;
-        let node = &plan.nodes[index];
-        let attempt = JobId::new();
-        state
-            .nodes
-            .insert(node.id.clone(), NodeState::Running { attempt });
-        journal.save(&state)?;
-        journal.begin_effect(attempt)?;
-        let outcome = runner::run_controlled(
-            SliceRunnerConfig {
-                repo: state.current_repo.clone(),
-                spec_path: node.spec.clone(),
-                test_command: node.test_command.clone(),
-                runtime: options.runtime.clone(),
-                branch_prefix: "ghost/workflow/".into(),
-                runs_dir: journal.root.join("runs"),
-            },
+        let admitted = &ready[..ready.len().min(max_workers)];
+        batch::run(
+            plan,
+            options,
             worker.clone(),
-            Some(attempt),
-            None,
+            &journal,
+            &mut state,
+            admitted,
+            max_workers > 1,
         )
-        .await;
-        let next = match outcome {
-            Ok(outcome) if outcome.verdict == Verdict::Pass => {
-                match candidate::accepted(
-                    node,
-                    attempt,
-                    &outcome.run_log_path,
-                    &state.current_commit,
-                )
-                .await
-                {
-                    Ok(status) => status,
-                    Err(e) => NodeState::Failed {
-                        attempt,
-                        reason: e.to_string(),
-                    },
-                }
-            }
-            Ok(outcome) => NodeState::Failed {
-                attempt,
-                reason: format!(
-                    "slice did not pass; evidence {}",
-                    outcome.run_log_path.display()
-                ),
-            },
-            Err(e) => NodeState::Unknown {
-                attempt,
-                reason: e.to_string(),
-            },
-        };
-        let success = matches!(next, NodeState::Accepted { .. });
-        let unknown = matches!(next, NodeState::Unknown { .. });
-        if let NodeState::Accepted { repo, commit, .. } = &next {
-            state.current_repo = repo.clone();
-            state.current_commit = commit.clone();
-        }
-        state.nodes.insert(node.id.clone(), next);
-        journal.save(&state)?;
-        if !unknown {
-            journal.checkpoint(&state)?;
-        }
-        if !success {
-            return Err(Error::Execution(format!(
-                "workflow node {} did not qualify; downstream work blocked, state {}",
-                node.id,
-                journal.root.display()
-            )));
-        }
+        .await?;
         if one_node {
             return Ok(state);
         }

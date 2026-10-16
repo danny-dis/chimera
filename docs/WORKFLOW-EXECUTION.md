@@ -1,6 +1,6 @@
 # Durable trusted-local app workflows
 
-`ghost workflow` is a serial, dependency-aware consumer of the existing Rust slice runner. It does not use the unsupported Python BUILD backend and does not create another worker protocol or acceptance authority.
+`ghost workflow` is a dependency-aware consumer of the existing Rust slice runner. It defaults to one builder, with explicit opt-in to two isolated builders and serialized combined-code integration. It does not use the unsupported Python BUILD backend or create another worker protocol.
 
 ## Commands
 
@@ -11,10 +11,12 @@ ghost workflow run --plan C:/approved/app-plan.json --repo C:/approved/input-rep
 
 ghost workflow run --plan C:/approved/app-plan.json --repo C:/approved/input-repo --state-dir C:/approved/app-state --worker-program C:/approved/python.exe --worker-arg C:/approved/worker.py --allow-trusted-local --step
 
+ghost workflow run --plan C:/approved/app-plan.json --repo C:/approved/input-repo --state-dir C:/approved/parallel-state --worker-program C:/approved/python.exe --worker-arg C:/approved/worker.py --allow-trusted-local --max-workers 2
+
 ghost workflow status --state-dir C:/approved/app-state
 ```
 
-`--step` stops after one durable accepted node; a later invocation uses the same plan and state directory. Without `--step`, the runner continues until whole-artifact verification or a blocker. Exit zero from `--step` means a safe partial checkpoint, **not** a completed application; inspect `accepted` in state.
+`--max-workers` accepts only 1 (the default) or 2. `--step` stops after one durable accepted wave: one node by default, up to two with parallel execution. Resume with the same plan, state directory and concurrency policy. Switching a parallel workflow to the weaker serial integration policy is refused. Without `--step`, execution continues until whole-artifact verification or a blocker. Exit zero from `--step` is a safe partial checkpoint, **not** completed application acceptance; inspect `accepted` in state.
 
 Execution requires an explicitly approved absolute executable/interpreter and trusted-local acknowledgement. No discovered worker is automatically selected. This interface uses the existing bounded custom runtime bridge. Worker and verification subprocesses have host access: this is not a filesystem, credential or network sandbox.
 
@@ -49,9 +51,15 @@ The operator approves the decomposition and checks. The file does not automatica
 
 ## Execution and artifact
 
-Only a Pending node whose every prerequisite has a persisted, criterion-accepted result is ready. Missing, running, failed and unknown outcomes do not qualify. Ready nodes are selected in declaration order; there is one builder/integrator at a time. This intentionally trades concurrency for a simple conflict-free integration boundary.
+Only a Pending node whose every prerequisite has a persisted, criterion-accepted result is ready. Missing, running, failed and unknown outcomes do not qualify. Ready nodes are selected in declaration order. A fixed wave admits at most the configured number of builders; later waves wait until the current wave is drained and integrated. This is bounded concurrency, not an adaptive/distributed scheduler.
 
-Each slice starts at the previous accepted candidate HEAD, so the final candidate contains all accepted changes. Admission verifies its exact parent, clean worktree, evaluated Git tree and changed-file ownership. Every accepted checkpoint is checked again before further execution/resume. Missing criterion output or final-check evidence invalidates acceptance.
+Each wave starts from the previous accepted candidate HEAD. Builders use separate retained worktrees. Admission verifies each exact parent, clean worktree, evaluated Git tree and changed-file ownership. Parallel wave members with overlapping ownership are rejected before dispatch, including conservative case aliases and file/directory ancestor collisions. Resolve the ownership or declare the required dependency; no automatic conflict repair occurs.
+
+With `--max-workers 2`, both builders finish before integration, regardless of completion order. The controller integrates qualified candidates one at a time in declaration order into fresh retained worktrees. For every integration it reruns **all previously accepted nodes' criterion and regression checks**, plus the new node's checks, against the exact combined tree. Only complete success advances the canonical artifact and rebinds accepted-node evidence to that combined commit. Original worker evidence and integration provenance remain under `runs/` and `integrations/`.
+
+A known failed candidate blocks downstream/final execution; a successful sibling can still be independently integrated and retained. An uncertain builder withholds the whole wave's integration and keeps its unresolved fence. Known conflicts/combined-code regressions never advance the canonical artifact. There are no automatic retries of failed workflow nodes.
+
+Every accepted checkpoint is checked again before further execution/resume. Parallel checkpoints must identify the current combined artifact and retain integration provenance, criterion output and regression output. Missing required outputs or final-check evidence invalidates acceptance. Accepted worktrees are never edited to integrate a sibling.
 
 The original repository branch is never advanced by this command. `state.json` identifies the retained final `current_repo` and `current_commit`. Whole-artifact success additionally requires the final command and stable candidate/inputs. Logs remain in the state directory. No push, PR, deployment or merge into the operator's branch occurs.
 
@@ -59,7 +67,7 @@ The original repository branch is never advanced by this command. `state.json` i
 
 An OS-owned lock excludes concurrent workflow owners sharing the Git common directory; a state-directory lock prevents independent repositories concurrently overwriting the same journal. Lock files remain stable and must not be deleted to bypass authority.
 
-Before effects, the journal records Running with a fresh attempt ID and writes a common-directory unresolved-effect marker bound to that ID. The marker is cleared only after the exact attempt has a durable Accepted/Failed checkpoint. An old restored state cannot clear a newer attempt's marker.
+Before effects, the journal records every admitted node Running with a fresh attempt ID, then writes one common-directory unresolved-effect marker covering **all** wave attempts. The marker is cleared only after every exact attempt has a durable Accepted/Failed checkpoint. One completed sibling cannot release another's unresolved authority. Legacy single-attempt markers remain readable. An old restored state cannot clear a newer attempt's marker.
 
 Interrupted Running attempts become Unknown. Execution/transport errors also remain conservative Unknown. These block resuming that workflow and block new workflows using a different state directory under the same Git common directory. They are not replayed to guess what happened. This is conservative crash recovery, not autonomous reconciliation of an uncertain external effect.
 
@@ -82,6 +90,16 @@ python scripts/verify_workflow_app.py --cli C:/absolute/frozen/ghost-cli.exe --o
 The harness supplies a deliberately deterministic protocol worker. Factory performs storage → HTTP API → browser UI slices; it checkpoints in one CLI process and resumes in another. A seeded wrong HTTP creation status must fail its frozen check before bounded repair succeeds. It then reconstructs the exact accepted commit into a fresh checkout, boots real HTTP processes, exercises API validation and database persistence across process restart, and uses an installed Playwright Chromium for UI create/complete/reload/restart checks. Missing browser support fails rather than installing or skipping UI acceptance. Output includes `receipt.json`, command logs, source identities, retained state and a screenshot.
 
 This fixture tests orchestration and real-app acceptance. It is **not** evidence that an AI model generated the code. A real-model app journey requires an independently qualified explicitly configured worker; arbitrary-app autonomy, adversarial isolation, hosted CI, packaging and deployment remain separate gates.
+
+## Parallel task-tracker journey
+
+```bash
+python scripts/verify_parallel_workflow_app.py --cli C:/absolute/frozen/ghost-cli.exe --output C:/fresh/retained/parallel-proof
+```
+
+This separate deterministic fixture checkpoints storage, concurrently builds API and UI against the agreed interface, checkpoints that wave, then resumes whole-app acceptance. The API and UI workers rendezvous through controller-owned scratch traces outside the candidates. Independent trace checks require overlapping worker lifetimes, different processes/workspaces, the same storage base commit and no sibling output at dispatch. Static UI checks let the UI qualify without needing its concurrent API sibling. Full API/browser/SQLite/reload/process-restart checks run on a fresh reconstruction of the final accepted commit. Accepted resume must produce no new worker dispatches or changed run/integration evidence.
+
+The fixture does not perform inference, downloads, installation or publication. A real-model parallel generation run and actual Ollama qualification remain separate gates. The concurrency cap is operator-selected, not automatic RAM/CPU admission control. Process/worktree separation is not hostile-code isolation.
 
 The 2026-10-16 local qualification also completed a separate explicitly configured
 live-Hermes run, using hosted inference rather than a local model. It passed the

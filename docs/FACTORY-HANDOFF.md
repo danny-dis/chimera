@@ -1,5 +1,105 @@
 # Ghost Factory handoff — 2026-10-16
 
+## Local implementation checkpoint: bounded parallel builders
+
+Base: `903f7eb`, `main`, same resume directory below. User initially authorized
+implementation and subsequently requested local commits of completed Factory work.
+Push, Research/REE changes, model installs, profile changes and new hosted
+inference remain outside scope. Local inference is deferred pending
+better hardware; it is not claimed qualified. Unrelated task notes and Research
+plan are preserved.
+
+Plan: `.hermes/plans/factory-parallel-execution.md`.
+Implementation adds an explicit `--max-workers 2` policy, isolated dependency-ready
+waves, a multi-attempt unresolved-effect fence, deterministic serial integration,
+and exact combined-tree requalification of all accepted nodes. Default remains
+one worker; serial APIs/old journals remain compatible. Parallel `--step`
+checkpoints one admitted wave and must resume with the same policy.
+
+Current verification is **in progress**, not milestone acceptance. The initial
+legacy workflow tests exited zero, but source changed during that run;
+`parallel-initial-v1.json` is therefore not a source-bound acceptance. The first
+parallel focused run was deliberately stopped after review found a missing-proof
+retention gap; preserve its partial log, not as a product regression or a pass.
+`parallel-provenance-red-v1.json` reproduces resume wrongly accepting a missing
+original worker report. The correction extracts common evidence validation and
+traverses retained source/previous-integration proof history. All three deletion
+regressions passed on unchanged source in `parallel-provenance-green-v1.json`.
+Follow-up static review returned PASS in
+`C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/delegation/live/deleg_c4cbcf56/task-0.log`.
+Historical evidence contracts/output presence are checked, not cryptographically
+immutable historical bytes or hostile-controller authenticity.
+
+The `final-v1` queue passed format/build/CLI checks, then its app harness failed
+because this Python runtime's coarse monotonic clock gave an equal start/end
+value for a short storage write. The API/UI wave itself had all nodes Accepted,
+but full app acceptance had not completed. The fixture now uses explicitly labelled
+`perf_counter_ns` timestamps; the strict overlap/lifetime assertions remain.
+Preserve the failed app/log/queue. No Rust source changed for this harness fix.
+
+Current consuming queue: `python .agent-work/parallel/verify_pipeline.py final-v2 parallel-provenance-green-v1.json`.
+Read `.agent-work/parallel/final-v2.json` before any rerun. It records each completed
+format/build/CLI/app/Python/workspace/Clippy stage and freezes the rebuilt executable.
+Only terminal PASS with unchanged source, verified logs and the completed app
+receipt accepts this slice.
+
+Latest observed stages: format, build, CLI, app and Python **passed**. The app
+receipt `.agent-work/parallel/final-v2-app/receipt.json` contains 28 unique passing
+checks: independent API/browser/SQLite/restart checks, separate API/UI worker
+processes/workspaces from the same storage checkpoint, real traced overlap, and
+accepted resume without replay. This is explicitly deterministic fixture
+acceptance, not AI-generated code or actual model inference. Reconstructed app:
+`.agent-work/parallel/final-v2-app/reconstructed`, disposable app commit
+`08704501b18e007436759e02a64a70c83113ee7f` (not a Factory-main commit).
+The Python suite completed 132 tests with OK and no skips. Readback matched all
+154 inventoried source paths, both frozen executable hashes, app source/input
+hashes, Python log hash and both unrelated preserved-file hashes.
+
+Workspace compilation finished and tests have reached the new `workflow_parallel`
+target at the latest observation; strict workspace Clippy is queued after them.
+Original background handle: `proc_b94603e18071`.
+An observation wait timed out while that process remained running; this is not a
+failed command and does not authorize starting another Cargo queue. The final
+reconciliation script `.agent-work/parallel/reconcile.py` is written but **has not
+run**. After the queue terminates with PASS, execute
+`python -B .agent-work/parallel/reconcile.py final-v2` and inspect the resulting
+`.agent-work/parallel/readback-final-v2.json` before reporting a workspace total or
+milestone acceptance. Preserve any failure evidence and diagnose rather than
+rerunning blindly. Local commit closeout is now authorized; push is not.
+
+This commit is a reviewed, scoped implementation checkpoint, **not full parallel
+milestone acceptance**. Completed scoped checks are read back independently by
+`.agent-work/parallel/checkpoint_readback.py`, which writes
+`.agent-work/parallel/checkpoint-readback-v1.json`; the pending full-queue readback
+above is a different gate. Source, executable, completed-stage logs, app inputs,
+the provenance-regression receipt and staged source bytes are checked. Broader
+Rust failure/recovery regressions and workspace lint remain pending until their
+actual completed receipts are observed. Preserve the running queue.
+
+Fresh pre-commit static review returned PASS with no actionable blockers:
+`C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/delegation/live/deleg_cdc2c992/task-0.log`.
+Added-line credential/security scans and staged whitespace checks found no hits.
+GitNexus staged changed-symbol analysis ran successfully: HIGH risk at shared
+workflow/CLI entrypoints, ten affected indexed flows. New modules are missing from
+the earlier index; this is incomplete call-graph coverage, not cleared risk or an
+observed product defect. Nothing was pushed. The commit includes only the scoped
+Factory implementation, tests, app harness, plan and documentation; unrelated
+task notes and the Research plan remain outside staging.
+
+Delayed review results have been reconciled: the initial design review described
+the preimplementation base and its hazards; the missing-provenance finding was
+fixed and followed by the scoped static PASS referenced above. Two writing tasks
+timed out, so their completion notifications are not passes; delivered files were
+inspected and the app/Python consuming checks above executed independently. The
+full Rust consuming result remains pending.
+
+Evidence roots: `.agent-work/parallel/` and uniquely named `parallel-*.json/.log`
+under `.agent-work/factory-recovery/`. The app harness is
+`scripts/verify_parallel_workflow_app.py`. No real-model parallel inference claim
+is authorized by a deterministic fixture pass. Automatic planning, conflict repair,
+uncertain-effect reconciliation, resource-aware/distributed scheduling, isolation
+and deployment remain outside this slice.
+
 ## Latest checkpoint: local-worker qualification
 
 Previous committed checkpoint: `30c8024`. The user subsequently authorized
@@ -64,7 +164,11 @@ headroom before provisioning: at closeout this host had about 8 GiB total RAM,
 not a large-model download. Model licensing and real inference must be checked
 separately; none was qualified by the scripted fixture.
 
-## Start here
+## Historical serial-workflow checkpoint
+
+The following records the earlier accepted serial implementation, not fresh
+verification of the parallel continuation. Prefer the current addendum above for
+source identity, live queue status and remaining gates.
 
 Resume directory: `C:/Users/pc/Documents/projects/ghost-factory`.
 Branch: `main`. Starting base: `dd29cdee841f565e9fa2fa855a224ea5ecf3cdf2`.
@@ -224,8 +328,9 @@ app databases or evidence is authorized. Tool timeout is not a compiler failure.
 - No distributed lease/epoch protocol or atomic cancellation-versus-OS-spawn
   guarantee. The existing single-job API scheduler remains separate from the
   workflow coordinator; do not run both on the same active input repository.
-- Workflow execution is serial. Parallel builders, resource-aware admission,
-  conflict integration and distributed scheduling need their own acceptance.
+- At this earlier checkpoint workflow execution was serial. The parallel
+  continuation above supersedes that implementation boundary; resource-aware
+  admission, automatic conflict repair and distributed scheduling remain separate.
 - The operator still supplies the plan, specifications and acceptance checks.
   One successful app is not general arbitrary-project decomposition/autonomy.
 - One hosted-model demonstration is not offline/open-weight qualification,

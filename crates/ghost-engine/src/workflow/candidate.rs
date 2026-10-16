@@ -1,9 +1,6 @@
-use super::{Node, NodeState, WorkflowState};
+use super::{provenance, Node, NodeState, WorkflowState};
 use crate::slice::shell;
-use ghost_core::{
-    acceptance::{AcceptanceContract, CriterionEvidence},
-    error::{Error, Result},
-};
+use ghost_core::error::{Error, Result};
 use std::path::{Path, PathBuf};
 
 pub(super) async fn git(repo: &Path, args: &[&str]) -> Result<String> {
@@ -119,35 +116,23 @@ pub(super) async fn validate_checkpoints(state: &WorkflowState) -> Result<()> {
             ..
         } = status
         {
+            if !state.contract["execution"].is_null()
+                && (repo != &state.current_repo
+                    || commit != &state.current_commit
+                    || !run_log.is_file()
+                    || !run_log.with_extension("regression.txt").is_file())
+            {
+                return Err(Error::Validation(
+                    "parallel checkpoint lacks current combined-tree integration evidence".into(),
+                ));
+            }
             unchanged(repo, commit).await?;
-            let report: serde_json::Value =
-                serde_json::from_slice(&std::fs::read(run_log.with_extension("acceptance.json"))?)?;
-            if report["status"] != "passed"
-                || report["evidence"]["candidate_tree"]
-                    != git(repo, &["rev-parse", "HEAD^{tree}"]).await?
-            {
-                return Err(Error::Validation(
-                    "accepted checkpoint evidence changed".into(),
-                ));
-            }
-            let contract: AcceptanceContract =
-                serde_json::from_slice(&std::fs::read(run_log.with_extension("contract.json"))?)?;
-            let evidence: CriterionEvidence = serde_json::from_value(report["evidence"].clone())?;
             let tree = git(repo, &["rev-parse", "HEAD^{tree}"]).await?;
-            contract
-                .validate_evidence(&evidence, &tree)
-                .map_err(|e| Error::Validation(e.to_string()))?;
-            if evidence
-                .results()
-                .iter()
-                .flat_map(|result| result.evidence_refs())
-                .any(|path| !Path::new(path).is_file())
-            {
-                return Err(Error::Validation(
-                    "accepted checkpoint criterion output disappeared".into(),
-                ));
-            }
+            provenance::evidence(run_log, &tree)?;
         }
+    }
+    if !state.contract["execution"].is_null() {
+        provenance::history(state)?;
     }
     if let NodeState::Accepted {
         repo,

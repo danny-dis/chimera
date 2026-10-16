@@ -48,7 +48,10 @@ pub struct WorkflowArgs {
     allow_trusted_local: bool,
     #[arg(long, default_value_t = 600, value_parser = clap::value_parser!(u64).range(1..=3600))]
     worker_timeout_secs: u64,
-    /// Stop after one accepted node, leaving a safely resumable checkpoint
+    /// Maximum isolated builders (1 or 2); integration remains serial
+    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=2))]
+    max_workers: u8,
+    /// Stop after one accepted wave, leaving a safely resumable checkpoint
     #[arg(long)]
     step: bool,
 }
@@ -102,9 +105,11 @@ pub async fn command(action: WorkflowCommand) -> Result<()> {
                 runtime: RuntimeId::Custom("workflow".into()),
             };
             let state = if args.step {
-                workflow::step(&plan, &options, worker).await?
+                workflow::step_with_limit(&plan, &options, worker, usize::from(args.max_workers))
+                    .await?
             } else {
-                workflow::execute(&plan, &options, worker).await?
+                workflow::execute_with_limit(&plan, &options, worker, usize::from(args.max_workers))
+                    .await?
             };
             println!("{}", serde_json::to_string_pretty(&state)?);
         }

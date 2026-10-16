@@ -60,6 +60,8 @@ pub(super) struct Journal {
 struct EffectMarker {
     state_dir: PathBuf,
     attempt: JobId,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    siblings: Vec<JobId>,
 }
 
 impl Journal {
@@ -128,11 +130,24 @@ impl Journal {
     }
 
     pub fn begin_effect(&self, attempt: JobId) -> Result<()> {
+        self.begin_effects(&[attempt])
+    }
+
+    pub fn begin_effects(&self, attempts: &[JobId]) -> Result<()> {
+        let (&attempt, siblings) = attempts
+            .split_first()
+            .ok_or_else(|| Error::Validation("empty effect wave".into()))?;
+        if self.marker.exists() {
+            return Err(Error::Execution(
+                "cannot replace unresolved workflow effects".into(),
+            ));
+        }
         atomic_write(
             &self.marker,
             &serde_json::to_vec(&EffectMarker {
                 state_dir: self.root.clone(),
                 attempt,
+                siblings: siblings.to_vec(),
             })?,
         )
     }
@@ -140,8 +155,10 @@ impl Journal {
     pub fn checkpoint(&self, state: &WorkflowState) -> Result<()> {
         if self.marker.exists() {
             let marker: EffectMarker = serde_json::from_slice(&std::fs::read(&self.marker)?)?;
-            let concluded = state.nodes.values().chain(std::iter::once(&state.final_state)).any(|status| {
-                matches!(status, NodeState::Accepted { attempt, .. } | NodeState::Failed { attempt, .. } if *attempt == marker.attempt)
+            let concluded = std::iter::once(&marker.attempt).chain(marker.siblings.iter()).all(|expected| {
+                state.nodes.values().chain(std::iter::once(&state.final_state)).any(|status| {
+                    matches!(status, NodeState::Accepted { attempt, .. } | NodeState::Failed { attempt, .. } if attempt == expected)
+                })
             });
             if marker.state_dir != self.root || (!concluded && state.aborted.is_none()) {
                 return Err(Error::Execution("unresolved attempt marker does not match a concluded checkpoint; stale state cannot release authority".into()));
