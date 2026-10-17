@@ -1,7 +1,7 @@
 """Owned Windows process-exit proofs for Ghost Research; no provider/device calls.
 
-Each broker receives a fresh console. Ctrl+C is broadcast only inside that
-private console; Ctrl+Break targets the broker's owned controller process group.
+Each broker receives a fresh console. Ctrl+C and Ctrl+Break broadcasts stay
+inside it; targeted Ctrl+Break uses the owned controller process group.
 Process handles are acquired while fixture-published descendants are alive.
 Persisted application PIDs are never treated as recovery kill authority.
 """
@@ -18,7 +18,7 @@ import subprocess
 import sys
 import time
 
-CASES = ("ranker-break", "evaluator-break", "ranker-ctrlc", "owner-death", "replication-break")
+CASES = ("ranker-break", "evaluator-break", "ranker-ctrlc", "ranker-break-broadcast", "owner-death", "replication-break")
 
 
 def main():
@@ -70,6 +70,8 @@ def broker(binary, benchmark, output, case, fixture_python):
     kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
     kernel.TerminateProcess.restype = wintypes.BOOL
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+    kernel.GetExitCodeProcess.restype = wintypes.BOOL
     kernel.GenerateConsoleCtrlEvent.argtypes = [wintypes.DWORD, wintypes.DWORD]
     kernel.GenerateConsoleCtrlEvent.restype = wintypes.BOOL
     checks, commands, handles = [], [], []
@@ -120,14 +122,15 @@ def broker(binary, benchmark, output, case, fixture_python):
     else:
         cli("init", study, "--benchmark-root", inputs, "--python", proxy)
         argv = [str(binary), "run", "--store", str(store), "--study-id", study, "--allow-trusted-local"]
-    # A non-ignoring Python SIGINT handler keeps only the broker alive during the
-    # isolated Ctrl+C broadcast; no inherited CTRL_C ignore flag is set.
+    # Non-ignoring handlers keep only this broker alive during broadcasts in
+    # its private console. No inherited CTRL_C ignore flag is set.
     signal.signal(signal.SIGINT, lambda *_: None)
+    signal.signal(signal.SIGBREAK, lambda *_: None)
     kernel.SetConsoleCtrlHandler.argtypes = [ctypes.c_void_p, wintypes.BOOL]
     kernel.SetConsoleCtrlHandler.restype = wintypes.BOOL
     if not kernel.SetConsoleCtrlHandler(None, False):
         raise ctypes.WinError(ctypes.get_last_error())
-    flags = 0 if case == "ranker-ctrlc" else subprocess.CREATE_NEW_PROCESS_GROUP
+    flags = 0 if case in ("ranker-ctrlc", "ranker-break-broadcast") else subprocess.CREATE_NEW_PROCESS_GROUP
     try:
         with (output / "run.stdout").open("xb") as out, (output / "run.stderr").open("xb") as err:
             child = subprocess.Popen(argv, stdout=out, stderr=err, creationflags=flags)
@@ -145,15 +148,16 @@ def broker(binary, benchmark, output, case, fixture_python):
             check("fixture_worker_matches_application_birth", birth["process_id"] == pids["worker"])
             check("application_pid_is_not_recovery_authority", birth["pid_reuse_safe_kill_authority"] is False)
             for pid in pids.values():
-                handle = kernel.OpenProcess(0x00100000 | 0x0001, False, pid)
+                handle = kernel.OpenProcess(0x00100000 | 0x0001 | 0x1000, False, pid)
                 if not handle:
                     raise ctypes.WinError(ctypes.get_last_error())
                 handles.append((pid, handle))
                 check(f"owned_process_{pid}_alive_before_action", kernel.WaitForSingleObject(handle, 0) == 258)
             if case == "owner-death":
                 child.kill()  # the Popen-owned controller handle, not a recovered PID
-            elif case == "ranker-ctrlc":
-                if not kernel.GenerateConsoleCtrlEvent(0, 0):
+            elif case in ("ranker-ctrlc", "ranker-break-broadcast"):
+                event = 0 if case == "ranker-ctrlc" else 1
+                if not kernel.GenerateConsoleCtrlEvent(event, 0):
                     raise ctypes.WinError(ctypes.get_last_error())
             else:
                 os.kill(child.pid, signal.CTRL_BREAK_EVENT)
@@ -161,6 +165,14 @@ def broker(binary, benchmark, output, case, fixture_python):
             check("controller_exit", code != 0 if case == "owner-death" else code == 3)
             for pid, handle in handles:
                 check(f"owned_process_{pid}_exit_handle_signalled", kernel.WaitForSingleObject(handle, 10000) == 0)
+                if case in ("ranker-ctrlc", "ranker-break-broadcast") and pid == pids["worker"]:
+                    exit_code = wintypes.DWORD()
+                    if not kernel.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                        raise ctypes.WinError(ctypes.get_last_error())
+                    # Windows uses STATUS_CONTROL_C_EXIT for either console
+                    # broadcast; neither may bypass controller-owned cleanup.
+                    name = "worker_not_killed_by_console_ctrlc" if case == "ranker-ctrlc" else "worker_not_killed_by_console_break"
+                    check(name, exit_code.value != 0xC000013A)
         _, state = cli("status", study)
         actual_bytes = sum(p.stat().st_size for p in store.rglob("*") if p.is_file())
         check("whole_store_payload_inventory_matches_independent_walk", state["disk_accounting"]["store_inventory"]["payload_bytes"] == actual_bytes)
@@ -181,6 +193,7 @@ def broker(binary, benchmark, output, case, fixture_python):
             check("durable_cancelled_report", state["status"] == "cancelled" and report["status"] == "cancelled" and state["report"] == report)
             check("cleanup_observation_settled", not state["unresolved_attempts"])
             receipt = json.loads((trial / (phase + "-process.json")).read_text())
+            check("process_receipt_records_controller_cancellation", receipt["termination"] == "Cancelled")
             check("cleanup_receipt_retained", receipt["cleanup_error"] is None)
             check("no_later_trial_dispatch", not (store / "runs" / study / "candidate-000").exists())
             if phase == "ranker":

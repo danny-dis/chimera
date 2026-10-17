@@ -235,6 +235,11 @@ impl Trial<'_> {
     ) -> ProgramResult<()> {
         let setup_started = Instant::now();
         let mut command = Command::new(&self.bundle.python);
+        // The controller owns cancellation and Job Object cleanup. Keep these
+        // non-interactive workers off its console so neither Ctrl+C nor a
+        // console-wide Ctrl+Break can race durable cancellation by killing them.
+        #[cfg(windows)]
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW; captured pipes remain usable.
         command
             .arg("-I")
             .arg("-B")
