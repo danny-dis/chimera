@@ -1,5 +1,81 @@
 # REE handover — inspection and AI-assisted reconstruction
 
+## Next-session entry point — after ddeb6ea
+
+### Where to continue
+
+- Worktree: `C:/Users/pc/Documents/projects/ghost-reverse-engineering`.
+- Branch: `feat/reverse-engineering-engine`.
+- Completed implementation commits: `8723af1` (AI inventory reconstruction), `5259c16`
+  (authored interval repair/holdouts), `ddeb6ea` (finite runtime behavior proposals).
+- Implementation was committed and the worktree was clean when this handover was prepared.
+  This handover-only follow-up does not change tested code. Verify actual Git state on entry.
+- No push or merge has been performed for this handover. Preserve both existing stashes,
+  ignored `.agent-work/ree` evidence and all other worktrees. In particular, do not switch to
+  or modify the separate `ghost-factory` main worktree to continue this branch.
+- No implementation, review or live-test gate is pending for the completed finite slice.
+  Broader roadmap items below are intentionally unfinished, not leftover running jobs.
+
+### What is delivered, in plain English
+
+1. **Inspect selected JavaScript projects:** real pinned REA inspection through Ghost's CLI/API,
+   saved evidence, bounded summaries, feature/relationship tracing and explicit unknowns.
+   Cancellation and reading completed/cancelled records after restart were exercised.
+   Restart read-back is not resuming an interrupted investigation. Large saved output was
+   verified at 10,052,908 bytes; the corresponding analysis was partial, not complete.
+2. **Build from written requirements:** a real AI built an inventory example and passed all
+   30 protected checks. The independent checker also rejected a wrong candidate on 29 checks.
+3. **Repair a supplied broken example:** Muse Spark and Space Bunny each repaired the interval
+   program in one attempt and passed all 36 checks; 35 inputs were withheld, including 24
+   designated holdouts. The broken seed failed 34 checks. This was not recovery from an AI's
+   own failed first implementation. Additional exact-output/invalid-JSON/argv checks passed.
+4. **Record behavior without supplied answers:** eight public input-only probes produced eight
+   unapproved exact-input proposals. Twenty actual target executions included changing-output
+   and exit-code-7 cases; altered saved output was rejected. These proposals are not yet
+   connected to approval or the AI builder and do not infer a general algorithm.
+5. **Android preparation only:** a pinned upstream procedure/helper pack is present. Archive
+   helper tests are not real APK, device, Android-provider or mobile reconstruction proof.
+
+Latest code regression evidence is **444 Rust tests, 316 Python tests and 377 subtests passing**,
+strict REE all-target Clippy, scoped formatting and independent source-bound Rust/Python reviews.
+These are the recorded implementation gates, not freshly rerun tests for this documentation edit.
+The source/capture/review reconciliation is `.agent-work/ree/observation-dev/commit-gates.json`;
+actual finite discovery acceptance is `.agent-work/ree/behavior-live-001/qualification.json`.
+Prior REA/AI live receipts remain separate historical qualifications; the new lane calls neither.
+
+### What remains and recommended order
+
+1. **Connect observed examples to a separately approved build contract.** Recommended next
+   bounded slice: retain the exact runtime evidence/proposal bindings, require explicit operator
+   approval and disclosure permission, then reuse the existing builder/protected comparison path.
+   Do not relabel runtime records as REA static evidence, auto-approve proposals, expose holdouts,
+   or claim that matching the public examples proves general equivalence.
+2. **Recover from the AI's own mistakes.** Prove a capped diagnose/repair/recheck loop after an
+   actual failed first candidate, without leaking protected answers into feedback.
+3. **Discover more than examples.** Choose useful probes automatically, test unfamiliar programs
+   and infer general rules while keeping observations, hypotheses and unknowns distinct.
+4. **Broaden supported programs separately.** Browser apps, native executables, managed code,
+   real Android/mobile and firmware each need their own implementation and actual qualification.
+5. **Stronger guarantees.** Hostile-program isolation, stronger semantic/execution authentication,
+   independent descendant cleanup, crash/power-loss testing and resumable investigations remain open.
+6. **Performance and maintenance.** Timings/approximate memory are recorded, but no measured
+   speedup is established. Matched-input benchmarks, safe upstream upgrades and selective REA
+   replacements with independent evaluation/rollback remain future work. Reuse REA first.
+
+Before coding, load `ghost-ree-dev`, read `tasks/ree/todo.md` and the relevant lane documentation,
+check repository/branch/status, and run GitNexus upstream impact for existing-symbol edits.
+Use one serial Cargo queue with `CARGO_BUILD_JOBS=1`; provision the explicit test Node via
+`GHOST_REE_TEST_NODE` where needed. Read `REE-BEHAVIOR-DISCOVERY.md`, `REE-AI-RECONSTRUCTION.md`
+and `REE-AI-EXPANSION.md` for commands, evidence boundaries and optional review follow-ups.
+New qualification runs need fresh ignored output directories; preserve failed records.
+GitNexus incremental indexing encountered inconsistent `file_fts`; the supported `analyze
+--repair-fts` followed by `analyze --force --index-only --workers 1 --name ghost-ree` repaired it.
+The final implementation change scan reported high aggregate scope (17 files, 193 symbols,
+11 execution flows); this is not merge/release approval.
+
+The detailed sections below retain prior checkpoints. Their older pending/WIP statements are
+historical and must not override this entry point or the latest qualified section.
+
 ## Qualified finite behavioral discovery — continuation from 5259c16
 
 This checkpoint adds a separate original-only trusted-local JavaScript observation lane:
