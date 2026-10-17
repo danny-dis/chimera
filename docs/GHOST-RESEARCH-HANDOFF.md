@@ -1,6 +1,6 @@
 # Ghost Research — next-session handoff
 
-**Resume from the final "Local unfinished-implementation checkpoint" section below.** Earlier accepted checkpoints and their verification remain historical. This handoff now also preserves an unfinished GR-M0 continuation; committing it does not accept the milestone.
+**Resume from the final "Windows engineering verification completed after `1ec6a28`" section.** Earlier checkpoint statuses and pending-verification lists are historical. The final section closes the remaining Windows engineering verification tasks, not scientific validation, model autonomy or full GR-M0 acceptance.
 
 ## Resume location and ownership
 
@@ -378,3 +378,26 @@ python -m unittest discover -s tests/python -p 'test_*.py' -v
 Run long builds in owned background jobs with completion notifications, capture complete logs, and inspect existing profile settings first. Do not use `-s tests` for Factory Python: it can discover zero tests. Never loosen bounds, delete evidence, or start parallel builds to hurry acceptance.
 
 The frozen executable is `.agent-work/gr-m0-completion/finish-frozen-final-v11/ghost-research.exe`, with `identity.json` beside it. Preserve all v6-v11 failure/diagnostic evidence. Generated untracked `.claude/`, `AGENTS.md` and `CLAUDE.md` are GitNexus artifacts left untouched, not lost work. This is Windows cooperative-workload qualification only; Unix, console-close/logoff/shutdown, hostile isolation and scientific improvement are not qualified.
+
+## Windows engineering verification completed after `1ec6a28` — authoritative resume
+
+Verified on 2026-10-17; source checkout `feat/ghost-research-m0` at `1ec6a2893bf3bef7bdd8eda469628382f7e7c524`. This continuation changed no product/test source. All four remaining verification tasks from the preceding handover are complete:
+
+- Full `cargo test --workspace --no-fail-fast --locked --offline -- --test-threads=1`: **503 named tests passed, zero failed/ignored**, reconciled with 79 result groups and all **72 expected test executables** from Cargo metadata. No filtered or measured tests were substituted for passes.
+- Complete Research Python suite: **35 tests**, four test modules; complete Factory Python suite: **92 tests**, 13 modules. Named identities, discovery manifests, final `OK` and exits reconcile. Factory used `-s tests/python`, not the zero-test-prone `-s tests`.
+- The same frozen v11 executable passed fresh **50-check pilot** and **42-check lifecycle** journeys. Named checks, declared totals, source identities and executable digests reconcile. SHA-256 remains `99bcf2e3f45c09a639dc2bd20ec885145a23eaf26897156f0d4c42c740747860`.
+- Final reconciliation matched all **244 source-manifest entries**, including **203 Rust/manifest entries**, to current and committed bytes (Git text line endings normalized for committed comparisons). The combined current production/fixture/console/helper review hashes also match. Retained, unchanged-source v11 workspace build, formatting, strict workspace Clippy, focused regressions, six active Windows cases, two early cases, 14 disk assertions and ten repetitions of each console broadcast remain qualified; those overlapping checks are not added to the full workspace count.
+
+Authoritative local evidence: `.agent-work/gr-m0-completion/resume-verification-summary-v13.json`, `resume-cargo-metadata-v13.json`, `resume-controller-v13.json` (now `verified`), the five `resume-*-final-v13.{json,log}` pairs, and `resume-frozen-smokes-v13/{pilot,lifecycle}/receipt.json`. The original v11 frozen identity was not overwritten. The independent source reviews are retained reviews with freshly verified hashes, not new review executions. A new generic delegation attempt failed before review because its configured provider lacked a token; it is not counted as a PASS.
+
+### Resource stop and recovery — retained, not test failures
+
+The v12 workspace attempt was deliberately stopped during compilation as C: headroom became unsafe; its exit-15 receipt/log and `resume-resource-stop-v12.json` remain preserved. Its provenance-verified Cargo/compiler tree exited and all source hashes still matched. Unrelated Factory/reverse-engineering builds on the same volume were not stopped or modified.
+
+Ordinary target compression was already set. A stronger lossless LZX probe preserved an exact generated-file SHA-256. Compression was limited to Research's generated target and ended after a successful batch at **160 files**, rather than completing the optional 848-file sweep. `resume-target-lzx-boundary-v13.json` verifies all **15,962 target file names/sizes/mtimes**, all 244 source hashes and the frozen executable; no full-target byte-hash claim is made. Net free space rose from **227,258,368 to 2,002,268,160 bytes** during this recovery; other volume writers prevent attributing the entire delta solely to compression. No file was deleted. The earlier compression-controller receipt remains incomplete/stale, not a live job or evidence that all 848 files were compressed. The v13 retry used one warm GNU/MinGW Cargo queue, serial tests and a continuous 256 MiB disk reserve; product deadlines, bounds and assertions were unchanged.
+
+### Acceptance boundary and next work
+
+The requested Windows cooperative-workload engineering verification gap is closed. This record is documentation-only; resolve its local acceptance-record commit with `git log -1 --oneline -- docs/GHOST-RESEARCH-HANDOFF.md`. Do not rerun exclusive v11/v12/v13 helpers or overwrite their evidence; any future source change requires a fresh generation and source-bound consuming checks. Our verification/compaction jobs finished; unrelated builds may still be active, so recheck resources before another run.
+
+**Full GR-M0/scientific acceptance is not claimed.** Current intake is fixture conformance, not an unseen holdout or improved coding result. Unix and console-close/logoff/shutdown remain unexecuted; abrupt owner death retains unknown-effect replay fences; accounting is regular-file payload accounting, not a hard filesystem quota; active descendant proofs use the instrumented interpreter fixture. Local open-weight proposal qualification, hostile/generated-code isolation, Factory adoption and any push/merge/deployment remain separate work/authorization. No model experiment, scientific improvement, remote CI, push, merge or deployment occurred in this continuation.

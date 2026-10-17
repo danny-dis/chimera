@@ -1,6 +1,6 @@
 # Ghost Research durable campaign journey
 
-Status: the remaining engineering-gate continuation is under final verification. This document describes implemented interfaces, not complete milestone acceptance. The final section of `docs/GHOST-RESEARCH-HANDOFF.md` records the authoritative source-bound results and remaining limits. A commit or focused test pass alone does not close a gate.
+Status: the remaining Windows cooperative-workload engineering gates passed on the source at `1ec6a28`, with exact source/executable reconciliation. This is not full GR-M0, scientific validation, model autonomy or deployment approval. The final section of `docs/GHOST-RESEARCH-HANDOFF.md` records commands, counts, evidence and limits; earlier pending-verification entries are historical.
 
 ## Boundary
 
