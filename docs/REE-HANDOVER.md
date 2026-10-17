@@ -1,6 +1,49 @@
 # REE handover — inspection and AI-assisted reconstruction
 
-## Current next-session entry — approved runtime-example handoff
+## Current expansion entry — beyond JavaScript
+
+Continue in `C:/Users/pc/Documents/projects/ghost-reverse-engineering` on
+`feat/reverse-engineering-engine`, based on local checkpoint `f6bcfae`.
+Preserve other worktrees, both existing stashes, ignored receipts and the unrelated
+untracked `agents-checklist.md`. No push, merge or release is part of this work.
+
+The additive `ghost-ree-artifact` library/standalone operator now supplies four fixed
+static profiles: artifact/package inventory, managed PE/CLI identity, managed members
+and Windows PE resources. It reuses pinned REA 6.4.0 and `ghost-process`; it does not
+change the shared runner, JavaScript static authority, runtime handoff, builder or
+server/API routes. Commands, effects, limits and platform tracks are documented in
+[REE-PLATFORM-EXPANSION.md](REE-PLATFORM-EXPANSION.md).
+
+This is the first **non-JavaScript static inspection** increment, not full REA parity,
+all-system reconstruction, native decompilation or new runtime equivalence. The new
+reports explicitly deny runtime verification and reconstruction authorization. Broader
+Windows/Linux/macOS/browser/mobile/firmware work remains individually gated.
+
+Current-source gates passed: **464 Rust tests**, **371 Python tests**, strict REE
+Clippy, changed-Rust formatting and Python Ruff `F` checks. All **six** live static
+records passed in `.agent-work/ree/platform-live-003/qualification.json` (SHA-256
+`7462e60e72ce92d148d6b2252db00df7dd5c904d055f84f6d957709b17284f44`).
+The C# fixture retained assembly version `1.2.3.4` and independently bound `Clamp`/
+`Describe` method bytes; each authored PE exposed one checked resource; the ZIP
+contained exactly the three authored files plus its root. Inputs, sources, tools and
+provider remained unchanged. This does not qualify actual third-party applications.
+
+Final gate/source/log bindings: `.agent-work/ree/platform-dev/final-gates.json`.
+Final saved-record rederivation and current-source/review reconciliation passed in
+`final-audit.json`; the additive implementation and this handover are saved together
+in the local commit following `f6bcfae` (use `git log -1` for the actual ID).
+Independent follow-up passed in `review-followup.json`; the initial rejection remains
+in `review-final.json`. Preserve incomplete `platform-live-001`; prereview
+`platform-live-002` is historical, not final acceptance after the projection repair.
+No new target runtime behavior or reconstruction was tested in this increment.
+
+Next: qualify deeper native procedure/call analysis with explicit existing tool
+versions/effect permissions and independent authored facts, then separate ELF/Mach-O,
+browser and mobile tracks. Do not infer application behavior from headers/resources,
+run suggested probes automatically, or route these records into the JS-only builder
+contract as if they already supplied approved behavioral requirements.
+
+## Previous checkpoint — approved runtime-example handoff
 
 ### Repository and save-point
 

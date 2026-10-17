@@ -1,4 +1,5 @@
 //! Optional, trusted-local REA-backed reverse engineering adapter.
+pub mod artifact;
 mod coverage;
 mod derived;
 mod evidence;

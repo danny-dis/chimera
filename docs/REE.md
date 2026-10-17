@@ -12,6 +12,10 @@ A separate [public behavioral discovery lane](REE-BEHAVIOR-DISCOVERY.md) adds or
 
 An additional [Android skill extension](REE-ANDROID.md) supplies pinned `apk-reverse` procedures/helpers and a passive integrity/status command. It is **not** an execution-qualified Android provider or an APK HTTP endpoint. Its entry is [`skills/ree-apk-reverse/SKILL.md`](../skills/ree-apk-reverse/SKILL.md).
 
+## Non-JavaScript artifact inspection
+
+The additive [platform expansion](REE-PLATFORM-EXPANSION.md) introduces an operator-only `ghost-ree-artifact` binary for artifact/package inventory, managed PE/CLI metadata and members, and Windows PE resources. These are static inspection profiles, not arbitrary-program reconstruction. JavaScript inspection/runtime approval paths remain unchanged; the platform document records current qualification and unsupported systems.
+
 ## First slice
 
 Local operator invocation (output parent must already exist; use a fresh output name):
@@ -59,7 +63,7 @@ RunLog appends are single-writer and do not fsync each event. File publication i
 
 The adapter uses `ghost-process::output_to_files` for analysis capture and `output_with_limits` for small probes, reusing owned-process guards, bounded stdout/stderr and deadlines. It uses explicit Node and dispatcher paths and a pinned expected package version; static inspection has no shell evaluation, floating `npx`, implicit setup/install/update, automatic provider substitution, target execution or model call. Reconstruction comparison is a separate explicitly authorized execution path.
 
-An investigation must have explicit caller authorization, a trusted-local acknowledgement and an allowed filesystem root. The target is canonicalized beneath that root. Initial support is intentionally only a directory; archives, browser interaction and native decompilers are deferred. Internal links/reparse points and special files are rejected during bounded input inventory. This is conservative admission, not kernel-enforced confinement.
+An investigation must have explicit caller authorization, a trusted-local acknowledgement and an allowed filesystem root. The target is canonicalized beneath that root. This original JavaScript path intentionally accepts only a directory. The separate artifact operator adds selected file/container inspection; browser interaction and native decompilers remain deferred. Internal links/reparse points and special files are rejected during bounded input inventory. This is conservative admission, not kernel-enforced confinement.
 
 Evidence output must be a new directory outside the target. The process environment excludes arbitrary inherited secrets and Node injection variables and uses operation-local home/cache/temp paths. Output files retain exact provider bytes. Successful reports are compact views, not replacements for canonical evidence.
 

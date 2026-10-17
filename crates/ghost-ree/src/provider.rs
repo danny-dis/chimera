@@ -152,7 +152,7 @@ pub(crate) fn node_script_path(path: &Path) -> Result<String> {
     Ok(text.to_owned())
 }
 
-fn runtime_supported(version: &str) -> bool {
+pub(crate) fn runtime_supported(version: &str) -> bool {
     let parts: Vec<_> = version.trim().split('.').collect();
     if parts.len() != 3 {
         return false;
