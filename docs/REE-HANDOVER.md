@@ -1,6 +1,137 @@
 # REE handover — inspection and AI-assisted reconstruction
 
-## Next-session entry point — after ddeb6ea
+## Current next-session entry — approved runtime-example handoff
+
+### Repository and save-point
+
+- Continue in `C:/Users/pc/Documents/projects/ghost-reverse-engineering`, branch
+  `feat/reverse-engineering-engine`; remote is `danny-dis/ghost-factory`.
+- The commit containing this entry follows `4b9bd25`. It saves the completed additive
+  Python runtime handoff, qualifier, tests and documentation. Use `git log -1` for its ID.
+- No push, merge or release is authorized. Preserve both existing stashes, ignored
+  `.agent-work/ree` evidence and other worktrees. Do not move this work to the separate
+  `ghost-factory` main worktree. Verify actual status on entry rather than trusting a summary.
+
+### What is now usable
+
+**Yes, the narrow feature is usable through operator command-line tools for trusted
+local JavaScript CLIs named `main.cjs`, taking one JSON argument. It is not a one-click
+UI workflow or an arbitrary-program reconstruction service.**
+
+Ghost can record selected inputs without supplied answers, retain exact behavior,
+propose requirements for those inputs, require a separate operator selection/approval,
+export those selected examples into the existing Factory builder interface, then
+independently check a candidate against the retained outputs and exit codes.
+
+New entry points are `scripts/ree_runtime_handoff.py` (`template`, `export`, `verify`,
+`compare`) and `scripts/verify_ree_runtime_handoff.py` (repeatable local fixture qualifier).
+Full commands, approval fields, disclosure controls and output requirements are in
+[REE-RUNTIME-HANDOFF.md](REE-RUNTIME-HANDOFF.md). Original observation commands remain in
+[REE-BEHAVIOR-DISCOVERY.md](REE-BEHAVIOR-DISCOVERY.md).
+
+The template selects nothing, names no approving operator and disables disclosure.
+An operator must review and complete it separately, pin its exact bytes, and explicitly
+approve export. External-model use additionally requires a disclosure-approved declaration
+and invocation permission. No helper in this lane calls a model by itself. Approval is a
+local declaration, not authenticated human identity or signed execution evidence.
+
+### How the Factory connects
+
+1. **Inspect source, where supported:** the existing REA adapter produces saved static
+   findings, relationships and explicit unknowns through the existing CLI/API integration.
+2. **Observe behavior separately:** `ghost-ree-observe` uses the existing owned-process
+   runner to capture exact stdout, stderr and exit status twice for each selected public input.
+3. **Propose, do not approve:** `ree_behavior_proposals.py` rereads pinned captures and
+   proposes only stable exact-input behavior. Other behavior remains unknown.
+4. **Operator approval bridge:** `ree_runtime_handoff.py` validates a separate pinned
+   selection/approval and emits a normal Factory markdown spec containing selected data only.
+   Runtime records are never disguised as REA static evidence.
+5. **Existing Factory builder:** `ghost run --spec ...` creates its candidate worktree and
+   invokes the configured worker. Existing AI custom-worker integration is separate; this
+   newly connected runtime path was qualified with an explicitly scripted worker.
+6. **Independent checking:** the runtime comparator reuses the Rust observer to run the
+   candidate and checks BOTH repeats against frozen exact outputs and exit codes. Builder
+   prose or a successful worker exit is not an acceptance verdict.
+7. **Saved evidence:** existing typed builder logs plus separate approval/handoff/observation/
+   comparison receipts preserve what was requested, executed and accepted. This runtime
+   lane is operator/script driven; it does not add server endpoints or UI orchestration.
+
+The earlier **static inspection -> authored approved contract -> real AI builder ->
+protected holdout checker** path remains available and separately qualified. The new
+**runtime observations -> selected approved examples -> builder -> exact checker** path
+now works locally. These are connected building blocks, not proof of automatic semantic
+understanding or one fully autonomous end-to-end reverse-engineering system.
+
+### Verification and exact evidence
+
+- Final full Python suite: **350 tests and 393 subtests passed**; source inventories
+  were unchanged during the run. Receipt/log: `.agent-work/ree/runtime-handoff-dev/`
+  `python-final-full.json` and `python-final-full.log`.
+- New focused guards: **34 tests and 16 subtests passed**. A deliberately dropped final
+  candidate-evidence reread was caught by the late-corruption test.
+- Fresh real local qualification **passed**: `.agent-work/ree/runtime-handoff-live-002/qualification.json`,
+  SHA-256 `9656b60571fd12ece5218903135fa2c45cffb39cf503c818ff07f42f05f1ca07`.
+  **Eight public examples, 48 target executions**: original and correct/wrong candidates,
+  each observed twice per input. Correct candidate matched all eight; an extra-space
+  candidate was rejected on all eight despite identical parsed JSON values.
+- The scripted worker constructed a finite lookup from the actual selected examples
+  received in its normalized Factory prompt. It did not read the original implementation
+  and was **not an LLM**. A lookup legitimately passing public examples proves wiring,
+  not unseen-input correctness or an inferred algorithm. No holdout was disclosed.
+- Example retained behavior: ranges `[2,5]` and `[4,7]` produced merged `[2,7]`, coverage `5`.
+- Source-bound independent follow-up review passed after narrowing an unsupported
+  Git-history claim. The qualifier now explicitly says Git history was not reconciled.
+  Review: `.agent-work/ree/runtime-handoff-dev/review-final.json`; earlier finding is
+  preserved in `review-initial.json`. Optional suggestions are not new tested guarantees.
+- Final independent read-back reconciled helper/source/build/binary hashes, typed builder
+  log, worker request/candidate, originals/protected records and all exact comparison captures:
+  `.agent-work/ree/runtime-handoff-dev/final-gates.json`, produced by `final_gates.py`.
+- CLI/server and observer were built with controlled locked/offline Cargo receipts.
+  No Rust/Cargo source changed. The earlier **444 Rust tests** and strict Rust lint/format
+  gates remain historical results, **not a fresh Rust test/lint run for this Python slice**.
+- Initial full regression had four existing five-second Node-launch subtest timeouts;
+  the final serial full rerun passed without weakening deadlines. `live-001` also remains
+  failed after a 30-second owned-subprocess deadline on the wrong candidate. The same
+  nested input outside the guard with the same Node/SystemRoot-only environment completed
+  in 1.453 seconds; this does not establish the cause or a guard defect. Preserve failures.
+- Real qualification here uses exit-zero JSON examples. Nonzero/stderr/unstable candidate
+  comparison is covered by synthetic guard tests, not an additional real fixture claim.
+- Final staged GitNexus scope detection reported HIGH aggregate impact across the nine
+  changed Python/test/documentation files and new runtime-handoff flows. No Rust builder,
+  shared process-runner or scheduler source changed; this is not release/merge approval.
+- No external model or REA call was made by this runtime-handoff qualifier. No measured
+  speedup, hostile-code isolation, general equivalence or production release is claimed.
+
+### What is left, in recommended order
+
+1. **Qualify this newly connected runtime contract with a real AI worker** after explicit
+   disclosure permission for the selected public fixture. Bind the actual prompt, model
+   trace and final candidate bytes; preserve this scripted qualification as separate evidence.
+2. **Recover from an AI's own failed first implementation:** bounded safe feedback/repair/
+   recheck without exposing protected answers. Seeded repair alone did not prove this.
+3. **Discover beyond supplied examples:** select useful probes automatically and infer
+   general rules, keeping hypotheses separate from facts; add unseen protected checks.
+4. **Broaden program families independently:** browser/native/managed/mobile/firmware;
+   Android currently has pinned procedures/helpers, not real APK/device qualification.
+5. **Strengthen safety/recovery:** hostile-code isolation, stronger authentication of findings,
+   independent descendant-exit proof, crash/power-loss tests and resumed investigations.
+6. **Operator usability and maintenance:** optional runtime-lane API/UI orchestration,
+   real nonzero/stderr comparison fixtures, bounded handoff-output enumeration, portable
+   fixture-seed setup, matched-input performance benchmarks and safe upstream upgrades.
+
+Before continuing, load `ghost-ree-dev`, check branch/status, read this entry plus the
+lane docs/task list, and run GitNexus upstream impact before existing-symbol edits.
+Keep Cargo and subprocess-heavy stages serial on this host, use `CARGO_BUILD_JOBS=1`
+and explicit `GHOST_REE_TEST_NODE=C:/Users/pc/bin/node.exe`. The real qualifier requires
+a current source-bound build receipt, a fresh ignored output directory, trusted-local
+execution and separately allowed synthetic fixture approval; it does not approve real
+user records. `runtime-handoff-build-20261017-045052/build.json` is the recorded build
+receipt, not an automatically valid receipt after future Rust changes.
+
+All sections below are historical checkpoints; their old pending/clean/current statements
+must not override this entry or a fresh Git/evidence check.
+
+## Historical next-session entry — after ddeb6ea
 
 ### Where to continue
 

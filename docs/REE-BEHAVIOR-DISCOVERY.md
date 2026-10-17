@@ -12,7 +12,7 @@ It is not general reverse engineering. Probe inputs are still operator-selected.
 2. Run the separate `ghost-ree-observe` command. Every probe is executed twice in a fresh process through the existing shared process supervisor. Exact stdout, stderr and numeric exit codes are retained. Both matching runs and changing runs remain observations, not correctness verdicts.
 3. Independently reread the pinned receipt, original manifest and every exact capture with `scripts/ree_behavior_proposals.py`.
 4. Generate a finite proposal only when both exit codes and both output streams match. A changing result is recorded as unknown. The original may have defects; reproducing an observation is not endorsing it.
-5. Stop at proposals. There is deliberately no approval/export/model-forwarding step in this lane.
+5. Stop at proposals in this collector. A separate [runtime handoff](REE-RUNTIME-HANDOFF.md) now provides pinned operator selection/approval, optional separately permitted disclosure and exact candidate checking. The collector itself still cannot approve or invoke a builder/model, and runtime evidence is never relabelled as REA static evidence.
 
 The existing static CLI/API and AI reconstruction commands are unchanged. `default-run = "ghost-ree"` preserves the old `cargo run -p ghost-ree` selection after adding a second binary.
 
