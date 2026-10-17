@@ -51,10 +51,13 @@ The operator approves the decomposition and checks. The file does not automatica
 
 ## Explicit bounded repair policy
 
-**Unfinished implementation checkpoint:** a criterion-guard failure can still be
-misclassified as an ordinary failed check. That known gap must be fixed before
-accepting this milestone. The contract below is the target behavior; see the
-latest handoff for executed checks and the pending regression.
+**Verified trusted-local slice:** the criterion-guard regression is corrected, and
+the explicit-policy path also stops on integration guard uncertainty, abnormal
+checker-shell termination and missing failed-attempt evidence before repair.
+Focused/full-workspace tests, strict lint, a fresh CLI and the API/browser/saved-data/
+restart/resume app journeys passed. Executed evidence and scope limits are recorded
+in [FACTORY-HANDOFF.md](FACTORY-HANDOFF.md). Scripted-worker app acceptance is not
+real-model qualification.
 
 An approved plan can opt into stricter repair behavior with an additional
 top-level field (without changing schema version):
@@ -74,8 +77,16 @@ Factory checks the full candidate delta after each worker completes, before
 running checks or allowing a repair. An unowned edit stops immediately; a later
 worker cannot hide it by undoing the edit. Only ordinary completed check failures
 on stable candidates with retained evidence can trigger repair. Nonzero worker
-exit, no changes, verifier mutation or missing evidence stop. IO, transport,
-timeout and interrupted effects remain conservative Unknown, never replayed.
+exit, no changes, verifier mutation or missing evidence stop. No-change detection
+compares consecutive exact worker trees, not only the cumulative patch against
+HEAD. The failed-attempt evidence prefix is checked before scheduling another
+repair. IO, transport, timeout and interrupted effects remain conservative Unknown,
+never replayed. Criterion and integration guard uncertainty stop before global
+checks; captured abnormal checker-shell termination also withholds execution.
+Normal shell exits (including an explicit exit 143) remain distinct from a shell
+that itself reports signal termination. A child signal masked by a normal shell
+exit, or external forced termination reporting an ordinary exit code, cannot be
+proven from process status alone; this is not universal interruption detection.
 
 The same configured worker repairs the same retained candidate with a fresh task
 ID and previous failure feedback. Each attempt keeps binary-capable worker and

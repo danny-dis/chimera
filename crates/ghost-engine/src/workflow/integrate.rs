@@ -106,13 +106,28 @@ pub(super) async fn candidate(
         let spec = specparse::parse(&checked.spec)?;
         let gate = AcceptanceGate::freeze(&checked.spec, &spec, &commit)?;
         gate.persist_contract(&log)?;
-        let assessment = gate.assess(&repo, &expected_tree, &log, 1).await?;
+        let assessment = gate
+            .assess_with_completion(&repo, &expected_tree, &log, 1, plan.repair.is_some())
+            .await?;
+        if plan.repair.is_some() {
+            if let Err(error) = assessment.ensure_completed() {
+                gate.write_final_report(&log, 1, Some(&assessment), false, error.to_string())?;
+                return Err(error);
+            }
+        }
         candidate::unchanged(&repo, &commit).await?;
-        let regression = testrunner::run_tests(&repo, &checked.test_command).await?;
+        let (regression, completed) =
+            testrunner::run_tests_observed(&repo, &checked.test_command).await?;
         std::fs::write(
             log.with_extension("regression.txt"),
             &regression.output_tail,
         )?;
+        if plan.repair.is_some() && !completed {
+            let reason =
+                "integration regression checker terminated abnormally; inspection required";
+            gate.write_final_report(&log, 1, Some(&assessment), false, reason)?;
+            return Err(Error::Execution(reason.into()));
+        }
         candidate::unchanged(&repo, &commit).await?;
         gate.ensure_unchanged()?;
         let passed = gate.all_criteria_pass(&assessment.evidence, &expected_tree)

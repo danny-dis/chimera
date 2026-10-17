@@ -15,7 +15,17 @@ pub struct TestOutcome {
 
 /// Run tests in the workspace with the given command
 pub async fn run_tests(workspace: &Path, command: &str) -> Result<TestOutcome> {
+    run_tests_observed(workspace, command)
+        .await
+        .map(|(outcome, _)| outcome)
+}
+
+pub(crate) async fn run_tests_observed(
+    workspace: &Path,
+    command: &str,
+) -> Result<(TestOutcome, bool)> {
     let output = shell::shell_with_timeout(workspace, command, Duration::from_secs(600)).await?;
+    let completed = shell::normal_exit_code(&output.status).is_some();
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -36,10 +46,13 @@ pub async fn run_tests(workspace: &Path, command: &str) -> Result<TestOutcome> {
         Verdict::Fail
     };
 
-    Ok(TestOutcome {
-        verdict,
-        output_tail,
-    })
+    Ok((
+        TestOutcome {
+            verdict,
+            output_tail,
+        },
+        completed,
+    ))
 }
 
 #[cfg(test)]

@@ -18,6 +18,11 @@ use ghost_process as owned_process;
 const GIT_TIMEOUT: Duration = Duration::from_secs(60);
 const SHELL_TIMEOUT: Duration = Duration::from_secs(600);
 
+// Bash normal exits are eight-bit. Native MSYS signal statuses can exceed that range.
+pub(crate) fn normal_exit_code(status: &std::process::ExitStatus) -> Option<u8> {
+    status.code().and_then(|code| u8::try_from(code).ok())
+}
+
 /// Path to git-bash (cached lookup).
 fn git_bash() -> &'static str {
     static CANDIDATES: &[&str] = &[

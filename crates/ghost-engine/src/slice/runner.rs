@@ -307,6 +307,7 @@ async fn run_candidate(
     let mut last_test_tail = String::new();
     let mut verified_tree = None;
     let mut passed = false;
+    let mut previous_worker_tree = None;
     for attempt in 1..=max_attempts {
         evidence.attempts = attempt;
         let task_id = TaskId::new();
@@ -384,7 +385,12 @@ async fn run_candidate(
                 break;
             }
         }
-        let no_changes = candidate.patch.is_empty();
+        let mut no_changes = candidate.patch.is_empty();
+        if repair.is_some() {
+            let tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
+            no_changes |= previous_worker_tree.as_ref() == Some(&tree);
+            previous_worker_tree = Some(tree);
+        }
         evidence.diff_files_changed = candidate.files_changed;
         if result.exit_code != 0 {
             last_test_tail = format!("worker exited with code {}", result.exit_code);
@@ -402,13 +408,31 @@ async fn run_candidate(
             })?;
             let candidate_tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
             let assessment = acceptance
-                .assess(&worktree_path, &candidate_tree, run_log.path(), attempt)
+                .assess_with_completion(
+                    &worktree_path,
+                    &candidate_tree,
+                    run_log.path(),
+                    attempt,
+                    repair.is_some(),
+                )
                 .await?;
             *last_assessment = Some(assessment);
             *last_assessment_attempt = attempt;
             let assessment = last_assessment
                 .as_ref()
                 .expect("assessment was stored before it was read");
+            if repair.is_some() {
+                if let Err(error) = assessment.ensure_completed() {
+                    acceptance.write_report(
+                        run_log.path(),
+                        attempt,
+                        assessment,
+                        false,
+                        error.to_string(),
+                    )?;
+                    return Err(error);
+                }
+            }
             let criteria_passed =
                 acceptance.all_criteria_pass(&assessment.evidence, &candidate_tree);
             let before_global_diff = diff::capture(&worktree_path).await?;
@@ -433,8 +457,8 @@ async fn run_candidate(
                 }
                 continue;
             }
-            let outcome: TestOutcome =
-                testrunner::run_tests(&worktree_path, &cfg.test_command).await?;
+            let (outcome, completed): (TestOutcome, bool) =
+                testrunner::run_tests_observed(&worktree_path, &cfg.test_command).await?;
             run_log.append(&RunEvent::TestsFinished {
                 verdict: outcome.verdict,
                 output_tail: outcome.output_tail.clone(),
@@ -449,6 +473,11 @@ async fn run_candidate(
                 )?;
             }
             evidence.test_output_tail = last_test_tail.clone();
+            if repair.is_some() && !completed {
+                let reason = "regression checker terminated abnormally; inspection required";
+                acceptance.write_report(run_log.path(), attempt, assessment, false, reason)?;
+                return Err(Error::Execution(reason.into()));
+            }
             // Capture the retained state even after a failing verifier. Compare exact
             // Git trees, including binary contents and modes, before accepting a pass.
             let after_tests = diff::capture(&worktree_path).await?;
@@ -502,6 +531,13 @@ async fn run_candidate(
             if repair.is_some() && (!tree_stable || !outputs_exist) {
                 last_test_tail.push_str(&format!("\n{acceptance_reason}; repair stopped"));
                 break;
+            }
+            if repair.is_some() {
+                crate::slice::repair::validate_failed_attempts(
+                    run_log.path(),
+                    attempt,
+                    &candidate_tree,
+                )?;
             }
             if !criteria_passed {
                 last_test_tail.push_str(

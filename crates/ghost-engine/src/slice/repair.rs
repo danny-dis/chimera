@@ -122,6 +122,14 @@ pub(crate) fn validate_archive(log: &Path, expected: &serde_json::Value) -> Resu
 }
 
 pub(crate) fn validate_attempts(log: &Path, count: u32, final_tree: &str) -> Result<()> {
+    validate_history(log, count, final_tree, true)
+}
+
+pub(crate) fn validate_failed_attempts(log: &Path, count: u32, final_tree: &str) -> Result<()> {
+    validate_history(log, count, final_tree, false)
+}
+
+fn validate_history(log: &Path, count: u32, final_tree: &str, accepted: bool) -> Result<()> {
     if !(1..=3).contains(&count) {
         return Err(Error::Validation("invalid repair attempt count".into()));
     }
@@ -133,7 +141,12 @@ pub(crate) fn validate_attempts(log: &Path, count: u32, final_tree: &str) -> Res
             log.with_extension(format!("attempt-{attempt}.verification.tree")),
         )?;
         if report["attempt"] != attempt
-            || report["status"] != if attempt == count { "passed" } else { "failed" }
+            || report["status"]
+                != if accepted && attempt == count {
+                    "passed"
+                } else {
+                    "failed"
+                }
             || report["evidence"]["candidate_tree"] != worker.trim()
             || worker.trim() != verified.trim()
             || (attempt == count && worker.trim() != final_tree)

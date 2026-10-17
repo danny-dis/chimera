@@ -1,6 +1,238 @@
-# Ghost Factory handoff — 2026-10-16
+# Ghost Factory handoff — 2026-10-17
 
-## Resume here: unfinished bounded-repair implementation checkpoint
+## Current: explicit bounded repair verified — local commit handoff
+
+Resume directory: `C:/Users/pc/Documents/projects/ghost-factory`, branch `main`.
+Accepted implementation parent: `58859c12d12c1606b059ef48caf6563c7b3f9ad7`.
+The user subsequently authorized committing all completed Factory work and preparing
+this handoff. The commit containing this section saves the corrected runtime,
+regressions, plan and usage docs; resolve its ID with `git log -1 --oneline` and
+inspect its paths before continuing. No push, Research/REE integration, model
+provisioning or deployment is authorized by this closeout. Both unrelated files
+retain their recorded hashes and remain outside the commit:
+`tasks/todo.md` and
+`.hermes/plans/2026-10-14_122214-ghost-research-autoresearch-build-plan.md`.
+
+### Whole-Factory connection, in simple English
+
+Factory now has a usable, bounded software-building path, not a fully autonomous
+idea-to-deployment service:
+
+1. A person supplies an approved task plan, task specifications, trusted checks,
+   file assignments, a clean input Git repository and an explicitly configured worker.
+2. Factory validates and saves those inputs. It starts only tasks whose prerequisites
+   have accepted results. It can run one builder, or two independent builders in
+   separate worktrees when the operator explicitly selects two workers.
+3. A builder edits its candidate. Factory checks ownership, individual requirements
+   and regression tests. An explicit repair policy permits zero, one or two repair
+   attempts after the initial build, using the same worker and failure feedback.
+4. Parallel candidates are combined serially; each combined tree must pass the new
+   task's checks and all previously accepted tasks' checks. Passing a task alone does
+   not certify the combined app. Conflicts stop rather than being repaired blindly.
+5. Whole-app checks qualify the retained final artifact. Saved state records its
+   repository/commit and evidence. Safe checkpoints resume without rebuilding already
+   accepted work. Uncertain effects stop for inspection, not automatic replay.
+6. The operator receives an inspectable local artifact. Factory does not automatically
+   merge it into the input branch, push it or deploy it.
+
+For example: build task storage first, then independently build an API and UI against
+that interface, combine them, test the complete task tracker, and retain the app plus
+its history. The demonstrated repaired app also preserved SQLite data across restart.
+Research and REE remain separately owned projects; this checkpoint neither integrates
+them nor establishes an autonomous Research-to-Factory feedback loop.
+
+### Can this be used now?
+
+Yes, for approved **trusted-local workflows** with a configured compatible worker.
+Add the top-level plan field `"repair": {"max_repairs": 1}` to allow one repair
+after the first attempt (0 and 2 are also supported). Omitting the field keeps legacy
+behavior. The policy is frozen: do not change it to resume an existing workflow.
+
+Use the tested executable below, or build `ghost-cli`. Full CLI syntax, plan schema,
+worker approval and abort requirements are in `docs/WORKFLOW-EXECUTION.md`.
+`ghost workflow run` starts or resumes the same plan/state; `--max-workers 2` opts
+into two builders, and `--step` stops at a safe partial checkpoint. Check
+`ghost workflow status --state-dir <absolute-state-directory>` and the durable
+`accepted` field: a partial step is not a finished app. There is no separate repair
+service to start. Worker/model readiness is separate from workflow readiness.
+
+### Next-session entry and remaining milestones
+
+Read this current section first, then `.hermes/plans/factory-bounded-repair.md` and
+`docs/WORKFLOW-EXECUTION.md`. Check live Git status and the commit containing this
+section. Final source review and consuming verification are complete; delayed RED
+reviews and historical running-queue notes below do not reopen resolved blockers.
+Local evidence lives under `.agent-work/` and is intentionally not committed; keep
+it on this machine. `commit-readback-v1.json` in the evidence root is the intended
+post-commit scope/source/preservation readback, separate from runtime acceptance.
+
+No acceptance gate remains open for this explicit-repair slice. Future work is:
+
+- Real open-weight local-model application qualification on suitable hardware,
+  including parallel generation and repair; do not infer this from fixture workers.
+- Automatic plan/spec/check generation with its own approval/quality boundary.
+- Conflict repair, final-app failure repair and uncertain-effect reconciliation;
+  these currently stop and require inspection rather than autonomous retry.
+- Resource-aware admission, stronger isolation, packaging/CI and deployment as
+  separately scoped milestones. This trusted-local runner is not a hostile-code sandbox.
+
+Do not provision models, modify Research/REE or start a new milestone merely because
+old handoff sections contain TODOs. Confirm the next task with the user's next request.
+
+### What now works
+
+An approved plan can opt into zero, one or two repairs. Ordinary completed check
+failures on a stable, in-scope candidate can request another worker attempt.
+Criterion guard uncertainty instead stops before global checks or another worker,
+retains the failure evidence and leaves the workflow Unknown for inspection. The
+same boundary is consumed during parallel integration. Captured abnormal checker-
+shell termination also stops; explicit ordinary exit 143 remains repairable.
+
+Strict repair also detects an unchanged repair against the preceding exact worker
+tree, and validates required failed-attempt history before scheduling another
+worker. Original ownership, policy freezing, per-attempt archives, exact budgets,
+worker-error/no-replay behavior and serial/parallel resume checks remain covered.
+The stricter behavior is opt-in; public legacy entrypoints/report shapes remain
+compatible. This is trusted-local execution, not hostile-code isolation or universal
+interruption detection (see WORKFLOW-EXECUTION.md for observable-status limits).
+
+### Completed acceptance — current frozen source
+
+Evidence root: `.agent-work/bounded-repair-resume/`.
+
+- `final-v1.json`: all nine verification stages completed PASS, with unchanged
+  inventoried source. Format, strict engine/CLI preflight, fresh CLI build, CLI
+  compatibility tests, both app journeys, Python, full Rust workspace and strict
+  workspace/all-target Clippy all completed.
+- `readback-final-v1.json`: independent final PASS. Verified 161 source/input paths,
+  stage log identities, review hashes, frozen executable, app input/repair evidence,
+  accepted app commits, saved SQLite data and preserved unrelated files.
+- Rust workspace: **394 named tests**, 39 result groups, zero failed/ignored.
+  This INCLUDES the **19 focused repair tests**; do not add that subset again.
+  Focused receipt: `.agent-work/factory-recovery/repair-final-focused-v1.json`.
+- Python: **132 tests**, zero failures/skips.
+- Explicit-policy serial app: **14 unique checks**. The actual wrong POST status
+  (200 instead of 201) was rejected, one repair passed, and real API/browser/reload/
+  process-restart checks passed. Safe checkpoint and accepted resume did not replay
+  accepted workers. `app-readback-v1.json` rechecked the accepted commit and 24
+  attempt-evidence identities. `saved-data-readback-v1.json` independently read the
+  completed browser task from the physical SQLite database in read-only mode.
+- Separate parallel app: **28 unique checks**, including measured worker overlap,
+  isolated workspaces, combined-tree checking and resume without replay. Its checks
+  overlap the serial journey; do not claim 42 unique product requirements.
+- Bounded source review: `review-final-v1.md` PASS, recorded by
+  `review-accepted-v1.json` after parent readback of the reviewed Rust hashes.
+  This static review is separate from the runtime gates above. Aggregate call-graph
+  warnings remain HIGH/CRITICAL with incomplete new-symbol coverage, as recorded
+  in the diagnostic history; they are not observed product failures or cleared risk.
+
+The supervisor `proc_8c63efd4b36a` exited zero. `queue-admission-v1.json` says
+`completed-and-reconciled`. No verification gate for this bounded implementation
+is still running or pending. Do not restart the old queue or reuse its labels.
+Any subsequent runtime/test change needs fresh, source-bound consuming evidence.
+
+### Runnable artifacts and open work
+
+Frozen tested CLI: `.agent-work/bounded-repair-resume/final-v1-frozen/ghost-cli.exe`.
+`--version` returned `ghost 0.1.0`; help also passed. Exact SHA-256 and commands are
+in `cli-probe-v1.json` and the final readback.
+Repaired app: `.agent-work/bounded-repair-resume/final-v1-app/reconstructed`,
+disposable app commit `0ac1c503f67ed7b163203926fc23ba03891bdc41` (not Factory main).
+Run instructions: `.agent-work/bounded-repair-resume/ARTIFACT.md`.
+
+Both app proofs use explicitly labelled scripted fixture workers, not model
+inference. Real open-weight local-model qualification remains deferred for better
+hardware. Automatic planning, conflict/uncertain-effect reconciliation, resource-
+aware admission and deployment remain separate milestones, not unfinished gates
+for this repair slice. Plan: `.hermes/plans/factory-bounded-repair.md`.
+
+## Historical continuation investigation — superseded by completed readback above
+
+Resume directory and Factory-only ownership remain unchanged. No push, Research/REE,
+model provisioning, profile changes or deployment. Current continuation is uncommitted.
+Unrelated `tasks/todo.md` and the Research plan are preserved.
+
+Fresh reproduced RED: `.agent-work/factory-recovery/repair-guard-resume-red-v1.json`
+and `.log`: the exact criterion guard regression failed with the expected message,
+zero passed/one failed, unchanged source, exit 101. This supersedes neither the older
+accepted baseline nor later GREEN receipts.
+
+The typed Completed/GuardFailed correction passed all 13 original repair tests in
+`repair-guard-resume-green-v1.json`: unchanged source, exit zero, log hash checked.
+That narrow source snapshot is now historical because review found adjacent gaps.
+`repair-noop-red-v1.json` reproduced an unchanged repair dispatching a third worker.
+The correction compares exact consecutive worker trees; the exhaustion fixture now
+produces distinct failing edits so its full three-call budget assertion stays useful.
+`repair-noop-green-v1` was deliberately terminated through its owned process handle
+before finishing because more reviewed corrections were needed. Preserve its partial
+receipt/log as interrupted/superseded, not pass or product failure.
+
+Full source review: `.agent-work/bounded-repair-resume/review-v1.md`, NEEDS_REVISION.
+Additional focused regressions reproduced integration running regression after an
+index-lock guard failure and missing prior attempt evidence permitting three workers
+(`repair-eligibility-red-v1.log`). That diagnostic run's full source inventory drifted
+only as the next independent checker tests were added/registered; it is not a frozen
+acceptance receipt. `repair-checker-red-v1` tests signalled criterion/regression shells
+and an ordinary exit-143 control; read its actual terminal outcome before claiming it.
+Do not freeze/accept before all findings receive consuming checks.
+
+Impact analysis: integration has one indexed direct caller/two affected processes,
+HIGH risk; shared test runner has five direct callers/four affected processes, HIGH
+risk. New repair helpers are unindexed (UNKNOWN coverage). The aggregate
+`change-analysis.log` completed with CRITICAL reach across 22 indexed flows; its
+stale line mapping also attributes unchanged neighbors, so do not equate its symbol
+list with the exact source diff. Retain compatibility seams and execute the broader
+consumer suites; call-graph risk is not an observed product failure.
+
+Queued final supervisor: `python -B .agent-work/bounded-repair-resume/admit.py`.
+Owned background handle: `proc_8c63efd4b36a`. It checks the final review's exact Rust
+source hashes and waits for the focused terminal PASS, then executes
+`.agent-work/bounded-repair-resume/verify.py final-v1 repair-final-focused-v1.json`
+followed by `.agent-work/bounded-repair-resume/reconcile.py final-v1`.
+Admission receipt: `.agent-work/bounded-repair-resume/queue-admission-v1.json`;
+queue receipt: `final-v1.json`; final readback: `readback-final-v1.json` in that root.
+It gates on a source-matching focused PASS, runs format/strict scoped lint/build/CLI,
+freezes a fresh executable, runs the explicit-policy serial repair app journey and
+the existing parallel app journey, then Python/workspace/strict workspace lint.
+Its receipt lives beside the script; per-Cargo receipts live under factory-recovery.
+Final source/binary/log/test-count/app readback is still required after queue success.
+Do not treat script creation, running stages or historical baseline counts as acceptance.
+
+Current corrected-source consuming target: `repair-final-focused-v1.json` and `.log`
+under factory-recovery completed PASS: **19 passed, zero failed/ignored**, unchanged
+source, exit zero. The log identity was verified. Runtime source remains frozen.
+The queue-admission receipt is now admitted; the final consuming queue has started.
+Format, strict engine/CLI all-target preflight and the fresh CLI build completed PASS
+on unchanged source. Frozen executable: `.agent-work/bounded-repair-resume/final-v1-frozen/ghost-cli.exe`.
+CLI compatibility tests completed PASS. The explicit-policy serial app journey also
+completed PASS: 14 unique checks, rejected seeded API defect then one accepted
+repair, real HTTP/browser/reload/process-restart checks, safe checkpoint resume and
+accepted resume without worker replay. Receipt: `final-v1-app/receipt.json` beside
+queue; artifact: `final-v1-app/reconstructed`. This is deterministic fixture
+orchestration, not inference. The independent parallel app completed 28 unique
+passing checks, with measured overlapping worker lifetimes and separate workspaces.
+The Python suite completed 132 tests with OK and no skips; its log hash was checked.
+The full Rust workspace is running; strict workspace Clippy and final readback
+remain queued. Do not infer their eventual result from these completed stages.
+Scope audit: `scope-audit-latest.json` confirms 13 scoped paths, both unrelated-file
+hashes retained, empty staging and no added-line credential-pattern hits.
+The final static review is `.agent-work/bounded-repair-resume/review-final-v1.md`;
+its final verdict is PASS for the bounded source review, not runtime acceptance.
+The admission script rechecks its Rust hashes and publishes review-accepted-v1.json.
+The separate process-status
+investigation timed out; it is not a completed review or test pass.
+
+Implemented follow-up corrections include an opt-in completion-aware criterion
+entrypoint, legacy-compatible public `assess` and `run_tests`, shared exact-tree
+no-change detection, failed-history validation before scheduling repair, and typed
+guard/abnormal-checker stops in both slice and integration consumers. Output tails
+and failed assessment reports are retained on abnormal completed capture. The observed
+Git Bash signal representation is rejected without misclassifying ordinary exit 143.
+This cannot detect a nested child signal masked by a normal shell status or external
+forced termination that supplies an ordinary exit code; do not claim universal
+interruption detection or a hostile-code sandbox.
+
+## Historical checkpoint 58859c1: unfinished bounded-repair implementation
 
 Resume directory: `C:/Users/pc/Documents/projects/ghost-factory`. Branch: `main`.
 Starting commit: `ba4fe6c3078cc77c5695c6374e498af79f0b4540`. The commit containing

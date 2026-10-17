@@ -1,8 +1,28 @@
 # Factory explicit bounded workflow repair
 
+## Current status: verified local-commit handoff
+
+Continuation from `58859c1` completed all bounded-repair acceptance gates on frozen
+source. `.agent-work/bounded-repair-resume/readback-final-v1.json` is PASS:
+394 Rust workspace tests (including the 19 focused repair tests), 132 Python tests,
+14 serial repair-app checks and 28 separate parallel-app checks, zero failures/
+ignored/skipped cases. Format, strict scoped/workspace lint, build, CLI compatibility
+and version/help probes passed. Source, executable, log, app and saved-data evidence
+were reconciled. Both app journeys are scripted fixtures, not inference.
+
+The user authorized committing the completed continuation on main and preparing a
+next-session handoff. The commit containing this section saves the corrected code,
+tests and docs on parent 58859c1; resolve its hash with Git. No push is authorized.
+Research/REE and unrelated notes/Research plan are preserved outside the commit.
+Real local-model qualification is hardware-deferred; planning/reconciliation/
+deployment remain separate work. See docs/FACTORY-HANDOFF.md for exact receipts,
+artifact/run instructions and the intentionally preserved diagnostic history.
+
+## Original checkpoint context (historical)
+
 Base: main / ba4fe6c. User authorized implementation: "Start building again", then authorized a local checkpoint and handoff: "Commit done work and prepare to handover to next session". Factory only; preserve tasks/todo.md and the unrelated Research plan. Local commit is authorized; push, inference provisioning, deployment and Research/REE changes remain outside scope. Close out as an unfinished implementation checkpoint, not completed repair-milestone acceptance.
 
-## Findings and boundary
+## Original findings and boundary (historical)
 
 The canonical slice runner already retries up to twice, supplies criterion feedback and retains attempt-specific criterion reports. Do not create another retry engine. Workflow ownership currently validates only the final accepted candidate; the main patch is overwritten between attempts. Legacy CLI/library behavior and old journals must remain compatible.
 
@@ -24,3 +44,20 @@ Add an optional approved-plan `repair: {"max_repairs": 0..2}` contract. Omission
 3. New regression tests: bad code -> feedback -> repair -> accept; exact max budget including zero; per-attempt patch reconstruction; repaired attempt scope escape and first-attempt escape cannot be hidden; nonzero worker and transport failure stop; verifier mutation/missing evidence stop; changed policy blocks resume; parallel combined-check rejection remains.
 4. Run RED for a focused missing behavior, GREEN consuming target, source review, formatter and strict preflight. Freeze corrected sources for one consuming verification queue (engine/CLI, Python, app proof, workspace lint as resources permit).
 5. Update WORKFLOW-EXECUTION.md and FACTORY-HANDOFF.md with runnable policy, observed receipts and remaining gates. The subsequent user request authorizes a reviewed local unfinished checkpoint and handoff, not a push or milestone acceptance.
+
+## Continuation from 58859c1
+
+The user requested picking up and continuing the unfinished implementation. Fresh
+`repair-guard-resume-red-v1` reproduces the preserved guard regression on unchanged
+checkpoint source. The correction carries a typed guard outcome into the strict
+runner and stops before global checks/repair while retaining the failed assessment.
+Focused `repair-final-focused-v1` passed all 19 repair tests on unchanged source.
+Reproduced and corrected review findings cover no-op workers,
+missing failed-attempt archives, integration guard uncertainty and abnormal
+criterion/global-checker termination (ordinary exit-143 remains repairable).
+Legacy public assessment/test entrypoints stay compatible; new safety behavior is
+opt-in. Final source review passed and the gated supervisor completed
+`.agent-work/bounded-repair-resume/verify.py` followed by independent readback.
+The explicit-policy app fixture is deterministic orchestration evidence, not
+real-model qualification. Current acceptance is recorded above; old RED and
+interrupted/superseded receipts remain diagnostic history, not current failures.

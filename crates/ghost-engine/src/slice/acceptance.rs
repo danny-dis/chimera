@@ -56,6 +56,27 @@ pub struct AcceptanceGate {
 pub struct CheckAssessment {
     pub evidence: CriterionEvidence,
     receipts: Vec<CheckReceipt>,
+    outcome: AssessmentOutcome,
+}
+
+enum AssessmentOutcome {
+    Completed,
+    GuardFailed(String),
+    Interrupted,
+}
+
+impl CheckAssessment {
+    pub(crate) fn ensure_completed(&self) -> Result<()> {
+        match &self.outcome {
+            AssessmentOutcome::Completed => Ok(()),
+            AssessmentOutcome::GuardFailed(reason) => Err(Error::Execution(format!(
+                "criterion candidate guard failed; inspection required: {reason}"
+            ))),
+            AssessmentOutcome::Interrupted => Err(Error::Execution(
+                "criterion checker terminated abnormally; inspection required".into(),
+            )),
+        }
+    }
 }
 
 impl AcceptanceGate {
@@ -107,11 +128,25 @@ impl AcceptanceGate {
         run_log_path: &Path,
         attempt: u32,
     ) -> Result<CheckAssessment> {
+        self.assess_with_completion(workspace, candidate_tree, run_log_path, attempt, false)
+            .await
+    }
+
+    pub(crate) async fn assess_with_completion(
+        &self,
+        workspace: &Path,
+        candidate_tree: &str,
+        run_log_path: &Path,
+        attempt: u32,
+        require_completion: bool,
+    ) -> Result<CheckAssessment> {
         self.ensure_unchanged()?;
         let mut results = Vec::with_capacity(self.checks.len());
         let mut receipts = Vec::with_capacity(self.checks.len());
+        let mut outcome = AssessmentOutcome::Completed;
         for (index, check) in self.checks.iter().enumerate() {
             if let Err(error) = self.ensure_candidate_tree(workspace, candidate_tree).await {
+                outcome = AssessmentOutcome::GuardFailed(error.to_string());
                 self.record_terminal_check_failure(
                     &mut results,
                     &mut receipts,
@@ -134,10 +169,16 @@ impl AcceptanceGate {
             let exit_code = output.status.code().unwrap_or(-1);
             let tree_check = self.ensure_candidate_tree(workspace, candidate_tree).await;
             let mut output_text = bounded_output(&output.stdout, &output.stderr);
+            let interrupted =
+                require_completion && shell::normal_exit_code(&output.status).is_none();
             if let Err(error) = &tree_check {
+                outcome = AssessmentOutcome::GuardFailed(error.to_string());
                 output_text.push_str(&format!(
                     "\n[factory tree guard failed after this criterion: {error}]\n"
                 ));
+            } else if interrupted {
+                outcome = AssessmentOutcome::Interrupted;
+                output_text.push_str("\n[factory checker terminated abnormally]\n");
             }
             let output_ref = write_check_output(run_log_path, attempt, check, &output_text)?;
             let status = if output.status.success() && tree_check.is_ok() {
@@ -161,14 +202,14 @@ impl AcceptanceGate {
                 output_ref,
             });
             self.ensure_unchanged()?;
-            if tree_check.is_err() {
+            if tree_check.is_err() || interrupted {
                 self.record_unverified_remainder(
                     &mut results,
                     &mut receipts,
                     run_log_path,
                     attempt,
                     index + 1,
-                    "not executed because an earlier criterion changed the candidate tree",
+                    "not executed because earlier criterion verification could not complete safely",
                 )?;
                 break;
             }
@@ -177,6 +218,7 @@ impl AcceptanceGate {
             evidence: CriterionEvidence::new(&self.contract, candidate_tree, results)
                 .map_err(|error| Error::Validation(error.to_string()))?,
             receipts,
+            outcome,
         })
     }
 

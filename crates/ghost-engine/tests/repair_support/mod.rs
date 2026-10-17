@@ -1,4 +1,7 @@
+mod checkers;
+mod eligibility;
 mod guards;
+mod no_change;
 
 use async_trait::async_trait;
 use ghost_core::{
@@ -40,14 +43,14 @@ impl SliceWorker for RepairWorker {
             requests.push(req.clone());
             requests.len()
         };
-        std::fs::write(
-            req.workspace.join("first.txt"),
-            if attempt >= self.succeeds_on {
-                "right\n"
-            } else {
-                "wrong\n"
-            },
-        )?;
+        let content = if attempt >= self.succeeds_on {
+            "right\n".into()
+        } else if attempt == 1 {
+            "wrong\n".into()
+        } else {
+            format!("wrong-{attempt}\n")
+        };
+        std::fs::write(req.workspace.join("first.txt"), content)?;
         let unowned = req.workspace.join("unowned.txt");
         if unowned.exists() {
             std::fs::remove_file(&unowned)?;
