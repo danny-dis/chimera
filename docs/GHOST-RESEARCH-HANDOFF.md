@@ -316,3 +316,65 @@ Evidence is retained under `.agent-work/gr-m0-completion/`:
 - `finish-workspace-v2` was explicitly stopped after source changed. The v3/v4 consuming chains were superseded by later corrections; their incomplete Clippy logs contain no completed verdict. None establishes final workspace acceptance.
 
 Remaining on the reviewed source: run strict workspace Clippy, build/format, Research and Factory Python suites, full Rust workspace tests and both old conformance harnesses; freeze the newly built executable and rerun active/early console and disk CLI acceptance on exact bytes. Reconcile complete raw logs, target manifests and source/binary hashes before declaring these engineering gates accepted. Unix and console-close/logoff/shutdown execution remain untested; abrupt death retains unknown-effect replay fences even when fixture process exits are independently confirmed. The latest runtime guide documents these limits. No currently proven additional production defect is assumed merely because broader verification is pending.
+
+## Active Ctrl+C continuation after `a4a6eab`
+
+The v7 chain passed focused tests, Clippy, build/format and frozen conformance journeys, then failed active Ctrl+C: the live-owned worker exited with Windows `STATUS_CONTROL_C_EXIT`, while the controller returned failed-baseline/exit 4 without a durable cancellation event. Twenty unchanged repeats returned cancellation but all twenty workers still died directly from the broadcast; those passes did not clear the lifecycle race.
+
+The strengthened active harness queries the already-owned worker handle and rejects direct console-signal death. It reproduced RED against the exact v7 executable (`ctrlc-isolation-red-v8-attempt2`), without weakening existing checks or deadlines. The first `CREATE_NEW_PROCESS_GROUP` correction passed strengthened Ctrl+C checks, but a private-console Ctrl+Break broadcast still killed the worker directly. The committed broadcast case reproduced RED against the frozen v9 executable (`break-broadcast-red-v10`). The revised launch uses Windows `CREATE_NO_WINDOW`, keeping non-interactive workers off the controller's console while preserving captured pipes and Job Object cleanup. `campaign_interrupt_active.rs` now has real private-console tests for both broadcasts. The four separately reviewed schedule/reservation/export fixture corrections are retained.
+
+Repository-correct upstream impact was LOW for the launch function, broker and integration helper. The earlier `ctrlc-isolation-review-v8.json` does not qualify the broader correction; `ctrlc-isolation-review-v10.json` passed for console-free launch and the strengthened harness. The new integration tests then exposed a setup error before signal delivery: an unstripped 5,029,223-byte interpreter fixture exceeded the unchanged production admission bound. Matching the outer fixture's `-C strip=symbols` produces 862,208 bytes; the helper now asserts the unchanged public bound before initialization. Both actual Rust tests passed after that test-only correction, and `fixture-bound-review-v11.json` independently passed its exact revised source. Parent hash checks bound both reviews to current bytes. The failed v10 focused run, narrower v9 correction, source-drifted v9 chain and interrupted/profile-mismatched builds remain retained, not accepted as final consuming runs. The default delegation route failed before review because its provider token was unavailable and is not a pass.
+
+## Next-session handover — local checkpoint, acceptance still pending
+
+User requested a local commit of completed work and handover. Worktree: `C:/Users/pc/Documents/projects/ghost-research-m0`; branch: `feat/ghost-research-m0`. The preservation checkpoint is NOT a full-acceptance or release claim. Read `git log -3 --oneline` for its exact commit IDs. No push, merge, deployment, model experiment or scientific-improvement claim is authorized.
+
+### What is done, in plain English
+
+- Earlier work hardened cancellation, scheduling, report identity and disk accounting; it is already in the branch history, including `a4a6eab` and `9c7a871`.
+- The intermittent stop bug was a race: Windows could kill a worker before the controller saved cancellation, producing a failed-baseline report. Workers now run without sharing the controller console (`CREATE_NO_WINDOW`), so the controller records cancellation and owns worker cleanup. A process-group-only fix was insufficient for console-wide Ctrl+Break and was replaced.
+- The active Windows harness now tests both broadcasts in its own private console, holds live worker/descendant handles, rejects direct signal death, and checks durable report/export equality, no later dispatch, cleanup and owner-death replay fences. The new Rust integration target exercises both broadcasts.
+- Four old positive test fixtures were corrected for the existing scheduled reservation/export rules. Safety checks remain; report-equality and schedule assertions were added. Production rules were not loosened.
+- A new test-helper build initially exceeded the existing file limit because its symbols were not stripped. The helper now uses `-C strip=symbols` and asserts the unchanged public size bound. No production limit or timing deadline was increased.
+- Earlier approved lossless compression was limited to this worktree's generated target folder. No source or executable was deleted to make room. Raw earlier failures remain preserved.
+
+### Current verified results
+
+At handover capture `2026-10-17T00:54:50Z`, all 244 source-manifest entries still matched v11. `.agent-work/gr-m0-completion/session-handover-snapshot.json` contains the captured receipt and review checks.
+
+The v11 receipts report exit 0 and unchanged source for formatting, workspace build, fixture build, executable freeze, active signal checks, repeated broadcasts, early signal checks, disk CLI checks, focused regressions and strict workspace Clippy (`-D warnings`). The focused run has 41 passing tests across 13 result groups, zero failed or ignored. Active checks cover six cases; repetitions cover ten Ctrl+C and ten console-wide Ctrl+Break attempts.
+
+Independent source reviews passed without findings: four fixture corrections (`finish-fixture-review-v7.json`), console-isolation production/harness correction (`ctrlc-isolation-review-v10.json`), and the final integration-fixture correction (`fixture-bound-review-v11.json`). The v10 integration-test hash was superseded by the reviewed v11 test hash; use the combined manifests, not v10 alone, to qualify current files. These are source reviews, not substitutes for executing complete suites.
+
+### Important: the apparent running queue is stale
+
+The live process check at handover found NO owned v11 controller, reconciliation waiter, Cargo or Rust compiler. The old process handles were also unavailable. `finish-controller-v11.json` and `finish-workspace-final-v11.json` still say `running`, but `finish-workspace-final-v11.log` stops during compilation and contains no final test summaries. Treat this as an INTERRUPTED attempt, neither PASS nor product failure. The cause of process disappearance is unconfirmed. Do not wait on those old process IDs or overwrite their evidence.
+
+### What remains, in order
+
+1. Inspect current source hashes, processes, free disk/RAM and toolchain. Preserve the v11 logs/receipts. Do not edit product code merely because the full run was interrupted.
+2. Rerun the complete Rust workspace suite to completion after the fixture corrections. A fresh generation with exclusive log/receipt names is required. Keep one Cargo queue and serial tests; no competing build against this target.
+3. Run the complete Research Python suite and Factory Python suite. Prior Research execution had 35 passes, but fresh final execution remains pending. The earlier Factory run had two timing-bound failures under contention; do not change deadlines. Run it after build/link activity is quiet.
+4. Finish the frozen executable's pilot and lifecycle journeys. Earlier generations had 50 and 42 passing checks respectively; those are retained evidence, not a completed v11 smoke stage. Use the frozen v11 executable only if its source/executable hashes still match; otherwise build and freeze a new generation.
+5. Reconcile full raw logs against named test counts, Cargo target metadata, exact source sets, review hashes and the frozen executable hash. Only then claim the Windows engineering gates passed. Update this document with final results and make a separate acceptance-record commit.
+
+### Continuation details
+
+Evidence root: `.agent-work/gr-m0-completion/`. Read `final_verification_v11.py`, `run_check.py`, `reconcile_finish_v11.py` and `freeze_and_smoke_v11.py` before reusing their logic. These ignored local helpers are present on this machine but are not committed portable dependencies. The controller uses exclusive files and cannot simply be rerun under v11. The old `checkpoint_verified_v11.py` also expects full acceptance and the former staged set; DO NOT run it blindly after these preservation commits.
+
+Use GNU Rust/MinGW and native `C:/` paths. The warm queue environment was:
+
+```bash
+export PATH="/c/Users/pc/.rustup/toolchains/stable-x86_64-pc-windows-gnu/bin:/c/msys64/mingw64/bin:$PATH"
+export RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu
+export CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
+export CARGO_TARGET_DIR=C:/Users/pc/Documents/projects/ghost-research-m0/target
+export CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG=0 CARGO_PROFILE_TEST_BUILD_OVERRIDE_DEBUG=0
+cargo test --workspace --no-fail-fast --locked --offline -- --test-threads=1
+python -m unittest discover -s research/context-selection/tests -p 'test_*.py' -v
+python -m unittest discover -s tests/python -p 'test_*.py' -v
+```
+
+Run long builds in owned background jobs with completion notifications, capture complete logs, and inspect existing profile settings first. Do not use `-s tests` for Factory Python: it can discover zero tests. Never loosen bounds, delete evidence, or start parallel builds to hurry acceptance.
+
+The frozen executable is `.agent-work/gr-m0-completion/finish-frozen-final-v11/ghost-research.exe`, with `identity.json` beside it. Preserve all v6-v11 failure/diagnostic evidence. Generated untracked `.claude/`, `AGENTS.md` and `CLAUDE.md` are GitNexus artifacts left untouched, not lost work. This is Windows cooperative-workload qualification only; Unix, console-close/logoff/shutdown, hostile isolation and scientific improvement are not qualified.
