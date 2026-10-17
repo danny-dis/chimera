@@ -2,6 +2,78 @@
 
 **Resume from the final "Windows engineering verification completed after `1ec6a28`" section.** Earlier checkpoint statuses and pending-verification lists are historical. The final section closes the remaining Windows engineering verification tasks, not scientific validation, model autonomy or full GR-M0 acceptance.
 
+## Quick handoff — in simple English
+
+### What is finished
+
+Ghost Research can save a study, run bounded configuration experiments, compare results, keep the evidence, stop safely, inspect status, reproduce an eligible completed result and export a report. Windows Ctrl+C/Ctrl+Break cancellation now belongs to the controller, so a worker cannot die directly from the console broadcast and turn cancellation into a false failure. Scheduling, confirmation reuse, report identity and regular-file payload accounting are checked rather than assumed.
+
+All intended Research implementation is committed locally. Recent checkpoints are `3609404` (old test fixtures), `ef09214` (console isolation), `1ec6a28` (preservation handoff) and `c37cdcc` (completed acceptance record). Later changes to this handoff are documentation only. The completed checks are **503 Rust tests**, **35 Research Python tests**, **92 Factory Python tests**, **50 frozen pilot checks** and **42 frozen lifecycle checks**. The final verification section below preserves exact source, executable and review evidence; do not add overlapping focused checks to these totals.
+
+### Can it be used now?
+
+**Yes, for the supported manual, trusted-local Windows benchmark workflow.** The current workload tests context-selection configurations against the registered Python ranker/scorer and checked-in synthetic benchmark. It runs on CPU and needs neither the Factory server nor a model service/GPU/cloud account. A DEFER/no-improvement result is valid; a successful fixture comparison does not authorize changing another project.
+
+**Not yet:** arbitrary research questions, model-generated code, unattended improvement of Factory, production-quality scientific claims or automatic adoption/deployment. The checked-in corpus is conformance data, not a secret unseen test set. Workers are trusted host programs, not security-sandboxed strangers. Do not use this as a way to execute untrusted downloaded code.
+
+### How to use the verified executable
+
+These commands are for **Git Bash on this Windows machine**, not PowerShell. CLI help and these option names were checked against the frozen executable; the full journey already passed the consuming harness. This handoff did not launch another experiment. Keep new outputs distinct and never overwrite previous evidence.
+
+```bash
+base="C:/Users/pc/Documents/projects/ghost-research-m0"
+research="$base/.agent-work/gr-m0-completion/finish-frozen-final-v11/ghost-research.exe"
+python_exe="C:/Users/pc/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe"
+stamp="$(date +%Y%m%d-%H%M%S)-$$"
+store="$base/.agent-work/manual-study-$stamp"
+report="$base/.agent-work/manual-report-$stamp"
+
+"$research" init --store "$store" --study-id demo \
+  --benchmark-root "$base/research/context-selection" --python "$python_exe"
+"$research" run --store "$store" --study-id demo --allow-trusted-local
+"$research" status --store "$store" --study-id demo
+"$research" export --store "$store" --study-id demo --output "$report"
+```
+
+The exported report is outside the study store on purpose. While a run is active, another terminal can use `cancel --store <same-store> --study-id demo`; save the actual store path from the first terminal. For a separately acknowledged linked replay of an eligible completed study, use `reproduce --store <same-store> --study-id demo --replication-id demo-copy --allow-trusted-local`. Do not silently rerun an interrupted/unknown attempt, remove locks or bypass an unresolved-effect warning. Inspect retained evidence first. The executable SHA-256 is recorded in the final verification section; a different binary is not automatically qualified by these results.
+
+### How the Factory pieces connect
+
+Think of **Factory as the workshop**, **Research as the test laboratory**, and **reverse engineering as a separate observation/input lane**. Agents/models are replaceable workers, not the authority deciding that a job is finished.
+
+```text
+Approved specification + explicit checks + task ownership
+                    |
+           Rust Factory workflow/engine
+                    |
+     Explicitly selected worker in its own worktree
+                    |
+       Tests + criterion checks + bounded repair
+                    |
+      Checked combined artifact + saved evidence
+                    |
+    Separate approval for integration/push/deployment
+
+Research experiments -> report -> operator review -> possible Factory task
+REE observations -> approved selected examples/spec -> possible Factory task
+```
+
+- **Rust owns truth:** contracts, task dependencies, process supervision, durable state, verification and acceptance. The current Factory workflow runs one builder, or explicitly two isolated builders, and checks the combined code. Its opt-in repair policy is bounded, not an endless retry loop. The single-job API scheduler is a separate entry point; it is not permission to run a second controller against the same active repository.
+- **Python supplies specialist work:** Research currently runs the registered ranker and scorer as separate processes. Python results must pass Rust's identity/evidence checks; Python does not own campaign truth.
+- **DMR-X is a model-access/routing component:** a configured coding worker can use a model provider, but that does not replace Factory's checks. Research's current experiment workflow does not call DMR-X. This handoff did not qualify a new live model connection or automatic worker selection.
+- **TypeScript is the intended UI/control layer:** it consumes Rust APIs/events. The architecture diagram is not proof that a complete dashboard or all roadmap integrations are delivered.
+- **Research shares code-level building blocks, but is not operationally integrated into Factory `main`.** On the Research branch its library depends on `ghost-storage` and `ghost-process`, and its own CLI owns the experiment lifecycle. The inspected `main` workspace does not yet include the Research crates. A person must turn an eligible report into approved Factory work. No automatic Research-to-build-to-deploy loop was implemented or enabled here.
+- **REE has an explicit operator bridge in its own branch:** selected observed examples can become a Factory Markdown spec and a candidate can be checked against those exact examples. That is not proof of general equivalence. The REE runtime handoff is `C:/Users/pc/Documents/projects/ghost-reverse-engineering/docs/REE-RUNTIME-HANDOFF.md`; its code was not requalified or merged in this Research session.
+
+### What the next session must know
+
+1. Resume Research at `C:/Users/pc/Documents/projects/ghost-research-m0`, branch `feat/ghost-research-m0`. Read this quick handoff and the final verification section. Find the latest handoff commit with `git log -1 --oneline -- docs/GHOST-RESEARCH-HANDOFF.md`. The four previously pending verification tasks are closed; do not restart them just because old receipts say running.
+2. Research is **not merged into Factory `main`**. At this handoff inspection, Factory `main` was `58859c12d12c1606b059ef48caf6563c7b3f9ad7` and had separate uncommitted bounded-repair implementation/tests/docs plus unrelated work. This session did not stage, commit, overwrite or certify those changes. Its own current owner/status is documented at `C:/Users/pc/Documents/projects/ghost-factory/docs/FACTORY-HANDOFF.md`; recheck it before any cross-branch integration.
+3. Remaining Research product work is to qualify meaningful real benchmarks/holdouts and a local open-weight proposer, then separately design/review consumer adoption and any stronger generated-code isolation. Better model hardware/readiness is not provided by passing deterministic fixtures. Check the original `.hermes/plans/2026-10-14_122214-ghost-research-autoresearch-build-plan.md` rather than inventing a new scope. Model provisioning, new inference, merges and deployment need their own authorization.
+4. Unix, console-close/logoff/shutdown, hostile-code containment and automatic unknown-effect reconciliation remain unqualified. Preserve conservative replay fences. Disk accounting covers regular-file payloads, not physical disk blocks or a malicious writer.
+5. Disk space is still tight and other worktrees share C:. Check live resources before building. Use only Research's target, the documented warm GNU/MinGW environment, one build queue and fresh evidence names. Do not delete evidence, apps or unrelated caches. The preserved low-space stop and intentionally ended compression sweep are not pending jobs.
+6. All completed Research work and this handoff are local commits only. No push, merge, deployment or scientific-improvement claim is authorized by this handoff. Generated `.claude/`, `AGENTS.md` and `CLAUDE.md` remain untracked GitNexus files, not missing implementation.
+
 ## Resume location and ownership
 
 - Repository/worktree: `C:/Users/pc/Documents/projects/ghost-research-m0`.
