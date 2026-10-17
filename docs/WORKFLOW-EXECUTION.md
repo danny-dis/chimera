@@ -49,6 +49,61 @@ Relative spec paths resolve from the plan file. Each Markdown spec requires its 
 
 The operator approves the decomposition and checks. The file does not automatically derive trustworthy tests or architecture from arbitrary natural language. Frozen specs/check-plan bytes and the effective plan are retained in durable state; changed inputs or a mutated library Plan cannot silently weaken an existing workflow.
 
+## Explicit bounded repair policy
+
+**Unfinished implementation checkpoint:** a criterion-guard failure can still be
+misclassified as an ordinary failed check. That known gap must be fixed before
+accepting this milestone. The contract below is the target behavior; see the
+latest handoff for executed checks and the pending regression.
+
+An approved plan can opt into stricter repair behavior with an additional
+top-level field (without changing schema version):
+
+```json
+"repair": {"max_repairs": 1}
+```
+
+`max_repairs` is required in that object and accepts only 0, 1 or 2. It counts
+repairs AFTER the initial build. The policy is frozen in the effective plan and
+journal; changing or removing it blocks resume. Omission preserves the legacy
+slice-runner behavior and serialized old contracts, not the stricter guarantees
+below. There is no separate workflow retry engine or implicit model choice.
+
+With the explicit policy, every worker prompt carries the original ownership.
+Factory checks the full candidate delta after each worker completes, before
+running checks or allowing a repair. An unowned edit stops immediately; a later
+worker cannot hide it by undoing the edit. Only ordinary completed check failures
+on stable candidates with retained evidence can trigger repair. Nonzero worker
+exit, no changes, verifier mutation or missing evidence stop. IO, transport,
+timeout and interrupted effects remain conservative Unknown, never replayed.
+
+The same configured worker repairs the same retained candidate with a fresh task
+ID and previous failure feedback. Each attempt keeps binary-capable worker and
+post-verification patches, exact Git tree IDs, regression-output tails, criterion
+outputs/reports and available worker logs. Required attempt history is checked
+before acceptance and again on serial/parallel resume. This validates recorded
+trees/contracts and evidence presence, not cryptographically immutable historical
+bytes or hostile-controller authenticity. A worker transport error retains the
+existing terminal candidate/evidence and does not get another attempt.
+
+Keep trusted test/evaluator source outside writable ownership; approved tests and
+frozen spec/check-plan inputs must not be weakened to make a repair pass. Workers
+and checks still have host access: ownership validation is not a security sandbox.
+Successful local repair still goes through existing exact-tree acceptance and,
+with two workers, independent combined-tree integration checks. Persisted failed
+nodes, whole-app failures, integration conflicts and Unknown effects do not get
+automatic repair or autonomous reconciliation.
+
+Exercise the explicit policy through the real CLI, app, API, browser and restart
+fixture:
+
+```bash
+python scripts/verify_workflow_app.py --cli C:/absolute/frozen/ghost-cli.exe --output C:/fresh/retained/repair-proof --max-repairs 1
+```
+
+This is a scripted-worker orchestration proof, not model inference qualification.
+Read the latest handoff for completed versus pending verification.
+
 ## Execution and artifact
 
 Only a Pending node whose every prerequisite has a persisted, criterion-accepted result is ready. Missing, running, failed and unknown outcomes do not qualify. Ready nodes are selected in declaration order. A fixed wave admits at most the configured number of builders; later waves wait until the current wave is drained and integrated. This is bounded concurrency, not an adaptive/distributed scheduler.

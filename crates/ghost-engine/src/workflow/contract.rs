@@ -1,4 +1,5 @@
 use super::journal::NodeState;
+use crate::slice::repair::RepairPolicy;
 use ghost_core::{
     error::{Error, Result},
     workflow::{Workflow, WorkflowTask},
@@ -25,12 +26,16 @@ struct Manifest {
     schema_version: u32,
     nodes: Vec<Node>,
     final_command: String,
+    #[serde(default)]
+    repair: Option<RepairPolicy>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Plan {
     pub nodes: Vec<Node>,
     pub final_command: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repair: Option<RepairPolicy>,
     inputs: BTreeMap<PathBuf, Vec<u8>>,
     frozen_shape: serde_json::Value,
 }
@@ -49,9 +54,13 @@ impl Plan {
                 "whole-artifact verification command is required".into(),
             ));
         }
+        if let Some(policy) = &manifest.repair {
+            policy.validate()?;
+        }
         let mut plan = Self {
             nodes: manifest.nodes,
             final_command: manifest.final_command,
+            repair: manifest.repair,
             inputs: BTreeMap::new(),
             frozen_shape: serde_json::Value::Null,
         };
@@ -82,8 +91,7 @@ impl Plan {
                 "combined workflow inputs exceed 4 MiB".into(),
             ));
         }
-        plan.frozen_shape =
-            serde_json::json!({"nodes": plan.nodes, "final_command": plan.final_command});
+        plan.frozen_shape = plan.shape();
         Ok(plan)
     }
 
@@ -96,9 +104,7 @@ impl Plan {
     }
 
     pub(crate) fn ensure_unchanged(&self) -> Result<()> {
-        if self.frozen_shape
-            != serde_json::json!({"nodes": self.nodes, "final_command": self.final_command})
-        {
+        if self.frozen_shape != self.shape() {
             return Err(Error::Validation(
                 "validated workflow plan was mutated".into(),
             ));
@@ -112,6 +118,15 @@ impl Plan {
             }
         }
         Ok(())
+    }
+
+    fn shape(&self) -> serde_json::Value {
+        let mut shape =
+            serde_json::json!({"nodes": self.nodes, "final_command": self.final_command});
+        if let Some(policy) = &self.repair {
+            shape["repair"] = serde_json::to_value(policy).expect("repair policy is serializable");
+        }
+        shape
     }
 
     pub(crate) fn validate_specs(&self, base: &str) -> Result<()> {

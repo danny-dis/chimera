@@ -1,6 +1,139 @@
 # Ghost Factory handoff — 2026-10-16
 
-## Local implementation checkpoint: bounded parallel builders
+## Resume here: unfinished bounded-repair implementation checkpoint
+
+Resume directory: `C:/Users/pc/Documents/projects/ghost-factory`. Branch: `main`.
+Starting commit: `ba4fe6c3078cc77c5695c6374e498af79f0b4540`. The commit containing
+this addendum is a local SAVE POINT, not completed repair-milestone acceptance;
+identify it with `git log -1 --oneline`. No push is authorized or performed.
+
+The user authorized building, then explicitly requested committing completed
+work and a next-session handoff. Factory only: Research/REE, model installs,
+profile changes, deployment and new hosted inference remain outside scope.
+`tasks/todo.md` and the unrelated Research plan remain unchanged and uncommitted.
+Plan: `.hermes/plans/factory-bounded-repair.md`.
+
+### In simple English
+
+Factory already builds an app from approved tasks, runs two independent tasks
+in separate folders, combines their work, checks the combined app and saves
+progress. The previous parallel milestone is now fully verified. This new slice
+strengthens its existing repair loop: explicitly limit repairs, stop out-of-scope
+edits immediately and keep the failed attempts rather than overwriting them.
+Most focused checks passed, but one checker-failure classification issue is still
+open. The checkpoint preserves both the implementation and its pending regression
+rather than calling an unfinished repair system complete.
+
+### Last fully accepted baseline
+
+`.agent-work/parallel/readback-final-v2.json` is PASS for the source at `ba4fe6c`:
+375 named Rust workspace tests (zero failed/ignored), 132 Python tests (zero
+failures/skips), 28 unique app checks, strict workspace/all-target Clippy,
+format/build/CLI checks, 154 source paths and frozen executable identities.
+This certifies the baseline BEFORE repair edits. Historical "still running"
+statements below are superseded by this completed readback; do not rerun its
+source-equality assertions against the changed repair checkpoint and interpret
+expected source drift as a baseline product failure.
+
+### Implemented in this checkpoint
+
+- Optional approved-plan `repair: {"max_repairs": 0..2}`, frozen into the effective
+  plan and workflow journal. Removing/changing it blocks resume. Omission preserves
+  legacy behavior and serialized old contract shape; stricter behavior is opt-in.
+- Existing worker/loop/worktree reused with fresh task IDs and failure feedback.
+  Ownership is included in every prompt and checked after each completed worker,
+  before verification or another worker can hide an earlier out-of-scope change.
+- Separate binary-capable worker/post-verification patches, exact tree IDs,
+  regression-output tails, criterion reports/outputs and available worker logs.
+- Nonzero worker exits, no-change results, final verifier tree mutation and missing
+  evidence stop strict repair. Worker transport/IO uncertainty is not replayed.
+- Repair history validated before acceptance and during serial/parallel checkpoint
+  resume, including failed-attempt patches and output presence.
+- `scripts/verify_workflow_app.py --max-repairs 1` now prepares an explicit-policy
+  app proof and inventories repair evidence. That NEW app journey has NOT run yet.
+
+### Observed verification and evidence limits
+
+`repair-resume-green-v1.json` under `.agent-work/factory-recovery/` completed PASS:
+12 focused tests, zero failures/ignored, unchanged inventoried source and matching
+log hash. Closeout readback rechecked that receipt/log. All production Rust files
+still matched that passing source snapshot; subsequent changes only registered
+and added the new guard-regression test. Do not add this subset to the older
+workspace total. The twelve checks cover zero/exhausted budgets, successful repair
+and patch reconstruction, scope violations on initial/repaired attempts, unhealthy
+worker exit, uncertain effects fencing, verifier mutation, invalid/changed policies
+and missing repair patches on serial/parallel resume.
+
+Earlier RED/GREEN receipts are retained, not additive acceptance. The first archive
+reconstruction GREEN attempt failed because Git rejected an extended Windows path
+in the NEW fixture; the fixture path conversion was fixed and its next run passed.
+The later `repair-guard-red-v1.json` contains NUL bytes and its log is partly damaged:
+UNUSABLE evidence, not a pass or a confirmed product-test outcome. Preserve it;
+no root cause for that local evidence damage has been established. Scoped Rust
+source scans found no NUL bytes. No background Rust process was live at closeout
+start; never trust a recorded PID without checking current provenance.
+
+Fresh closeout command: `python -B .agent-work/factory-recovery/run_check.py repair-handoff-tests-v1 test -p ghost-engine --test workflow_repair --locked --offline -- --test-threads=1`.
+Completed: **12 passed, 1 failed, 0 ignored**, exit 101. The only failure is
+`repair_support::guards::criterion_guard_failure_cannot_be_hidden_by_later_checks`:
+"guard failure was repaired as an ordinary test failure". This is a reproduced
+product defect, not an infrastructure-only failure. Source-before/source-after
+inventories match current Rust/manifests, and the completed log hash was verified.
+The new target compiles, but the target as a whole FAILS; preserve the red test in
+this explicitly unfinished checkpoint. No full workspace/Python/new-app pass is
+claimed for the new repair source. Formatting and Python harness syntax are
+checked separately during closeout.
+
+### Known blocker: finish this first next session
+
+Source review found `slice/acceptance.rs::AcceptanceGate::assess` turns a failed
+candidate-tree guard (including Git/IO uncertainty) into failed/unverified criterion
+evidence. If later captures see a stable tree, `slice/runner.rs::run_candidate`
+can still classify that assessment as an ordinary repairable test failure.
+
+Regression: `crates/ghost-engine/tests/repair_support/guards.rs`,
+`criterion_guard_failure_cannot_be_hidden_by_later_checks`. Its disposable criterion
+changes candidate HEAD; the global command would restore HEAD and disguise the
+failure if wrongly allowed to run. Correct behavior: stop BEFORE global verification
+or another worker and retain a conservative Unknown result. Do not remove/ignore
+or weaken this test to obtain green.
+
+Smallest proposed correction (NOT implemented): preserve an explicit typed
+stable/completed-versus-guard-failed assessment outcome; the strict loop must stop
+on guard failure before global checks or repair scheduling. Preserve legacy APIs
+and distinguish ordinary nonzero test exits from execution uncertainty. The static
+review is retained at
+`C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/delegation/live/deleg_a02b6550/task-0.log`;
+its verdict is NEEDS_REVISION, not PASS.
+
+### Remaining acceptance and roadmap
+
+1. Resolve the reproduced guard regression, then run all new repair tests again.
+2. Finish source review and strict lint on the corrected frozen source.
+3. Build/freeze a NEW CLI; execute the explicit-policy task-tracker app proof,
+   API/browser/persistence/restart and accepted-resume checks. Never reuse the
+   baseline executable as proof of new repair behavior.
+4. Run consuming engine/CLI, Python and full workspace checks, reconcile source,
+   binary/log identities and totals, then update this handoff with actual results.
+5. Real open-weight local-model qualification and real-model parallel generation
+   remain deferred for hardware. Automatic planning, conflict/uncertain-effect
+   reconciliation, resource-aware admission and deployment remain separate work.
+
+Proven Windows GNU toolchain: prepend
+`C:/Users/pc/.rustup/toolchains/stable-x86_64-pc-windows-gnu/bin` and
+`C:/msys64/mingw64/bin` to process PATH; use `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu`,
+`CARGO_BUILD_JOBS=1`, existing `target`, `--locked --offline`, and ONE Cargo queue.
+Use direct native toolchain executables if a rustup/npm shim stalls. Check headroom
+before broad compilation; do not delete source, evidence or other agents' caches.
+The focused receipt runner explicitly sets RUSTC/RUSTDOC/CARGO_TARGET_DIR.
+
+GitNexus impact before edits flagged HIGH/CRITICAL shared runner/checkpoint paths.
+Its index can be stale for new repair modules; changed-symbol analysis is not full
+coverage or product acceptance. The earlier FTS-index inconsistency was repaired
+using the supported `analyze --repair-fts --index-only` path, followed by index-only
+analysis. Do not alter another worktree or another agent's indexing processes.
+
+## Historical local implementation checkpoint: bounded parallel builders
 
 Base: `903f7eb`, `main`, same resume directory below. User initially authorized
 implementation and subsequently requested local commits of completed Factory work.

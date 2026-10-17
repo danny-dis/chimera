@@ -42,6 +42,7 @@ pub(super) async fn run(
         config(admitted[0]),
         worker.clone(),
         &base,
+        plan.repair.as_ref(),
     );
     let outcomes = if admitted.len() == 2 {
         let second = build(
@@ -50,6 +51,7 @@ pub(super) async fn run(
             config(admitted[1]),
             worker,
             &base,
+            plan.repair.as_ref(),
         );
         let (left, right) = tokio::join!(first, second);
         vec![left, right]
@@ -124,8 +126,13 @@ async fn build(
     config: SliceRunnerConfig,
     worker: Arc<dyn SliceWorker>,
     base: &str,
+    repair: Option<&crate::slice::repair::RepairPolicy>,
 ) -> NodeState {
-    match runner::run_controlled(config, worker, Some(attempt), None).await {
+    let repair = repair.map(|policy| crate::slice::repair::ScopedRepair {
+        policy,
+        owns: &node.owns,
+    });
+    match runner::run_with_policy(config, worker, Some(attempt), None, repair).await {
         Ok(outcome) if outcome.verdict == Verdict::Pass => {
             candidate::accepted(node, attempt, &outcome.run_log_path, base)
                 .await

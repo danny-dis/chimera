@@ -97,6 +97,9 @@ pub(super) fn history(state: &WorkflowState) -> Result<()> {
             }
             proof.tree
         } else if first["kind"] == "run_created" {
+            if !state.contract["repair"].is_null() {
+                crate::slice::repair::validate_archive(&run_log, &state.contract["repair"])?;
+            }
             let report: serde_json::Value =
                 serde_json::from_slice(&std::fs::read(run_log.with_extension("acceptance.json"))?)?;
             report["evidence"]["candidate_tree"]

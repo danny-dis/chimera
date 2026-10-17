@@ -94,11 +94,24 @@ pub async fn run(cfg: SliceRunnerConfig, worker: Arc<dyn SliceWorker>) -> Result
 pub type RunCancellation = std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>>;
 
 pub async fn run_controlled(
-    mut cfg: SliceRunnerConfig,
+    cfg: SliceRunnerConfig,
     worker: Arc<dyn SliceWorker>,
     job_id: Option<JobId>,
     cancel: Option<RunCancellation>,
 ) -> Result<SliceRunOutcome> {
+    run_with_policy(cfg, worker, job_id, cancel, None).await
+}
+
+pub(crate) async fn run_with_policy(
+    mut cfg: SliceRunnerConfig,
+    worker: Arc<dyn SliceWorker>,
+    job_id: Option<JobId>,
+    cancel: Option<RunCancellation>,
+    repair: Option<crate::slice::repair::ScopedRepair<'_>>,
+) -> Result<SliceRunOutcome> {
+    if let Some(policy) = repair {
+        policy.policy.validate()?;
+    }
     let spec = specparse::parse(&cfg.spec_path)?;
     let report = crate::slice::intake::validate(&spec);
     if report.blocked() {
@@ -153,7 +166,7 @@ pub async fn run_controlled(
     let result = tokio::select! {
         biased;
         _ = &mut cancellation => Err(Error::Execution("run cancelled by controller".into())),
-        result = run_candidate(&cfg, worker, CandidateInputs { spec: &spec, base_head: &base_head, job_id, run_log: &run_log, acceptance: &acceptance }, &mut evidence, &mut last_assessment, &mut last_assessment_attempt) => result,
+        result = run_candidate(&cfg, worker, CandidateInputs { spec: &spec, base_head: &base_head, job_id, run_log: &run_log, acceptance: &acceptance, repair }, &mut evidence, &mut last_assessment, &mut last_assessment_attempt) => result,
     };
     if let Err(error) = &result {
         let mut publication_errors = Vec::new();
@@ -248,6 +261,7 @@ struct CandidateInputs<'a> {
     job_id: JobId,
     run_log: &'a RunLog,
     acceptance: &'a crate::slice::acceptance::AcceptanceGate,
+    repair: Option<crate::slice::repair::ScopedRepair<'a>>,
 }
 
 async fn run_candidate(
@@ -264,6 +278,7 @@ async fn run_candidate(
         job_id,
         run_log,
         acceptance,
+        repair,
     } = inputs;
     let branch = format!("{}{}", cfg.branch_prefix, job_id);
     let worktree_path = cfg
@@ -283,7 +298,11 @@ async fn run_candidate(
         base_branch: base_head.into(),
     })?;
     // Retain both successful and failed work. No force-removal guard may discard a candidate.
-    let budgets = NodeBudgets::default();
+    let mut budgets = NodeBudgets::default();
+    if let Some(policy) = repair {
+        budgets.max_retries = policy.policy.max_repairs;
+        policy.persist(run_log.path())?;
+    }
     let max_attempts = 1 + budgets.max_retries;
     let mut last_test_tail = String::new();
     let mut verified_tree = None;
@@ -305,7 +324,14 @@ async fn run_candidate(
             task_id,
             job_id,
             workspace: worktree_path.clone(),
-            prompt: build_prompt(spec, &worktree_path, repair_ctx),
+            prompt: {
+                let prompt = build_prompt(spec, &worktree_path, repair_ctx);
+                if let Some(policy) = repair {
+                    policy.prompt(prompt)
+                } else {
+                    prompt
+                }
+            },
             runtime: cfg.runtime.clone(),
             model: None,
             permissions: PermissionSet::default(),
@@ -348,12 +374,28 @@ async fn run_candidate(
             files_changed: candidate.files_changed,
         })?;
         std::fs::write(run_log.path().with_extension("patch"), &candidate.patch)?;
+        evidence.diff_files_changed = candidate.files_changed;
+        if let Some(policy) = repair {
+            policy
+                .archive(&worktree_path, run_log.path(), attempt, "worker")
+                .await?;
+            if let Some(reason) = policy.scope_violation(&worktree_path).await? {
+                last_test_tail = reason;
+                break;
+            }
+        }
         let no_changes = candidate.patch.is_empty();
         evidence.diff_files_changed = candidate.files_changed;
         if result.exit_code != 0 {
             last_test_tail = format!("worker exited with code {}", result.exit_code);
+            if repair.is_some() {
+                break;
+            }
         } else if no_changes {
             last_test_tail = "no changes produced".into();
+            if repair.is_some() {
+                break;
+            }
         } else {
             run_log.append(&RunEvent::TestsStarted {
                 command: cfg.test_command.clone(),
@@ -383,6 +425,12 @@ async fn run_candidate(
                     &last_test_tail,
                 )?;
                 evidence.test_output_tail = last_test_tail.clone();
+                if let Some(policy) = repair {
+                    policy
+                        .archive(&worktree_path, run_log.path(), attempt, "verification")
+                        .await?;
+                    break;
+                }
                 continue;
             }
             let outcome: TestOutcome =
@@ -392,6 +440,14 @@ async fn run_candidate(
                 output_tail: outcome.output_tail.clone(),
             })?;
             last_test_tail = outcome.output_tail;
+            if repair.is_some() {
+                std::fs::write(
+                    run_log
+                        .path()
+                        .with_extension(format!("attempt-{attempt}.regression.txt")),
+                    &last_test_tail,
+                )?;
+            }
             evidence.test_output_tail = last_test_tail.clone();
             // Capture the retained state even after a failing verifier. Compare exact
             // Git trees, including binary contents and modes, before accepting a pass.
@@ -399,6 +455,14 @@ async fn run_candidate(
             let after_tree = checked_git(&worktree_path, &["write-tree"], &[]).await?;
             evidence.diff_files_changed = after_tests.files_changed;
             std::fs::write(run_log.path().with_extension("patch"), &after_tests.patch)?;
+            if let Some(policy) = repair {
+                policy
+                    .archive(&worktree_path, run_log.path(), attempt, "verification")
+                    .await?;
+                if checked_git(&worktree_path, &["rev-parse", "HEAD"], &[]).await? != base_head {
+                    return Err(Error::Repository("Verification changed HEAD".into()));
+                }
+            }
             acceptance.ensure_unchanged()?;
             let tree_stable = after_tree == candidate_tree;
             let outputs_exist = acceptance.output_refs_exist(assessment);
@@ -423,9 +487,20 @@ async fn run_candidate(
                 acceptance_reason,
             )?;
             if accepted {
+                if repair.is_some() {
+                    crate::slice::repair::validate_attempts(
+                        run_log.path(),
+                        attempt,
+                        &candidate_tree,
+                    )?;
+                }
                 verified_tree = Some(candidate_tree);
                 passed = true;
                 evidence.test_output_tail = last_test_tail.clone();
+                break;
+            }
+            if repair.is_some() && (!tree_stable || !outputs_exist) {
+                last_test_tail.push_str(&format!("\n{acceptance_reason}; repair stopped"));
                 break;
             }
             if !criteria_passed {

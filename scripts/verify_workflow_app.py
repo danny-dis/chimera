@@ -64,6 +64,7 @@ def main():
     parser.add_argument('--cli', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--worker-script', type=Path, help='Explicit external protocol adapter; not automatically labelled a model')
+    parser.add_argument('--max-repairs', type=int, choices=(0, 1, 2), help='Opt into the explicit scoped workflow repair policy')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -94,7 +95,10 @@ def main():
         Path(str(spec) + '.checks.json').write_text(json.dumps({'schema_version': 1, 'policy_id': 'task-tracker-fixture-v1', 'checks': [{'criterion_id': 'criterion-1', 'criterion_text': criterion, 'evaluator_id': 'independent-real-process-v1', 'command': evaluator}]}, indent=2), encoding='utf-8')
         nodes.append({'id': node, 'depends_on': dependencies, 'spec': str(spec), 'test_command': evaluator, 'owns': [owned]})
     plan = output / 'plan.json'
-    plan.write_text(json.dumps({'schema_version': 1, 'nodes': nodes, 'final_command': nodes[-1]['test_command']}, indent=2), encoding='utf-8')
+    manifest = {'schema_version': 1, 'nodes': nodes, 'final_command': nodes[-1]['test_command']}
+    if args.max_repairs is not None:
+        manifest['repair'] = {'max_repairs': args.max_repairs}
+    plan.write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     inputs = [plan, *[Path(n['spec']) for n in nodes], *[Path(n['spec'] + '.checks.json') for n in nodes]]
     identities = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
     state_dir = output / 'state'
@@ -122,7 +126,24 @@ def main():
     assert not git(reconstruction, 'status', '--porcelain')
     assert identities == {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
     assert hashlib.sha256(cli.read_bytes()).hexdigest() == before
+    repair_identities = {}
+    if args.max_repairs is not None:
+        assert state['contract']['repair'] == manifest['repair']
+        for node in nodes:
+            log = Path(state['nodes'][node['id']]['run_log'])
+            policy = json.loads(log.with_suffix('.repair.json').read_text())
+            assert policy['policy'] == manifest['repair'] and policy['owns'] == node['owns']
+            report = json.loads(log.with_suffix('.acceptance.json').read_text())
+            assert 1 <= report['attempt'] <= 1 + args.max_repairs
+            for attempt in range(1, report['attempt'] + 1):
+                for suffix in ('worker.patch', 'worker.tree', 'verification.patch', 'verification.tree', 'regression.txt', 'acceptance.json'):
+                    path = log.with_suffix(f'.attempt-{attempt}.{suffix}')
+                    repair_identities[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+        checks.extend(['explicit-repair-policy-frozen', 'repair-attempt-artifacts-retained', 'accepted-resume-preserves-repair-evidence'])
+    assert len(checks) == len(set(checks)), 'duplicate app checks'
     receipt = {'status': 'passed', 'kind': 'external-explicit-worker' if args.worker_script else 'deterministic-fixture-not-model-generation', 'worker_script': str(worker), 'worker_sha256': hashlib.sha256(worker.read_bytes()).hexdigest(), 'cli_sha256': before, 'commit': state['current_commit'], 'artifact': str(reconstruction), 'checks': checks, 'seeded_defect_rejected_then_repaired': None if args.worker_script else True, 'safe_checkpoint_resumed': True, 'accepted_resume_replayed_workers': False, 'input_identities': identities}
+    if args.max_repairs is not None:
+        receipt.update(repair_policy=manifest['repair'], repair_evidence_sha256=repair_identities)
     (output / 'receipt.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     print(json.dumps(receipt))
 

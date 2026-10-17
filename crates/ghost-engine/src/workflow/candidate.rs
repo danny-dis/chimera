@@ -129,6 +129,9 @@ pub(super) async fn validate_checkpoints(state: &WorkflowState) -> Result<()> {
             unchanged(repo, commit).await?;
             let tree = git(repo, &["rev-parse", "HEAD^{tree}"]).await?;
             provenance::evidence(run_log, &tree)?;
+            if !state.contract["repair"].is_null() {
+                crate::slice::repair::validate_archive(run_log, &state.contract["repair"])?;
+            }
         }
     }
     if !state.contract["execution"].is_null() {
