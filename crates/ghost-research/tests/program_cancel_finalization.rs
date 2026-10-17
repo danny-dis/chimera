@@ -65,7 +65,12 @@ fn assert_final(root: &Path) {
     assert!(snapshot
         .apply(ghost_research::state::StudyEvent::Begin)
         .is_err());
-    program::export(root, "cancel-final", &root.join("cancel-export")).unwrap();
+    let export_directory = tempfile::tempdir().unwrap();
+    let export = export_directory.path().join("cancel-export");
+    program::export(root, "cancel-final", &export).unwrap();
+    let exported: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(export.join("report.json")).unwrap()).unwrap();
+    assert_eq!(exported, status["report"]);
 }
 #[test]
 fn cancelling_unstarted_campaign_persists_report_without_dispatch() {

@@ -167,11 +167,12 @@ impl Fixture {
         assert!(matches!(
             snapshot.events(),
             [StudyEvent::Campaign {
-                event: CampaignEvent::Configure { .. }
+                event: CampaignEvent::ConfigureScheduled { .. }
             }]
         ));
         assert_eq!(frozen.parent_study.as_deref(), parent);
         let ledger = project(&snapshot).unwrap();
+        assert!(ledger.schedule_required);
         assert!(ledger.manifest.is_some());
         assert!(ledger.attempts.is_empty());
         assert!(ledger.report.is_none());

@@ -50,6 +50,11 @@ fn legacy_created_campaign_is_inspectable_but_refused_before_begin() {
     let mut snapshot: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     snapshot["events"][0]["campaign"]["event"]["kind"] = "configure".into();
+    snapshot["events"][0]["campaign"]["event"]
+        .as_object_mut()
+        .unwrap()
+        .remove("confirmation_dataset")
+        .expect("scheduled fixture must contain its versioned confirmation field");
     std::fs::write(&path, serde_json::to_vec(&snapshot).unwrap()).unwrap();
     let before = std::fs::read(&path).unwrap();
     let status = cli(&root, &["status"], false);

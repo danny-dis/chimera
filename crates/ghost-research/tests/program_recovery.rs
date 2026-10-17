@@ -31,17 +31,19 @@ fn unresolved(root: &Path, launched: bool, cancelled: bool) {
         .apply(&owner, snapshot.revision(), StudyEvent::Begin)
         .unwrap();
     let baseline = snapshot.plan().baseline_digest.clone();
+    let dataset = snapshot.plan().benchmark_digest.clone();
     snapshot = store
         .apply(
             &owner,
             snapshot.revision(),
             StudyEvent::Campaign {
-                event: CampaignEvent::Reserve {
+                event: CampaignEvent::ReserveScheduled {
                     attempt_id: "baseline".into(),
                     candidate_digest: baseline,
                     purpose: Purpose::Baseline,
                     now_ms: program::now_ms().unwrap(),
-                    bytes: 4096,
+                    bytes: ghost_research::campaign::disk::TRIAL_CAPACITY,
+                    dataset_digest: dataset,
                 },
             },
         )
