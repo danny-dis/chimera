@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "status": "verified-local-checkpoint",
+  "scope": "Factory workflow review/export; not real-model qualification or release",
+  "base_commit": "691a96dc538805d4319948a4a299acc4cde74c1f",
+  "source_commit": "5dc2db020782db8a80a316a2b69f2714a16644ff",
+  "source_tree": "b1e647cf74c382b5345376ef2ed17604bdd7ca73",
+  "branch": "feat/supervised-repo-review",
+  "worktree": "C:\\Users\\pc\\Documents\\projects\\ghost-factory-repo-pilot",
+  "rust": {
+    "passed": 409,
+    "failed": 0,
+    "ignored": 0,
+    "result_groups": 45
+  },
+  "rust_test_targets": 40,
+  "python": {
+    "passed": 132,
+    "failed": 0,
+    "skipped": 0,
+    "executed_files": [
+      "test_build_boundaries",
+      "test_build_truth",
+      "test_ci_portability",
+      "test_context_json_contract",
+      "test_local_worker_faults",
+      "test_local_worker_qualification",
+      "test_model_acceptance_cli",
+      "test_ollama_worker",
+      "test_opencode_worker_protocol",
+      "test_public_report_contract",
+      "test_rust_client",
+      "test_rust_client_clock",
+      "test_rust_client_processing",
+      "test_rust_client_scalar_limits",
+      "test_spec_input_contract",
+      "test_telemetry_failure_contract"
+    ]
+  },
+  "direct_cli_cases": 12,
+  "identity_cases": 4,
+  "app_packets_revalidated": [
+    "app",
+    "parallel-app"
+  ],
+  "independent_source_review": {
+    "passed": true,
+    "blocking_security_findings": 0,
+    "blocking_logic_findings": 0,
+    "reviewed_paths": 26,
+    "reviewed_document_snapshot_differs_from_completion_docs": true
+  },
+  "qualified_runtime_source_count": 163,
+  "tested_committed_source_sha256": {
+    "crates/ghost-cli/src/commands/workflow.rs": "44392ab7fb154631637c18478b751719ec3d76e01e40a71d32714b3cf3f018c4",
+    "crates/ghost-cli/tests/workflow_review_export.rs": "103e19e1caa5a7cf62a77ead6bde5dc8dc2951085de547d4b301877d1bf1e79a",
+    "crates/ghost-engine/src/workflow/candidate.rs": "571170929c59f6724cec481651d584a5f157169299efdc8a6f6084a29b5be881",
+    "crates/ghost-engine/src/workflow/mod.rs": "5b63e1e3bd89715395b8bb9cbd1b21b99e729dcd90cb69dded4fe2039b4d644f",
+    "crates/ghost-engine/src/workflow/review.rs": "684b534d1f4127e56c26c722cc8f254a511dbf1c01004f99e7ec336ca06a63b4",
+    "crates/ghost-engine/src/workflow/review_evidence.rs": "f23142f55f104a5b6ef61272edfe3027f4744fac223389a7762c958e0e27cac7",
+    "crates/ghost-engine/tests/workflow_review_binary.rs": "6f4d08a24ada7caa783372b3f05541383f01e2761ff50c10c4901cb006b595ff",
+    "crates/ghost-engine/tests/workflow_review_binding.rs": "d79308a0ba5d0a3c4d0c98d347c1db936543d450474cb55d5fd6b7e8c95dbfb7",
+    "crates/ghost-engine/tests/workflow_review_export.rs": "eb32cffaebb6b1610c03b6a5426831e63ca067b3c6d53eb5073810b4d4260e90",
+    "crates/ghost-engine/tests/workflow_review_gitlinks.rs": "f719d307d491ddacaa6176f57ee5f5f31de674c823c14137acb2da16273464fc",
+    "crates/ghost-engine/tests/workflow_review_lineage.rs": "d5002602751e7f18ea7fcb3b80ff2594c76013ff243b75761e2df3d8f9ba9d84"
+  },
+  "git_blobs": {
+    "crates/ghost-cli/src/commands/workflow.rs": "079c1e08c36a1d2b31b528e8f819b6ac943a8a66",
+    "crates/ghost-cli/tests/workflow_review_export.rs": "213507ab6119d60eece0a6a78cdf3fc5edab00a3",
+    "crates/ghost-engine/src/workflow/candidate.rs": "df74e525333099fcf2947db79795b37674238a43",
+    "crates/ghost-engine/src/workflow/mod.rs": "ed79bd2dc4d8955ca2e56eeb646f6fc20d266cda",
+    "crates/ghost-engine/src/workflow/review.rs": "6dad4e5d9ecfd58b996ef5a632032a30e6bd8148",
+    "crates/ghost-engine/src/workflow/review_evidence.rs": "2478d6b832e10b404521eedec185a6b5151cc3f2",
+    "crates/ghost-engine/tests/workflow_review_binary.rs": "60a30c45de7db12aea7912d6ce345c5c715229bf",
+    "crates/ghost-engine/tests/workflow_review_binding.rs": "89901a23d0ef1e711e2f42d439b6d6637cfa1bd6",
+    "crates/ghost-engine/tests/workflow_review_export.rs": "13f6aa3bb62d8fe64c19c7004664dcd3fc7f7f5a",
+    "crates/ghost-engine/tests/workflow_review_gitlinks.rs": "514910032a235e02ae957c5fd6b87539e6a4d487",
+    "crates/ghost-engine/tests/workflow_review_lineage.rs": "4a74e28e0b961c5617efc058afc85ade35ae35dd"
+  },
+  "stages": [
+    {
+      "name": "format",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-format.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-clippy.log",
+      "log_sha256": "e3af79cd4bcb8fa0e2c5157c2241d2831ba863df0303b570c10e94492a31c170"
+    },
+    {
+      "name": "build",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-build.log",
+      "log_sha256": "0b51d41e886169da0527adc53d0b729edf8026160a3dde872d5baad53320d465"
+    },
+    {
+      "name": "retained-apps",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-retained-apps.log",
+      "log_sha256": "7f89e725026e3d36976599b7ce079aeac3bc8657ed5db02b996d9b97203c1b24"
+    },
+    {
+      "name": "negative-cli",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-negative-cli.log",
+      "log_sha256": "c05ddd4946bef3a18103b6d42061542666bd85993ad9fe95c704a95031ca2671"
+    },
+    {
+      "name": "serial-identity",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-serial-identity.log",
+      "log_sha256": "b5c3643b74fbf912befc36d61740df9ee59fc4c9c1889a381f0ef6033cffd03e"
+    },
+    {
+      "name": "metadata",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-metadata.log",
+      "log_sha256": "1946c10f84a49a8a9d54f1314a01f4f7630d89296da9e43e29d9a31b4bbd6aed"
+    },
+    {
+      "name": "workspace",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-workspace.log",
+      "log_sha256": "b4e178082cb6fdb2d36c5613b15f30c1a1c985b9f2d36fd28484c29c5172e14f"
+    },
+    {
+      "name": "python",
+      "status": "passed",
+      "log": ".agent-work\\repo-pilot\\review-lineage-final-v9-python.log",
+      "log_sha256": "395c08e167d8b5fb4922e434de43fc642cf110521e5f20ce5301cd82951e10a8"
+    }
+  ],
+  "local_receipts": {
+    ".agent-work\\repo-pilot\\review-lineage-final-v9.json": "7aa7dcfd1d7259154df85428fcc4d3fdbfee5bd48b773cc675c3623f5be990da",
+    ".agent-work\\repo-pilot\\review-lineage-final-v9-readback.json": "ca421dcf158ef0a578e0549bc261622236ba8dde4589fd78793c3f9be180fd95",
+    ".agent-work\\repo-pilot\\review-lineage-source-v9-result.json": "b51a8d4ee7bb35f909a1dd8e6ba09172a2c0c75703cf59822f7c09c0b537802c",
+    ".agent-work\\repo-pilot\\review-lineage-source-v9-manifest.json": "3c453074f3669515c89428ff38500c57046ef183f60663794f2d7a526bd31af7",
+    ".agent-work\\repo-pilot\\review-lineage-closeout-v10.json": "6809dd72651004d19f06e4aa5da093c613152cbf2873c97247954bdfaba34524",
+    ".agent-work\\repo-pilot\\commit-source-readback-v11.json": "6f468f07e4b26a19d0ce12af0f4658231ff33ef6127d23bff0e754131b785597",
+    ".agent-work\\repo-pilot\\commit-detect-source-v11.json": "bef60c8846d87f81c8856cb799c138051b27c395b3a7c413e17b1da6984512bf"
+  },
+  "frozen_cli": {
+    "path": ".agent-work\\repo-pilot\\review-lineage-final-v9-retained-apps\\ghost-cli.exe",
+    "sha256": "06bcc12ff19f7e257f7cc6722ca12cce943d38f7252d8942eb2d52ccaf336370"
+  },
+  "provenance_boundaries": [
+    "Raw receipts/logs, proof helpers, fixtures and binary remain local in ignored .agent-work; this summary records their identities, not embedded evidence.",
+    "Counts are retained executed results for the recorded source, not freshly run in future sessions.",
+    "Worktrees and retained trusted-local evidence are not a hostile-code sandbox or cryptographic execution-history attestation.",
+    "Git clean filters/line-ending conversion can change checkout byte hashes; check committed blob identities separately."
+  ],
+  "remote_push_merge_or_deploy_performed": false,
+  "remaining": [
+    "operator-selected real repo/task and qualified local worker",
+    "real issue FAIL_TO_PASS with named existing PASS_TO_PASS regressions",
+    "explicitly authorized PR/CI delivery and multi-repo operation",
+    "release/onboarding and stronger isolation"
+  ]
+}
