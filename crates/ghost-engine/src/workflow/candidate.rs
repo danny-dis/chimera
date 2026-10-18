@@ -33,9 +33,17 @@ pub(super) async fn common(repo: &Path) -> Result<PathBuf> {
 
 pub(super) async fn unchanged(repo: &Path, commit: &str) -> Result<()> {
     if git(repo, &["rev-parse", "HEAD"]).await? != commit
-        || !git(repo, &["status", "--porcelain", "--untracked-files=all"])
-            .await?
-            .is_empty()
+        || !git(
+            repo,
+            &[
+                "--no-optional-locks",
+                "status",
+                "--porcelain",
+                "--untracked-files=all",
+            ],
+        )
+        .await?
+        .is_empty()
     {
         return Err(Error::Repository(
             "workflow candidate changed outside accepted checkpoint".into(),

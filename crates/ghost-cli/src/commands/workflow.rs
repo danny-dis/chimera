@@ -11,6 +11,15 @@ use std::{collections::HashMap, path::PathBuf, sync::Arc};
 pub enum WorkflowCommand {
     /// Execute a frozen app plan or resume only from durable accepted checkpoints
     Run(WorkflowArgs),
+    /// Validate recorded acceptance and print an exact local review packet; no execution
+    Review {
+        #[arg(long)]
+        plan: PathBuf,
+        #[arg(long)]
+        repo: PathBuf,
+        #[arg(long)]
+        state_dir: PathBuf,
+    },
     /// Read durable workflow state without executing anything
     Status {
         #[arg(long)]
@@ -58,6 +67,14 @@ pub struct WorkflowArgs {
 
 pub async fn command(action: WorkflowCommand) -> Result<()> {
     match action {
+        WorkflowCommand::Review {
+            plan,
+            repo,
+            state_dir,
+        } => {
+            let packet = workflow::review(&Plan::load(&plan)?, &repo, &state_dir).await?;
+            println!("{}", serde_json::to_string_pretty(&packet)?);
+        }
         WorkflowCommand::Status { state_dir } => {
             let state: WorkflowState =
                 serde_json::from_slice(&std::fs::read(state_dir.join("state.json"))?)?;
