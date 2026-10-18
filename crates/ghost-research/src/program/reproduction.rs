@@ -18,6 +18,9 @@ pub async fn reproduce(
     }
     let (snapshot, mut frozen) = bundle::load(root, id)?;
     let ledger = project(&snapshot)?;
+    if ledger.adaptive.is_some() {
+        return Err("adaptive manual replication must freeze the chosen config; rerunning stochastic proposals is not reproduction; use the saved scheduled reconstruction evidence".into());
+    }
     if !matches!(
         snapshot.status(),
         StudyStatus::Deferred | StudyStatus::Completed

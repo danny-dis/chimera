@@ -91,7 +91,12 @@ impl FinalSchedule {
         let completed = cx
             .attempts
             .values()
-            .filter(|a| !matches!(a.purpose, Purpose::Baseline | Purpose::Selection))
+            .filter(|a| {
+                !matches!(
+                    a.purpose,
+                    Purpose::Baseline | Purpose::Selection | Purpose::Proposal
+                )
+            })
             .count();
         let expected = if self.confirmation_session.is_some() {
             match completed {
@@ -129,7 +134,12 @@ impl FinalSchedule {
         require(
             cx.attempts
                 .values()
-                .filter(|a| !matches!(a.purpose, Purpose::Baseline | Purpose::Selection))
+                .filter(|a| {
+                    !matches!(
+                        a.purpose,
+                        Purpose::Baseline | Purpose::Selection | Purpose::Proposal
+                    )
+                })
                 .all(|a| a.observed && a.successful && !a.unknown_effect),
             "failed frozen phase cannot authorize later access",
         )

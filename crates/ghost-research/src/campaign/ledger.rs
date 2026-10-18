@@ -1,7 +1,7 @@
 use super::{require, CampaignEvent, Purpose};
 use crate::contracts::{Digest, StudyPlan};
 use crate::evidence::ArtifactRef;
-use crate::{identity::artifact_digest, Result};
+use crate::Result;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug)]
@@ -17,6 +17,10 @@ pub struct Attempt {
 }
 #[derive(Clone, Debug, Default)]
 pub struct CampaignProjection {
+    pub adaptive: Option<super::adaptive::AdaptivePolicy>,
+    pub adapter_digest: Option<Digest>,
+    pub admitted_candidates: BTreeMap<String, crate::contracts::CandidateConfig>,
+    pub proposal_outcomes: BTreeMap<String, super::adaptive::ProposalOutcome>,
     pub schedule_required: bool,
     pub confirmation_dataset: Option<Digest>,
     pub schedule: Option<super::FinalSchedule>,
@@ -51,6 +55,60 @@ impl CampaignProjection {
             "requested cancellation accepts only cleanup and final report",
         )?;
         match event {
+            CampaignEvent::ProposalObserved {
+                attempt_id,
+                raw_response,
+                now_ms,
+                elapsed_ms,
+                artifacts,
+            } => {
+                let attempt = self.attempts.get(attempt_id).ok_or_else(|| {
+                    crate::ResearchError::Validation("missing proposal attempt".into())
+                })?;
+                require(
+                    attempt.purpose == Purpose::Proposal
+                        && !self.proposal_outcomes.contains_key(attempt_id),
+                    "response requires one unresolved proposal",
+                )?;
+                let reference = ArtifactRef {
+                    digest: crate::identity::artifact_digest(raw_response.as_bytes()),
+                    byte_len: raw_response.len() as u64,
+                };
+                require(
+                    artifacts.contains(&reference),
+                    "proposal response must match retained raw evidence",
+                )?;
+                let proposal = crate::program::proposal_wire::decode(raw_response.as_bytes())
+                    .map_err(|_| {
+                        crate::ResearchError::Validation("invalid proposal response".into())
+                    })?;
+                let outcome = match proposal {
+                    crate::program::proposal_wire::Proposal::Candidate { config, .. } => {
+                        super::adaptive::ProposalOutcome::Candidate(config)
+                    }
+                    crate::program::proposal_wire::Proposal::Stop { .. } => {
+                        super::adaptive::ProposalOutcome::Stop
+                    }
+                };
+                self.proposal_outcomes.insert(attempt_id.clone(), outcome);
+                self.reduce(
+                    plan,
+                    &CampaignEvent::Observed {
+                        attempt_id: attempt_id.clone(),
+                        successful: true,
+                        unknown_effect: false,
+                        now_ms: *now_ms,
+                        elapsed_ms: *elapsed_ms,
+                        artifacts: artifacts.clone(),
+                    },
+                )?;
+            }
+            CampaignEvent::AdmitCandidate {
+                proposal_id,
+                config,
+            } => {
+                self.admit_config(plan, proposal_id, config)?;
+            }
             CampaignEvent::FreezeSchedule { schedule } => {
                 schedule.validate(plan, self)?;
                 self.schedule = Some(schedule.clone());
@@ -66,6 +124,13 @@ impl CampaignProjection {
                 bundle_bytes,
             }
             | CampaignEvent::ConfigureScheduled {
+                manifest,
+                started_ms,
+                evidence_limit,
+                bundle_bytes,
+                ..
+            }
+            | CampaignEvent::ConfigureAdaptive {
                 manifest,
                 started_ms,
                 evidence_limit,
@@ -89,7 +154,11 @@ impl CampaignProjection {
                 )?;
                 let initial = bundle_bytes
                     .checked_add(
-                        if matches!(event, CampaignEvent::ConfigureScheduled { .. }) {
+                        if matches!(
+                            event,
+                            CampaignEvent::ConfigureScheduled { .. }
+                                | CampaignEvent::ConfigureAdaptive { .. }
+                        ) {
                             super::disk::METADATA_CAPACITY
                         } else {
                             0
@@ -111,7 +180,21 @@ impl CampaignProjection {
                 self.evidence_limit = *evidence_limit;
                 self.report_capacity = report_capacity;
                 self.reserved = initial;
+                if let CampaignEvent::ConfigureAdaptive {
+                    policy,
+                    adapter_digest,
+                    ..
+                } = event
+                {
+                    policy.validate(plan)?;
+                    self.adaptive = Some(policy.clone());
+                    self.adapter_digest = Some(adapter_digest.clone());
+                }
                 if let CampaignEvent::ConfigureScheduled {
+                    confirmation_dataset,
+                    ..
+                }
+                | CampaignEvent::ConfigureAdaptive {
                     confirmation_dataset,
                     ..
                 } = event
@@ -138,7 +221,12 @@ impl CampaignProjection {
                 require(self.manifest.is_some(), "campaign not configured")?;
                 if self.schedule_required {
                     require(
-                        *bytes >= super::disk::TRIAL_CAPACITY,
+                        *bytes
+                            >= if *purpose == Purpose::Proposal {
+                                super::disk::PROPOSAL_CAPACITY
+                            } else {
+                                super::disk::TRIAL_CAPACITY
+                            },
                         "trial reservation must cover all controlled materialization",
                     )?;
                     let CampaignEvent::ReserveScheduled { dataset_digest, .. } = event else {
@@ -146,7 +234,10 @@ impl CampaignProjection {
                             "legacy reservation cannot bypass frozen schedule".into(),
                         ));
                     };
-                    if matches!(purpose, Purpose::Baseline | Purpose::Selection) {
+                    if matches!(
+                        purpose,
+                        Purpose::Baseline | Purpose::Selection | Purpose::Proposal
+                    ) {
                         require(
                             self.schedule.is_none() && *dataset_digest == plan.benchmark_digest,
                             "selection closed or wrong dataset",
@@ -199,7 +290,7 @@ impl CampaignProjection {
                 )?;
                 let remaining =
                     u64::from(plan.budgets.max_trials).saturating_sub(self.attempts.len() as u64);
-                let reserved_final = if *purpose == Purpose::Selection {
+                let reserved_final = if matches!(purpose, Purpose::Selection | Purpose::Proposal) {
                     u64::from(plan.budgets.max_trials)
                         .saturating_sub(u64::from(plan.budgets.max_candidates) + 1)
                         .clamp(1, 3)
@@ -226,10 +317,14 @@ impl CampaignProjection {
                         "campaign time reserves final verification",
                     )?;
                     require(
-                        bytes
-                            .checked_mul(reserved_final + 1)
-                            .and_then(|n| self.reserved.checked_add(n))
-                            .is_some_and(|n| n <= dispatch_limit),
+                        (if *purpose == Purpose::Proposal {
+                            super::disk::TRIAL_CAPACITY
+                        } else {
+                            *bytes
+                        })
+                        .checked_mul(reserved_final + 1)
+                        .and_then(|n| self.reserved.checked_add(n))
+                        .is_some_and(|n| n <= dispatch_limit),
                         "evidence capacity reserves final verification",
                     )?;
                 }
@@ -271,11 +366,29 @@ impl CampaignProjection {
                         "duplicate or over-budget candidate",
                     )?;
                     require(
-                        plan.candidate_search_space.candidates.iter().any(|c| {
-                            serde_json::to_vec(c)
-                                .is_ok_and(|b| artifact_digest(&b) == *candidate_digest)
-                        }),
+                        self.candidate_allowed(plan, candidate_digest),
                         "candidate outside frozen search space",
+                    )?;
+                }
+                if *purpose == Purpose::Proposal {
+                    require(
+                        !self.proposal_outcomes.values().any(|outcome| {
+                            matches!(outcome, super::adaptive::ProposalOutcome::Stop)
+                        }),
+                        "proposal search already stopped",
+                    )?;
+                    let policy = self.adaptive.as_ref().ok_or_else(|| {
+                        crate::ResearchError::Validation(
+                            "proposal requires adaptive configuration".into(),
+                        )
+                    })?;
+                    require(
+                        self.attempts
+                            .values()
+                            .filter(|a| a.purpose == Purpose::Proposal)
+                            .count()
+                            < policy.max_proposals as usize,
+                        "proposal call budget exhausted",
                     )?;
                 }
                 self.last_ms = *now_ms;
@@ -324,6 +437,22 @@ impl CampaignProjection {
                 elapsed_ms,
                 artifacts,
             } => {
+                let proposal = self
+                    .attempts
+                    .get(attempt_id)
+                    .is_some_and(|a| a.purpose == Purpose::Proposal);
+                if proposal && *successful {
+                    require(
+                        self.proposal_outcomes.contains_key(attempt_id),
+                        "proposal success requires an exact response-bound outcome",
+                    )?;
+                    require(
+                        self.adaptive
+                            .as_ref()
+                            .is_some_and(|p| *elapsed_ms <= p.max_proposal_time_ms),
+                        "proposal crossed its configured deadline",
+                    )?;
+                }
                 let a = self
                     .attempts
                     .get_mut(attempt_id)

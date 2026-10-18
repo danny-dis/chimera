@@ -114,6 +114,8 @@ jobs:
         run: python -m unittest discover -s tests/python -p 'test_*.py' -v
       - name: Research benchmark and scorer oracle audit
         run: python -m unittest discover -s research/context-selection/tests -p 'test_*.py' -v
+      - name: Adaptive proposer transport and feedback fixture audit
+        run: python -m unittest discover -s research/proposer/tests -p 'test_*.py' -v
 
   typescript:
     name: TypeScript compiler build (${{ matrix.os }})

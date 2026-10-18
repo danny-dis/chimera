@@ -117,6 +117,7 @@ impl FileStudyStore {
             configuration,
             crate::campaign::CampaignEvent::Configure { .. }
                 | crate::campaign::CampaignEvent::ConfigureScheduled { .. }
+                | crate::campaign::CampaignEvent::ConfigureAdaptive { .. }
         ) {
             return Err(
                 ResearchError::Validation("initial event must configure campaign".into()).into(),

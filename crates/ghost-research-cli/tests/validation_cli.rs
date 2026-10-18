@@ -13,13 +13,14 @@ fn capabilities_do_not_claim_unimplemented_milestones() {
     for key in [
         "full_m0_accepted",
         "autonomous_model_research",
-        "confirmation_registry",
         "hostile_code_isolation",
         "automatic_adoption",
-        "network_or_model_calls",
     ] {
         assert_eq!(data[key], false, "{key}");
     }
+    assert_eq!(data["confirmation_registry"], true);
+    assert_eq!(data["network_or_model_calls"], true);
+    assert_eq!(data["model_transport"]["default_enabled"], false);
 }
 
 #[test]

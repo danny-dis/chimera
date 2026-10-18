@@ -1,3 +1,4 @@
+pub mod adaptive;
 pub mod disk;
 mod ledger;
 mod schedule;
@@ -13,6 +14,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "snake_case")]
 pub enum Purpose {
     Baseline,
+    Proposal,
     Selection,
     ConfirmationBaseline,
     ConfirmationFinalist,
@@ -21,6 +23,18 @@ pub enum Purpose {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum CampaignEvent {
+    /// Replay derives the authorized outcome from exact retained response bytes.
+    ProposalObserved {
+        attempt_id: String,
+        raw_response: String,
+        now_ms: u64,
+        elapsed_ms: u64,
+        artifacts: Vec<ArtifactRef>,
+    },
+    AdmitCandidate {
+        proposal_id: String,
+        config: crate::contracts::CandidateConfig,
+    },
     CancelRequested {},
     #[serde(rename = "configure")]
     LegacyConfigure {
@@ -42,6 +56,15 @@ pub enum CampaignEvent {
         evidence_limit: u64,
         bundle_bytes: u64,
         confirmation_dataset: Option<Digest>,
+    },
+    ConfigureAdaptive {
+        manifest: ArtifactRef,
+        started_ms: u64,
+        evidence_limit: u64,
+        bundle_bytes: u64,
+        confirmation_dataset: Option<Digest>,
+        policy: adaptive::AdaptivePolicy,
+        adapter_digest: Digest,
     },
     FreezeSchedule {
         schedule: FinalSchedule,
@@ -86,10 +109,13 @@ impl CampaignEvent {
         match self {
             Self::Configure { manifest, .. }
             | Self::LegacyConfigure { manifest, .. }
-            | Self::ConfigureScheduled { manifest, .. } => {
+            | Self::ConfigureScheduled { manifest, .. }
+            | Self::ConfigureAdaptive { manifest, .. } => {
                 vec![manifest]
             }
-            Self::Observed { artifacts, .. } => artifacts.iter().collect(),
+            Self::Observed { artifacts, .. } | Self::ProposalObserved { artifacts, .. } => {
+                artifacts.iter().collect()
+            }
             Self::Conclude { report } => vec![report],
             _ => vec![],
         }

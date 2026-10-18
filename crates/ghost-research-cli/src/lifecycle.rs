@@ -17,6 +17,9 @@ pub enum Command {
         exploration_root: Option<PathBuf>,
         #[arg(long)]
         confirmation_root: Option<PathBuf>,
+        /// Opt in to bounded loopback model proposals using a frozen JSON policy.
+        #[arg(long)]
+        proposer_config: Option<PathBuf>,
     },
     /// Execute a fresh campaign; interrupted attempts are never silently replayed.
     Run {
@@ -71,14 +74,23 @@ pub async fn execute(command: Command) -> program::ProgramResult<serde_json::Val
             python,
             exploration_root,
             confirmation_root,
-        } => program::bundle::init(InitOptions {
-            store,
-            study_id,
-            benchmark_root,
-            python,
-            exploration_root,
-            confirmation_root,
-        }),
+            proposer_config,
+        } => {
+            let options = InitOptions {
+                store,
+                study_id,
+                benchmark_root,
+                python,
+                exploration_root,
+                confirmation_root,
+            };
+            if let Some(path) = proposer_config {
+                let policy = ghost_research::parse_strict(&program::bundle::read(&path)?, 4096)?;
+                program::bundle::init_adaptive(options, policy)
+            } else {
+                program::bundle::init(options)
+            }
+        }
         Command::Run {
             store,
             study_id,

@@ -90,6 +90,18 @@ pub fn validate_path(path: &Path) -> ProgramResult<()> {
     Ok(())
 }
 pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
+    init_with_policy(options, None)
+}
+pub fn init_adaptive(
+    options: InitOptions,
+    policy: crate::campaign::adaptive::AdaptivePolicy,
+) -> ProgramResult<serde_json::Value> {
+    init_with_policy(options, Some(policy))
+}
+fn init_with_policy(
+    options: InitOptions,
+    adaptive: Option<crate::campaign::adaptive::AdaptivePolicy>,
+) -> ProgramResult<serde_json::Value> {
     if !options.python.is_absolute() {
         return Err("--python must be absolute".into());
     }
@@ -99,8 +111,16 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
     let root = options.benchmark_root.canonicalize()?;
     let baseline: CandidateConfig =
         crate::parse_strict(&read(&root.join("baseline.json"))?, MAX_BYTES)?;
-    let space: CandidateSearchSpace =
-        crate::parse_strict(&read(&root.join("search-space.json"))?, MAX_BYTES)?;
+    // Preserve the nonempty legacy plan schema using a baseline reference only.
+    // Adaptive authorization comes exclusively from response-bound proposals;
+    // no finite-grid file is consumed or executed in this mode.
+    let space: CandidateSearchSpace = if adaptive.is_some() {
+        CandidateSearchSpace {
+            candidates: vec![baseline.clone()],
+        }
+    } else {
+        crate::parse_strict(&read(&root.join("search-space.json"))?, MAX_BYTES)?
+    };
     if space.candidates.len() > 16 {
         return Err("finite grid exceeds sixteen candidates".into());
     }
@@ -150,10 +170,13 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
   evaluator_digest:artifact_digest(&captured["evaluator.py"]),policy_digest:artifact_digest(POLICY),
   metrics:vec![MetricSpec {name:MetricName::parse("recall")?,unit:MetricUnit::Ratio,direction:MetricDirection::Maximize,bounds:MetricBounds{min:0.0,max:1.0},coverage:CoverageRequirement{min_cases:expected_case_ids.len().try_into()?,min_cohorts:expected_cohort_ids.len().try_into()?}}],
   expected_case_ids,expected_cohort_ids,
-  budgets:BudgetLimits {max_trials:space.candidates.len() as u32+6,max_candidates:space.candidates.len() as u32,max_wall_time_ms:3_600_000,max_trial_time_ms:30_000,max_context_bytes:benchmark.context_byte_budget as u64,max_output_bytes:MAX_BYTES as u64},
+  budgets:BudgetLimits {max_trials:adaptive.as_ref().map_or(space.candidates.len() as u32+6, |p| p.max_proposals.saturating_mul(2).saturating_add(6)),max_candidates:adaptive.as_ref().map_or(space.candidates.len() as u32, |p| p.max_proposals),max_wall_time_ms:3_600_000,max_trial_time_ms:30_000,max_context_bytes:benchmark.context_byte_budget as u64,max_output_bytes:MAX_BYTES as u64},
   candidate_search_space:space.clone(),
  };
     plan.validate()?;
+    if let Some(policy) = &adaptive {
+        policy.validate(&plan)?;
+    }
     validate_path(&options.store)?;
     let store = FileStudyStore::open(&options.store, SNAPSHOT_BYTES)?;
     let mut files = BTreeMap::new();
@@ -207,7 +230,7 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
             if artifacts.put(&bytes)? != manifest {
                 return Err("initial manifest identity mismatch".into());
             }
-            Ok(CampaignEvent::ConfigureScheduled {
+            let configuration = CampaignEvent::ConfigureScheduled {
                 manifest,
                 started_ms: now_ms()?,
                 evidence_limit: super::materialization::STORE_LIMIT,
@@ -216,7 +239,30 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
                     .files
                     .get("confirmation.json")
                     .map(|r| r.digest.clone()),
-            })
+            };
+            if let Some(policy) = &adaptive {
+                let CampaignEvent::ConfigureScheduled {
+                    manifest,
+                    started_ms,
+                    evidence_limit,
+                    bundle_bytes,
+                    confirmation_dataset,
+                } = configuration
+                else {
+                    unreachable!()
+                };
+                Ok(CampaignEvent::ConfigureAdaptive {
+                    manifest,
+                    started_ms,
+                    evidence_limit,
+                    bundle_bytes,
+                    confirmation_dataset,
+                    policy: policy.clone(),
+                    adapter_digest: artifact_digest(super::proposer_process::ADAPTER),
+                })
+            } else {
+                Ok(configuration)
+            }
         };
         prepare().map_err(|error| std::io::Error::other(error.to_string()).into())
     })?;
@@ -226,6 +272,14 @@ pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
 pub fn load(root: &Path, id: &str) -> ProgramResult<(crate::state::StudySnapshot, Bundle)> {
     let snapshot = FileStudyStore::open(root, SNAPSHOT_BYTES)?.load(id)?;
     let ledger = project(&snapshot)?;
+    if ledger.adaptive.is_some()
+        && ledger.adapter_digest.as_ref()
+            != Some(&artifact_digest(super::proposer_process::ADAPTER))
+    {
+        return Err(
+            "frozen proposer adapter differs from this executable; execution refused".into(),
+        );
+    }
     let artifacts = FileArtifactStore::open(root.join("artifacts"), MAX_BYTES)?;
     let bundle: Bundle = crate::parse_strict(
         &artifacts.read(ledger.manifest.as_ref().ok_or("missing frozen bundle")?)?,

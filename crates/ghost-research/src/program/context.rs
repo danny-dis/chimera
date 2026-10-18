@@ -1,4 +1,6 @@
 use super::runner::fault;
+#[cfg(test)]
+mod cancellation_boundary_tests;
 use super::{bundle, event, execution::Trial, now_ms, ProgramResult, MAX_BYTES};
 use crate::adapters::{
     artifact_store::FileArtifactStore,
@@ -53,12 +55,35 @@ impl Context {
         self.snapshot = super::control::retry(
             || {
                 let current = self.store.load(&self.id)?;
-                let mut effective = event.clone();
+                let cancelled = project(&current)?.cancel_requested;
+                let mut effective = match &event {
+                    StudyEvent::Campaign {
+                        event:
+                            CampaignEvent::ProposalObserved {
+                                attempt_id,
+                                now_ms,
+                                elapsed_ms,
+                                artifacts,
+                                ..
+                            },
+                    } if cancelled => super::event(CampaignEvent::Observed {
+                        attempt_id: attempt_id.clone(),
+                        successful: false,
+                        // ProposalObserved is emitted only for a fully observed,
+                        // successful adapter response. Cancellation rejects the
+                        // candidate, not the already-known process completion.
+                        unknown_effect: false,
+                        now_ms: *now_ms,
+                        elapsed_ms: *elapsed_ms,
+                        artifacts: artifacts.clone(),
+                    }),
+                    _ => event.clone(),
+                };
                 if let StudyEvent::Campaign {
                     event: CampaignEvent::Observed { successful, .. },
                 } = &mut effective
                 {
-                    *successful &= !project(&current)?.cancel_requested;
+                    *successful &= !cancelled;
                 }
                 self.store.apply(&self.owner, current.revision(), effective)
             },

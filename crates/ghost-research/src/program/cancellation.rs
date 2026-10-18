@@ -1,4 +1,6 @@
 use super::{control, event, now_ms, status, ProgramResult, MAX_BYTES, SNAPSHOT_BYTES};
+#[cfg(test)]
+mod adaptive_report_tests;
 use crate::adapters::{
     artifact_store::FileArtifactStore,
     file_store::{CampaignGuard, FileStudyStore, StoreError},
@@ -48,9 +50,15 @@ fn pause_after_request(root: &Path, id: &str) -> ProgramResult<()> {
 fn report(snapshot: &StudySnapshot) -> ProgramResult<Value> {
     let ledger = project(snapshot)?;
     let trials = ledger.attempts.iter().map(|(id, a)| json!({"trial_id":id,"purpose":a.purpose,"observed":a.observed,"successful":a.successful,"unknown_effect":a.unknown_effect,"artifacts":a.artifacts})).collect::<Vec<_>>();
-    Ok(
-        json!({"schema_version":1,"study_id":snapshot.plan().study_id,"status":"cancelled","claim_scope":snapshot.plan().claim_scope,"finding":{"decision":"defer","adoption_eligible":false,"reasons":["cancelled"]},"trials":trials,"unknown_effect":ledger.attempts.values().any(|a| !a.observed || a.unknown_effect),"reserved_bytes":ledger.reserved_bytes(),"automatic_replay":false,"evidence_preserved":true}),
-    )
+    let mut value = json!({"schema_version":1,"study_id":snapshot.plan().study_id,"status":"cancelled","claim_scope":snapshot.plan().claim_scope,"finding":{"decision":"defer","adoption_eligible":false,"reasons":["cancelled"]},"trials":trials,"unknown_effect":ledger.attempts.values().any(|a| !a.observed || a.unknown_effect),"reserved_bytes":ledger.reserved_bytes(),"automatic_replay":false,"evidence_preserved":true});
+    annotate_adaptive(&mut value, &ledger);
+    Ok(value)
+}
+fn annotate_adaptive(value: &mut Value, ledger: &crate::campaign::CampaignProjection) {
+    if let Some(metadata) = ledger.adaptive_report() {
+        value["adaptive"] = metadata;
+        value["controller_model_calls"] = Value::Null;
+    }
 }
 pub(super) fn finish(
     root: &Path,
@@ -104,6 +112,7 @@ pub(super) fn finish(
                 value["parent_study"] = parent.into();
                 value["original_finding_mutated"] = false.into();
             }
+            annotate_adaptive(&mut value, &ledger);
             let limit = snapshot
                 .plan()
                 .budgets
@@ -112,6 +121,7 @@ pub(super) fn finish(
             let mut bytes = serde_json::to_vec(&value).map_err(crate::ResearchError::from)?;
             if bytes.len() > limit {
                 value = json!({"schema_version":1,"study_id":id,"status":if ledger.cancel_requested {"cancelled"} else {"failed"},"finding":{"decision":"defer","adoption_eligible":false},"unknown_effect":ledger.attempts.values().any(|a| !a.observed || a.unknown_effect),"evidence_preserved":true,"detail":"bounded report; full attempt evidence remains in authoritative snapshot"});
+                annotate_adaptive(&mut value, &ledger);
                 bytes = serde_json::to_vec(&value).map_err(crate::ResearchError::from)?;
             }
             if bytes.len() > limit {

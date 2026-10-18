@@ -96,15 +96,17 @@ async fn execute(cli: Cli) -> Result<serde_json::Value, Box<dyn std::error::Erro
         }
         Command::Capabilities => Ok(serde_json::json!({
             "schema_version":1,
-            "milestone":"initial_substrate_slice",
+            "milestone":"trusted_local_config_campaign",
             "strict_contract_validation":true,
             "candidate_kind":"config_only",
             "autonomous_model_research":false,
-            "confirmation_registry":false,
+            "confirmation_registry":true,
             "full_m0_accepted":false,
             "hostile_code_isolation":false,
             "automatic_adoption":false,
-            "network_or_model_calls":false
+            "network_or_model_calls":true,
+            "model_transport":{"scope":"explicit_opt_in_ipv4_loopback","default_enabled":false,"real_model_qualified":false},
+            "default_workflow_requires_model_or_network":false
         })),
     }
 }

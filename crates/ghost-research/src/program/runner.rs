@@ -62,6 +62,11 @@ pub async fn run(options: RunOptions) -> ProgramResult<serde_json::Value> {
         report["parent_study"] = parent.clone().into();
         report["original_finding_mutated"] = false.into();
     }
+    let ledger = project(&cx.snapshot)?;
+    if let Some(metadata) = ledger.adaptive_report() {
+        report["adaptive"] = metadata;
+        report["controller_model_calls"] = serde_json::Value::Null;
+    }
     super::cancellation::finish(&cx.root, &cx.id, &cx.store, &cx.owner, Some(&report))
 }
 async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
@@ -75,12 +80,36 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
         )
         .await?;
     let mut observations = Vec::new();
+    let adaptive = project(&cx.snapshot)?.adaptive;
+    let mut configs = Vec::new();
+    let mut proposal_feedback = Vec::new();
     let mut best: Option<(usize, Scores)> = None;
     if let Some(base) = &baseline {
-        for (index, config) in cx.bundle.candidates.clone().iter().enumerate() {
+        let limit = adaptive
+            .as_ref()
+            .map_or(cx.bundle.candidates.len(), |p| p.max_proposals as usize);
+        for sequence in 0..limit {
+            let config = if adaptive.is_some() {
+                match super::proposer::next(
+                    cx,
+                    sequence,
+                    base,
+                    &observations,
+                    &mut proposal_feedback,
+                )
+                .await?
+                {
+                    super::proposer::Next::Candidate(config) => config,
+                    super::proposer::Next::Rejected => continue,
+                    super::proposer::Next::Stop => break,
+                }
+            } else {
+                cx.bundle.candidates[sequence].clone()
+            };
+            let index = configs.len();
             let id = format!("candidate-{index:03}");
             let score = cx
-                .trial(&id, config, Purpose::Selection, "benchmark.json")
+                .trial(&id, &config, Purpose::Selection, "benchmark.json")
                 .await?;
             let decision = cx.comparison(baseline.clone(), score.clone(), false, false)?;
             if let Some(value) = &score {
@@ -93,12 +122,13 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
                 }
             }
             observations
-                .push(serde_json::json!({"trial_id":id,"scores":score,"comparison":decision}));
+                .push(serde_json::json!({"trial_id":id,"config":config,"scores":score,"selection_improves":score.as_ref().is_some_and(|v| compare::selection_improves(base,v)),"comparison":decision}));
+            configs.push(config);
         }
     }
     let selected = best.as_ref().map(|(index, _)| *index);
     let config = selected
-        .map(|index| cx.bundle.candidates[index].clone())
+        .map(|index| configs[index].clone())
         .unwrap_or(baseline_config);
     let mut confirmed = false;
     let paired = best.is_some() && cx.bundle.files.contains_key("confirmation.json");
