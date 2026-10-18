@@ -1,2 +1,3 @@
 # Preserve the original qualification receipt bytes and their file hashes.
 docs/validation/ghost-research-adaptive/*.txt -text whitespace=cr-at-eol
+docs/validation/ghost-research-real-model/*.txt -text whitespace=cr-at-eol

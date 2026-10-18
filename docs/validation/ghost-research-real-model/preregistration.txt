@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "frozen_utc": "2026-10-18T06:56:30.381904+00:00",
+  "question": "Can two feedback-conditioned proposals beat two fixed non-AI configurations on answer-span retrieval?",
+  "scope": "Public SQuAD v2 answer-span retrieval diagnostic; not software/coding improvement or scientific qualification",
+  "source": {
+    "url": "https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/240e165ab706d95bd4323653bb92421f446208cf/dataset/dev-v2.0.json",
+    "revision": "240e165ab706d95bd4323653bb92421f446208cf",
+    "sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+    "label_origin": "published human annotations, no locally fabricated labels"
+  },
+  "selection_seed": "ghost-research-squad-v2-pilot-20261018-v1",
+  "selection_rule": "hash-order eligible paragraphs; distinct articles/source digests/query IDs; no ranker scores",
+  "eligibility": {
+    "paragraph_utf8_bytes": [
+      768,
+      4096
+    ],
+    "positive_queries": 4,
+    "negative_queries": 2,
+    "positives": "all supplied answers agree exactly; at least two annotations; unique answer occurrence; 1..128 bytes",
+    "negative_scope": "the single original paragraph is the complete split corpus"
+  },
+  "baseline": {
+    "case_sensitive": false,
+    "path_weight": 2,
+    "body_weight": 1,
+    "min_match_score": 0,
+    "chunk_bytes": 128,
+    "overlap_bytes": 16
+  },
+  "nonai_candidates_in_order": [
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 4,
+      "min_match_score": 1,
+      "chunk_bytes": 128,
+      "overlap_bytes": 32
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 4,
+      "min_match_score": 1,
+      "chunk_bytes": 192,
+      "overlap_bytes": 64
+    }
+  ],
+  "model_candidate_domain": "unchanged general CandidateConfig validator; non-AI fixed grid lies within that same allowed domain",
+  "max_model_proposals": 2,
+  "max_nonai_candidates": 2,
+  "invalid_duplicate_stop_consumes_opportunity": true,
+  "budget_matching": "candidate-evaluation opportunities only; not compute, tokens, wall time or reservation counts",
+  "winner_rule": "existing selection_improves and highest recall; retain first equal-recall eligible candidate; otherwise baseline",
+  "final_gate": "model winner must strictly beat non-AI winner on unchanged development before one paired confirmation",
+  "final_comparison": "manual baseline=non-AI winner, sole candidate=model winner; never rerun stochastic proposals",
+  "native_evidence_kind": "fixture_conformance (unchanged runtime restriction)",
+  "adoption_eligible": false,
+  "splits": {
+    "exploration": {
+      "benchmark_sha256": "fcd8666ab72fb6a9a6a066d26e09267c422a689723011b57528c21ea0910ab04",
+      "provenance_sha256": "83da86cf21f3430f0ac68a39229a76f9f5f973b7adb9760c71a5bbbc8860dc1b",
+      "queries": 6,
+      "positive_queries": 4,
+      "negative_queries": 2,
+      "sources": 1
+    },
+    "development": {
+      "benchmark_sha256": "d1c42d2a5b8654d5ad4429d78d308ce601df32f5e0301c848e2d15dcf4c28095",
+      "provenance_sha256": "ba6989e9ce304162f1caa70cf6620e51fb17679f024cda8f12aaca7408835535",
+      "queries": 6,
+      "positive_queries": 4,
+      "negative_queries": 2,
+      "sources": 1,
+      "ranker.py_sha256": "b8c8844d5ada0d4fe00fa201df61fb4360c76028db12f6d252296f8aa98c0ef2",
+      "evaluator.py_sha256": "05d37796499e25e8c44791357ca95000a7472d6ca7d18aeb218b2e544bde6551",
+      "protocol.py_sha256": "242c1adccd3398d297fcc1429a35a2250822caf41859fe80881d0d6a7bf8cfc6",
+      "baseline_sha256": "966a86c32c73bb60bfd3608e00b9edcb997a2c4ff9f118cd7d70299582e9df40",
+      "search_space_sha256": "50817960682dfd1397ce317d4fc12587cfab8c05c02c620712f109417b1b237c"
+    },
+    "confirmation": {
+      "benchmark_sha256": "c93eb76600659259d3003ee4e1642bf72e2701ce9ec082bcd7608796ae0b9aa6",
+      "provenance_sha256": "107db700ea14761850017725cd9556180aba289b327d0133a45138f4039c9524",
+      "queries": 6,
+      "positive_queries": 4,
+      "negative_queries": 2,
+      "sources": 1
+    }
+  },
+  "limitations": [
+    "Only one paragraph/article per split; no multi-document or coding efficacy claim",
+    "Published annotations may share annotator provenance; no new independent human re-adjudication",
+    "Article/source/ID disjointness is checked; semantic independence is not proven",
+    "Public benchmark may be in model pretraining; contamination is unknown",
+    "Confirmation excluded from optimizer feedback, not OS-isolated from same-user programs",
+    "Answer-span coverage is narrower than complete supporting-rationale retrieval",
+    "No statistical significance, generalization, speedup or native scientific qualification"
+  ]
+}

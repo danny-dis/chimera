@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "checked_utc": "2026-10-18T08:51:31.070896+00:00",
+  "base_commit": "2656f60eef42ff906d3c62dcf7aff75490bc6162",
+  "scope": "completed public-label preparation and negative real-model pilot; no scientific or useful-proposer qualification",
+  "fresh_closeout": {
+    "helper_test_command": [
+      "C:\\Users\\pc\\AppData\\Local\\hermes\\tools\\python-3.14.7+20260901-win32-x64\\python.exe",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "research/qualification/tests",
+      "-v"
+    ],
+    "helper_tests": 10,
+    "helper_log_sha256": "1dca5ba3df2d51976644c5a8c9f912bf75c49b0e62eb21d55975fd7d5092869f",
+    "prepare_command": [
+      "C:\\Users\\pc\\AppData\\Local\\hermes\\tools\\python-3.14.7+20260901-win32-x64\\python.exe",
+      "-B",
+      "research/qualification/prepare_squad.py",
+      "--source",
+      "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\qualification\\squad-public-source\\dev-v2.0.json",
+      "--output",
+      "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\qualification\\closeout-20261018T084924Z-4c4b32\\preparation-readback"
+    ],
+    "prepared_manifests_and_provenance_exactly_match_original": true
+  },
+  "reused_consuming_evidence": {
+    "proposer_tests": 9,
+    "benchmark_tests": 35,
+    "python_total_nonoverlapping": 54,
+    "helper_review_hashes_match": true,
+    "historical_source_files_unchanged": 273,
+    "historical_rust_tests_rerun": false,
+    "historical_journeys_rerun": false
+  },
+  "source_files": {
+    "research/qualification/prepare_squad.py": "ae711a252f013fd17d3221b5a6283abe71266ab415d884d1f2e7d03c7ebabf1a",
+    "research/qualification/squad_data.py": "92cc10cbc8b82a2403f483c60d68e1892e5c300c3c04bda84ffe40de5ad4b98e",
+    "research/qualification/tests/test_squad_data.py": "cd421c4f3d62ebb6d2042174f98025ac72b7565bdded377b41db4e6c97453fe6"
+  },
+  "pilot_result_sha256": "ad7f2759ba88a3d106f39d51db9c255a8faac3edac498998869490933d11bb74",
+  "preregistration_sha256": "7296d36fabd9f0f44ac7c93ee8e181f4b05402bb8dea82afe57292dbb86c259d",
+  "frozen_binary_sha256": "af1b1efeb094806cf8258d744383d8df05703565047199a64dde572f13a4487d",
+  "native_result": {
+    "nonai_exit": 0,
+    "model_exit": 4,
+    "proposal_attempts": 2,
+    "admitted_candidates": 0,
+    "unknown_or_unresolved_attempts": 0,
+    "confirmation_campaigns": 0,
+    "scientific_gain": false,
+    "adoption_eligible": false
+  },
+  "independent_review": {
+    "helper_review": "initial overlap finding resolved; bounded re-review PASS",
+    "squad_data_sha256": "92cc10cbc8b82a2403f483c60d68e1892e5c300c3c04bda84ffe40de5ad4b98e",
+    "test_squad_data_sha256": "cd421c4f3d62ebb6d2042174f98025ac72b7565bdded377b41db4e6c97453fe6"
+  },
+  "raw_evidence_location": ".agent-work/qualification/squad-v2-pilot-v1/",
+  "portable_receipts_not_raw_evidence": true,
+  "publication_state": "pre-commit closeout; inspect Git for actual checkpoint"
+}

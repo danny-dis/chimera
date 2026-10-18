@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "completed_utc": "2026-10-18T07:33:01.052798+00:00",
+  "head": "2656f60eef42ff906d3c62dcf7aff75490bc6162",
+  "preregistration_sha256": "7296d36fabd9f0f44ac7c93ee8e181f4b05402bb8dea82afe57292dbb86c259d",
+  "scope": "public human-labelled answer-span coverage / empty-context abstention diagnostic; not scientific qualification",
+  "nonai": {
+    "native_exit_code": 0,
+    "status": "completed",
+    "candidate_opportunity_cap": 2,
+    "evaluated_candidates": 2,
+    "incumbent_summary": {
+      "cohort_recalls": {
+        "answerable": 1.0
+      },
+      "fully_satisfied_obligations": 4,
+      "macro_obligation_recall": 1.0,
+      "negative_false_positive_count": 2,
+      "negative_queries": 2,
+      "positive_queries": 4
+    },
+    "candidate_summaries": [
+      {
+        "cohort_recalls": {
+          "answerable": 1.0
+        },
+        "fully_satisfied_obligations": 4,
+        "macro_obligation_recall": 1.0,
+        "negative_false_positive_count": 1,
+        "negative_queries": 2,
+        "positive_queries": 4
+      },
+      {
+        "cohort_recalls": {
+          "answerable": 1.0
+        },
+        "fully_satisfied_obligations": 4,
+        "macro_obligation_recall": 1.0,
+        "negative_false_positive_count": 1,
+        "negative_queries": 2,
+        "positive_queries": 4
+      }
+    ],
+    "winner": "incumbent",
+    "reproduction_matches": true
+  },
+  "model": {
+    "native_exit_code": 4,
+    "native_status": "failed",
+    "model": "bartowski/SmolLM2-135M-Instruct-GGUF Q4_K_M",
+    "real_cpu_transport_and_serving_model_path_observed": true,
+    "useful_proposer_qualified": false,
+    "proposal_attempts": 2,
+    "admitted_candidates": 0,
+    "evaluated_candidates": 0,
+    "actual_proposals": [
+      {
+        "id": "proposal-000",
+        "finish_reason": "stop",
+        "proposal": {
+          "kind": "candidate",
+          "hypothesis": "...",
+          "predicted_effect": "...",
+          "falsification": "...",
+          "config": {
+            "case_sensitive": false,
+            "path_weight": 2,
+            "body_weight": 1,
+            "min_match_score": 0,
+            "chunk_bytes": 128,
+            "overlap_bytes": 16
+          }
+        },
+        "duplicates_incumbent": true,
+        "placeholder_explanations": true,
+        "process_exit_code": 0,
+        "streams_complete": true,
+        "timings": {
+          "cache_n": 476,
+          "prompt_n": 1,
+          "prompt_ms": 70.887,
+          "prompt_per_token_ms": 70.887,
+          "prompt_per_second": 14.106958962856377,
+          "predicted_n": 67,
+          "predicted_ms": 4807.486,
+          "predicted_per_token_ms": 72.84069696969696,
+          "predicted_per_second": 13.72858912121637
+        },
+        "request_sha256": "3e0fd729e735e4d085bf7bebd09517b38e6b10cf88e59020960bd9789a07ab26",
+        "response_sha256": "8623c567529020ec22006c4f37d33868631e2a39c44d7f8082947b1a902c8489",
+        "feedback_keys": [
+          "baseline_config",
+          "baseline_scores",
+          "context_byte_budget",
+          "objective",
+          "observations",
+          "proposal_feedback",
+          "remaining_proposals",
+          "sequence"
+        ]
+      },
+      {
+        "id": "proposal-001",
+        "finish_reason": "stop",
+        "proposal": {
+          "kind": "candidate",
+          "hypothesis": "...",
+          "predicted_effect": "...",
+          "falsification": "...",
+          "config": {
+            "case_sensitive": false,
+            "path_weight": 2,
+            "body_weight": 1,
+            "min_match_score": 0,
+            "chunk_bytes": 128,
+            "overlap_bytes": 16
+          }
+        },
+        "duplicates_incumbent": true,
+        "placeholder_explanations": true,
+        "process_exit_code": 0,
+        "streams_complete": true,
+        "timings": {
+          "cache_n": 453,
+          "prompt_n": 87,
+          "prompt_ms": 1998.869,
+          "prompt_per_token_ms": 22.975505747126437,
+          "prompt_per_second": 43.52461316874693,
+          "predicted_n": 67,
+          "predicted_ms": 6111.604,
+          "predicted_per_token_ms": 92.60006060606061,
+          "predicted_per_second": 10.799129001159105
+        },
+        "request_sha256": "50bc1a65bc9d7d685ce8bbd1b7dbc949921a771e952742c1e4979310c1e955e8",
+        "response_sha256": "3af6b940c331e9f520ad8d66ea207058ee932a4b3ead5761ae104263cad83cb2",
+        "feedback_keys": [
+          "baseline_config",
+          "baseline_scores",
+          "context_byte_budget",
+          "objective",
+          "observations",
+          "proposal_feedback",
+          "remaining_proposals",
+          "sequence"
+        ]
+      }
+    ],
+    "winner": "incumbent",
+    "reproduction_matches": true,
+    "native_qualification_flags_preserved": {
+      "adapter_digest": "sha256:0ce9426300676c960ce48cd109e576d4a9cee737a7c178e2c5c1121b39bfaa57",
+      "admitted_candidates": 0,
+      "automatic_adoption": false,
+      "candidate_authority": "exact_response_bound_proposals_not_finite_grid",
+      "model_identity_and_inference_location": "operator_configured_unverified",
+      "model_server_work_completion": "unmeasured",
+      "policy": {
+        "endpoint": "http://127.0.0.1:49175/v1/chat/completions",
+        "max_proposal_time_ms": 30000,
+        "max_proposals": 2,
+        "model": "smollm2-135m-instruct-q4_k_m-local",
+        "schema_version": 1
+      },
+      "proposal_attempts": 2,
+      "proposal_search_stopped": false,
+      "real_model_qualified": false
+    }
+  },
+  "comparison": {
+    "candidate_opportunity_caps_each": 2,
+    "equal_compute_or_actual_evaluations": false,
+    "same_baseline_and_development_data": true,
+    "winners_identical": true,
+    "confirmation_campaign_executed": false,
+    "confirmation_registry_created": false,
+    "reason": "two duplicate model proposals rejected; identical incumbent winners; no development superiority; preserve confirmation",
+    "scientific_gain_established": false,
+    "speedup_established": false,
+    "adoption_eligible": false
+  },
+  "verification": {
+    "python_tests": {
+      "helper": {
+        "count": 10,
+        "log_sha256": "1ca2e464876553386b3b9b46ade8b6497d014323e9972c4e0985debf9014c49b"
+      },
+      "proposer": {
+        "count": 9,
+        "log_sha256": "51175dc628974fa4703a967dcf7a7b75ac88ba49175c5b7c40a7daddf1df7dde"
+      },
+      "benchmark": {
+        "count": 35,
+        "log_sha256": "5e6fd3a4f0731b774ac8588cafffdd5af4d4f8d9a7803a44fcaf19ec726c2de6"
+      }
+    },
+    "python_test_total": 54,
+    "helper_overlap_review": "PASS; current source hashes independently reconciled",
+    "distinct_report_bound_trial_artifacts_rehashed": 53,
+    "native_status_reports_equal_saved_and_exported_reports": true,
+    "no_unknown_or_unresolved_native_attempts": true,
+    "historical_source_files_checked": 273,
+    "historical_source_drift": [],
+    "historical_rust_suite_not_rerun": true
+  },
+  "helper_hashes": {
+    "research\\qualification\\prepare_squad.py": "ae711a252f013fd17d3221b5a6283abe71266ab415d884d1f2e7d03c7ebabf1a",
+    "research\\qualification\\squad_data.py": "92cc10cbc8b82a2403f483c60d68e1892e5c300c3c04bda84ffe40de5ad4b98e",
+    "research\\qualification\\tests\\test_squad_data.py": "cd421c4f3d62ebb6d2042174f98025ac72b7565bdded377b41db4e6c97453fe6"
+  },
+  "limitations": [
+    "one paragraph/article per split; six clustered queries per split; not software/coding efficacy",
+    "public benchmark pretraining exposure unknown; no local human re-adjudication",
+    "native report provenance remains fixture_conformance",
+    "schema-shaped timed responses do not establish useful hypothesis generation",
+    "readiness probes outside search budgets are separately retained",
+    "early structured/fallback probes on reused port were misattributed and superseded by v3 exact-identity readbacks",
+    "Qwen plain probes failed adapter deadlines; initial word probe returned PING instead of PONG",
+    "test-parent export path was initially absent; initial export refusals retained, then parent created and exports independently read back"
+  ],
+  "cleanup": {
+    "exit_code": 0,
+    "native_process_readback_before_stop": "{\"ProcessId\":1824,\"CreationDate\":\"\\/Date(1792308428521)\\/\",\"ExecutablePath\":\"C:\\\\Users\\\\pc\\\\Documents\\\\projects\\\\ghost-research-m0\\\\.agent-work\\\\qualification\\\\local-model-b11718\\\\runtime\\\\llama-server.exe\",\"CommandLine\":\"C:\\\\Users\\\\pc\\\\Documents\\\\projects\\\\ghost-research-m0\\\\.agent-work\\\\qualification\\\\local-model-b11718\\\\runtime\\\\llama-server.exe -m .agent-work/qualification/local-model-smollm2-135m/SmolLM2-135M-Instruct-Q4_K_M.gguf --alias smollm2-135m-instruct-q4_k_m-local --host 127.0.0.1 --port 49175 --offline --no-webui --ctx-size 4096 --parallel 1 --threads 2 --threads-batch 2 --batch-size 128 --ubatch-size 128 --n-gpu-layers 0 --no-jinja --chat-template chatml --json-schema-file .agent-work/qualification/local-model-b11718/proposal-schema.json\"}\n",
+    "ports_refuse_connections": [
+      49171,
+      49173,
+      49175
+    ]
+  },
+  "publication": {
+    "committed": false,
+    "pushed": false,
+    "merged": false
+  }
+}
