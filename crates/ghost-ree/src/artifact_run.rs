@@ -11,7 +11,7 @@ use std::path::{Component, Path, PathBuf};
 use std::time::Instant;
 
 // Resolve only after rejecting link/reparse ancestry and ambiguous path components.
-fn checked_path(path: &Path) -> Result<PathBuf> {
+pub(crate) fn checked_path(path: &Path) -> Result<PathBuf> {
     ensure!(
         path.is_absolute(),
         "explicit absolute artifact paths required"

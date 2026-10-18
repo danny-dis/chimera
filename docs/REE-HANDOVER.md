@@ -1,6 +1,150 @@
 # REE handover — inspection and AI-assisted reconstruction
 
-## Current expansion entry — beyond JavaScript
+Start the next session with [REE-NEXT-SESSION.md](REE-NEXT-SESSION.md). The native
+implementation, tests, public qualification helpers, roadmap and original plan
+are saved together in the containing local checkpoint commit. Resolve its exact
+ID with `git log -1 -- docs/REE-NEXT-SESSION.md`; do not confuse parent `0e2e72e`
+with this new native checkpoint. No push or merge was authorized.
+
+## Verified native increment — authored x64 fixture; full upstream parity OPEN
+
+User scope is exclusively REE. Continue in
+`C:/Users/pc/Documents/projects/ghost-reverse-engineering`, branch
+`feat/reverse-engineering-engine`, accepted parent `0e2e72e`. The completed native
+source snapshot is preserved in this local checkpoint. Preserve unrelated
+`agents-checklist.md`, both pre-existing stashes and all ignored evidence. Do not
+modify Factory/Research worktrees or commit/push/merge without new authorization.
+
+Target: full original REA parity, not only JavaScript. Read
+`.hermes/plans/ree-full-parity.md` and `tasks/ree/PARITY-ROADMAP.md`. Installed
+6.4.0 has 170 tool contracts, 127 primary CLI commands, one alias and 53 MCP-only
+contracts; the research-source surface and newly observed upstream HEAD differ.
+Do not count catalogue availability or a passthrough as working parity.
+
+### Implemented and verified on the frozen source snapshot
+
+- Separate `ghost-ree-native` library/operator: fixed Function and Instructions
+  queries, explicit Ghidra 12.1.4/JDK roots, separate engine/loopback permission,
+  native x86/x64 PE scope, streamed bounded capture, retained failure manifests,
+  request/tool/input binding and unchanged-target checks. No target launch, model,
+  snapshot, annotation, fallback or generic command passthrough.
+- Shared `artifact::checked_path` is reused through crate-only visibility. Its
+  recorded upstream impact is LOW, one indexed caller/no indexed flows. Native
+  symbols are unindexed (UNKNOWN graph coverage), not cleared risk.
+- Contract, authorization, unsupported-input, capture-failure/overflow/deadline and
+  evidence-collision tests; scripted provider cases do not qualify Ghidra.
+- Independent authored C DLL/GNU symbol/instruction/call oracle and a repeatable
+  `scripts/verify_ree_native.py` qualifier. The qualifier requires a current Cargo
+  JSON build receipt, verifies retained upstream semantic Evidence IDs separately,
+  compares actual Ghidra results with GNU facts and retains failed controls.
+
+### Completed evidence and historical diagnostics
+
+Evidence root: `.agent-work/ree/native-parity-dev/`.
+
+- `provision-v1.json`: official Ghidra/JDK archives passed pinned SHA-256 before
+  extraction; parent independently recomputed both archive hashes and executed
+  portable Java `--version` successfully. Tools are below ignored
+  `.agent-work/ree/native-tools-v1/`; no global Java/configuration was changed.
+- Five Python oracle-guard tests passed. GNU fixture compile/disassembly passed in
+  `fixture-oracle-v2`: scale at `0x180001000` (10 instructions), score at
+  `0x180001015` (18 instructions), with the independently checked direct call.
+  These are not Ghidra or behavioral-equivalence acceptance.
+- `engine-readiness-v1/stdout.json`: actual pinned REA installation discovery
+  returned available Ghidra 12.1.4, Java 21.0.12.1 and true Windows native
+  authority, with no failed checks. This is readiness, not target-analysis proof.
+- Initial diagnostic `native-contract-red-v1`: six passed/two failed, exposing
+  explicit-null native-fact rejection and incorrect null Function-dossier
+  pseudocode admission. Corrections follow the exact installed upstream schema.
+  Its source inventory drifted as additive Python helpers were created; preserve
+  it as diagnostic RED, not source-bound acceptance.
+- The v1 consuming queue failed compilation after splitting the native shape
+  module: the parent removed an import still needed by envelope parameter checks.
+  The import is restored; preserve v1 as a failed compile, not a test verdict.
+- The v2 queue passed eight evidence contracts, then exposed two new test-fixture
+  mistakes: timeout/overflow tests expected published complete streams, while
+  `ghost-process::output_to_files` deliberately retains `.partial` files on failed
+  capture. Tests now require the partial files and absence of complete destinations;
+  the shared process implementation was not changed or weakened.
+- The v3 queue passed its 17 focused tests, strict REE Clippy and build on the
+  prereview source. It was stopped for review corrections before any native live
+  qualification was accepted. The live receipt is absent; do not call its interrupted
+  startup a completed Ghidra result. These source snapshots are now historical.
+- Review returned NEEDS_REVISION: executable-path-only build qualification,
+  target/tool hard-link aliasing, contradictory body metadata/stripped uncertainty,
+  and an address-only instruction oracle. It also required a typed missing-procedure
+  refusal rather than accepting any failed fourth invocation.
+- Corrections implemented: immediate build-time executable SHA-256 plus Cargo
+  package/source/non-test-profile checks; Windows volume/file-index identity checks
+  (reusing windows-sys 0.61.2), body range/count/span/entry consistency and required
+  Ghidra uncertainty, documented mnemonic/direct-call-target oracle comparisons,
+  and a specific structured missing-procedure control. All 20 native Python guards
+  passed, including invented-mnemonic and changed-call-target negatives. Other
+  instruction operands and general behavioral equivalence remain unqualified.
+- Rust `native-review-diagnostic-v1.json`/`.log` passed 13 tests (two real file-identity
+  regressions and 11 evidence/body checks). Source inventory, actual named case
+  count and log SHA-256 were reconciled against current source: 232 inventoried files.
+- Completed consuming queue: `python -u .agent-work/ree/native-parity-dev/preflight.py v4 --live`,
+  handle `proc_6279ed4e57d1`; receipts `preflight-v4.json` and its named stage receipts.
+  This runs all native targets plus library tests, strict all-target REE Clippy,
+  fresh byte-bound native build, then the actual Ghidra qualifier in `native-live-v4`.
+  Its current-source native gate passed 22 tests (2 library, 11 evidence/body,
+  5 failure/capture and 4 operator tests); named cases, totals, source inventories
+  and log digests were reconciled. Strict all-target REE Clippy and the fresh
+  native build passed. The build-time executable hash was read back successfully;
+  `cli-smoke-v4/receipt.json` also records help/version success with System32-only
+  PATH. The real Ghidra qualifier completed successfully; see the readback below.
+  The full Python consuming suite completed: 391 passed, zero failures or skips,
+  with JUnit case enumeration and log digest reconciled in
+  `python-consuming-v4.{json,log,xml}`. Read-only correction review found no actionable
+  remaining code blocker. Full consuming Rust package regressions passed 151 tests,
+  receipt/log `native-package-consuming-v4.{json,log}`. The 22 native tests are a
+  subset of those 151, not an additional count. These are REE package results,
+  not a new full-workspace Rust result. Changed Rust formatting, Python Ruff F checks
+  and Git whitespace checks also passed.
+- Actual Ghidra 12.1.4 qualification passed in
+  `.agent-work/ree/native-live-v4/qualification.json`, SHA-256
+  `8d3d44ad749d25ffaff3162a620cb66b08cfd539668ff42e9fa8a7477c3fc313`.
+  Independently reread all three saved records and reran GNU oracle comparisons:
+  Function dossier for `ghost_score`, Instructions for `ghost_scale` and for
+  `ghost_score`. Addresses, normalized mnemonics, direct CALL targets, body ranges
+  and byte counts agreed; evidence tampering and the exact structured unknown
+  procedure were rejected. Target execution was not requested. Retained-record,
+  source and build-byte binding passed in `native-live-readback-v4.json`.
+  This qualifies the authored x64 Windows DLL, not arbitrary third-party files,
+  32-bit native analysis, other formats/hosts, general operand/behavioral equivalence,
+  publisher authenticity, hostile-code isolation or resumable native sessions.
+- Combined final audit passed: `native-final-audit-v4.json`, generated by
+  `python .agent-work/ree/native-parity-dev/final_audit.py v4`. It reconciles all
+  four source/log-bound Rust stages, actual named test counts, the 391 JUnit Python
+  cases, live record hashes, rederived GNU facts, semantic authentication, the exact
+  missing-procedure refusal and the actual semantic-ID tamper rejection (not merely
+  a nonzero exit). It also rechecks the build-time executable bytes and unchanged
+  accepted parent. This accepts this bounded source snapshot, not full REA parity.
+- Any new source correction requires a NEW consuming label and fresh readback.
+  Root-package command-local `strip="debuginfo"` is now used in addition to `debug=0`
+  to reduce disk use, retaining debug assertions/overflow checks and the existing
+  dependency cache. No global profile, source, evidence or other project's cache was
+  removed. Record these exact flags in each new receipt.
+- No old native build receipt qualifies corrected source: the new validator requires
+  `built_executables` captured immediately after Cargo exits, not a later binary
+  hash beside a historical build. The completed v4 chain supplies this binding;
+  preserve old failures and do not substitute their binaries or receipts.
+
+Next pickup: overview/procedure discovery so an unfamiliar binary can be explored
+without already knowing a function selector, then explicit xref/byte/call-target
+queries and bounded graph traversal. Keep the existing Function/Instructions
+permission and evidence contracts compatible. After that, continue the MCP lifecycle
+and remaining platform roadmap; no full-parity claim follows from this fixture.
+The user authorized committing the completed work for handoff. No push, merge or
+Factory/Research change is included. Local engines, build outputs, raw receipts and
+one-off verification supervisors remain ignored local evidence, not commit content.
+The historical `final_audit.py v4` is create-only and asserts its original parent;
+do not rerun it after this commit. Reconcile its saved source hashes and build-byte
+binding, and verify the recorded parent is an ancestor of the checkpoint instead.
+The historical platform section below is not current native proof.
+
+## Historical accepted expansion — beyond JavaScript
 
 Continue in `C:/Users/pc/Documents/projects/ghost-reverse-engineering` on
 `feat/reverse-engineering-engine`, based on local checkpoint `f6bcfae`.

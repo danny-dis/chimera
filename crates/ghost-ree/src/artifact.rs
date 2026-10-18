@@ -563,4 +563,5 @@ fn resources_projection(value: &Value, target: &Path) -> Result<(Value, Value)> 
 
 #[path = "artifact_run.rs"]
 mod run;
+pub(crate) use run::checked_path;
 pub use run::inspect_artifact;
