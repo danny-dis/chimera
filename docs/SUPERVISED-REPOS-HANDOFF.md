@@ -1,15 +1,56 @@
 # Supervised repository slice — verified local completion
 
-## Current result: review/export slice committed locally; no integration authorized
+## Latest result — Beyond pilot personally verified; no integration
+
+The operator selected Beyond, explicitly replaced the local-model preference with
+hosted OpenCode, and delegated final verification to the controller. All three
+identified defects are fixed in isolated retained source: missing renderer imports,
+right-ascension units and reentrant batching. The controller caught and rejected a
+cancellation regression in the first batching candidate; a separate bounded Factory
+follow-up corrected it without altering the earlier frozen policy or receipts.
+
+Final candidate: `7763f550717044f83eef915a7fd171ec59328060`.
+Final tree: `8d486b4ae1bb4fc953c6173a259e60c0e594f958`.
+Original Beyond base: `b92e497b8f9c37d4bdd1616f00d521f0715bedd4`.
+Only changed source paths are `components/AR/StarRenderer.tsx`,
+`utils/AstronomyUtils.ts` and `utils/PerformanceUtils.ts`.
+
+Fresh controller execution passed 28 distinct scoped checks with no failures,
+skips, cancellations or TODOs. The same suite passed on a separate original-base
+checkout reconstructed from the rollup patch. Three recorded Factory packets link
+exact commits/trees and independently compose to the same final tree. Export
+preserved retained state, evidence, refs and index bytes. Frozen inputs stayed
+unchanged during the two-task run and cancellation follow-up. Completed repair
+sessions used `opencode/mimo-v2.6-flash-free` and reported cost zero.
+
+Evidence root:
+`.agent-work/repo-pilot/r1-beyond-finish-v1/cancel-followup-v1/`.
+Read `final-acceptance.json`, the three `packet-*.json` files,
+`all-three-fixes.patch`, `personal-final-28.tap` and `reconstructed-final-28.tap`.
+The parent directory retains the controller's NEEDS_REVISION evidence for
+`2ef9e8b6218e10aa55d3f2b5f03f06064f09fcb5`. The earlier renderer-only evidence remains
+in `.agent-work/repo-pilot/r1-render-repair-v1/`. Do not replay completed workers,
+overwrite old receipts, or restart historical queues from delayed notifications.
+
+The original Beyond checkout is unchanged. Factory runtime/test source is unchanged;
+this closeout updates completion documentation only. No push, merge, deployment,
+installation, paid fallback, local inference or Research/REE work was performed.
+The packet's human-review flag remains truthful; controller verification is not
+permission to integrate. This is scoped React/host-adapter, real-astronomy-library
+and deterministic-timer acceptance, not a full Expo/device build or public release.
+R2/R3 and broader worker/repository reliability remain separate approved work.
+
+## Review/export checkpoint — completed before the Beyond pilot
 
 `ghost workflow review` is implemented and verified in
 `C:/Users/pc/Documents/projects/ghost-factory-repo-pilot`, branch
 `feat/supervised-repo-review`. It exports the exact accepted patch and retained
 check evidence for human review without running workers/checkers or approving
 integration. Source/tests are saved in commit
-`5dc2db020782db8a80a316a2b69f2714a16644ff` (11 Rust files). This handoff and the
-completed plan/usage/acceptance summary are saved in the following documentation
-commit; use `git log -2 --oneline` to identify both checkpoints. The user explicitly
+`5dc2db020782db8a80a316a2b69f2714a16644ff` (11 Rust files). The original completed
+plan/usage/acceptance summary and handoff checkpoint are in
+`43e1984a2f0eb9a2601080870e2b46c4d61d5bac`; later documentation-only closeout records
+are separate from those explicit review/export checkpoints. The user explicitly
 authorized local commits and session handover. No merge, push or deployment was
 performed. Research/REE, provisioning and paid fallback stayed out of scope.
 
@@ -31,15 +72,17 @@ performed. Research/REE, provisioning and paid fallback stayed out of scope.
    remain in ignored `.agent-work/repo-pilot/` on this machine; they are NOT in the
    Git commits. Preserve them. The tracked acceptance summary contains identities
    and hashes. A fresh clone needs a build/new qualification, not invented results.
-5. Keep the next phase supervised: first get the operator's real repository/task
-   and explicitly configured qualified local worker. No worker is automatically
-   qualified by the scripted fixtures or static source reviewer. Reproduce the
-   issue on the base, freeze named passing regressions, then attempt an isolated
-   fix and inspect its exact review packet. Do not start R2/R3 automatically.
+5. Keep further tasks supervised: get the operator's next approved repository/task
+   and explicitly configured worker. The completed Beyond pilot and its hosted
+   OpenCode qualification are recorded above; do not restart them. Fixtures/static
+   review alone do not qualify another worker. Reproduce each new issue on its base,
+   freeze named passing regressions, then isolate the fix and inspect its exact
+   packet. Do not start R2/R3 automatically.
 
 ### Remaining work, not hidden completion claims
 
-- R1: real existing-repository bug-fix trial and actual worker qualification.
+- R1: further approved reliability trials; the bounded Beyond repairs and actual
+  hosted-worker qualification are complete locally as described above.
 - R2: separately approved remote PR/CI delivery and bounded multi-repo operation.
 - R3: installation/onboarding, supported-platform release evidence and stronger
   filesystem/network/credential isolation before untrusted or multi-user use.

@@ -140,18 +140,33 @@ future runtime changes require fresh source-bound qualification under new labels
 
 ### R1 — supervised existing-repository pilot
 
-- [ ] Operator selects one real repo/task and an explicitly configured qualified
-      open-weight local worker; no automatic provider or paid/hosted fallback.
-- [ ] Pin the committed base, approve ownership/spec/check inputs and record the
-      issue-specific reproduction separately from existing regression coverage.
-- [ ] On the base, the issue check actually fails and the selected regressions
-      execute successfully; missing/skipped/failed setup does not count as a baseline.
-- [ ] On the candidate, that issue check passes and the original passing regressions
-      remain passing; evidence records actual commands/exit status and source IDs.
-- [ ] Validate the final review packet, confirm no unrelated/unowned changes and
-      preserve the original branch and local WIP. A person reviews the diff.
+- [x] Operator selected Beyond and explicitly approved hosted OpenCode instead of
+      the earlier local-model preference. The actual adapter passed bounded
+      read/write/run qualification; inspected repair sessions reported cost zero.
+- [x] Pinned source base `b92e497b8f9c37d4bdd1616f00d521f0715bedd4`, ownership/spec/check
+      inputs and separate issue reproductions/passing preservation controls.
+- [x] Actual issue checks failed on the relevant bases while named regressions
+      passed. Test-loader setup failures were retained separately, not counted as
+      product RED evidence or accepted baselines.
+- [x] Renderer, coordinate-units and reentrant-batching repairs pass 28 distinct
+      final scoped checks, with the same suite passing on reconstructed source.
+      A cancellation regression was personally caught, rejected and corrected in
+      a fresh bounded Factory follow-up without weakening earlier frozen checks.
+- [x] Validated three exact review packets, linked base/candidate commits and trees,
+      reconstructed both the sequential packets and original-to-final rollup,
+      confirmed owned-only source changes and preserved the original Beyond branch.
+- [x] The operator delegated verification to the controller; the controller read
+      the actual diff and executed fresh final checks. Packets retain their human
+      review flag; no approval to integrate, push, merge or deploy is inferred.
 - [ ] Repeat on further approved tasks before calling the worker/repo combination
-      dependable. Fixture orchestration is not a model capability score.
+      dependable. Fixture qualification and one bounded project trial are not a
+      general model capability or public-readiness score.
+
+Final retained candidate: `7763f550717044f83eef915a7fd171ec59328060`, tree
+`8d486b4ae1bb4fc953c6173a259e60c0e594f958`. Evidence:
+`.agent-work/repo-pilot/r1-beyond-finish-v1/cancel-followup-v1/final-acceptance.json`.
+The existing review/export milestone stays closed; Factory runtime/test source
+was not changed for this pilot. R2/R3 remain unapproved, separate work.
 
 ### R2 — explicit delivery and multi-repo operation
 
