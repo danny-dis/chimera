@@ -1,0 +1,1 @@
+annotation_id,query_id,split,source_snapshot_id,annotator_id,role,judgment,source_id,start_byte,end_byte,source_sha256,required_fact,rationale,alternative_evidence_status,negative_search_record,completed_at_utc

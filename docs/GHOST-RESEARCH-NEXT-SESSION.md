@@ -1,5 +1,11 @@
 # Ghost Research — next-session handover
 
+## Latest continuation: offline benchmark intake
+
+The subsequent user request selected **benchmark preparation with no inference**, then authorized a local commit and next-agent handoff. Start with [GHOST-RESEARCH-INTAKE-HANDOFF.md](GHOST-RESEARCH-INTAKE-HANDOFF.md) and its portable closeout receipts. The offline exploration/selection importer, tests, preparation contract and frozen non-AI schedule are the new slice; independent source/label custody, cross-split qualification, runtime search-budget/domain enforcement and one-use frozen-finalist orchestration remain open. The helper does not promote metadata declarations to verified humans or scientific evidence. No model inference, push or merge is authorized.
+
+The adaptive-engine checkpoint below is retained historical context. Its test counts are not new intake verification, and the original model-first ordering does not override the later no-inference instruction.
+
 ## Start here
 
 - Repository: `danny-dis/ghost-factory` (origin `https://github.com/danny-dis/ghost-factory.git`).

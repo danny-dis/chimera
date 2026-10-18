@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "status": "offline_intake_verified_waiting_for_independent_data",
+  "checkpoint": "2656f60eef42ff906d3c62dcf7aff75490bc6162",
+  "inference_authorized": false,
+  "inference_performed": false,
+  "sources_imported": 0,
+  "independent_annotations_received": 0,
+  "confirmation_created": false,
+  "confirmation_accessed": false,
+  "scientific_qualification": false,
+  "baseline": {
+    "method": "hash_ranked_deterministic_sample_without_replacement",
+    "seed": "ghost-research-context-v1-nonai-01",
+    "canonicalization": "Python json.dumps(config, sort_keys=True, separators=(\",\", \":\")), UTF-8; ASCII-only fields",
+    "ordering": "ascending SHA-256(seed UTF-8 + NUL byte + canonical config UTF-8), canonical bytes tie-break",
+    "domain_size_including_incumbent": 1080,
+    "eligible_non_incumbent_configs": 1079,
+    "frozen_configs": 16,
+    "selection_slots_per_arm": 16,
+    "initial_baseline_evaluations_per_arm": 1
+  },
+  "proposed_splits": {
+    "exploration": {
+      "queries": 16,
+      "positive": 12,
+      "negative": 4
+    },
+    "selection": {
+      "queries": 32,
+      "positive": 24,
+      "negative": 8
+    },
+    "confirmation": {
+      "queries": 32,
+      "positive": 24,
+      "negative": 8
+    }
+  },
+  "blocking_items": [
+    "Review and freeze the experiment protocol with genuine independent source/label custodians before comparative scoring",
+    "Independent source curator and two human annotators, with adjudication",
+    "Frozen licensed source snapshots, exact labels and genuine split/family separation",
+    "Implemented and tested shared-domain admission and budget orchestration before comparative execution",
+    "Reviewed bridge from two frozen arm finalists to a single one-use paired confirmation session",
+    "Separate qualification of non-fixture evidence/provenance; current CLI remains fixture_conformance",
+    "Separate model-source and bounded-inference approval before any future model arm"
+  ],
+  "results": null,
+  "offline_intake": {
+    "script": "scripts/research_benchmark_intake.py",
+    "allowed_splits": [
+      "exploration",
+      "selection"
+    ],
+    "confirmation_accepted": false,
+    "verification": {
+      "intake_tests": 48,
+      "existing_benchmark_tests": 35,
+      "existing_proposer_tests": 9,
+      "existing_factory_tests": 92,
+      "total": 184,
+      "receipt": ".agent-work/benchmark-intake-verification-20261018T071139755409Z/reconciliation.json",
+      "cli_receipt": ".agent-work/benchmark-intake-cli-20261018T071336673103Z/receipt.json"
+    },
+    "synthetic_compatibility_only": true,
+    "independence_verified": false,
+    "cross_split_validation": "not_performed",
+    "notes": "Existing research/qualification work is a separate, unverified lane; it was not imported, modified or accepted by this intake slice."
+  }
+}
