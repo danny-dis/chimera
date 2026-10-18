@@ -90,17 +90,25 @@ pub fn validate_path(path: &Path) -> ProgramResult<()> {
     Ok(())
 }
 pub fn init(options: InitOptions) -> ProgramResult<serde_json::Value> {
-    init_with_policy(options, None)
+    init_with_policy(options, None, None)
 }
 pub fn init_adaptive(
     options: InitOptions,
     policy: crate::campaign::adaptive::AdaptivePolicy,
 ) -> ProgramResult<serde_json::Value> {
-    init_with_policy(options, Some(policy))
+    init_with_policy(options, Some(policy), None)
+}
+pub fn init_harness(
+    options: InitOptions,
+    adaptive: crate::campaign::adaptive::AdaptivePolicy,
+    harness: super::harness::Policy,
+) -> ProgramResult<serde_json::Value> {
+    init_with_policy(options, Some(adaptive), Some(harness))
 }
 fn init_with_policy(
     options: InitOptions,
     adaptive: Option<crate::campaign::adaptive::AdaptivePolicy>,
+    harness: Option<super::harness::Policy>,
 ) -> ProgramResult<serde_json::Value> {
     if !options.python.is_absolute() {
         return Err("--python must be absolute".into());
@@ -176,6 +184,19 @@ fn init_with_policy(
     plan.validate()?;
     if let Some(policy) = &adaptive {
         policy.validate(&plan)?;
+    }
+    if let Some(policy) = harness {
+        let adaptive = adaptive
+            .as_ref()
+            .ok_or("harness mode requires an adaptive policy")?;
+        let bytes = super::harness::capture(
+            &options.store,
+            &options.study_id,
+            policy,
+            adaptive.max_proposals,
+        )?;
+        super::harness::protect_capture(&options.store, &bytes, &captured)?;
+        captured.insert("harness.json".into(), bytes);
     }
     validate_path(&options.store)?;
     let store = FileStudyStore::open(&options.store, SNAPSHOT_BYTES)?;
@@ -304,6 +325,14 @@ pub fn load(root: &Path, id: &str) -> ProgramResult<(crate::state::StudySnapshot
     {
         return Err("bundle/config/policy identity mismatch".into());
     }
+    if bundle.files.contains_key("harness.json") {
+        let max = ledger
+            .adaptive
+            .as_ref()
+            .ok_or("harness metadata requires adaptive authority")?
+            .max_proposals;
+        super::harness::validate_frozen(root, &bundle, max)?;
+    }
     Ok((snapshot, bundle))
 }
 pub fn reconstruct(root: &Path, bundle: &Bundle, destination: &Path) -> ProgramResult<()> {
@@ -318,6 +347,7 @@ pub fn reconstruct(root: &Path, bundle: &Bundle, destination: &Path) -> ProgramR
             "benchmark.json",
             "exploration.json",
             "confirmation.json",
+            "harness.json",
         ]
         .contains(&name.as_str())
         {

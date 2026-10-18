@@ -1,0 +1,37 @@
+{
+  "status": "accepted_engineering_component",
+  "scope": "Research and Research CLI consuming acceptance; not full workspace or scientific/model efficacy",
+  "branch": "feat/ghost-research-harness2",
+  "base_commit": "f3b493e",
+  "rust_tests": 215,
+  "rust_targets": 55,
+  "python_tests": 105,
+  "scripted_checks": 289,
+  "new_component_checks": 194,
+  "legacy_compatibility_checks": 95,
+  "verified_source_files": 178,
+  "verified_stages": 23,
+  "artifact": ".agent-work/harness2/frozen-v6/ghost-research.exe",
+  "binary_sha256": "d065492ffb953af27307453b9b91824b3d7700ca58940591ce359c4b03afa5ee",
+  "source_snapshot": ".agent-work/harness2/source-v6",
+  "readback": ".agent-work/harness2/readback-v6.json",
+  "runtime_review": "PASS; 15 exact runtime hashes rechecked by parent",
+  "real_model_qualified": false,
+  "scientific_efficacy": false,
+  "automatic_adoption": false,
+  "verification_snapshot_precedes_authorized_local_commit": true,
+  "pushed": false,
+  "merged": false,
+  "observer_policy": "600-second CLI observation only; native proposal/trial/campaign deadlines unchanged",
+  "primary_external_drift": [
+    ".hermes/plans/ghost-research-factory-bridge.md",
+    "docs/GHOST-RESEARCH-FACTORY-BRIDGE.md"
+  ],
+  "limitations": [
+    "context-selection configuration component, not full eight-surface worker-profile optimisation",
+    "deterministic protocol fixtures and real native workloads, not AI inference or generalisation",
+    "Research and CLI packages verified, not a fresh full-workspace or remote-CI qualification",
+    "legacy 90-second observer timed out; unchanged compatibility harnesses passed with a 600-second external observer; product deadlines unchanged",
+    "raw evidence and binary remain local; portable summary is not a substitute for them"
+  ]
+}

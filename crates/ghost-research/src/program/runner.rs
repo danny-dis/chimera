@@ -123,6 +123,10 @@ async fn campaign(cx: &mut Context) -> ProgramResult<serde_json::Value> {
             }
             observations
                 .push(serde_json::json!({"trial_id":id,"config":config,"scores":score,"selection_improves":score.as_ref().is_some_and(|v| compare::selection_improves(base,v)),"comparison":decision}));
+            if cx.bundle.files.contains_key("harness.json") {
+                observations.last_mut().expect("just inserted")["proposal_sequence"] =
+                    sequence.into();
+            }
             configs.push(config);
         }
     }

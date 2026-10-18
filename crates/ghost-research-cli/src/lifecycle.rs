@@ -20,6 +20,9 @@ pub enum Command {
         /// Opt in to bounded loopback model proposals using a frozen JSON policy.
         #[arg(long)]
         proposer_config: Option<PathBuf>,
+        /// Opt in to scoped Propose-Probe-Compose over registered context configuration.
+        #[arg(long, requires = "proposer_config")]
+        harness_policy: Option<PathBuf>,
     },
     /// Execute a fresh campaign; interrupted attempts are never silently replayed.
     Run {
@@ -75,6 +78,7 @@ pub async fn execute(command: Command) -> program::ProgramResult<serde_json::Val
             exploration_root,
             confirmation_root,
             proposer_config,
+            harness_policy,
         } => {
             let options = InitOptions {
                 store,
@@ -86,7 +90,13 @@ pub async fn execute(command: Command) -> program::ProgramResult<serde_json::Val
             };
             if let Some(path) = proposer_config {
                 let policy = ghost_research::parse_strict(&program::bundle::read(&path)?, 4096)?;
-                program::bundle::init_adaptive(options, policy)
+                if let Some(path) = harness_policy {
+                    let harness =
+                        ghost_research::parse_strict(&program::bundle::read(&path)?, 4096)?;
+                    program::bundle::init_harness(options, policy, harness)
+                } else {
+                    program::bundle::init_adaptive(options, policy)
+                }
             } else {
                 program::bundle::init(options)
             }

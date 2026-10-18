@@ -7,7 +7,7 @@ use crate::identity::artifact_digest;
 use crate::pilot::wire::{Benchmark, Scores};
 use crate::ports::ArtifactStore;
 use std::collections::BTreeSet;
-fn split(bytes: &[u8]) -> ProgramResult<SplitIdentity> {
+pub(super) fn split(bytes: &[u8]) -> ProgramResult<SplitIdentity> {
     let b: Benchmark = crate::parse_strict(bytes, MAX_BYTES)?;
     b.validate()?;
     Ok(SplitIdentity {

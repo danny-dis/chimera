@@ -216,11 +216,11 @@ impl Trial<'_> {
         let datasets = ["benchmark.json", "exploration.json", "confirmation.json"];
         let scripts = ["ranker.py", "evaluator.py", "protocol.py"];
         if !datasets.contains(&self.dataset)
-            || self
-                .bundle
-                .files
-                .keys()
-                .any(|n| !datasets.contains(&n.as_str()) && !scripts.contains(&n.as_str()))
+            || self.bundle.files.keys().any(|n| {
+                !datasets.contains(&n.as_str())
+                    && !scripts.contains(&n.as_str())
+                    && n != "harness.json"
+            })
         {
             return Err("unregistered phase dataset or bundle member".into());
         }

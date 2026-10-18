@@ -57,9 +57,27 @@ pub(super) async fn next(
         return Err("proposal deadline exhausted".into());
     }
     let development = observations.iter().map(|v| json!({"trial_id":v["trial_id"],"config":v["config"],"scores":v["scores"]["summary"],"improves_baseline":v["selection_improves"]})).collect::<Vec<_>>();
-    let request = serde_json::to_vec(
-        &json!({"endpoint":policy.endpoint,"model":policy.model,"timeout_ms":deadline_ms,"feedback":{"sequence":sequence,"objective":plan.question,"baseline_config":cx.bundle.baseline,"baseline_scores":baseline.summary,"observations":development,"proposal_feedback":feedback,"remaining_proposals":policy.max_proposals.saturating_sub(sequence as u32),"context_byte_budget":plan.budgets.max_context_bytes}}),
-    )?;
+    let mut request_value = json!({"endpoint":policy.endpoint,"model":policy.model,"timeout_ms":deadline_ms,"feedback":{"sequence":sequence,"objective":plan.question,"baseline_config":cx.bundle.baseline,"baseline_scores":baseline.summary,"observations":development,"proposal_feedback":feedback,"remaining_proposals":policy.max_proposals.saturating_sub(sequence as u32),"context_byte_budget":plan.budgets.max_context_bytes}});
+    if let Some(context) = super::harness::request_context(
+        &cx.root,
+        &cx.bundle,
+        policy.max_proposals,
+        sequence,
+        baseline,
+        observations,
+    )? {
+        let attempts = ledger
+            .attempts
+            .values()
+            .filter(|a| a.purpose == Purpose::Proposal)
+            .count();
+        if attempts != sequence {
+            return Err("harness proposal sequence differs from durable attempts".into());
+        }
+        request_value["harness"] = context.clone();
+        request_value["feedback"]["harness"] = context;
+    }
+    let request = serde_json::to_vec(&request_value)?;
     if request.len() > 262_144 {
         return Err("proposal feedback exceeds request bound".into());
     }

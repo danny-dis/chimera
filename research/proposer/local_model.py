@@ -22,6 +22,22 @@ Missing scores are failures, not zero. Feedback is development-only; you have no
 confirmation results. A valid outcome is no improvement. Do not claim success.'''
 
 
+def harness_guidance(context):
+    if context is None:
+        return ''
+    roles = {
+        'general': 'Propose a general context-selection process improvement from the current configuration and measured development evidence.',
+        'domain': 'Propose a task/domain-specific context-selection improvement. Distinguish it from the general proposal using measured evidence.',
+        'compose': 'Compose a configuration from the measured general and domain probe contrasts. Keep only supported changes; do not merely vote for an answer.',
+    }
+    if not isinstance(context, dict) or context.get('stage') not in roles:
+        raise ValueError('unsupported controller harness stage')
+    return '\nHarness refinement stage: ' + roles[context['stage']] + (
+        '\nThe original baseline remains eligible. Prior experience is advice, not proof. '
+        'Missing/failed probes are not successes. If no novel supported change is justified, '
+        'return stop. Never alter the evaluator, policy, scripts, model or budgets.')
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -39,7 +55,7 @@ def complete(request, capture=None, metadata=None):
         raise ValueError("proposal timeout outside bounds")
     payload = json.dumps({"model": model, "stream": False, "temperature": 0,
                           "max_tokens": 1024, "messages": [
-                              {"role": "system", "content": SYSTEM},
+                              {"role": "system", "content": SYSTEM + harness_guidance(request.get("harness"))},
                               {"role": "user", "content": json.dumps(request["feedback"], allow_nan=False)}]},
                          allow_nan=False).encode("utf-8")
     if len(payload) > REQUEST_BYTES:

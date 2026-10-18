@@ -113,6 +113,7 @@ pub(super) fn finish(
                 value["original_finding_mutated"] = false.into();
             }
             annotate_adaptive(&mut value, &ledger);
+            super::harness::annotate(root, &snapshot, &mut value);
             let limit = snapshot
                 .plan()
                 .budgets
@@ -122,6 +123,7 @@ pub(super) fn finish(
             if bytes.len() > limit {
                 value = json!({"schema_version":1,"study_id":id,"status":if ledger.cancel_requested {"cancelled"} else {"failed"},"finding":{"decision":"defer","adoption_eligible":false},"unknown_effect":ledger.attempts.values().any(|a| !a.observed || a.unknown_effect),"evidence_preserved":true,"detail":"bounded report; full attempt evidence remains in authoritative snapshot"});
                 annotate_adaptive(&mut value, &ledger);
+                super::harness::annotate(root, &snapshot, &mut value);
                 bytes = serde_json::to_vec(&value).map_err(crate::ResearchError::from)?;
             }
             if bytes.len() > limit {

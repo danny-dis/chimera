@@ -4,6 +4,7 @@ mod confirmation;
 mod context;
 mod control;
 mod execution;
+pub mod harness;
 mod input;
 pub mod materialization;
 pub mod proposal_wire;
