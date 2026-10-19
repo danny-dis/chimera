@@ -31,7 +31,14 @@ impl Fixture {
         )
         .unwrap();
         let ghidra = root.join("ghidra");
-        let java = root.join("java");
+        // The transport double never launches Java. Use a separately supplied,
+        // read-only real JDK for unchanged production admission; never manufacture
+        // executable-looking Java placeholders in the disposable target tree.
+        let java = PathBuf::from(
+            std::env::var_os("GHOST_REE_TEST_JAVA_HOME")
+                .expect("explicit read-only test JDK required"),
+        );
+        assert!(java.is_absolute() && java.is_dir());
         for (base, name, bytes) in [
             (
                 &ghidra,
@@ -48,9 +55,6 @@ impl Fixture {
                 "Ghidra/Framework/Utility/lib/Utility.jar",
                 b"synthetic".as_slice(),
             ),
-            (&java, "bin/java.exe", b"not launched".as_slice()),
-            (&java, "bin/javac.exe", b"not launched".as_slice()),
-            (&java, "release", b"synthetic".as_slice()),
         ] {
             let file = base.join(name);
             fs::create_dir_all(file.parent().unwrap()).unwrap();

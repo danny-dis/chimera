@@ -21,7 +21,12 @@ fn native_hardlink_target_cannot_alias_a_configured_tool() {
     let dispatcher = root.join("rea.cjs");
     fs::write(&dispatcher, b"not executed").unwrap();
     let ghidra = root.join("ghidra");
-    let java = root.join("java");
+    // Admission reads these real prerequisites; this test never launches Java or
+    // writes placeholder executables into a synthetic JDK installation.
+    let java = PathBuf::from(
+        std::env::var_os("GHOST_REE_TEST_JAVA_HOME").expect("explicit read-only test JDK required"),
+    );
+    assert!(java.is_absolute() && java.is_dir());
     for (base, name, data) in [
         (
             &ghidra,
@@ -38,9 +43,6 @@ fn native_hardlink_target_cannot_alias_a_configured_tool() {
             "Ghidra/Framework/Utility/lib/Utility.jar",
             b"synthetic".as_slice(),
         ),
-        (&java, "bin/java.exe", b"synthetic".as_slice()),
-        (&java, "bin/javac.exe", b"synthetic".as_slice()),
-        (&java, "release", b"synthetic".as_slice()),
     ] {
         let path = base.join(name);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
