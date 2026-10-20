@@ -3,7 +3,7 @@ use anyhow::{ensure, Context, Result};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-fn coordinate(value: &str) -> Result<(&str, u64)> {
+pub(super) fn coordinate(value: &str) -> Result<(&str, u64)> {
     let (space, digits) = if let Some((space, digits)) = value.rsplit_once(":0x") {
         ensure!(!space.is_empty(), "empty native address space");
         let bytes = space.as_bytes();

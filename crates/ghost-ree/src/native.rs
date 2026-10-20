@@ -15,18 +15,24 @@ pub use run::inspect_native;
 pub enum NativeOperation {
     Function,
     Instructions,
+    SearchProcedures,
+    Overview,
 }
 impl NativeOperation {
     pub fn operation(self) -> &'static str {
         match self {
             Self::Function => "analyze_function",
             Self::Instructions => "read_function_instructions",
+            Self::SearchProcedures => "search_procedures",
+            Self::Overview => "binary_overview",
         }
     }
     pub(crate) fn command(self) -> &'static str {
         match self {
             Self::Function => "function",
             Self::Instructions => "instructions",
+            Self::SearchProcedures => "search",
+            Self::Overview => "inspect",
         }
     }
 }
@@ -39,6 +45,13 @@ pub struct NativeQuery {
 }
 impl NativeQuery {
     pub fn validate(&self) -> Result<()> {
+        if self.operation == NativeOperation::Overview {
+            ensure!(
+                self.selector.is_empty(),
+                "native overview does not accept a selector"
+            );
+            return Ok(());
+        }
         ensure!(
             !self.selector.trim().is_empty()
                 && self.selector.chars().count() <= 256
@@ -48,9 +61,34 @@ impl NativeQuery {
         Ok(())
     }
     pub fn parameters(&self) -> Value {
-        json!({"procedure":self.selector})
+        match self.operation {
+            NativeOperation::Overview => json!({}),
+            NativeOperation::SearchProcedures => {
+                json!({"pattern":self.selector,"mode":"literal","case_sensitive":false})
+            }
+            _ => json!({"procedure":self.selector}),
+        }
     }
     pub fn arguments(&self, target: &str) -> Vec<String> {
+        if self.operation == NativeOperation::Overview {
+            return vec![
+                "inspect".into(),
+                target.into(),
+                "--provider=ghidra".into(),
+                "--json".into(),
+            ];
+        }
+        if self.operation == NativeOperation::SearchProcedures {
+            return vec![
+                self.operation.command().into(),
+                target.into(),
+                format!("--pattern={}", self.selector),
+                "--kind=procedures".into(),
+                "--mode=literal".into(),
+                "--provider=ghidra".into(),
+                "--json".into(),
+            ];
+        }
         vec![
             self.operation.command().into(),
             target.into(),

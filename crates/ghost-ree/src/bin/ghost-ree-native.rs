@@ -9,7 +9,7 @@ use std::path::PathBuf;
 struct Args {
     #[arg(long, value_enum)]
     operation: NativeOperation,
-    #[arg(long, allow_hyphen_values = true)]
+    #[arg(long, allow_hyphen_values = true, default_value = "")]
     selector: String,
     #[arg(long)]
     node: PathBuf,

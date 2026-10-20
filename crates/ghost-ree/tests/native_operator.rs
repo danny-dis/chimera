@@ -54,7 +54,7 @@ fn native_selector_is_explicit_bounded_literal_data() {
 #[test]
 fn native_operation_contract_cannot_select_mutation_or_runtime_commands() {
     use clap::ValueEnum;
-    assert_eq!(NativeOperation::value_variants().len(), 2);
+    assert_eq!(NativeOperation::value_variants().len(), 4);
     for operation in [
         "setup",
         "shell",

@@ -20,6 +20,8 @@ pub struct NativeReport {
     pub provider: Value,
     pub analysis_profile: Value,
     pub operation: String,
+    pub confidence: String,
+    pub authority: String,
     pub parameters: Value,
     pub normalized_result: Value,
     pub limitations: Vec<String>,
@@ -177,18 +179,25 @@ pub fn summarize_native(
         text(&v, "operation")? == query.operation.operation(),
         "native operation mismatch"
     );
+    let overview = query.operation == NativeOperation::Overview;
     ensure!(
         text(&v, "predicate_type")? == "rea.analysis"
-            && text(&v, "confidence")? == "observed"
+            && text(&v, "confidence")? == if overview { "derived" } else { "observed" }
             && text(&v, "authority")? == "shipped-artifact",
         "invalid native observation authority/predicate"
     );
     ensure!(evidence_id(&v["evidence_id"]), "invalid evidence ID");
     let provider = &v["provider"];
     ensure!(
-        text(provider, "id")? == "ghidra"
-            && text(provider, "name")? == "Ghidra"
-            && text(provider, "version")? == "12.1.4",
+        if overview {
+            text(provider, "id")? == "rea-workflow"
+                && text(provider, "name")? == "REA composed investigation workflow"
+                && text(provider, "version")? == "1"
+        } else {
+            text(provider, "id")? == "ghidra"
+                && text(provider, "name")? == "Ghidra"
+                && text(provider, "version")? == "12.1.4"
+        },
         "unexpected native provider"
     );
     let profile = &v["analysis_profile"];
@@ -199,6 +208,18 @@ pub fn summarize_native(
             && digest(text(profile, "digest")?),
         "invalid analysis profile identity/shape"
     );
+    if overview {
+        let upstream = &profile["parameters"]["upstream_analysis_profile"];
+        ensure!(
+            profile["parameters"]["workflow_revision"] == 2
+                && text(&upstream["provider"], "id")? == "ghidra"
+                && text(&upstream["provider"], "name")? == "Ghidra"
+                && text(&upstream["provider"], "version")? == "12.1.4"
+                && upstream["parameters"].is_object()
+                && digest(text(upstream, "digest")?),
+            "native overview upstream profile/revision mismatch"
+        );
+    }
     let mut parameters = v["parameters"].clone();
     if matches!(&query.operation, NativeOperation::Instructions)
         && parameters.get("document") == Some(&Value::Null)
@@ -243,7 +264,12 @@ pub fn summarize_native(
     envelope_metadata(&v)?;
     normalized(&v["normalized_result"], &query.operation)?;
     let mut limitations = strings(&v, "limitations")?;
-    limitations.extend(strings(&v["normalized_result"], "limitations")?);
+    if matches!(
+        query.operation,
+        NativeOperation::Function | NativeOperation::Instructions
+    ) {
+        limitations.extend(strings(&v["normalized_result"], "limitations")?);
+    }
     Ok(NativeReport {
         schema: "ghost-ree-native-report-v1".into(),
         evidence_id: text(&v, "evidence_id")?.into(),
@@ -251,6 +277,8 @@ pub fn summarize_native(
         provider: provider.clone(),
         analysis_profile: profile.clone(),
         operation: query.operation.operation().into(),
+        confidence: text(&v, "confidence")?.into(),
+        authority: text(&v, "authority")?.into(),
         parameters: v["parameters"].clone(),
         normalized_result: v["normalized_result"].clone(),
         limitations,

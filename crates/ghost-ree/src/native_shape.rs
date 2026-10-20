@@ -4,6 +4,8 @@ use anyhow::{ensure, Context, Result};
 use serde_json::Value;
 #[path = "native_body.rs"]
 mod body;
+#[path = "native_discovery_shape.rs"]
+mod discovery;
 
 fn procedure(v: &Value, dossier: bool) -> Result<()> {
     ensure!(v.is_object(), "missing procedure");
@@ -96,9 +98,18 @@ fn references(v: &Value, key: &str) -> Result<()> {
     Ok(())
 }
 pub(super) fn normalized(v: &Value, operation: &NativeOperation) -> Result<()> {
+    if *operation == NativeOperation::SearchProcedures {
+        return discovery::procedures(v);
+    }
+    if *operation == NativeOperation::Overview {
+        return discovery::overview(v);
+    }
     ensure!(v.is_object(), "invalid normalized result");
     let limitations = strings(v, "limitations")?;
     match operation {
+        NativeOperation::SearchProcedures | NativeOperation::Overview => {
+            unreachable!("handled above")
+        }
         NativeOperation::Instructions => {
             procedure(&v["procedure"], false)?;
             strings(v, "instructions")?;
