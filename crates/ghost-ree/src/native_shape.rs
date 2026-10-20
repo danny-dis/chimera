@@ -97,7 +97,50 @@ fn references(v: &Value, key: &str) -> Result<()> {
     }
     Ok(())
 }
+// Pinned Ghidra canonical string grammar; no numeric resolution or u64 cap.
+fn xref_coordinate(value: &str) -> bool {
+    let offset = if let Some((space, offset)) = value.split_once(':') {
+        if space.is_empty() {
+            return false;
+        }
+        let mut bytes = space.bytes();
+        while let Some(byte) = bytes.next() {
+            if byte == b'%' {
+                for _ in 0..2 {
+                    if !bytes
+                        .next()
+                        .is_some_and(|b| b.is_ascii_digit() || (b'A'..=b'F').contains(&b))
+                    {
+                        return false;
+                    }
+                }
+            } else if !byte.is_ascii_alphanumeric() && !b"._~-".contains(&byte) {
+                return false;
+            }
+        }
+        offset
+    } else {
+        value
+    };
+    offset.strip_prefix("0x").is_some_and(|hex| {
+        !hex.is_empty()
+            && hex
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    })
+}
+
 pub(super) fn normalized(v: &Value, operation: &NativeOperation) -> Result<()> {
+    if *operation == NativeOperation::Xrefs {
+        for value in v.as_array().context("invalid native xrefs result")? {
+            let coordinate = value.as_str().context("non-string native xref")?;
+            ensure!(
+                xref_coordinate(coordinate),
+                "invalid native xref coordinate"
+            );
+        }
+        return Ok(());
+    }
     if *operation == NativeOperation::SearchProcedures {
         return discovery::procedures(v);
     }
@@ -107,7 +150,7 @@ pub(super) fn normalized(v: &Value, operation: &NativeOperation) -> Result<()> {
     ensure!(v.is_object(), "invalid normalized result");
     let limitations = strings(v, "limitations")?;
     match operation {
-        NativeOperation::SearchProcedures | NativeOperation::Overview => {
+        NativeOperation::SearchProcedures | NativeOperation::Overview | NativeOperation::Xrefs => {
             unreachable!("handled above")
         }
         NativeOperation::Instructions => {

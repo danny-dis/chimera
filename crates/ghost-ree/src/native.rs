@@ -17,6 +17,7 @@ pub enum NativeOperation {
     Instructions,
     SearchProcedures,
     Overview,
+    Xrefs,
 }
 impl NativeOperation {
     pub fn operation(self) -> &'static str {
@@ -25,6 +26,7 @@ impl NativeOperation {
             Self::Instructions => "read_function_instructions",
             Self::SearchProcedures => "search_procedures",
             Self::Overview => "binary_overview",
+            Self::Xrefs => "xrefs",
         }
     }
     pub(crate) fn command(self) -> &'static str {
@@ -33,6 +35,7 @@ impl NativeOperation {
             Self::Instructions => "instructions",
             Self::SearchProcedures => "search",
             Self::Overview => "inspect",
+            Self::Xrefs => "xrefs",
         }
     }
 }
@@ -63,6 +66,7 @@ impl NativeQuery {
     pub fn parameters(&self) -> Value {
         match self.operation {
             NativeOperation::Overview => json!({}),
+            NativeOperation::Xrefs => json!({"address":self.selector}),
             NativeOperation::SearchProcedures => {
                 json!({"pattern":self.selector,"mode":"literal","case_sensitive":false})
             }
@@ -92,7 +96,15 @@ impl NativeQuery {
         vec![
             self.operation.command().into(),
             target.into(),
-            format!("--procedure={}", self.selector),
+            format!(
+                "--{}={}",
+                if self.operation == NativeOperation::Xrefs {
+                    "address"
+                } else {
+                    "procedure"
+                },
+                self.selector
+            ),
             "--provider=ghidra".into(),
             "--json".into(),
         ]
