@@ -134,10 +134,29 @@ fn request(input: Value, token: Option<&str>) -> Request<Body> {
     ))
     .unwrap()
 }
-async fn terminal(store: &Arc<dyn JobStore + Send + Sync>, id: JobId) -> Job {
-    crate::scheduler::wait_for_terminal(store, id, 20000)
+// inspect() captures node-version, rea-version, readiness and analysis serially.
+// Each retains the configured provider deadline; preserve the original 20s
+// allowance for scheduling/persistence instead of charging captures against it.
+fn inspection_terminal_budget_ms(provider_deadline_ms: u64) -> u64 {
+    provider_deadline_ms
+        .checked_mul(4)
+        .and_then(|capture_budget| capture_budget.checked_add(20_000))
+        .expect("test inspection aggregate budget overflow")
+}
+
+#[test]
+fn inspection_terminal_budget_covers_sequential_captures_and_original_margin() {
+    assert_eq!(inspection_terminal_budget_ms(10_000), 60_000);
+    assert_eq!(inspection_terminal_budget_ms(1_000), 24_000);
+}
+
+async fn terminal(store: &Arc<dyn JobStore + Send + Sync>, id: JobId, fixture: &Fixture) -> Job {
+    let budget_ms = inspection_terminal_budget_ms(fixture.ree.provider.deadline_ms);
+    crate::scheduler::wait_for_terminal(store, id, budget_ms)
         .await
-        .expect("static job did not terminate")
+        .unwrap_or_else(|| {
+            panic!("static job did not terminate within test aggregate budget {budget_ms}ms")
+        })
 }
 
 #[test]
@@ -332,7 +351,7 @@ async fn ree_static_success_is_durable_inspected_not_builder_pass() {
     let job = Job::new(JobType::InspectStatic, f.input());
     store.create(&job).await.unwrap();
     scheduler.start().await.unwrap();
-    let stored = terminal(&store, job.id).await;
+    let stored = terminal(&store, job.id, &f).await;
     scheduler.shutdown().await;
     assert_eq!(stored.status, JobStatus::Succeeded, "{:?}", stored.error);
     let result = stored.result.unwrap();
@@ -360,7 +379,10 @@ async fn ree_late_success_loses_to_cancel_cas() {
     let job = Job::new(JobType::InspectStatic, f.input());
     store.create(&job).await.unwrap();
     scheduler.start().await.unwrap();
-    assert_eq!(terminal(&store, job.id).await.status, JobStatus::Cancelled);
+    assert_eq!(
+        terminal(&store, job.id, &f).await.status,
+        JobStatus::Cancelled
+    );
     scheduler.shutdown().await;
     assert_eq!(
         store.get(job.id).await.unwrap().status,
@@ -466,7 +488,7 @@ async fn ree_failed_job_retains_verified_inspection_receipt() {
     let job = Job::new(JobType::InspectStatic, f.input());
     store.create(&job).await.unwrap();
     scheduler.start().await.unwrap();
-    let stored = terminal(&store, job.id).await;
+    let stored = terminal(&store, job.id, &f).await;
     scheduler.shutdown().await;
     assert_eq!(stored.status, JobStatus::Failed);
     let result = stored
@@ -533,7 +555,10 @@ async fn ree_cancel_winner_retains_completed_evidence_without_promoting_job() {
     let job = Job::new(JobType::InspectStatic, f.input());
     store.create(&job).await.unwrap();
     scheduler.start().await.unwrap();
-    assert_eq!(terminal(&store, job.id).await.status, JobStatus::Cancelled);
+    assert_eq!(
+        terminal(&store, job.id, &f).await.status,
+        JobStatus::Cancelled
+    );
     scheduler.shutdown().await;
     let stored = store.get(job.id).await.unwrap();
     assert_eq!(stored.status, JobStatus::Cancelled);
