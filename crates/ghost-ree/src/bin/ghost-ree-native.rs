@@ -11,6 +11,9 @@ struct Args {
     operation: NativeOperation,
     #[arg(long, allow_hyphen_values = true, default_value = "")]
     selector: String,
+    /// Explicit positive byte count, accepted only by read-bytes.
+    #[arg(long)]
+    length: Option<u32>,
     #[arg(long)]
     node: PathBuf,
     #[arg(long)]
@@ -71,6 +74,7 @@ async fn main() -> anyhow::Result<()> {
     let query = NativeQuery {
         operation: args.operation,
         selector: args.selector,
+        length: args.length,
     };
     let report = inspect_native(&config, &request, &query, &engine).await?;
     println!("{}", serde_json::to_string_pretty(&report)?);

@@ -9,6 +9,8 @@ pub use crate::native_evidence::{summarize_native, NativeReport};
 #[path = "native_run.rs"]
 mod run;
 pub use run::inspect_native;
+#[path = "native_address.rs"]
+mod address;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
 #[serde(rename_all = "kebab-case")]
@@ -18,6 +20,7 @@ pub enum NativeOperation {
     SearchProcedures,
     Overview,
     Xrefs,
+    ReadBytes,
 }
 impl NativeOperation {
     pub fn operation(self) -> &'static str {
@@ -27,6 +30,7 @@ impl NativeOperation {
             Self::SearchProcedures => "search_procedures",
             Self::Overview => "binary_overview",
             Self::Xrefs => "xrefs",
+            Self::ReadBytes => "read_bytes",
         }
     }
     pub(crate) fn command(self) -> &'static str {
@@ -36,18 +40,67 @@ impl NativeOperation {
             Self::SearchProcedures => "search",
             Self::Overview => "inspect",
             Self::Xrefs => "xrefs",
+            Self::ReadBytes => "read-bytes",
         }
     }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(try_from = "NativeQueryInput")]
 pub struct NativeQuery {
     pub operation: NativeOperation,
     pub selector: String,
+    /// Explicit byte-read length; forbidden for every other operation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub length: Option<u32>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeQueryInput {
+    operation: NativeOperation,
+    selector: String,
+    #[serde(default, deserialize_with = "provided_length")]
+    length: Option<u32>,
+}
+
+fn provided_length<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<u32>, D::Error> {
+    u32::deserialize(deserializer).map(Some)
+}
+
+impl TryFrom<NativeQueryInput> for NativeQuery {
+    type Error = &'static str;
+    fn try_from(input: NativeQueryInput) -> std::result::Result<Self, Self::Error> {
+        if input.operation != NativeOperation::ReadBytes && input.length.is_some() {
+            return Err("native operation does not accept a byte length");
+        }
+        Ok(Self {
+            operation: input.operation,
+            selector: input.selector,
+            length: input.length,
+        })
+    }
 }
 impl NativeQuery {
     pub fn validate(&self) -> Result<()> {
+        if self.operation == NativeOperation::ReadBytes {
+            ensure!(
+                self.length
+                    .is_some_and(|length| (1..=65536).contains(&length)),
+                "native byte read requires explicit length in 1..65536"
+            );
+            ensure!(
+                address::explicit_address(&self.selector),
+                "native byte read requires an explicit hexadecimal address"
+            );
+        } else {
+            ensure!(
+                self.length.is_none(),
+                "native operation does not accept a byte length"
+            );
+        }
         if self.operation == NativeOperation::Overview {
             ensure!(
                 self.selector.is_empty(),
@@ -67,6 +120,7 @@ impl NativeQuery {
         match self.operation {
             NativeOperation::Overview => json!({}),
             NativeOperation::Xrefs => json!({"address":self.selector}),
+            NativeOperation::ReadBytes => json!({"address":self.selector,"length":self.length}),
             NativeOperation::SearchProcedures => {
                 json!({"pattern":self.selector,"mode":"literal","case_sensitive":false})
             }
@@ -74,6 +128,16 @@ impl NativeQuery {
         }
     }
     pub fn arguments(&self, target: &str) -> Vec<String> {
+        if self.operation == NativeOperation::ReadBytes {
+            return vec![
+                self.operation.command().into(),
+                target.into(),
+                self.selector.clone(),
+                format!("--length={}", self.length.unwrap_or(0)),
+                "--provider=ghidra".into(),
+                "--json".into(),
+            ];
+        }
         if self.operation == NativeOperation::Overview {
             return vec![
                 "inspect".into(),

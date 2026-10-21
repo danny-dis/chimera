@@ -1,8 +1,38 @@
 # REE — start the next session here
 
-## Current local checkpoint — tests and authored xrefs passed; independent review pending
+## Paused REE checkpoint — completed work for local main integration
 
-**Checkpoint base:** `cc380edf3883f102f17b27132b92414829098624` on `feat/reverse-engineering-engine`; xrefs implementation is already committed at `418f2a9`. The user requested a local save of all completed work after being told independent review is blocked. This checkpoint includes the exact-five native-operation test correction and current progress/roadmap records. It is a tested local checkpoint, NOT independent review approval or release/full-parity acceptance. No push/merge/deployment; stashes, generated files and unrelated notes stay untouched.
+The user requested a local commit and integration of completed work into `main`, then pausing `feat/reverse-engineering-engine` for later. Keep that branch, its worktree, both stashes, unrelated notes, tools/projects and all failed/raw evidence. No push, deployment, cleanup or new feature work is authorized by this checkpoint. The previous local base was `17fb94b`; use Git history for the containing checkpoint and actual merge state.
+
+### Done
+
+- Windows native function/code inspection, instruction reads, basic overview/function search, references by name/address and bounded raw-byte reads have their stated authored-fixture evidence. This does not qualify every binary or platform.
+- Latest byte slice: explicit length1..65536, exact payload/count checks, honest partial/empty observations, unchanged engine/loopback permission gates and invalid/tampered-evidence rejection.
+- At the frozen byte candidate:513 Rust and417 Python tests passed; feature and corrected-evaluator independent reviews passed; real Ghidra returned the exact21-byte/50-byte GNU spans and the expected unmapped empty result. Final source/tool/raw/build/cleanup readback passed in `bytes102-parent-acceptance.json`.
+
+### Left for later
+
+- Implement and qualify static call targets; only32 installed-schema preparation controls exist so far.
+- Complete investigation sessions, evidence/session workflows and bounded relationship graphs.
+- Finish managed/.NET workflows; Linux/macOS and other native formats; browser/runtime analysis; Android/iOS; firmware; all remaining installed operations and separately pinned upstream additions.
+- Complete the full operation-by-operation parity roadmap. Passing tests or exposing an upstream command is not full parity.
+
+### Resume and integration boundary
+
+Resume on `feat/reverse-engineering-engine` using `.hermes/plans/ree-parity-restart-81.md` and `.hermes/plans/ree-operation-restart81.json`. Source from this checkpoint is complete through the bounded byte slice; later features are not partially implemented. Branch-specific513/417 and real Ghidra acceptance are retained evidence, not automatic proof of a combined `main` tree. Any integration conflict and combined-tree checks must be recorded separately. No implementation worker is running.
+
+### Retained acceptance102 details (before this checkpoint)
+
+- Source remains unchanged at245 frozen entries. Parent reopened actual full workspace86 log: **513 passed/0failed/0ignored**,56 complete summaries/513 unique harness-case pairs; Python86 JUnit: **417 passed/0failed/0errors/0skipped**,417 unique cases. Source/raw/owned-exit bindings match `bytes90-full-parent.json`; no redundant full-suite rerun or overlapping total.
+- Feature prerequisites remain41 focused Rust passes, strict all-target native Clippy78, exact11-file specification76/quality77 PASS and Cargo-JSON build92. Old byte components (21/50 bytes plus unmapped empty) are retained at their limited scope, not promoted by later scans.
+- Corrected qualifier now has **independent specification101 AND quality101 PASS**. Parent matched both complete subject AND context hash maps and actual current disk bytes. Packet reviews are not reviewer disk reads/testing. It checks complete approved archive-derived Ghidra5219/JDK490 regular-file inventories, failed82/84 state+hash preservation, reviewed probe/oracle identity at execution boundaries, and refuses optimized Python before any work. Actual isolated controls reproduced and fixed the review findings;94/97/99 remain failed and launched no Ghidra capture. These are sequential drift checks, not an atomic OS snapshot/sandbox.
+- **Byte acceptance is CLOSED for the finite authored Windows x64 PE scope.** Corrected live95 returned the exact21-byte and50-byte GNU function spans and an honest empty/incomplete unmapped observation; all3 were freshly authenticated again during parent102 readback. Parent verified16 command-stream pairs,9 phase captures,8 exact refusal/tamper controls, the complete pinned tool trees, preserved failed82/84 receipts, unchanged source/build/review identities and129 exact owned PID/creation exits. Receipt: Clara cache `ree-parity-wave02/bytes102-parent-acceptance.json`. Actual live receipt `.agent-work/ree/native-bytes-wave02-live-95/qualification.json`, SHA256 `2ddc01f72566516eaad70ab6e74ef22feabf32feaa7f8a49baeb79b3b024dfe7`. Same300000ms/JVM512MiB/reserve1610612736. Controller101 has exited; no byte gate remains running. No target launch/runtime/general equivalence is established.
+- Call-target preparation only: `call-target-contract96.json` records32 actual pinned installed schema controls plus exact source/CLI/Java research. Ghost implementation/live qualification has NOT started. After parent byte acceptance, proceed to static call targets, then MCP investigation lifecycle, bounded derived relationships and the full remaining roadmap.
+- No new commit, push, merge, deployment, cleanup, spending, security/global change or arbitrary target launch. No next source writer is running. See failed/retained attempt receipts in the same Clara cache rather than reconstructing from stale historical launch notes below.
+
+## Historical checkpoint62 — accepted xrefs baseline before byte implementation
+
+Checkpoint base was `cc380edf3883f102f17b27132b92414829098624`; xrefs implementation was already committed at `418f2a9`, then the completed tracked checkpoint was saved as `17fb94b`. The details below record that older snapshot and failures, not the active restart81 job state.
 
 ### Historical API checkpoint37 — accepted scopes before the allowlist-test correction
 
@@ -12,7 +42,7 @@
 - Native-only Clippy28 and Cargo-JSON build28 passed and parent verified all source/raw/build/copied-byte/cleanup identities. Immutable-copy operator `ghost-ree-native-build28.exe`, SHA256 `eba54f4d60356cd64b4bafa1aca1026b12692e612c838f411f82d1440b5456c5`. Commit changed no source bytes, so matching accepted scopes remain reusable.
 - GitNexus staged detection reportedCRITICAL,5 symbols/18 flows; warning was issued and report preserved. Source reconciliation found18 paths from5 cfg(test) entrypoints, all covered by17 passed cases;3 flagged function bodies unchanged. Context has stale terminal136-140 versus actual153 and only2 indexed versus4 actual callers. Do NOT relabel the tool reportLOW or claim a refreshed index. `api37-critical-scope-adjudication.json` documents the code-only checkpoint decision.
 
-### Current verified result — no active validation job
+### Historical checkpoint61 verified result — superseded by restart81 above
 
 Checkpoint61 — broader suites and authored live xrefs parent-verified (2026-10-21T10:16:45.738828+03:00).
 

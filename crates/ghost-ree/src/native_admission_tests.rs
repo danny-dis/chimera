@@ -68,6 +68,7 @@ fn native_hardlink_target_cannot_alias_a_configured_tool() {
     let query = NativeQuery {
         operation: crate::native::NativeOperation::Function,
         selector: "f".into(),
+        length: None,
     };
     let engine = NativeEngine {
         ghidra,

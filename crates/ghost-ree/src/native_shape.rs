@@ -4,6 +4,8 @@ use anyhow::{ensure, Context, Result};
 use serde_json::Value;
 #[path = "native_body.rs"]
 mod body;
+#[path = "native_byte_shape.rs"]
+mod bytes;
 #[path = "native_discovery_shape.rs"]
 mod discovery;
 
@@ -131,6 +133,9 @@ fn xref_coordinate(value: &str) -> bool {
 }
 
 pub(super) fn normalized(v: &Value, operation: &NativeOperation) -> Result<()> {
+    if *operation == NativeOperation::ReadBytes {
+        return bytes::read_bytes(v);
+    }
     if *operation == NativeOperation::Xrefs {
         for value in v.as_array().context("invalid native xrefs result")? {
             let coordinate = value.as_str().context("non-string native xref")?;
@@ -157,6 +162,7 @@ pub(super) fn normalized(v: &Value, operation: &NativeOperation) -> Result<()> {
             procedure(&v["procedure"], false)?;
             strings(v, "instructions")?;
         }
+        NativeOperation::ReadBytes => unreachable!("handled above"),
         NativeOperation::Function => {
             ensure!(
                 limitations

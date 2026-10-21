@@ -28,6 +28,7 @@ fn query(selector: &str) -> NativeQuery {
     NativeQuery {
         operation: NativeOperation::Function,
         selector: selector.into(),
+        length: None,
     }
 }
 
@@ -62,6 +63,7 @@ fn native_operation_contract_cannot_select_mutation_or_runtime_commands() {
             NativeOperation::SearchProcedures,
             NativeOperation::Overview,
             NativeOperation::Xrefs,
+            NativeOperation::ReadBytes,
         ]
     );
     assert_eq!(
@@ -80,6 +82,7 @@ fn native_operation_contract_cannot_select_mutation_or_runtime_commands() {
     let instruction = NativeQuery {
         operation: NativeOperation::Instructions,
         selector: "f".into(),
+        length: None,
     };
     assert_eq!(
         instruction.operation.operation(),

@@ -1,0 +1,3354 @@
+{
+  "schema": "ree-operation-restart-checklist-v1",
+  "catalogue_sha256": "0a3075a6b28723bb34ad2b938ff02be4801b6ae1f367961d99da38683e61d2db",
+  "baseline": "rea-agents@6.4.0",
+  "full_parity_complete": false,
+  "status_semantics": "Unassessed in this restart is NOT an unsupported/unimplemented claim; historical qualification must be reopened for exact host/source/tool identities.",
+  "operations": [
+    {
+      "name": "address_name",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "address_to_file_offset",
+      "mcp_only": false,
+      "cli_commands": [
+        "address-to-file-offset"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "analyze_function",
+      "mcp_only": false,
+      "cli_commands": [
+        "function"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "analyze_javascript_application",
+      "mcp_only": false,
+      "cli_commands": [
+        "analyze-javascript-application"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "analyze_swift_types",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "analyze_web_bundle",
+      "mcp_only": false,
+      "cli_commands": [
+        "analyze-web-bundle"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "annotate_native_function",
+      "mcp_only": false,
+      "cli_commands": [
+        "annotate-native-function"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "batch_decompile",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "binary_overview",
+      "mcp_only": false,
+      "cli_commands": [
+        "analyze",
+        "inspect"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "binary_session",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": false,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "build_call_path",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "build_reconstruction_obligation_ledger",
+      "mcp_only": false,
+      "cli_commands": [
+        "build-reconstruction-obligation-ledger"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "capture_adb_screen",
+      "mcp_only": false,
+      "cli_commands": [
+        "capture-adb-screen"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "capture_browser_scenario",
+      "mcp_only": false,
+      "cli_commands": [
+        "capture-browser-scenario"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": true,
+        "mayDiscardData": true,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "capture_electron_scenario",
+      "mcp_only": false,
+      "cli_commands": [
+        "capture-electron-scenario"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": true,
+        "mayDiscardData": true,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "capture_native_ui_scenario",
+      "mcp_only": false,
+      "cli_commands": [
+        "capture-native-ui-scenario"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": true,
+        "mayDiscardData": true,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "capture_process_scenario",
+      "mcp_only": false,
+      "cli_commands": [
+        "capture-process"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "capture_web_screenshot",
+      "mcp_only": false,
+      "cli_commands": [
+        "capture-web-screenshot"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "close_binary",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": true,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "collect_adb_bugreport",
+      "mcp_only": false,
+      "cli_commands": [
+        "collect-adb-bugreport"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "comment",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_application_versions",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-application-versions"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_artifacts",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_bundles",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-bundles"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_functions",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_javascript_export_shapes",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-javascript-export-shapes"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_managed_members",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-managed-members"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_process_captures",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-process-captures"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_source_to_bundle",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-source-to-bundle"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_web_captures",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-web-captures"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "compare_web_screenshots",
+      "mcp_only": false,
+      "cli_commands": [
+        "compare-web-screenshots"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "correlate_static_and_runtime",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "current_address",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "current_document",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "current_procedure",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "decode_android_resources",
+      "mcp_only": false,
+      "cli_commands": [
+        "decode-android-resources"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "decode_interface_builder",
+      "mcp_only": false,
+      "cli_commands": [
+        "decode-interface-builder"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "decompile_jeb_item",
+      "mcp_only": false,
+      "cli_commands": [
+        "decompile-jeb-item"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "demangle_swift",
+      "mcp_only": false,
+      "cli_commands": [
+        "demangle-swift"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "discover_webmcp_tools",
+      "mcp_only": false,
+      "cli_commands": [
+        "discover-webmcp-tools"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "evaluate_reconstruction_coverage",
+      "mcp_only": false,
+      "cli_commands": [
+        "evaluate-reconstruction-coverage"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": false,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "export_evidence_bundle",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": false,
+        "writesFilesystem": true,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": true,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "export_web_scripts",
+      "mcp_only": false,
+      "cli_commands": [
+        "export-web-scripts"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "extract_artifact",
+      "mcp_only": false,
+      "cli_commands": [
+        "extract-artifact"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "extract_firmware",
+      "mcp_only": false,
+      "cli_commands": [
+        "extract-firmware"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "find_changed_behavior",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "find_xrefs_to_name",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "get_call_graph",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "get_evidence_bundle",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": false,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "get_navigation_context",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "get_objc_classes",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "get_objc_protocols",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "goto_address",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": true,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "import_evidence_bundle",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "import_managed_reconstruction",
+      "mcp_only": false,
+      "cli_commands": [
+        "import-managed-reconstruction"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inline_comment",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_adb_client",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-adb-client"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_adb_device",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-adb-device"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_adb_display",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-adb-display"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_adb_package",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-adb-package"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_adb_window",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-adb-window"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_address_context",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_analysis_view",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-analysis-view"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_android_class",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-android-class"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_android_method",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-android-method"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_android_package",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-android-package"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_apktool_client",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-apktool-client"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_artifact",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-artifact"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_asset_catalog",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-asset-catalog"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_binary_layout",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-binary-layout"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_electron_page",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-electron-page"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_evm_interface",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-evm-interface"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_firmware_regions",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-firmware-regions"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_jeb_client",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-jeb-client"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_keyed_archive",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-keyed-archive"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_macho",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-macho"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_managed_artifact",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-managed-artifact"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_managed_members",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-managed-members"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_managed_native_boundaries",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-managed-native-boundaries"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_native_api",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-native-api"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_native_data_type",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-native-data-type"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_native_dispatch_metadata",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-native-dispatch-metadata"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_native_instruction",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-native-instruction"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_native_load_image",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-native-load-image"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_pe_resources",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-pe-resources"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_plist",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-plist"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_recorded_crash",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-recorded-crash"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_signature",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-signature"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_web_event_listeners",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-web-event-listeners"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_web_network_capture",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-web-network-capture"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "inspect_web_page",
+      "mcp_only": false,
+      "cli_commands": [
+        "inspect-web-page"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "install_adb_package",
+      "mcp_only": false,
+      "cli_commands": [
+        "install-adb-package"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_adb_devices",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-adb-devices"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_adb_directory",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-adb-directory"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_adb_features",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-adb-features"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_adb_packages",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-adb-packages"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_adb_processes",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-adb-processes"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_adb_services",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-adb-services"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_architectures",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-architectures"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_bookmarks",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_browser_targets",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-browser-targets"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_documents",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_electron_targets",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-electron-targets"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_javascript_runtime_targets",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-javascript-runtime-targets"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_jeb_units",
+      "mcp_only": false,
+      "cli_commands": [
+        "list-jeb-units"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_names",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_procedures",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_segments",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_strings",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "list_unknowns",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": false,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "next_address",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "observe_javascript_runtime",
+      "mcp_only": false,
+      "cli_commands": [
+        "observe-javascript-runtime"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "observe_native_calls",
+      "mcp_only": false,
+      "cli_commands": [
+        "observe-native-calls"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": true,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "observe_native_ui",
+      "mcp_only": false,
+      "cli_commands": [
+        "observe-native-ui"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "observe_web_execution",
+      "mcp_only": false,
+      "cli_commands": [
+        "observe-web-execution"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": true,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "observe_web_session",
+      "mcp_only": false,
+      "cli_commands": [
+        "observe-web-session"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "open_binary",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "open_jeb_project",
+      "mcp_only": false,
+      "cli_commands": [
+        "open-jeb-project"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "prev_address",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_address",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_assembly",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_callees",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_callers",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_info",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_pseudo_code",
+      "mcp_only": false,
+      "cli_commands": [
+        "decompile"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "procedure_references",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "project_android_application_graph",
+      "mcp_only": false,
+      "cli_commands": [
+        "project-android-application-graph"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "project_apple_application_graph",
+      "mcp_only": false,
+      "cli_commands": [
+        "project-apple-application-graph"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "project_managed_application_graph",
+      "mcp_only": false,
+      "cli_commands": [
+        "project-managed-application-graph"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "pull_adb_file",
+      "mcp_only": false,
+      "cli_commands": [
+        "pull-adb-file"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "pull_adb_package",
+      "mcp_only": false,
+      "cli_commands": [
+        "pull-adb-package"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "push_adb_file",
+      "mcp_only": false,
+      "cli_commands": [
+        "push-adb-file"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "read_adb_logcat",
+      "mcp_only": false,
+      "cli_commands": [
+        "read-adb-logcat"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "read_adb_setting",
+      "mcp_only": false,
+      "cli_commands": [
+        "read-adb-setting"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "read_bytes",
+      "mcp_only": false,
+      "cli_commands": [
+        "read-bytes"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "authored_windows_x64_pe_byte_reads_qualified_not_general_parity",
+      "acceptance_receipts": [
+        "C:/Users/pc/AppData/Local/hermes/profiles/clara/cache/ree-parity-wave02/bytes102-parent-acceptance.json",
+        ".agent-work/ree/native-bytes-wave02-live-95/qualification.json"
+      ]
+    },
+    {
+      "name": "read_function_instructions",
+      "mcp_only": false,
+      "cli_commands": [
+        "instructions"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "reconcile_javascript_runtime",
+      "mcp_only": false,
+      "cli_commands": [
+        "reconcile-javascript-runtime"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "record_unknown",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "recover_javascript_sources",
+      "mcp_only": false,
+      "cli_commands": [
+        "recover-javascript-sources"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "resolve_adb_packages",
+      "mcp_only": false,
+      "cli_commands": [
+        "resolve-adb-packages"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "resolve_containing_procedure",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "resolve_native_call_targets",
+      "mcp_only": false,
+      "cli_commands": [
+        "resolve-native-call-targets"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "search_android_classes",
+      "mcp_only": false,
+      "cli_commands": [
+        "search-android-classes"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "search_procedures",
+      "mcp_only": false,
+      "cli_commands": [
+        "search"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "search_strings",
+      "mcp_only": false,
+      "cli_commands": [
+        "search"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "set_address_name",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "set_addresses_names",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "set_bookmark",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "set_comment",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "set_inline_comment",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "start_adb_activity",
+      "mcp_only": false,
+      "cli_commands": [
+        "start-adb-activity"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "start_adb_app",
+      "mcp_only": false,
+      "cli_commands": [
+        "start-adb-app"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "stop_adb_app",
+      "mcp_only": false,
+      "cli_commands": [
+        "stop-adb-app"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_android_references",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-android-references"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_application_feature",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-application-feature"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_call_path",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_dylib_resolution",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-dylib-resolution"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_feature",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_javascript_semantics",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-javascript-semantics"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_native_ui_action",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-native-ui-action"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_native_values",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-native-values"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_web_module_imports",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-web-module-imports"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "trace_web_source_location",
+      "mcp_only": false,
+      "cli_commands": [
+        "trace-web-source-location"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": true,
+        "launchesProcess": true,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "uninstall_adb_package",
+      "mcp_only": false,
+      "cli_commands": [
+        "uninstall-adb-package"
+      ],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": true,
+        "accessesNetwork": true,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "unset_bookmark",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": true,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": true,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "update_unknown",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": false
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "verify_managed_native_boundaries",
+      "mcp_only": false,
+      "cli_commands": [
+        "verify-managed-native-boundaries"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "verify_reconstruction",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "verify_unknown_resolution",
+      "mcp_only": true,
+      "cli_commands": [],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": false,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "name": "xrefs",
+      "mcp_only": false,
+      "cli_commands": [
+        "xrefs"
+      ],
+      "effects": {
+        "mutatesTarget": false,
+        "mutatesSession": true,
+        "writesFilesystem": false,
+        "launchesProcess": false,
+        "accessesNetwork": false,
+        "changesUiState": false,
+        "mayDiscardData": false,
+        "idempotent": true
+      },
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    }
+  ],
+  "cli_only": [
+    {
+      "command": "capabilities",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "compare",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "doctor",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "evidence-export",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "evidence-import",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "import-reference-source",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "inspect-evidence-bundle",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "providers",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "setup",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "uninstall",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    },
+    {
+      "command": "update",
+      "restart_status": "unassessed_in_restart81",
+      "acceptance_receipts": []
+    }
+  ],
+  "separate_research_scope": {
+    "commit": "f75b1a416ba67b8421e7dbd248160afedb79581f",
+    "status": "not_adopted_not_qualified",
+    "additional_primary_commands": [
+  {
+    "name": "compare-wasm-interfaces",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "cutter-command",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "debug-with-gdb",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "debug-with-rizin",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "decode-signal-recording",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "execute-rizin-command",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "identify-flutter-build",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-dart-aot",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-electron-fuses",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-go-binary",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-packet-capture",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-packet-fields",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-pcap-capture",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-pcap-client",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-rust-binary",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-signal-decoders",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-sqlite-database",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-wasm-artifact",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "inspect-with-objdump",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "instrument-with-frida",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "list-cutter-sessions",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "list-frida-devices",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "list-frida-processes",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "list-objdump-architectures",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "project-harmony-application-graph",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "search-bytes",
+    "restart_status": "not_adopted_not_qualified"
+  }
+],
+    "additional_mcp_only": [
+  {
+    "name": "close_frida_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "close_gdb_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "close_rizin_debug_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "frida_session_status",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "gdb_session_status",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "load_frida_script",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "resume_frida_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "rizin_debug_session_status",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "start_frida_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "start_gdb_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "start_rizin_debug_session",
+    "restart_status": "not_adopted_not_qualified"
+  },
+  {
+    "name": "unload_frida_script",
+    "restart_status": "not_adopted_not_qualified"
+  }
+]
+  }
+}

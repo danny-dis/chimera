@@ -1,4 +1,6 @@
-# REE recovery and parity wave07 implementation plan
+# REE recovery and parity wave07 implementation plan (historical)
+
+> Active execution/status: `.hermes/plans/ree-parity-restart-81.md` and the current top section of `docs/REE-NEXT-SESSION.md`. Preserve the checkpoint history below; its former running/pending statements are not current liveness.
 
 ## Current local checkpoint — tests and authored xrefs passed; independent review pending
 

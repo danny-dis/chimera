@@ -33,6 +33,7 @@ impl Fixture {
                 NativeOperation::Function
             },
             selector: "synthetic_entry".into(),
+            length: None,
         };
         let procedure = json!({"address":"0x140001000","name":"synthetic_entry",
             "classification":{"external":false,"thunk":false,"thunk_target":null,

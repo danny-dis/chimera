@@ -102,6 +102,7 @@ impl Fixture {
             &NativeQuery {
                 operation: NativeOperation::Function,
                 selector: "synthetic_entry".into(),
+                length: None,
             },
             &self.engine,
         )

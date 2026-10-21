@@ -263,6 +263,12 @@ pub fn summarize_native(
     );
     envelope_metadata(&v)?;
     normalized(&v["normalized_result"], &query.operation)?;
+    if query.operation == NativeOperation::ReadBytes {
+        ensure!(
+            v["normalized_result"]["requested_bytes"].as_u64() == query.length.map(u64::from),
+            "native byte result requested length mismatch"
+        );
+    }
     let mut limitations = strings(&v, "limitations")?;
     if matches!(
         query.operation,
