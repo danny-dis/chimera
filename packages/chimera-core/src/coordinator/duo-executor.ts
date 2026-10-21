@@ -382,15 +382,16 @@ export class DuoExecutor {
 
   private buildReviewPrompt(task: string, draft: string, context?: string): string {
     const contextBlock = context ? `\n\n[!] PROJECT CONTEXT [!]\n${context}` : '';
+    const answerContract = 'Return the complete response to TASK, incorporating corrections, not commentary about the DRAFT or a list of improvements to make later. If TASK asks for a review, provide that review directly. Keep the response concise and complete within the output budget; omit optional extras and long code examples. Do not claim unobserved actions or checks.';
     if (TaskRouter.isConversationalTask(task)) {
       return `[!] CONVERSATIONAL REVIEW [!]\n` +
         `This is a conversational/general question, NOT a code task.\n` +
         `Do NOT apply code-review criteria.\n` +
         `Evaluate ONLY: factual accuracy, completeness, and clarity.\n` +
-        `Default to PASS unless the answer is factually incorrect.\n\n` +
+        `${answerContract}\n\n` +
         `TASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;
     }
-    return `You are the reviewer. Read the following draft answer to the task and identify any issues, hallucinations, or missing parts. Provide an improved version of the answer.\n\nTASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;
+    return `You are the reviewer. Correct any issues, hallucinations, or missing parts in the draft answer. ${answerContract}\n\nTASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;
   }
 
   private runLinter(content: string): { success: boolean; errors: string[] } {

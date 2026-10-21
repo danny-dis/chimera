@@ -74,8 +74,9 @@ export class TaskDecomposer {
 
     try {
       const parsed = JSON.parse(result.content);
+      if (!Array.isArray(parsed.subTasks) || parsed.subTasks.length === 0) throw new Error('No executable subtasks');
       return {
-        subTasks: (parsed.subTasks ?? []).map((st: Record<string, unknown>) => ({
+        subTasks: parsed.subTasks.map((st: Record<string, unknown>) => ({
           id: st.id as string,
           description: st.description as string,
           dependencies: (st.dependencies as string[]) ?? [],

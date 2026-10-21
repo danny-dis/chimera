@@ -136,7 +136,7 @@ const RunShellCommandReturnsSchema = z.object({
 
 export const runShellCommandTool: ToolDefinition<typeof RunShellCommandParamsSchema, typeof RunShellCommandReturnsSchema> = {
   name: 'run_shell_command',
-  description: 'Execute a shell command with timeout and output limits',
+  description: 'Execute a command with timeout and output limits. cwd defaults to the workspace root; use relative paths or native absolute paths inside it. Windows uses cmd.exe: join commands with &&, not Bash semicolons; MSYS /c/... paths and $? are not supported. POSIX uses bash. The result includes exitCode, so do not append echo commands to obtain it.',
   parameters: RunShellCommandParamsSchema,
   returns: RunShellCommandReturnsSchema,
   category: 'shell',
