@@ -1,0 +1,13 @@
+[package]
+name = "ghost-storage"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.89"
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

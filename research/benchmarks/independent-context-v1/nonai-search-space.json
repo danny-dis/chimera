@@ -1,0 +1,132 @@
+{
+  "candidates": [
+    {
+      "case_sensitive": false,
+      "path_weight": 2,
+      "body_weight": 0,
+      "min_match_score": 2,
+      "chunk_bytes": 64,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": true,
+      "path_weight": 2,
+      "body_weight": 4,
+      "min_match_score": 4,
+      "chunk_bytes": 256,
+      "overlap_bytes": 32
+    },
+    {
+      "case_sensitive": true,
+      "path_weight": 2,
+      "body_weight": 2,
+      "min_match_score": 4,
+      "chunk_bytes": 128,
+      "overlap_bytes": 0
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 1,
+      "body_weight": 1,
+      "min_match_score": 0,
+      "chunk_bytes": 64,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": true,
+      "path_weight": 1,
+      "body_weight": 0,
+      "min_match_score": 2,
+      "chunk_bytes": 128,
+      "overlap_bytes": 32
+    },
+    {
+      "case_sensitive": true,
+      "path_weight": 1,
+      "body_weight": 2,
+      "min_match_score": 0,
+      "chunk_bytes": 256,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 2,
+      "body_weight": 0,
+      "min_match_score": 2,
+      "chunk_bytes": 128,
+      "overlap_bytes": 32
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 4,
+      "body_weight": 4,
+      "min_match_score": 2,
+      "chunk_bytes": 256,
+      "overlap_bytes": 0
+    },
+    {
+      "case_sensitive": true,
+      "path_weight": 1,
+      "body_weight": 0,
+      "min_match_score": 8,
+      "chunk_bytes": 256,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 2,
+      "body_weight": 2,
+      "min_match_score": 0,
+      "chunk_bytes": 128,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 2,
+      "body_weight": 1,
+      "min_match_score": 2,
+      "chunk_bytes": 64,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 2,
+      "body_weight": 0,
+      "min_match_score": 8,
+      "chunk_bytes": 256,
+      "overlap_bytes": 0
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 2,
+      "min_match_score": 2,
+      "chunk_bytes": 128,
+      "overlap_bytes": 32
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 1,
+      "body_weight": 1,
+      "min_match_score": 2,
+      "chunk_bytes": 64,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 2,
+      "body_weight": 4,
+      "min_match_score": 8,
+      "chunk_bytes": 64,
+      "overlap_bytes": 16
+    },
+    {
+      "case_sensitive": true,
+      "path_weight": 0,
+      "body_weight": 2,
+      "min_match_score": 2,
+      "chunk_bytes": 128,
+      "overlap_bytes": 0
+    }
+  ]
+}

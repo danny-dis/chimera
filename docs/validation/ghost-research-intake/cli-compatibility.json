@@ -1,0 +1,93 @@
+{
+  "portable_format": "parsed_snapshot_of_local_receipt_not_raw_log_or_binary",
+  "local_original_path": ".agent-work/benchmark-intake-cli-20261018T071336673103Z/receipt.json",
+  "local_original_sha256": "8b7aa2f76e75048e0b0df4d095100b8a2e1480a7e15971fbf70bb25691250a61",
+  "receipt": {
+    "passed": true,
+    "origin": "engineering_fixture",
+    "scientific_qualification": false,
+    "stages": [
+      {
+        "stage": "help",
+        "exit_code": 0,
+        "duration_seconds": 0.6559216000023298,
+        "command": [
+          "C:\\Users\\pc\\AppData\\Local\\hermes\\installs\\99ecf3788b52f699\\environments\\6434c18e5d9745e8b8a0fa6aed0396d6\\venv\\Scripts\\python.exe",
+          "-B",
+          "scripts/research_benchmark_intake.py",
+          "--help"
+        ]
+      },
+      {
+        "stage": "intake",
+        "exit_code": 0,
+        "duration_seconds": 0.5599682000029134,
+        "command": [
+          "C:\\Users\\pc\\AppData\\Local\\hermes\\installs\\99ecf3788b52f699\\environments\\6434c18e5d9745e8b8a0fa6aed0396d6\\venv\\Scripts\\python.exe",
+          "-B",
+          "-I",
+          "scripts/research_benchmark_intake.py",
+          "--packet",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\engineering-packet.json",
+          "--output",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\export"
+        ]
+      },
+      {
+        "stage": "ranker",
+        "exit_code": 0,
+        "duration_seconds": 0.39367939999647206,
+        "command": [
+          "C:\\Users\\pc\\AppData\\Local\\hermes\\installs\\99ecf3788b52f699\\environments\\6434c18e5d9745e8b8a0fa6aed0396d6\\venv\\Scripts\\python.exe",
+          "-B",
+          "-I",
+          "research/context-selection/ranker.py",
+          "--input",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\export\\ranker-input.json",
+          "--config",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\baseline.json",
+          "--output",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\selections.json"
+        ]
+      },
+      {
+        "stage": "scorer",
+        "exit_code": 0,
+        "duration_seconds": 0.36023080000450136,
+        "command": [
+          "C:\\Users\\pc\\AppData\\Local\\hermes\\installs\\99ecf3788b52f699\\environments\\6434c18e5d9745e8b8a0fa6aed0396d6\\venv\\Scripts\\python.exe",
+          "-B",
+          "-I",
+          "research/context-selection/evaluator.py",
+          "--benchmark",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\export\\benchmark.json",
+          "--selections",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\selections.json",
+          "--output",
+          "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\benchmark-intake-cli-20261018T071336673103Z\\scores.json"
+        ]
+      }
+    ],
+    "actual_scores": {
+      "macro_obligation_recall": 1.0,
+      "negative_false_positive_count": 4,
+      "positive_queries": 12,
+      "negative_queries": 4,
+      "fully_satisfied_obligations": 12,
+      "cohort_recalls": {
+        "large_files": 1.0,
+        "lexical_decoys": 1.0,
+        "multiple_sources": 1.0,
+        "unicode": 1.0
+      }
+    },
+    "export_hashes_verified": {
+      "packet.json": "63bff8f2797658c6ba2ba4cad26536888132f4453c191892877ebfa53e690770",
+      "benchmark.json": "ba865be619cddb11d0f5d1a8ddb131be8b75d861323040de539a4ed7f651e101",
+      "ranker-input.json": "c7055a01dd7d15095b461dad523e77810f872c8045360b8f2f7a5f988ab6e795"
+    },
+    "overwrite_refused_without_mutation": true,
+    "inference_performed": false,
+    "notes": "Real intake/ranker/scorer subprocess compatibility only; synthetic labels/cohorts are not independent data or a benchmark result."
+  }
+}

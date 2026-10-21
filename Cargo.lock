@@ -574,6 +574,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "ghost-research"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "ghost-process",
+ "ghost-storage",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "ghost-research-cli"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "ghost-research",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "ghost-runtime"
 version = "0.1.0"
 dependencies = [
@@ -582,6 +608,7 @@ dependencies = [
  "chrono",
  "ghost-core",
  "ghost-process",
+ "ghost-storage",
  "serde",
  "serde_json",
  "tempfile",
@@ -608,6 +635,14 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "ghost-storage"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

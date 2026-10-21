@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "scope": "Windows trusted-local adaptive protocol engineering; not real-model/scientific/remote-CI acceptance",
+  "source_files": 273,
+  "source_manifest_sha256": "9cdf0f8df04e2bfbcceff85fcc9bb145b55548cda312592ce930b60091659d85",
+  "rust": {
+    "passed": 522,
+    "result_groups": 85,
+    "expected_targets": 78,
+    "executed_targets": 78
+  },
+  "python": {
+    "benchmark": {
+      "passed": 35,
+      "modules": 4
+    },
+    "proposer": {
+      "passed": 9,
+      "modules": 3
+    },
+    "factory": {
+      "passed": 92,
+      "modules": 13
+    }
+  },
+  "smokes": {
+    "cli": 21,
+    "paired": 32,
+    "failures": 86,
+    "pilot": 50,
+    "lifecycle": 42
+  },
+  "binary": "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\adaptive\\resume-20261017\\frozen-v4\\ghost-research.exe",
+  "binary_sha256": "af1b1efeb094806cf8258d744383d8df05703565047199a64dde572f13a4487d",
+  "independent_review": "passed on exact source/diff manifest",
+  "limitations": [
+    "No model inference/provisioning or scientific claim",
+    "Trusted cooperative processes, not hostile-code isolation",
+    "Unknown effects fence replay; server completion not attested",
+    "No commit, push, merge, deployment or remote CI"
+  ]
+}

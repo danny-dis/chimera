@@ -144,6 +144,8 @@ It generalizes the empirical loop demonstrated by Karpathy's autoresearch: contr
 
 See the canonical design in [`docs/GHOST-RESEARCH.md`](docs/GHOST-RESEARCH.md).
 
+The independently runnable config-only CLI and its durable campaign boundaries are documented in [`docs/GHOST-RESEARCH-GR-M0.md`](docs/GHOST-RESEARCH-GR-M0.md). Current acceptance and unfinished gates are recorded in [`docs/GHOST-RESEARCH-HANDOFF.md`](docs/GHOST-RESEARCH-HANDOFF.md); the design's autonomous capabilities are not blanket implementation claims.
+
 ## Capability Evolution
 
 Ghost Factory defines a portable Capability Evolution Fabric for evolving skills, workflows and agents, alongside normal software evolution. It generalizes the bounded experiment discipline of Karpathy AutoResearch and the trajectory-driven, validation-gated skill training approach of Microsoft SkillOpt.

@@ -35,21 +35,15 @@ use ghost_core::error::{Error, Result};
 use ghost_core::ids::JobId;
 use ghost_core::job::Job;
 use ghost_core::ports::JobStore;
+use ghost_storage::{RecordKey, StableLock, StagedRecord};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 use tracing::{debug, info};
 
-/// Async backoff for a held OS lock; acquisition has a wall-clock deadline.
-const LOCK_RETRY_DELAY: Duration = Duration::from_millis(10);
 /// How old a leftover temp file must be before it is opportunistically reaped.
 /// Age-gated so a live commit staged by another thread/process is never
 /// touched; only crash debris qualifies.
 const TEMP_STALE_AFTER: Duration = Duration::from_secs(60 * 60);
-
-/// Process-wide counter that makes every staged temp/lock marker unique, even
-/// for back-to-back commits from the same thread.
-static COMMIT_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Job store backed by a directory of JSON records.
 #[derive(Debug, Clone)]
@@ -118,72 +112,20 @@ impl FileJobStore {
     /// Wait asynchronously so contention cannot block the Tokio executor.
     async fn acquire_lock(&self, id: JobId) -> Result<JobLock> {
         self.ensure_root()?;
-        let file = std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(self.lock_path(id))
-            .map_err(|e| Error::Execution(format!("Failed to open job lock for {id}: {e}")))?;
-        let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
-        loop {
-            match file.try_lock() {
-                Ok(()) => return Ok(JobLock { _file: file }),
-                Err(std::fs::TryLockError::WouldBlock) => {
-                    if tokio::time::Instant::now() >= deadline {
-                        return Err(Error::Execution(format!(
-                            "Timed out acquiring job lock for {id} under contention"
-                        )));
-                    }
-                    tokio::time::sleep(LOCK_RETRY_DELAY).await;
-                }
-                Err(std::fs::TryLockError::Error(e)) => {
-                    return Err(Error::Execution(format!(
-                        "Failed to acquire job lock for {id}: {e}"
-                    )));
-                }
-            }
-        }
+        let lock = StableLock::acquire(&self.lock_path(id), Duration::from_secs(30))
+            .await
+            .map_err(|e| Error::Execution(format!("Failed to acquire job lock for {id}: {e}")))?;
+        Ok(JobLock { _lock: lock })
     }
 
     /// Stage `job` in a temp file unique to this call and fsync it.
     /// Returns the temp path; the caller commits it with an atomic rename.
-    fn stage_temp(&self, id: JobId, job: &Job) -> Result<PathBuf> {
-        let tmp_path = self.root.join(format!(
-            ".{}.{}.{}.{}.tmp",
-            id,
-            std::process::id(),
-            COMMIT_COUNTER.fetch_add(1, Ordering::Relaxed),
-            SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map(|d| d.as_nanos())
-                .unwrap_or(0),
-        ));
+    fn stage_temp(&self, id: JobId, job: &Job) -> Result<StagedRecord> {
+        let key = RecordKey::parse(&id.to_string())
+            .map_err(|e| Error::Execution(format!("Invalid job key {id}: {e}")))?;
         let json = serde_json::to_string_pretty(job)?;
-        let write_result = (|| -> std::io::Result<()> {
-            use std::io::Write as _;
-            let mut file = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&tmp_path)?;
-            file.write_all(json.as_bytes())?;
-            file.flush()?;
-            // Fsync the staged content before the atomic rename so the commit
-            // does not point at unwritten data. Crash-consistency hardening,
-            // not a power-loss guarantee (see module docs).
-            file.sync_all()?;
-            Ok(())
-        })();
-        if let Err(e) = write_result {
-            // Remove only the temp this call created; other writers' temps
-            // have distinct names and are never touched here.
-            let _ = std::fs::remove_file(&tmp_path);
-            return Err(Error::Execution(format!(
-                "Failed to stage job record {}: {}",
-                id, e
-            )));
-        }
-        Ok(tmp_path)
+        ghost_storage::stage_record(&self.root, &key, json.as_bytes(), usize::MAX)
+            .map_err(|e| Error::Execution(format!("Failed to stage job record {id}: {e}")))
     }
 
     /// Atomically publish a staged temp over the record path, then best-effort
@@ -191,16 +133,17 @@ impl FileJobStore {
     /// Windows. The directory fsync is attempted where the OS allows opening
     /// directories and silently skipped elsewhere (e.g. Windows); failures
     /// never fail the commit.
-    fn commit_staged(&self, tmp_path: &Path, final_path: &Path, id: JobId) -> Result<()> {
-        if let Err(e) = std::fs::rename(tmp_path, final_path) {
-            let _ = std::fs::remove_file(tmp_path);
+    fn commit_staged(&self, staged: &StagedRecord, final_path: &Path, id: JobId) -> Result<()> {
+        if staged.destination() != final_path {
+            return Err(Error::Execution(format!(
+                "Staged job destination mismatch for {id}"
+            )));
+        }
+        if let Err(e) = staged.publish() {
             return Err(Error::Execution(format!(
                 "Failed to commit job record {}: {}",
                 id, e
             )));
-        }
-        if let Ok(dir) = std::fs::File::open(&self.root) {
-            let _ = dir.sync_all();
         }
         Ok(())
     }
@@ -243,7 +186,7 @@ impl FileJobStore {
 /// The stable lock file must not be unlinked: doing so splits coordination
 /// between old and newly opened handles. File close releases the kernel lock.
 struct JobLock {
-    _file: std::fs::File,
+    _lock: StableLock,
 }
 
 impl JobLock {

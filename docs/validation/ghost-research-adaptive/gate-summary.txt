@@ -1,0 +1,271 @@
+{
+  "kind": "derived_readback_of_actual_gate_receipts",
+  "original_local_directory": "C:\\Users\\pc\\Documents\\projects\\ghost-research-m0\\.agent-work\\adaptive\\resume-20261017",
+  "review_manifest_sha256": "9cdf0f8df04e2bfbcceff85fcc9bb145b55548cda312592ce930b60091659d85",
+  "gates": [
+    {
+      "stage": "build-v4",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "ghost-research-cli",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 140.89056540000092,
+      "source_unchanged": true,
+      "log_sha256": "0a0b99f536414f41282f0028c2b6655e5e38b33a238f54d114c1230edc244cf1"
+    },
+    {
+      "stage": "full-fmt-v5",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 12.491559599999164,
+      "source_unchanged": true,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "full-workspace-v5",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--locked",
+        "--offline",
+        "--config",
+        "profile.dev.package.ghost-research.debug=0",
+        "--config",
+        "profile.dev.package.ghost-research-cli.debug=0",
+        "--config",
+        "profile.test.package.ghost-research.debug=0",
+        "--config",
+        "profile.test.package.ghost-research-cli.debug=0",
+        "--",
+        "--test-threads=1"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 1377.3899383000025,
+      "source_unchanged": true,
+      "log_sha256": "9a2d52c2b165541f40c9dbc37b2dccf7cdc50963a234791ba77326b1c0732db4"
+    },
+    {
+      "stage": "full-clippy-v5",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--config",
+        "profile.dev.package.ghost-research.debug=0",
+        "--config",
+        "profile.dev.package.ghost-research-cli.debug=0",
+        "--config",
+        "profile.test.package.ghost-research.debug=0",
+        "--config",
+        "profile.test.package.ghost-research-cli.debug=0",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 90.97170400000323,
+      "source_unchanged": true,
+      "log_sha256": "e7b8639d8f3731faacd0361766b9ac9d316b82ecfcc96a489e750509b5c4da9c"
+    },
+    {
+      "stage": "cargo-metadata-v5",
+      "status": "passed",
+      "command": [
+        "cargo",
+        "metadata",
+        "--no-deps",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 0.14380869999877177,
+      "source_unchanged": true,
+      "log_sha256": "03e8cf4f0d8585ea67ecb31eec7dd2a1da76a7dacfc905440c94f6c9d2fa0c88"
+    },
+    {
+      "stage": "python-benchmark-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "research/context-selection/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 36.227243300003465,
+      "source_unchanged": true,
+      "log_sha256": "4ce1f289a50d3333113b5b9bfc3287db8485a29a8cb7d2418224f4bb2d9932aa"
+    },
+    {
+      "stage": "python-proposer-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "research/proposer/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 5.820198299996264,
+      "source_unchanged": true,
+      "log_sha256": "04f895f307160d98f4472d4317b398979605d46120f8ed188465377d2ceda497"
+    },
+    {
+      "stage": "python-factory-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/python",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 5.950878299998294,
+      "source_unchanged": true,
+      "log_sha256": "06f357f7c68e07ebfcd80fec8ababf02c12ab2945b563a475b54c70ac063abeb"
+    },
+    {
+      "stage": "adaptive-cli-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "scripts/verify_research_adaptive.py",
+        "--binary",
+        ".agent-work/adaptive/resume-20261017/frozen-v4/ghost-research.exe",
+        "--output",
+        ".agent-work/adaptive/resume-20261017/cli-v5"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 41.56394100000034,
+      "source_unchanged": true,
+      "log_sha256": "34a15d832a39b586f828af2fb1b78a50c954ea763cdbc1d666a1b984877a6ce7"
+    },
+    {
+      "stage": "adaptive-paired-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "scripts/verify_research_adaptive.py",
+        "--binary",
+        ".agent-work/adaptive/resume-20261017/frozen-v4/ghost-research.exe",
+        "--output",
+        ".agent-work/adaptive/resume-20261017/paired-v5",
+        "--paired"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 43.337030899994716,
+      "source_unchanged": true,
+      "log_sha256": "b4fe92446f4dc5b11053c4ec2a44e14cfac3f35683d589b49fe4dc90987b4900"
+    },
+    {
+      "stage": "adaptive-failures-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "scripts/verify_research_adaptive_failures.py",
+        "--binary",
+        ".agent-work/adaptive/resume-20261017/frozen-v4/ghost-research.exe",
+        "--output",
+        ".agent-work/adaptive/resume-20261017/failures-v5"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 54.102096199996595,
+      "source_unchanged": true,
+      "log_sha256": "10fb6f8eaffb4c739135ec4fbfff1e40df2de7f11471c472da0ced64334b53b7"
+    },
+    {
+      "stage": "legacy-pilot-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "scripts/verify_research_pilot.py",
+        "--binary",
+        ".agent-work/adaptive/resume-20261017/frozen-v4/ghost-research.exe",
+        "--benchmark-root",
+        "research/context-selection",
+        "--output",
+        ".agent-work/adaptive/resume-20261017/pilot-v5"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 8.752833100006683,
+      "source_unchanged": true,
+      "log_sha256": "4f8fd578937884613a91da7300b3ad2c331a38ba6b5f2443c4a374ac526cccd0"
+    },
+    {
+      "stage": "legacy-lifecycle-v5",
+      "status": "passed",
+      "command": [
+        "python",
+        "-B",
+        "scripts/verify_research_run.py",
+        "--binary",
+        ".agent-work/adaptive/resume-20261017/frozen-v4/ghost-research.exe",
+        "--benchmark-root",
+        "research/context-selection",
+        "--output",
+        ".agent-work/adaptive/resume-20261017/lifecycle-v5"
+      ],
+      "exit_code": 0,
+      "resource_stop": false,
+      "elapsed_seconds": 125.60372719999577,
+      "source_unchanged": true,
+      "log_sha256": "0d8b4b1e89b14e8c4b2fb40ce265a2d914b3ba561a09cabd1f12d7f07bc6da4a"
+    }
+  ]
+}

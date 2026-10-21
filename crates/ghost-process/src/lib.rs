@@ -2,10 +2,19 @@ mod file_output;
 pub use file_output::{output_to_files, FileOutput};
 
 use std::io;
-use std::process::{Output, Stdio};
+use std::process::Output;
+#[cfg(unix)]
+use std::process::Stdio;
 use std::time::Duration;
-use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::{Child, Command};
+
+mod capture;
+mod receipt;
+
+pub use capture::capture;
+pub use receipt::{
+    CaptureReceipt, EvidenceSink, MemorySink, NoopSink, Stream, StreamCapture, Termination,
+};
 
 #[cfg(windows)]
 mod windows;
@@ -106,63 +115,8 @@ pub async fn output_with_limits(
     deadline: Duration,
     limits: OutputLimits,
 ) -> io::Result<Output> {
-    prepare(command);
-    command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let mut child = command.spawn()?;
-    let guard = ProcessGuard::attach(&child)?;
-    let stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| io::Error::other("stdout pipe unavailable"))?;
-    let stderr = child
-        .stderr
-        .take()
-        .ok_or_else(|| io::Error::other("stderr pipe unavailable"))?;
-    let capture = async {
-        let (status, stdout, stderr) = tokio::try_join!(
-            child.wait(),
-            read_bounded(stdout, limits.stdout_bytes, "stdout"),
-            read_bounded(stderr, limits.stderr_bytes, "stderr"),
-        )?;
-        Ok(Output {
-            status,
-            stdout,
-            stderr,
-        })
-    };
-    let result = tokio::time::timeout(deadline, capture).await.map_err(|_| {
-        io::Error::new(
-            io::ErrorKind::TimedOut,
-            "owned subprocess deadline exceeded",
-        )
-    })?;
-    drop(guard);
-    result
-}
-
-async fn read_bounded<R>(mut reader: R, limit: usize, stream: &'static str) -> io::Result<Vec<u8>>
-where
-    R: AsyncRead + Unpin,
-{
-    const CHUNK_BYTES: usize = 64 * 1024;
-    let mut output = Vec::new();
-    let mut chunk = vec![0_u8; CHUNK_BYTES];
-
-    loop {
-        let read = reader.read(&mut chunk).await?;
-        if read == 0 {
-            return Ok(output);
-        }
-
-        if read > limit.saturating_sub(output.len()) {
-            return Err(io::Error::other(format!(
-                "{stream} output exceeds {limit} byte limit"
-            )));
-        }
-
-        output.extend_from_slice(&chunk[..read]);
-    }
+    let (_sender, cancel) = tokio::sync::watch::channel(false);
+    capture(command, deadline, limits, cancel, &mut NoopSink)
+        .await
+        .into_output()
 }

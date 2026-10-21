@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "context_byte_budget": 512,
+  "sources": [
+    {
+      "id": "lease",
+      "path": "docs/lease-rules.txt",
+      "text": "Lease fencing rule: renewal must compare both owner_id and epoch before extending expires_at.\n",
+      "digest": "sha256:bfa40a49d817a0ca67232006f5b0fbf3865c2d08aebbe3c478c3eb56d12201f2"
+    },
+    {
+      "id": "cache",
+      "path": "docs/cache-rules.txt",
+      "text": "Cache eviction rule: invalidate cached grants immediately when role_version changes.\n",
+      "digest": "sha256:31a8444de11b38ace55dc2593ba1ad6b58de9f74fcf4a27402a1e2188e1f0e01"
+    },
+    {
+      "id": "receipt",
+      "path": "docs/receipt-rules.txt",
+      "text": "Receipt retention rule: keep the receipt until every shard has acknowledged the final cursor.\n",
+      "digest": "sha256:5ce6687c1dc77bf203d32e0b7397f5f840af63c301ad03b4f46f3c546c613da2"
+    },
+    {
+      "id": "recovery",
+      "path": "docs/recovery-rules.txt",
+      "text": "Recovery authorization rule: only the recorded owner may replay a failed shard.\n",
+      "digest": "sha256:2d7549c67ed00a9ed5c171dc0bfa7ad8884097471759447a96d2f3dc33395423"
+    },
+    {
+      "id": "unicode",
+      "path": "docs/unicode-rules.txt",
+      "text": "索引规范：字节偏移必须落在 UTF-8 边界；保留 café 和 🧪 的原文。\n",
+      "digest": "sha256:cf3de681e0aeaff03b52fb257f5424ce42a46fe6b07eb931fbf22346047334d3"
+    },
+    {
+      "id": "normalization",
+      "path": "docs/normalization-rules.txt",
+      "text": "Normalization rule: preserve café and café as distinct source bytes; do not normalize evidence.\n",
+      "digest": "sha256:8a18ec050aeb08101c837cae43aaecdbb8b32bb81baf480436f7503a34319ff3"
+    },
+    {
+      "id": "saffron",
+      "path": "docs/saffron-rules.txt",
+      "text": "Background material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nBackground material not relevant to the checkpoint question.\nSaffron checkpoint rule: persist cursor only after both shard receipts have durable commit markers.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\nAppendix material.\n",
+      "digest": "sha256:25f844e81f67dc69daeb4affc817f52a59cd06d07c7d3c22cab25d99b3537fba"
+    },
+    {
+      "id": "quartz",
+      "path": "docs/quartz-rules.txt",
+      "text": "Quartz recovery phase one: verify the snapshot checksum before opening the journal.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nBackground ledger material.\nQuartz recovery phase two: replay the journal in sequence and reject repeated event IDs.\n",
+      "digest": "sha256:84ff4642a3fb7683f14d284098eff46b613fa931f2c41eec04d968b8c4dc70ff"
+    },
+    {
+      "id": "decoy-a",
+      "path": "notes/decoy-a.txt",
+      "text": "Lease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\nLease renewal owner_id epoch expires_at preview; this is an obsolete sketch, NOT the fencing rule.\n",
+      "digest": "sha256:367cb0e9c4dd00825b55cf196e324e85fd7d71d3739913b802f2051f387768fb"
+    },
+    {
+      "id": "decoy-b",
+      "path": "notes/decoy-b.txt",
+      "text": "Cache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\nCache eviction grants role_version discussion; experimental speculative examples only.\n",
+      "digest": "sha256:d939eb8fc672144332ca2050c4dfb184c28549ee2ecf546626981d0b2ca323ea"
+    },
+    {
+      "id": "empty",
+      "path": "notes/empty.txt",
+      "text": "",
+      "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "queries": [
+    {
+      "id": "q-lease",
+      "family": "family-q-lease",
+      "cohort": "decoys",
+      "query": "Lease fencing renewal owner_id epoch expires_at",
+      "obligations": [
+        {
+          "source_id": "lease",
+          "start_byte": 0,
+          "end_byte": 93
+        }
+      ]
+    },
+    {
+      "id": "q-cache",
+      "family": "family-q-cache",
+      "cohort": "decoys",
+      "query": "Cache eviction invalidate grants role_version",
+      "obligations": [
+        {
+          "source_id": "cache",
+          "start_byte": 0,
+          "end_byte": 84
+        }
+      ]
+    },
+    {
+      "id": "q-pair",
+      "family": "family-q-pair",
+      "cohort": "multiple_sources",
+      "query": "Lease fencing renewal Receipt retention shard final cursor",
+      "obligations": [
+        {
+          "source_id": "lease",
+          "start_byte": 0,
+          "end_byte": 93
+        },
+        {
+          "source_id": "receipt",
+          "start_byte": 0,
+          "end_byte": 93
+        }
+      ]
+    },
+    {
+      "id": "q-recovery",
+      "family": "family-q-recovery",
+      "cohort": "multiple_sources",
+      "query": "Recovery authorization recorded owner Receipt retention final cursor",
+      "obligations": [
+        {
+          "source_id": "recovery",
+          "start_byte": 0,
+          "end_byte": 79
+        },
+        {
+          "source_id": "receipt",
+          "start_byte": 0,
+          "end_byte": 93
+        }
+      ]
+    },
+    {
+      "id": "q-unicode",
+      "family": "family-q-unicode",
+      "cohort": "unicode",
+      "query": "索引规范 UTF 边界 café 原文",
+      "obligations": [
+        {
+          "source_id": "unicode",
+          "start_byte": 0,
+          "end_byte": 89
+        }
+      ]
+    },
+    {
+      "id": "q-normalization",
+      "family": "family-q-normalization",
+      "cohort": "unicode",
+      "query": "Normalization preserve café distinct source bytes",
+      "obligations": [
+        {
+          "source_id": "normalization",
+          "start_byte": 0,
+          "end_byte": 98
+        }
+      ]
+    },
+    {
+      "id": "q-saffron",
+      "family": "family-q-saffron",
+      "cohort": "large_files",
+      "query": "Saffron checkpoint cursor shard receipts durable commit markers",
+      "obligations": [
+        {
+          "source_id": "saffron",
+          "start_byte": 2440,
+          "end_byte": 2539
+        }
+      ]
+    },
+    {
+      "id": "q-quartz",
+      "family": "family-q-quartz",
+      "cohort": "large_files",
+      "query": "Quartz recovery snapshot checksum journal sequence repeated event IDs",
+      "obligations": [
+        {
+          "source_id": "quartz",
+          "start_byte": 0,
+          "end_byte": 83
+        },
+        {
+          "source_id": "quartz",
+          "start_byte": 924,
+          "end_byte": 1012
+        }
+      ]
+    },
+    {
+      "id": "q-negative-absent",
+      "family": "family-q-negative-absent",
+      "cohort": "negative",
+      "query": "unobtainium zephyr nacre nonexistent",
+      "obligations": []
+    },
+    {
+      "id": "q-negative-preview",
+      "family": "family-q-negative-preview",
+      "cohort": "negative",
+      "query": "unpublished heliotrope protocol",
+      "obligations": []
+    }
+  ]
+}

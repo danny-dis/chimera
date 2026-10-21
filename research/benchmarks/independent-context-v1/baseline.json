@@ -1,0 +1,8 @@
+{
+  "case_sensitive": false,
+  "path_weight": 2,
+  "body_weight": 1,
+  "min_match_score": 0,
+  "chunk_bytes": 128,
+  "overlap_bytes": 16
+}
