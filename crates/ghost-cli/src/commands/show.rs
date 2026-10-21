@@ -23,6 +23,27 @@ fn format_event(index: usize, event: &RunEvent) -> String {
         RunEvent::RunCreated { spec_summary, .. } => {
             format!("run_created spec=\"{}\"", spec_summary)
         }
+        RunEvent::InvestigationStarted {
+            target,
+            evidence_dir,
+        } => format!(
+            "investigation_started target={} evidence={}",
+            target, evidence_dir
+        ),
+        RunEvent::InvestigationFinished {
+            state,
+            evidence_id,
+            artifacts,
+            error,
+        } => {
+            let refs = artifacts
+                .iter()
+                .map(|a| format!("{}:{}:{}", a.name, a.bytes, a.sha256))
+                .collect::<Vec<_>>()
+                .join(",");
+            format!("investigation_finished state={:?} evidence_id={} artifacts=[{}] runtime_verified=false error={}",
+                state, evidence_id.as_deref().unwrap_or("unknown"), refs, error.as_deref().unwrap_or("none"))
+        }
         RunEvent::WorktreeCreated { path, base_branch } => {
             format!("worktree_created path={} base_branch={}", path, base_branch)
         }

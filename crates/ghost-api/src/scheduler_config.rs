@@ -69,7 +69,12 @@ impl ExecutionSpec {
     /// Parse + validate BEFORE any durable dispatch. All failures are
     /// `Error::Validation` (mapped to HTTP 400). Nothing is created.
     pub fn parse(job_type: JobType, input: &serde_json::Value) -> Result<Self> {
-        let _ = job_type; // All job types run through the same trusted-local slice.
+        if job_type == JobType::InspectStatic {
+            return Err(Error::Validation(
+                "inspect_static requires static inspection admission, not a builder execution spec"
+                    .into(),
+            ));
+        }
         let get_str = |keys: &[&str]| -> Option<String> {
             for k in keys {
                 if let Some(v) = input.get(*k).and_then(|v| v.as_str()) {
@@ -315,6 +320,33 @@ mod tests {
             "worker_timeout_secs": 60,
             "allow_trusted_local": true
         })
+    }
+
+    #[test]
+    fn ree_boundary_builder_parser_rejects_inspection_with_valid_builder_input() {
+        let dir = tempfile::tempdir().unwrap();
+        let spec = write_spec(dir.path());
+        let input = base_input(&spec.to_string_lossy(), dir.path().to_str().unwrap());
+        for job_type in [
+            JobType::Analyze,
+            JobType::Generate,
+            JobType::Modify,
+            JobType::Verify,
+            JobType::Repair,
+            JobType::Transform,
+            JobType::Maintain,
+        ] {
+            ExecutionSpec::parse(job_type, &input).unwrap();
+        }
+        let err = ExecutionSpec::parse(JobType::InspectStatic, &input).unwrap_err();
+        assert!(matches!(err, Error::Validation(_)));
+        assert!(err.to_string().contains("inspect_static"));
+        assert!(
+            ExecutionSpec::parse(JobType::InspectStatic, &serde_json::json!({}))
+                .unwrap_err()
+                .to_string()
+                .contains("inspect_static")
+        );
     }
 
     #[test]

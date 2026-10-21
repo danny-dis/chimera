@@ -40,6 +40,11 @@ enum Commands {
         #[command(subcommand)]
         action: WorkerCommands,
     },
+    /// Trusted-local static investigation and retained evidence verification (no server dispatch)
+    Ree {
+        #[command(subcommand)]
+        action: commands::ree::ReeCommands,
+    },
     /// Check the health of Ghost Factory server
     Health,
     /// Job management
@@ -169,6 +174,7 @@ async fn main() -> anyhow::Result<()> {
                 );
             }
         }
+        Commands::Ree { action } => commands::ree::ree_command(action).await?,
         Commands::Health => {
             let body = api()?.health().await?;
             println!("{}", serde_json::to_string_pretty(&body)?);

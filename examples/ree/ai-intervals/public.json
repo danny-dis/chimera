@@ -1,0 +1,4 @@
+{
+  "input": {"intervals": [[8, 3], [1, 4], [8, 10], [12, 12]], "query": [2, 9]},
+  "expected": {"ok": true, "merged": [[1, 10]], "covered": 9, "intersections": [[2, 9]], "queryCovered": 7}
+}

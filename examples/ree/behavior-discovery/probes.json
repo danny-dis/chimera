@@ -1,0 +1,14 @@
+{
+  "schema": "ghost-ree-public-probes-v1",
+  "visibility": "public-discovery",
+  "probes": [
+    {"id": "empty", "input": {"intervals": []}},
+    {"id": "overlap", "input": {"intervals": [[2, 5], [4, 7]]}},
+    {"id": "touching", "input": {"intervals": [[10, 14], [14, 19]]}},
+    {"id": "reversed", "input": {"intervals": [[9, 3], [5, 5]]}},
+    {"id": "disjoint-query", "input": {"intervals": [[1, 4], [8, 12]], "query": [2, 10]}},
+    {"id": "nested", "input": {"intervals": [[1, 9], [3, 4], [2, 8]]}},
+    {"id": "missing-intervals", "input": {}},
+    {"id": "invalid-endpoint", "input": {"intervals": [[-1, 4]]}}
+  ]
+}

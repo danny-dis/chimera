@@ -80,7 +80,7 @@ impl Scheduler {
             Ok(current) if current.status == JobStatus::Running => {}
             Ok(current) if current.status == JobStatus::Cancelled => {
                 let mut replacement = current.clone();
-                replacement.result = self.retained_result(id, "fail");
+                replacement.result = self.retained_job_result(&claimed, "fail");
                 let cancellation_result = replacement.result.clone();
                 self.finish_or_defer(PendingWrite::new(
                     current,
@@ -102,7 +102,7 @@ impl Scheduler {
         }
         // Run exactly once. Everything after this point is persistence-only.
         let outcome = self.run_slice(&claimed, cancel, cancelled.clone()).await;
-        let cancellation_result = self.retained_result(id, "fail");
+        let cancellation_result = self.retained_job_result(&claimed, "fail");
         let mut replacement = claimed.clone();
         let event = if cancelled.load(Ordering::SeqCst) || matches!(&outcome, Err(Cancelled)) {
             replacement.mark_cancelled();

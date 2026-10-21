@@ -58,6 +58,9 @@ mod recovery_shutdown_tests;
 #[path = "scheduler_red_tests.rs"]
 mod red_tests;
 #[cfg(test)]
+#[path = "ree_tests.rs"]
+mod ree_tests;
+#[cfg(test)]
 #[path = "scheduler_regression_support.rs"]
 mod regression_support;
 #[cfg(test)]
@@ -78,6 +81,7 @@ pub struct Scheduler {
     event_bus: Arc<dyn EventBus + Send + Sync>,
     config: SchedulerConfig,
     running: tokio::sync::Mutex<HashMap<JobId, RunningEntry>>,
+    ree: Option<Arc<crate::ree::ReeConfig>>,
     lifecycle: tokio::sync::Mutex<()>,
     shutdown_serial: tokio::sync::Mutex<()>,
     tasks: tokio::sync::Mutex<HashMap<JobId, tokio::task::JoinHandle<()>>>,
@@ -101,11 +105,22 @@ impl Scheduler {
         event_bus: Arc<dyn EventBus + Send + Sync>,
         config: SchedulerConfig,
     ) -> Arc<Self> {
+        Self::new_with_ree_config(store, workspace_manager, event_bus, config, None)
+    }
+
+    pub fn new_with_ree_config(
+        store: Arc<dyn JobStore + Send + Sync>,
+        workspace_manager: Arc<dyn WorkspaceManager + Send + Sync>,
+        event_bus: Arc<dyn EventBus + Send + Sync>,
+        config: SchedulerConfig,
+        ree: Option<Arc<crate::ree::ReeConfig>>,
+    ) -> Arc<Self> {
         Arc::new(Self {
             store,
             workspace_manager,
             event_bus,
             config,
+            ree,
             running: tokio::sync::Mutex::new(HashMap::new()),
             lifecycle: tokio::sync::Mutex::new(()),
             shutdown_serial: tokio::sync::Mutex::new(()),
@@ -118,6 +133,27 @@ impl Scheduler {
 
     pub fn config(&self) -> &SchedulerConfig {
         &self.config
+    }
+
+    pub fn validate_admission(
+        &self,
+        kind: ghost_core::job::JobType,
+        input: &serde_json::Value,
+    ) -> Result<()> {
+        if !self.config.enabled {
+            return Err(Error::Validation("scheduler is disabled".into()));
+        }
+        if kind == ghost_core::job::JobType::InspectStatic {
+            self.ree
+                .as_ref()
+                .ok_or_else(|| {
+                    Error::Validation("static inspection is not configured on this server".into())
+                })?
+                .request(input)?;
+        } else {
+            ExecutionSpec::parse(kind, input)?;
+        }
+        Ok(())
     }
 
     pub fn is_enabled(&self) -> bool {
@@ -292,7 +328,10 @@ impl Scheduler {
             return Ok(false);
         }
         // Defensive: input must still parse, else fail honestly instead of spinning.
-        if ExecutionSpec::parse(expected.job_type, &expected.input).is_err() {
+        if self
+            .validate_admission(expected.job_type, &expected.input)
+            .is_err()
+        {
             let mut replacement = expected.clone();
             replacement.mark_failed("job input no longer executable (spec/config missing or invalid); failing without execution".to_string());
             let _ = cas::compare_and_set(&self.store, &expected, &replacement).await?;
@@ -328,6 +367,72 @@ impl Scheduler {
         });
         tasks.insert(id, handle);
         Ok(true)
+    }
+
+    async fn run_inspection(
+        &self,
+        job: &Job,
+        cancel: Arc<tokio::sync::Notify>,
+        cancelled: Arc<AtomicBool>,
+    ) -> std::result::Result<Completed, Cancelled> {
+        let result: anyhow::Result<ghost_ree::factory::FactoryReceipt> = async {
+            let ree = self
+                .ree
+                .as_ref()
+                .ok_or_else(|| anyhow::anyhow!("static inspection is not configured"))?;
+            let request = ree.request(&job.input)?;
+            let flag = cancelled.clone();
+            let cancellation: ghost_ree::factory::Cancellation = Box::pin(async move {
+                if !flag.load(Ordering::SeqCst) {
+                    cancel.notified().await;
+                }
+            });
+            ghost_ree::factory::inspect_in_factory_with_id(
+                &ree.provider,
+                &request,
+                cancellation,
+                job.id,
+            )
+            .await
+        }
+        .await;
+        if cancelled.load(Ordering::SeqCst) {
+            return Err(Cancelled);
+        }
+        match result {
+            Ok(receipt) => {
+                let complete = matches!(
+                    receipt.state,
+                    ghost_core::runlog::InvestigationState::Complete
+                );
+                let error = receipt.error.clone();
+                let value = crate::ree::inspection_result(receipt);
+                if complete {
+                    Ok(Completed::Passed { result: value })
+                } else {
+                    Ok(Completed::Failed {
+                        error: error.unwrap_or_else(|| "static inspection did not complete".into()),
+                        result: Some(value),
+                    })
+                }
+            }
+            Err(error) => Ok(Completed::Failed {
+                error: format!("static inspection: {error:#}"),
+                result: self.retained_job_result(job, "fail"),
+            }),
+        }
+    }
+
+    /// Select the job's own record layout; inspection records are never builder verdicts.
+    fn retained_job_result(&self, job: &Job, verdict: &str) -> Option<serde_json::Value> {
+        if job.job_type == ghost_core::job::JobType::InspectStatic {
+            let ree = self.ree.as_ref()?;
+            ghost_ree::factory::verify_investigation(&ree.record_root, job.id)
+                .ok()
+                .map(crate::ree::inspection_result)
+        } else {
+            self.retained_result(job.id, verdict)
+        }
     }
 
     fn retained_result(&self, id: JobId, verdict: &str) -> Option<serde_json::Value> {
@@ -380,6 +485,9 @@ impl Scheduler {
     ) -> std::result::Result<Completed, Cancelled> {
         if cancelled.load(Ordering::SeqCst) {
             return Err(Cancelled);
+        }
+        if job.job_type == ghost_core::job::JobType::InspectStatic {
+            return self.run_inspection(job, cancel, cancelled).await;
         }
         let spec = match ExecutionSpec::parse(job.job_type, &job.input) {
             Ok(s) => s,

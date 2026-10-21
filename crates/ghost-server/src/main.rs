@@ -5,6 +5,7 @@
 // no permissive CORS browser-execution layer.
 
 mod authority;
+mod ree_config;
 
 use anyhow::{Context, Result};
 use authority::SchedulerAuthority;
@@ -73,6 +74,9 @@ async fn main() -> Result<()> {
     }
 
     // Create components
+    let scheduler_enabled = trusted_local_acknowledged();
+    let ree_config_path = std::env::var_os("GHOST_REE_CONFIG").map(std::path::PathBuf::from);
+    let ree_config = ree_config::load(ree_config_path.as_deref(), scheduler_enabled)?;
     let workspace_manager: Arc<dyn WorkspaceManager> =
         Arc::new(LocalWorkspaceManager::new(workspace_root));
     let executor: Arc<dyn Executor> = Arc::new(LocalProcessExecutor::new());
@@ -99,7 +103,6 @@ async fn main() -> Result<()> {
     // Explicit scheduler enablement: host execution requires BOTH the server
     // flag AND per-job acknowledgement (enforced in input validation).
     let mut scheduler_handle: Option<Arc<Scheduler>> = None;
-    let scheduler_enabled = trusted_local_acknowledged();
     let scheduler_authority = SchedulerAuthority::acquire(std::path::Path::new(&job_store_root))?;
     if scheduler_enabled {
         let cfg = SchedulerConfig::enabled_with_bounds(
@@ -108,7 +111,7 @@ async fn main() -> Result<()> {
             runs_dir.clone().into(),
         )
         .context("invalid scheduler bounds")?;
-        let scheduler = Scheduler::new(job_store, workspace_manager, event_bus, cfg);
+        let scheduler = Scheduler::new_with_ree_config(job_store, workspace_manager, event_bus, cfg, ree_config);
         // Restart reconciliation runs inside start(); orphaned Running ->
         // Failed/interrupted, Pending stays schedulable.
         scheduler

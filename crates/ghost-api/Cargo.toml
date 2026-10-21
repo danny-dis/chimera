@@ -9,6 +9,7 @@ license.workspace = true
 ghost-core = { path = "../ghost-core" }
 ghost-engine = { path = "../ghost-engine" }
 ghost-runtime = { path = "../ghost-runtime" }
+ghost-ree = { path = "../ghost-ree" }
 tokio.workspace = true
 async-trait.workspace = true
 axum.workspace = true

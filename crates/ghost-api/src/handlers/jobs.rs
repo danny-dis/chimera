@@ -105,6 +105,9 @@ pub async fn create_job(
     };
 
     let input = body.get("input").cloned().unwrap_or_else(|| json!({}));
+    if job_type == JobType::InspectStatic && !state.scheduler_enabled() {
+        return error_response(ghost_core::error::Error::Validation("static inspection requires an operational configured scheduler".into())).into_response();
+    }
     let _admission = state.admission_lock.lock().await;
     match state.job_store.list().await {
         Ok(jobs)
@@ -125,7 +128,7 @@ pub async fn create_job(
     // scheduler is attached. Unsupported runtimes and malformed config are
     // rejected with 400 and create no record.
     if state.scheduler_enabled() {
-        if let Err(e) = crate::scheduler_config::ExecutionSpec::parse(job_type, &input) {
+        if let Err(e) = state.scheduler.as_ref().expect("enabled scheduler").validate_admission(job_type, &input) {
             return error_response(e).into_response();
         }
     }
@@ -142,8 +145,10 @@ pub async fn create_job(
 
     // Create the workspace for the job (non-fatal if it fails: the record
     // still exists and the job stays Pending for a retry).
-    if let Err(e) = state.workspace_manager.create(job.id).await {
-        tracing::warn!(job_id = %job.id, error = %e, "Workspace creation failed");
+    if job_type != JobType::InspectStatic {
+        if let Err(e) = state.workspace_manager.create(job.id).await {
+            tracing::warn!(job_id = %job.id, error = %e, "Workspace creation failed");
+        }
     }
 
     let _ = state

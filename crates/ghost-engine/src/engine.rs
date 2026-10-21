@@ -74,6 +74,9 @@ impl Engine {
         info!(job_id = %job.id, "Planning job");
 
         let task_type = match job.job_type {
+            ghost_core::job::JobType::InspectStatic => {
+                return Err(Error::Configuration("static inspections require the REE dispatcher, not a builder executor".into()));
+            }
             ghost_core::job::JobType::Analyze => TaskType::Analysis,
             ghost_core::job::JobType::Generate | ghost_core::job::JobType::Modify => {
                 TaskType::Implementation
@@ -99,6 +102,11 @@ impl Engine {
     /// marked Failed with the error recorded.
     pub async fn execute(&self, job: &mut Job) -> Result<()> {
         info!(job_id = %job.id, "Executing job");
+        if job.job_type == ghost_core::job::JobType::InspectStatic {
+            let message = "static inspections require the REE dispatcher, not a builder executor";
+            job.mark_failed(message);
+            return Err(Error::Configuration(message.into()));
+        }
         job.mark_running();
 
         let Some(executor) = self.executor.as_ref() else {

@@ -16,5 +16,6 @@ anyhow.workspace = true
 ghost-core = { path = "../ghost-core" }
 ghost-engine = { path = "../ghost-engine" }
 ghost-runtime = { path = "../ghost-runtime" }
+ghost-ree = { path = "../ghost-ree" }
 async-trait.workspace = true
 tempfile.workspace = true
