@@ -1,0 +1,39 @@
+{
+  "verification_snapshot_precedes_authorized_local_commit": true,
+  "product_status": "verified foundation only; runner/CLI not accepted",
+  "fresh_go": {
+    "named_test_subtest_pass_events": 559,
+    "skipped_events": 9,
+    "top_level_passes": 45,
+    "go_test_exit": 0,
+    "go_vet_exit": 0,
+    "legacy_build_exit": 0,
+    "legacy_public_comparisons": "29/29"
+  },
+  "operator_unittest": {
+    "discovered": 67,
+    "skipped": 1,
+    "failures": 0,
+    "staged_export_exit": 0
+  },
+  "go_implementation_and_test_raw_sha256": {
+    "internal/agent/actions.go": "8fb447b911d8f983b50ff03916798c16bbb44f51fc09209070bc923c74b8bb4d",
+    "internal/agent/files.go": "fdc6e7b9c2106c577a29c7a75becf27df817b9b74f13a93e9cea23f537fe9ca1",
+    "internal/agent/json.go": "3e84c41f3c859a8bdf7e87ecdf4ca259504d7bf6f36a20533b5d17ba29d5dce8",
+    "internal/agent/manifest.go": "443246d2813abf805dac8e50ec6065ba7ce294c16f1adfd679d0cd5813ac5e7d",
+    "internal/agent/provider.go": "0a3141958d125ccd659a822321e0067db058f591f203339686c053196cc6046f",
+    "internal/agent/independent_json_test.go": "24dd112a32004016c70c3d3248b7bde2b16a2f524a39b80f51bf859d9570cb2c",
+    "internal/agent/independent_manifest_test.go": "66bfca97c71e06850d06051f2c2ac7e2d7f0deb3b844795c5afad27ab49a063a",
+    "internal/agent/independent_manifest_extra_test.go": "a4ff240d33d9d20d829a50fb6e55b5476ee67b771cfc2dff71ff18837c5d1a08",
+    "internal/agent/independent_provider_test.go": "0948d253952a4fa2f9270beaf255afeb02bf10f814cc3bd8dcd59884134da769",
+    "internal/agent/independent_actions_test.go": "061fec0da33fc8cd02ce674d90bd511005393d7e58d939c8fea84f661f798aa5"
+  },
+  "provider_inference_in_verification_commands": 0,
+  "raw_evidence_root": "C:\\Users\\pc\\AppData\\Local\\hermes\\profiles\\charlie\\cache\\mote-factory-20261025\\closeout",
+  "graph_analysis": {
+    "go": "attempted detect-changes; repository not indexed",
+    "factory_worktree": "attempted detect-changes; timeout40s",
+    "coverage": "UNKNOWN; no zero-blast-radius claim"
+  },
+  "archive_line_endings": "Git normalizes archived text to LF; raw original source hashes describe original mission bytes; Go implementation/test bytes remain exact"
+}

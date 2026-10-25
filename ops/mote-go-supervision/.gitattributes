@@ -1,0 +1,2 @@
+# Normalize archived text to LF; raw original hashes remain in provenance.
+* text eol=lf

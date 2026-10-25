@@ -1,0 +1,186 @@
+package agent
+
+import (
+ "context"
+ "encoding/json"
+ "net"
+ "os"
+ "os/exec"
+ "path/filepath"
+ "reflect"
+ "runtime"
+ "strings"
+ "sync/atomic"
+ "testing"
+ "time"
+)
+
+func independentlyValid(t *testing.T) map[string]any {
+ t.Helper()
+ return map[string]any{"name":"fixture","workspace":t.TempDir(),"capabilities":[]string{"read_file","write_file","list_dir"},"max_iterations":8,"max_per_tool":8,"max_runtime_seconds":10,"command_timeout_seconds":5,"max_output_bytes":65536,"models":[]any{map[string]any{"provider":"openai-compatible","model":"controlled","endpoint":"http://127.0.0.1:12345/chat","auth_env":"INDEPENDENT_TOKEN","timeout_seconds":5}}}
+}
+func independentBytes(t *testing.T, m map[string]any) []byte { t.Helper(); b,e:=json.Marshal(m); if e!=nil {t.Fatal(e)}; return b }
+func TestIndependentManifestValidAndNull(t *testing.T) {
+ m:=independentlyValid(t); for _,k:=range []string{"shell","decision","output_file"}{m[k]=nil}
+ b:=independentBytes(t,m); var got Manifest
+ if e:=DecodeStrict(b,&got);e!=nil {t.Fatal(e)}
+ if e:=got.Validate();e!=nil {t.Fatal(e)}
+ p:=filepath.Join(t.TempDir(),"manifest.json"); if e:=os.WriteFile(p,b,0600);e!=nil {t.Fatal(e)}
+ loaded,e:=LoadManifest(p); if e!=nil {t.Fatal(e)}
+ if loaded.Name!="fixture" || loaded.Models[0].Model!="controlled" || loaded.MaxIterations!=8 {t.Fatal("wrong decoded fields")}
+}
+func TestIndependentManifestRejectsMutations(t *testing.T) {
+ for _,k:=range []string{"name","workspace","capabilities","max_iterations","max_per_tool","max_runtime_seconds","command_timeout_seconds","max_output_bytes","models"} {
+  t.Run("missing-"+k,func(t *testing.T){m:=independentlyValid(t);delete(m,k);var got Manifest;e:=DecodeStrict(independentBytes(t,m),&got);if e==nil {e=got.Validate()};if e==nil {t.Fatal("missing field accepted")}})
+ }
+ cases:=[]struct{name,key string;value any}{
+  {"unknown","unexpected",true},{"empty-cap","capabilities",[]string{}},{"dupe-cap","capabilities",[]string{"read_file","read_file"}},{"shell-cap","capabilities",[]string{"shell"}},
+  {"zero","max_iterations",0},{"large","max_iterations",101},{"bool","max_iterations",true},{"string","max_iterations","8"},{"fraction","max_iterations",1.1},
+  {"pertool","max_per_tool",101},{"runtime","max_runtime_seconds",901},{"timeout","command_timeout_seconds",91},{"output","max_output_bytes",1048577},
+  {"relative-root","workspace","relative"},{"active-shell","shell",map[string]any{}},{"active-decision","decision",false},{"active-output","output_file","x"},
+ }
+ for _,c:=range cases {t.Run(c.name,func(t *testing.T){m:=independentlyValid(t);m[c.key]=c.value;var got Manifest;e:=DecodeStrict(independentBytes(t,m),&got);if e==nil {e=got.Validate()};if e==nil {t.Fatal("bad manifest accepted")}})}
+}
+func TestIndependentManifestModelMutations(t *testing.T) {
+ for _,c:=range []struct{key string;v any}{
+  {"provider","other"},{"model",""},{"auth_env","TOKEN=value"},{"auth_env","9TOKEN"},{"timeout_seconds",0},{"timeout_seconds",91},{"unknown",true},
+  {"endpoint","http://example.com/chat"},{"endpoint","http://localhost.example/chat"},{"endpoint","https://user:pass@example.com/chat"},{"endpoint","https://example.com/#fragment"},{"endpoint","file:///x"},{"endpoint","/relative"},{"endpoint","https:///x"},{"endpoint","https://example.com:bad/chat"},
+ } {t.Run(c.key+"-"+strings.ReplaceAll(strings.TrimSpace(strings.ToValidUTF8(stringify(c.v),"")),"/","_"),func(t *testing.T){m:=independentlyValid(t);model:=m["models"].([]any)[0].(map[string]any);model[c.key]=c.v;var got Manifest;e:=DecodeStrict(independentBytes(t,m),&got);if e==nil{e=got.Validate()};if e==nil{t.Fatal("bad model accepted")}})}
+ for _,url:=range []string{"https://example.com/chat","http://localhost:123/chat","http://[::1]:123/chat","http://127.2.3.4/chat"}{t.Run(url,func(t *testing.T){m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["endpoint"]=url;var got Manifest;if e:=DecodeStrict(independentBytes(t,m),&got);e!=nil{t.Fatal(e)};if e:=got.Validate();e!=nil{t.Fatal(e)}})}
+}
+func stringify(v any) string { b,_:=json.Marshal(v);return string(b) }
+func TestIndependentStrictJSON(t *testing.T) {
+ for _,s:=range []string{`{"a":1,"a":2}`,`{"a":[{"z":1,"z":2}]}`,`{"a":{"b":1,"b":2}}`,`{} {}`,``, `{"a":`} {var got map[string]any;if e:=DecodeStrict([]byte(s),&got);e==nil{t.Fatalf("invalid JSON accepted: %q",s)}}
+ for _,b:=range [][]byte{[]byte{'{','"','x','"',':','"',255,'"','}'},[]byte(strings.Repeat(" ",1048577))}{var got any;if e:=DecodeStrict(b,&got);e==nil{t.Fatal("invalid UTF8/size accepted")}}
+ raw:=[]byte(`{"x":[1,true,null,{"a":"b"}]}`);var got map[string]any;if e:=DecodeStrict(raw,&got);e!=nil{t.Fatal(e)}
+}
+func TestIndependentManifestNestedDuplicate(t *testing.T) {
+ b:=independentBytes(t,independentlyValid(t));s:=strings.Replace(string(b),`"model":"controlled"`,`"model":"controlled","model":"other"`,1);var got Manifest;if e:=DecodeStrict([]byte(s),&got);e==nil{t.Fatal("nested duplicate accepted")}
+}
+func TestIndependentManifestFilesystem(t *testing.T) {
+ m:=independentlyValid(t);dir:=t.TempDir();file:=filepath.Join(dir,"notdir");if e:=os.WriteFile(file,[]byte("x"),0600);e!=nil{t.Fatal(e)}
+ for _,root:=range []string{file,filepath.Join(dir,"missing")} {m["workspace"]=root;var got Manifest;if e:=DecodeStrict(independentBytes(t,m),&got);e!=nil{t.Fatal(e)};if e:=got.Validate();e==nil{t.Fatal("non-directory admitted")}}
+ target:=t.TempDir();link:=filepath.Join(dir,"linked");if e:=os.Symlink(target,link);e!=nil{t.Log("symlink unavailable:",e);return};m["workspace"]=link;var got Manifest;_ = DecodeStrict(independentBytes(t,m),&got);if e:=got.Validate();e==nil{t.Fatal("symlink workspace admitted")}
+}
+
+// Appended QA is independent of the candidate implementation. No provider is invoked.
+func independentQAReject(t *testing.T, m map[string]any) {
+ t.Helper(); b:=independentBytes(t,m)
+ var got Manifest; e:=DecodeStrict(b,&got); if e==nil {e=got.Validate()}; if e==nil {t.Error("DecodeStrict/Validate accepted invalid manifest")}
+ p:=filepath.Join(t.TempDir(),"manifest.json"); if e:=os.WriteFile(p,b,0600);e!=nil {t.Fatal(e)}
+ if _,e:=LoadManifest(p);e==nil {t.Error("LoadManifest accepted invalid manifest")}
+}
+func independentQAAccept(t *testing.T, m map[string]any) Manifest {
+ t.Helper(); b:=independentBytes(t,m);var got Manifest
+ if e:=DecodeStrict(b,&got);e!=nil {t.Fatal(e)};if e:=got.Validate();e!=nil {t.Fatal(e)}
+ p:=filepath.Join(t.TempDir(),"manifest.json");if e:=os.WriteFile(p,b,0600);e!=nil {t.Fatal(e)}
+ loaded,e:=LoadManifest(p);if e!=nil {t.Fatal(e)};if !reflect.DeepEqual(got,loaded) {t.Fatal("load and direct decode disagree")};return got
+}
+func TestIndependentQANullRequiredConfig(t *testing.T) {
+ fields:=[]string{"name","workspace","capabilities","max_iterations","max_per_tool","max_runtime_seconds","command_timeout_seconds","max_output_bytes","models"}
+ modelFields:=[]string{"provider","model","endpoint","auth_env","timeout_seconds"}
+ for _,nested:=range []bool{false,true} {keys:=fields;if nested {keys=modelFields}
+  for _,key:=range keys {prefix:="manifest/";if nested {prefix="model/"};t.Run(prefix+key,func(t *testing.T){
+   m:=independentlyValid(t);var reused Manifest;if e:=DecodeStrict(independentBytes(t,m),&reused);e!=nil {t.Fatal(e)}
+   if nested {m["models"].([]any)[0].(map[string]any)[key]=nil}else{m[key]=nil}
+   independentQAReject(t,m)
+   e:=DecodeStrict(independentBytes(t,m),&reused);if e==nil {e=reused.Validate()};if e==nil {t.Error("null silently retained prior nonzero config")}
+  })}
+ }
+ for _,value:=range []any{[]any{nil},[]any{},[]any{map[string]any{},map[string]any{}}} {t.Run("invalid-model-container-"+stringify(value),func(t *testing.T){m:=independentlyValid(t);m["models"]=value;independentQAReject(t,m)})}
+}
+func TestIndependentQAAllBounds(t *testing.T) {
+ for _,c:=range []struct{key string;max int;nested bool}{{"max_iterations",100,false},{"max_per_tool",100,false},{"max_runtime_seconds",900,false},{"command_timeout_seconds",90,false},{"max_output_bytes",1048576,false},{"timeout_seconds",90,true}} {
+  for _,n:=range []int{-1,0,1,c.max,c.max+1} {t.Run(c.key+"/"+stringify(n),func(t *testing.T){
+   m:=independentlyValid(t);target:=m;if c.nested {target=m["models"].([]any)[0].(map[string]any)};target[c.key]=n
+   if n<1 || n>c.max {independentQAReject(t,m)}else{independentQAAccept(t,m)}
+  })}
+ }
+ // Direct construction also cannot turn explicit zero bounds into defaults.
+ base:=independentQAAccept(t,independentlyValid(t))
+ setters:=[]func(*Manifest){func(m *Manifest){m.MaxIterations=0},func(m *Manifest){m.MaxPerTool=0},func(m *Manifest){m.MaxRuntimeSeconds=0},func(m *Manifest){m.CommandTimeoutSeconds=0},func(m *Manifest){m.MaxOutputBytes=0},func(m *Manifest){m.Models[0].TimeoutSeconds=0}}
+ for i,set:=range setters {t.Run("direct-zero-"+stringify(i),func(t *testing.T){m:=base;m.Models=append([]ModelConfig(nil),base.Models...);set(&m);if e:=m.Validate();e==nil {t.Fatal("direct zero admitted")}})}
+}
+func TestIndependentQAEnvironmentNames(t *testing.T) {
+ for _,name:=range []string{"","9TOKEN","TOKEN=value","TOKEN-NAME","TOKEN.NAME"," TOKEN","TOKEN ","TOKEN\n","TOKEN\x00SUFFIX","TÖKEN","${TOKEN}","TOKEN/NAME"} {
+  t.Run("reject-"+stringify(name),func(t *testing.T){m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["auth_env"]=name;independentQAReject(t,m)})
+ }
+ for _,name:=range []string{"_","_MOTE_QA","MOTE_QA_A9_z"} {t.Run("accept-"+name,func(t *testing.T){
+  // Empty environment contents are not grounds for rejecting a valid NAME.
+  t.Setenv(name,"");m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["auth_env"]=name;independentQAAccept(t,m)
+  if value,ok:=os.LookupEnv(name);!ok || value!="" {t.Fatal("validation mutated environment")}
+ })}
+ t.Run("unset-name-does-not-require-credential",func(t *testing.T){
+  const name="MOTE_MANIFEST_QA_ABSENT";t.Setenv(name,"synthetic");if e:=os.Unsetenv(name);e!=nil {t.Fatal(e)}
+  m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["auth_env"]=name;independentQAAccept(t,m)
+  if _,ok:=os.LookupEnv(name);ok {t.Fatal("validation populated unset auth environment")}
+ })
+}
+func TestIndependentQAEndpointAuthorities(t *testing.T) {
+ bad:=[]string{
+  "http://localhost.evil.invalid/chat","http://localhostevil.invalid/chat","http://evil-localhost.invalid/chat","http://127.0.0.1.evil.invalid/chat",
+  "http://localhost@evil.invalid/chat","http://evil.invalid@localhost/chat","https://user@example.invalid/chat","https://@example.invalid/chat",
+  "http://127.1/chat","http://2130706433/chat","http://0177.0.0.1/chat","http://0x7f000001/chat","http://128.0.0.1/chat","http://0.0.0.0/chat","http://[::]/chat","http://[::2]/chat",
+  "https:example.invalid/chat","http:localhost/chat","//localhost/chat","https:///chat","https://:443/chat",
+  "https://example.invalid:/chat","http://localhost:/chat","https://example.invalid:65536/chat","https://example.invalid:-1/chat","http://[::1]:bad/chat",
+  "https://example.invalid/chat#secret","http://localhost/chat#secret","https://example.invalid\\@localhost/chat","https://exa mple.invalid/chat",
+ }
+ for _,endpoint:=range bad {t.Run("reject-"+endpoint,func(t *testing.T){m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["endpoint"]=endpoint;independentQAReject(t,m)})}
+ for _,endpoint:=range []string{"https://example.invalid/v1/chat?mode=qa","https://localhost/chat","https://[2001:db8::1]:443/chat","http://127.0.0.0/chat","http://127.255.255.255:1234/chat","http://[::1]/chat","http://localhost/chat"} {
+  t.Run("accept-"+endpoint,func(t *testing.T){m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["endpoint"]=endpoint;independentQAAccept(t,m)})
+ }
+}
+func independentQALinkPaths(t *testing.T, makeLink func(string,string) error) {
+ t.Helper();root:=t.TempDir();target:=filepath.Join(root,"target");child:=filepath.Join(target,"child","grandchild")
+ if e:=os.MkdirAll(child,0700);e!=nil {t.Fatal(e)}
+ link:=filepath.Join(root,"alias");if e:=makeLink(target,link);e!=nil {t.Skipf("directory link unavailable: %v",e)}
+ // The workspace leaf is real; only an ancestor is a link/reparse point.
+ for _,p:=range []string{link,filepath.Join(link,"child"),filepath.Join(link,"child","grandchild")} {t.Run(p,func(t *testing.T){
+  if info,e:=os.Stat(p);e!=nil || !info.IsDir() {t.Fatal("fixture does not resolve to a directory")}
+  m:=independentlyValid(t);m["workspace"]=p;independentQAReject(t,m)
+ })}
+ m:=independentlyValid(t);m["workspace"]=child;independentQAAccept(t,m)
+}
+func TestIndependentQAAncestorSymlink(t *testing.T) {independentQALinkPaths(t,os.Symlink)}
+func TestIndependentQAAncestorJunction(t *testing.T) {
+ if runtime.GOOS!="windows" {t.Skip("Windows junction case")}
+ // Fixed command only creates an owned temporary junction; no shell path interpolation.
+ independentQALinkPaths(t,func(target,link string) error {
+  ctx,cancel:=context.WithTimeout(context.Background(),10*time.Second);defer cancel()
+  cmd:=exec.CommandContext(ctx,"powershell.exe","-NoLogo","-NoProfile","-NonInteractive","-Command","$ErrorActionPreference='Stop'; New-Item -ItemType Junction -Path $env:MOTE_QA_JUNCTION_PATH -Target $env:MOTE_QA_JUNCTION_TARGET | Out-Null")
+  cmd.Env=append(os.Environ(),"MOTE_QA_JUNCTION_PATH="+link,"MOTE_QA_JUNCTION_TARGET="+target)
+  if e:=cmd.Run();e!=nil {return e}
+  info,e:=os.Lstat(link);if e!=nil {return e};sys:=reflect.ValueOf(info.Sys());if sys.Kind()==reflect.Pointer {sys=sys.Elem()}
+  reparse:=false;if sys.IsValid() && sys.Kind()==reflect.Struct {attrs:=sys.FieldByName("FileAttributes");reparse=attrs.IsValid() && attrs.CanUint() && attrs.Uint()&0x400!=0}
+  if info.Mode()&os.ModeSymlink==0 && !reparse {t.Fatal("created fixture is not reported as a junction/reparse link")};return nil
+ })
+}
+func independentQASnapshot(t *testing.T,root string) map[string]string {
+ t.Helper();out:=map[string]string{}
+ e:=filepath.WalkDir(root,func(path string,d os.DirEntry,e error) error {
+  if e!=nil {return e};info,e:=d.Info();if e!=nil {return e};rel,e:=filepath.Rel(root,path);if e!=nil {return e};value:=info.Mode().String()
+  if info.Mode().IsRegular() {b,e:=os.ReadFile(path);if e!=nil {return e};value+="\x00"+string(b)};out[rel]=value;return nil
+ });if e!=nil {t.Fatal(e)};return out
+}
+func TestIndependentQAConfigHasNoSideEffects(t *testing.T) {
+ listener,e:=net.Listen("tcp","127.0.0.1:0");if e!=nil {t.Fatal(e)}
+ var contacts atomic.Int32;done:=make(chan struct{});go func(){defer close(done);for {c,e:=listener.Accept();if e!=nil {return};contacts.Add(1);_ = c.Close()}}()
+ t.Cleanup(func(){_ = listener.Close();<-done})
+ root:=t.TempDir();workspace:=filepath.Join(root,"workspace");if e:=os.Mkdir(workspace,0700);e!=nil {t.Fatal(e)}
+ if e:=os.WriteFile(filepath.Join(workspace,"keep.txt"),[]byte("unchanged fixture\n"),0600);e!=nil {t.Fatal(e)}
+ if e:=os.WriteFile(filepath.Join(workspace,".env"),[]byte("MOTE_MANIFEST_QA_SENTINEL=do-not-load\n"),0600);e!=nil {t.Fatal(e)}
+ t.Setenv("MOTE_MANIFEST_QA_SENTINEL","original-fixture-value");t.Setenv("MOTE_MANIFEST_QA_EMPTY","")
+ m:=independentlyValid(t);m["workspace"]=workspace;model:=m["models"].([]any)[0].(map[string]any);model["auth_env"]="MOTE_MANIFEST_QA_EMPTY";model["endpoint"]="http://"+listener.Addr().String()+"/chat"
+ valid:=independentBytes(t,m);m["output_file"]=filepath.Join(root,"must-not-create","result.txt");active:=independentBytes(t,m);delete(m,"output_file");m["workspace"]=filepath.Join(root,"must-not-mkdir");missing:=independentBytes(t,m)
+ for i,b:=range [][]byte{valid,active,missing} {t.Run(stringify(i),func(t *testing.T){
+  p:=filepath.Join(root,"manifest.json");if e:=os.WriteFile(p,b,0600);e!=nil {t.Fatal(e)}
+  before:=independentQASnapshot(t,root);cwd,e:=os.Getwd();if e!=nil {t.Fatal(e)}
+  var got Manifest;e=DecodeStrict(b,&got);if e==nil {e=got.Validate()};if (e==nil)!=(i==0) {t.Error("unexpected direct validation result")}
+  _,e=LoadManifest(p);if (e==nil)!=(i==0) {t.Error("unexpected load result")}
+  if !reflect.DeepEqual(before,independentQASnapshot(t,root)) {t.Error("configuration parsing changed fixture files, modes or directories")}
+  after,e:=os.Getwd();if e!=nil {t.Fatal(e)};if after!=cwd {t.Error("configuration parsing changed working directory");if e:=os.Chdir(cwd);e!=nil {t.Fatal(e)}}
+  if os.Getenv("MOTE_MANIFEST_QA_SENTINEL")!="original-fixture-value" {t.Error("configuration parsing loaded .env or mutated environment")}
+  if value,ok:=os.LookupEnv("MOTE_MANIFEST_QA_EMPTY");!ok || value!="" {t.Error("configuration parsing changed auth environment")}
+ })}
+ _ = listener.Close();<-done;if contacts.Load()!=0 {t.Error("configuration parsing contacted model endpoint")}
+}

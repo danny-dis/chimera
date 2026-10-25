@@ -1,0 +1,224 @@
+package agent
+
+import (
+ "context"
+ "encoding/json"
+ "errors"
+ "fmt"
+ "os"
+ "path/filepath"
+ "reflect"
+ "runtime"
+ "sort"
+ "strings"
+ "testing"
+ "time"
+ "unicode/utf8"
+)
+
+// Independent contract QA. Inject only into a disposable evaluation copy.
+// Every filesystem fixture belongs to t.TempDir; no process or network APIs.
+func actionsQAJSON(t *testing.T, v any) []byte {
+ t.Helper(); b,err:=json.Marshal(v); if err!=nil {t.Fatal(err)}; return b
+}
+func actionsQAClone(m map[string]any) map[string]any {
+ out:=make(map[string]any,len(m)); for k,v:=range m {out[k]=v}; return out
+}
+func actionsQAPut(t *testing.T, path, value string) {
+ t.Helper(); if err:=os.MkdirAll(filepath.Dir(path),0700);err!=nil {t.Fatal(err)}
+ if err:=os.WriteFile(path,[]byte(value),0600);err!=nil {t.Fatal(err)}
+}
+func actionsQATools(t *testing.T, root string, caps []string, calls, output int) *FileTools {
+ t.Helper(); f,err:=NewFileTools(root,caps,calls,output);if err!=nil {t.Fatal(err)};if f==nil {t.Fatal("nil tools without error")};return f
+}
+func actionsQAAll() []string {return []string{"read_file","write_file","list_dir"}}
+func actionsQASnapshot(t *testing.T, root string) map[string]string {
+ t.Helper(); out:=map[string]string{}
+ err:=filepath.WalkDir(root,func(path string,d os.DirEntry,err error) error {
+  if err!=nil {return err};info,err:=d.Info();if err!=nil {return err};rel,err:=filepath.Rel(root,path);if err!=nil {return err}
+  value:=info.Mode().String();if info.Mode().IsRegular() {b,e:=os.ReadFile(path);if e!=nil {return e};value+="\x00"+string(b)}
+  if info.Mode()&os.ModeSymlink!=0 {target,e:=os.Readlink(path);if e!=nil {return e};value+="\x00"+target};out[rel]=value;return nil
+ });if err!=nil {t.Fatal(err)};return out
+}
+func actionsQAUnchanged(t *testing.T, root string, before map[string]string) {
+ t.Helper();if !reflect.DeepEqual(before,actionsQASnapshot(t,root)) {t.Error("rejected action changed owned fixture tree")}
+}
+func actionsQAReject(t *testing.T, f *FileTools, a Action, root string) error {
+ t.Helper();before:=actionsQASnapshot(t,root);out,err:=f.Execute(context.Background(),a)
+ if err==nil {t.Errorf("action %q unexpectedly succeeded",a.Kind)}
+ if out!="" {t.Error("rejected action returned nonempty output")};actionsQAUnchanged(t,root,before);return err
+}
+func actionsQAOK(t *testing.T, f *FileTools, ctx context.Context, a Action) string {
+ t.Helper();out,err:=f.Execute(ctx,a);if err!=nil {t.Fatal(err)};return out
+}
+func actionsQAListing(t *testing.T, raw string, want []string) {
+ t.Helper();var got []string;if err:=json.Unmarshal([]byte(raw),&got);err!=nil {t.Fatal("listing is not a JSON string array:",err)}
+ if !reflect.DeepEqual(got,want) {t.Errorf("listing names/order differ: %q, want %q",got,want)}
+}
+func TestActionsQAParseExactShapes(t *testing.T) {
+ cases:=[]struct{wire string;want Action}{
+  {`{"action":"read_file","path":"nested/é.txt"}`,Action{Kind:"read_file",Path:"nested/é.txt"}},
+  {`{"action":"write_file","path":"x","content":""}`,Action{Kind:"write_file",Path:"x"}},
+  {`{"content":"雪\r\n\u0000","path":"x","action":"write_file"}`,Action{Kind:"write_file",Path:"x",Content:"雪\r\n\x00"}},
+  {`{"action":"list_dir","path":"."}`,Action{Kind:"list_dir",Path:"."}},
+  {`{"action":"complete","summary":""}`,Action{Kind:"complete"}},
+  {" \r\n"+`{"action":"complete","summary":"done\n雪"}`+"\t",Action{Kind:"complete",Summary:"done\n雪"}},
+ }
+ for i,c:=range cases {t.Run(fmt.Sprint(i),func(t *testing.T){got,err:=ParseAction([]byte(c.wire));if err!=nil {t.Fatal(err)};if got!=c.want {t.Fatalf("decoded fields differ: %#v",got)}})}
+}
+func TestActionsQAParseFieldPresenceTypesAndKeys(t *testing.T) {
+ shapes:=[]map[string]any{{"action":"read_file","path":"x"},{"action":"write_file","path":"x","content":""},{"action":"list_dir","path":"."},{"action":"complete","summary":""}}
+ reject:=func(t *testing.T,m map[string]any){t.Helper();if _,err:=ParseAction(actionsQAJSON(t,m));err==nil {t.Fatal("invalid field set/type accepted")}}
+ for _,base:=range shapes {t.Run(base["action"].(string),func(t *testing.T){
+  for key:=range base {
+   t.Run("missing-"+key,func(t *testing.T){m:=actionsQAClone(base);delete(m,key);reject(t,m)})
+   for i,v:=range []any{nil,false,0,1.5,[]any{},map[string]any{}} {t.Run(fmt.Sprintf("type-%s-%d",key,i),func(t *testing.T){m:=actionsQAClone(base);m[key]=v;reject(t,m)})}
+   t.Run("case-"+key,func(t *testing.T){m:=actionsQAClone(base);delete(m,key);m[strings.ToUpper(key)]=base[key];reject(t,m)})
+   t.Run("duplicate-"+key,func(t *testing.T){b:=string(actionsQAJSON(t,base));extra:=string(actionsQAJSON(t,key))+":"+string(actionsQAJSON(t,base[key]));b=b[:len(b)-1]+","+extra+"}";if _,err:=ParseAction([]byte(b));err==nil {t.Fatal("duplicate key accepted")}})
+  }
+  for _,key:=range []string{"action","path","content","summary","Kind","unknown"} {if _,ok:=base[key];ok {continue};t.Run("extra-"+key,func(t *testing.T){m:=actionsQAClone(base);m[key]="";reject(t,m)})}
+  if _,ok:=base["path"];ok {m:=actionsQAClone(base);m["path"]="";reject(t,m)}
+ })}
+ for _,kind:=range []string{"","READ_FILE","shell","git","custom","decision","unknown","read_file "} {reject(t,map[string]any{"action":kind,"path":"x"})}
+ if _,err:=ParseAction([]byte(`{"action":"complete","summary":"a","summ\u0061ry":"b"}`));err==nil {t.Fatal("escaped duplicate key accepted")}
+}
+func TestActionsQAParseFramingUTF8AndSize(t *testing.T) {
+ for i,s:=range []string{""," ","null","[]","true","1",`"x"`,`[{"action":"complete","summary":"x"}]`,`{"action":"complete","summary":"x"} {}`,"```json\n"+`{"action":"complete","summary":"x"}`+"\n```",`prefix {"action":"complete","summary":"x"}`,`{"action":"complete","summary":"x",}`,`{"action":`} {
+  t.Run(fmt.Sprint(i),func(t *testing.T){if _,err:=ParseAction([]byte(s));err==nil {t.Fatal("non-exact JSON action accepted")}})
+ }
+ for _,key:=range []string{"action","path","content","summary"} {
+  wire:=`{"action":"write_file","path":"x","content":"ok"}`;if key=="summary" {wire=`{"action":"complete","summary":"ok"}`}
+  needle:=`"`+key+`":"`;wire=strings.Replace(wire,needle,needle+string([]byte{255}),1)
+  if _,err:=ParseAction([]byte(wire));err==nil {t.Fatalf("invalid UTF8 in %s accepted",key)}
+ }
+ const limit=1048576
+ prefix:=`{"action":"complete","summary":"`;suffix:=`"}`
+ exact:=prefix+strings.Repeat("x",limit-len(prefix)-len(suffix))+suffix
+ if _,err:=ParseAction([]byte(exact));err!=nil {t.Fatal("exact JSON byte limit rejected:",err)}
+ for _,wire:=range []string{exact+" ",prefix+strings.Repeat("é",limit/2)+suffix} {if _,err:=ParseAction([]byte(wire));err==nil {t.Fatal("JSON byte overflow accepted")}}
+}
+func TestActionsQAConstructorValidation(t *testing.T) {
+ root:=t.TempDir();file:=filepath.Join(root,"file");actionsQAPut(t,file,"sentinel")
+ for _,r:=range []string{"","relative",file,filepath.Join(root,"missing")} {if _,err:=NewFileTools(r,actionsQAAll(),1,1);err==nil {t.Error("invalid workspace accepted")}}
+ for _,caps:=range [][]string{nil,{}, {"read_file","read_file"},{"shell"},{"git"},{"custom"},{"decision"},{"READ_FILE"},{""},{"read_file","complete"}} {if _,err:=NewFileTools(root,caps,1,1);err==nil {t.Error("invalid capabilities accepted")}}
+ for _,v:=range []int{-1,0,101} {if _,err:=NewFileTools(root,actionsQAAll(),v,1);err==nil {t.Error("invalid call limit accepted")}}
+ for _,v:=range []int{-1,0,1048577} {if _,err:=NewFileTools(root,actionsQAAll(),1,v);err==nil {t.Error("invalid output limit accepted")}}
+ for _,calls:=range []int{1,100} {for _,output:=range []int{1,1048576} {actionsQATools(t,root,actionsQAAll(),calls,output)}}
+ for _,cap:=range actionsQAAll() {actionsQATools(t,root,[]string{cap},1,1)}
+}
+func TestActionsQALegitimateExactBytesAndSortedListing(t *testing.T) {
+ root:=t.TempDir();f:=actionsQATools(t,root,actionsQAAll(),20,4096)
+ content:="first\r\n雪 café\n\x00last\n";path:="nested\\deeper\\é.txt"
+ observation:=actionsQAOK(t,f,nil,Action{Kind:"write_file",Path:path,Content:content})
+ if observation=="" || len(observation)>4096 || !utf8.ValidString(observation) || !strings.Contains(observation,"é.txt") {t.Error("write observation does not boundedly name the successful write")}
+ actual:=filepath.Join(root,"nested","deeper","é.txt");b,err:=os.ReadFile(actual);if err!=nil {t.Fatal(err)};if string(b)!=content {t.Error("write changed exact UTF8/newline/NUL bytes")}
+ if got:=actionsQAOK(t,f,nil,Action{Kind:"read_file",Path:"nested/deeper/é.txt"});got!=content {t.Error("read changed exact bytes")}
+ actionsQAOK(t,f,nil,Action{Kind:"write_file",Path:"nested/empty",Content:""})
+ if got:=actionsQAOK(t,f,nil,Action{Kind:"read_file",Path:"nested\\empty"});got!="" {t.Error("empty file changed")}
+ if runtime.GOOS!="windows" {
+  for _,p:=range []string{filepath.Join(root,"nested"),filepath.Join(root,"nested","deeper"),actual} {info,e:=os.Stat(p);if e!=nil {t.Fatal(e)};want:=os.FileMode(0700);if p==actual {want=0600};if info.Mode().Perm()!=want {t.Errorf("mode %o, want %o",info.Mode().Perm(),want)}}
+ }
+ for _,name:=range []string{"z","a","é","&雪"} {actionsQAPut(t,filepath.Join(root,name),name)}
+ names:=[]string{"z","a","é","&雪","nested"}
+ if runtime.GOOS!="windows" {for _,name:=range []string{"quote\"name","line\nname","slash\\name"} {actionsQAPut(t,filepath.Join(root,name),"");names=append(names,name)}}
+ sort.Strings(names);previous:=""
+ for i:=0;i<2;i++ {got:=actionsQAOK(t,f,nil,Action{Kind:"list_dir",Path:"."});actionsQAListing(t,got,names);if i>0 && got!=previous {t.Error("listing serialization is not deterministic")};previous=got}
+ actionsQAListing(t,actionsQAOK(t,f,nil,Action{Kind:"list_dir",Path:"nested\\deeper"}),[]string{"é.txt"})
+}
+func TestActionsQACapabilitiesCopiedAndDeniedBeforeEffects(t *testing.T) {
+ root:=t.TempDir();actionsQAPut(t,filepath.Join(root,"keep"),"unchanged")
+ caps:=[]string{"read_file"};f:=actionsQATools(t,root,caps,2,256);caps[0]="write_file"
+ actionsQAReject(t,f,Action{Kind:"write_file",Path:"new/child",Content:"forbidden"},root)
+ actionsQAReject(t,f,Action{Kind:"write_file",Path:"keep",Content:"forbidden"},root)
+ actionsQAReject(t,f,Action{Kind:"list_dir",Path:"."},root)
+ if got:=actionsQAOK(t,f,nil,Action{Kind:"read_file",Path:"keep"});got!="unchanged" {t.Error("caller mutation changed copied grant")}
+ for _,kind:=range []string{"complete","shell","git","custom","decision",""} {actionsQAReject(t,f,Action{Kind:kind,Path:"keep",Content:"forbidden",Summary:"done"},root)}
+ for _,cap:=range actionsQAAll() {t.Run(cap,func(t *testing.T){
+  local:=actionsQATools(t,root,[]string{cap},2,256)
+  for _,other:=range actionsQAAll() {if other==cap {continue};path:="keep";if other=="list_dir" {path="."};actionsQAReject(t,local,Action{Kind:other,Path:path,Content:"forbidden"},root)}
+ })}
+}
+func TestActionsQASeparateBudgetsBeforeEffects(t *testing.T) {
+ root:=t.TempDir();f:=actionsQATools(t,root,actionsQAAll(),1,256)
+ actionsQAOK(t,f,nil,Action{Kind:"write_file",Path:"keep",Content:"original\n"})
+ if got:=actionsQAOK(t,f,nil,Action{Kind:"read_file",Path:"keep"});got!="original\n" {t.Error("read budget shared with write")}
+ if got:=actionsQAOK(t,f,nil,Action{Kind:"list_dir",Path:"."});got!=`["keep"]` {t.Error("list budget shared with another tool")}
+ for _,a:=range []Action{{Kind:"write_file",Path:"keep",Content:"changed"},{Kind:"write_file",Path:"not-created/child",Content:"x"},{Kind:"read_file",Path:"keep"},{Kind:"list_dir",Path:"."}} {actionsQAReject(t,f,a,root)}
+ fresh:=actionsQATools(t,root,actionsQAAll(),1,256);if got:=actionsQAOK(t,fresh,nil,Action{Kind:"read_file",Path:"keep"});got!="original\n" {t.Error("budget leaked across FileTools objects")}
+}
+func TestActionsQAForbiddenPathsHaveNoEffects(t *testing.T) {
+ base:=t.TempDir();root:=filepath.Join(base,"work");if err:=os.Mkdir(root,0700);err!=nil {t.Fatal(err)}
+ sibling:=filepath.Join(base,"work-sibling","keep");actionsQAPut(t,sibling,"owned outside-root sentinel")
+ actionsQAPut(t,filepath.Join(root,"keep"),"inside sentinel")
+ windowsOwned:=filepath.ToSlash(sibling);if filepath.VolumeName(sibling)=="" {windowsOwned="C:"+windowsOwned}
+ bad:=[]string{"","..","../work-sibling/keep","safe/../../work-sibling/keep",`..\work-sibling\keep`,`safe\..\..\work-sibling\keep`,".git/config",".GiT/config","safe/.GIT/config",`.git\config`,".git./config",".git /config","safe./child","safe /child","keep:stream","x\x00y","/"+filepath.ToSlash(sibling),sibling,`\`+sibling,`\\?\`+sibling,`\\.\`+sibling,windowsOwned,strings.ReplaceAll(windowsOwned,"/",`\`)}
+ devices:=[]string{"CON","PRN","AUX","NUL"};for i:=1;i<=9;i++ {devices=append(devices,fmt.Sprintf("COM%d",i),fmt.Sprintf("LPT%d",i))}
+ for _,device:=range devices {for _,suffix:=range []string{"",".txt"} {bad=append(bad,strings.ToLower(device)+suffix,"nested/"+device+suffix+"/child")}}
+ for i,path:=range bad {t.Run(fmt.Sprint(i),func(t *testing.T){
+  for _,kind:=range actionsQAAll() {f:=actionsQATools(t,root,actionsQAAll(),1,256);actionsQAReject(t,f,Action{Kind:kind,Path:path,Content:"must-not-write"},base)}
+ })}
+ for _,kind:=range []string{"read_file","write_file"} {f:=actionsQATools(t,root,actionsQAAll(),1,256);actionsQAReject(t,f,Action{Kind:kind,Path:".",Content:"must-not-write"},base)}
+}
+func TestActionsQARejectWrongFilesystemTypes(t *testing.T) {
+ root:=t.TempDir();actionsQAPut(t,filepath.Join(root,"file"),"keep");if err:=os.Mkdir(filepath.Join(root,"directory"),0700);err!=nil {t.Fatal(err)}
+ for _,a:=range []Action{{Kind:"read_file",Path:"directory"},{Kind:"write_file",Path:"directory",Content:"x"},{Kind:"list_dir",Path:"file"},{Kind:"write_file",Path:"file/child",Content:"x"},{Kind:"read_file",Path:"missing"},{Kind:"list_dir",Path:"missing"}} {f:=actionsQATools(t,root,actionsQAAll(),1,256);actionsQAReject(t,f,a,root)}
+}
+func TestActionsQAWriteUTF8ByteLimitsBeforeEffects(t *testing.T) {
+ for _,content:=range []string{string([]byte{255}),"prefix"+string([]byte{0xc3}),strings.Repeat("a",65),strings.Repeat("é",33)} {t.Run(fmt.Sprintf("%x",[]byte(content)[:1]),func(t *testing.T){
+  root:=t.TempDir();actionsQAPut(t,filepath.Join(root,"keep"),"original")
+  for _,path:=range []string{"keep","never-created/nested/file"} {f:=actionsQATools(t,root,actionsQAAll(),1,64);actionsQAReject(t,f,Action{Kind:"write_file",Path:path,Content:content},root)}
+ })}
+ root:=t.TempDir();f:=actionsQATools(t,root,actionsQAAll(),3,64);exact:=strings.Repeat("é",32)
+ out:=actionsQAOK(t,f,nil,Action{Kind:"write_file",Path:"x",Content:exact});if len(out)>64 {t.Error("write observation exceeds output bound")}
+ if got:=actionsQAOK(t,f,nil,Action{Kind:"read_file",Path:"x"});got!=exact {t.Error("exact encoded byte limit rejected or changed")}
+}
+func TestActionsQAReadUTF8OverflowAndRedaction(t *testing.T) {
+ root:=t.TempDir();marker:="PRIVATE_ACTIONS_QA_SENTINEL"
+ for i,content:=range []string{strings.Repeat("a",65),strings.Repeat("é",33),string([]byte{255}),marker+string([]byte{255})} {
+  name:=fmt.Sprintf("private-%d",i);actionsQAPut(t,filepath.Join(root,name),content);f:=actionsQATools(t,root,actionsQAAll(),1,64)
+  err:=actionsQAReject(t,f,Action{Kind:"read_file",Path:name},root);if err!=nil && (strings.Contains(err.Error(),root)||strings.Contains(err.Error(),marker)||strings.Contains(err.Error(),name)) {t.Error("error leaks raw path or file content")}
+ }
+ actionsQAPut(t,filepath.Join(root,"one"),"é");f:=actionsQATools(t,root,actionsQAAll(),1,1);actionsQAReject(t,f,Action{Kind:"read_file",Path:"one"},root)
+}
+func TestActionsQAListingEscapedByteBounds(t *testing.T) {
+ root:=t.TempDir();names:=[]string{"a","b","c"};if runtime.GOOS!="windows" {names=append(names,"quote\"name","line\nname")};for _,name:=range names {actionsQAPut(t,filepath.Join(root,name),"")};sort.Strings(names);want:=string(actionsQAJSON(t,names))
+ f:=actionsQATools(t,root,actionsQAAll(),1,len(want));if got:=actionsQAOK(t,f,nil,Action{Kind:"list_dir",Path:"."});got!=want {t.Error("exact escaped listing byte bound failed")}
+ f=actionsQATools(t,root,actionsQAAll(),1,len(want)-1);actionsQAReject(t,f,Action{Kind:"list_dir",Path:"."},root)
+ empty:=t.TempDir();f=actionsQATools(t,empty,actionsQAAll(),1,2);if got:=actionsQAOK(t,f,nil,Action{Kind:"list_dir",Path:"."});got!="[]" {t.Error("empty directory is not JSON []")}
+ f=actionsQATools(t,empty,actionsQAAll(),1,1);actionsQAReject(t,f,Action{Kind:"list_dir",Path:"."},empty)
+ for i:=0;i<128;i++ {actionsQAPut(t,filepath.Join(root,fmt.Sprintf("entry-%03d",i)),"")};f=actionsQATools(t,root,actionsQAAll(),1,32);actionsQAReject(t,f,Action{Kind:"list_dir",Path:"."},root)
+}
+func TestActionsQAListingInvalidUTF8Name(t *testing.T) {
+ if runtime.GOOS=="windows" {t.Skip("Windows filenames cannot express the raw invalid UTF8 fixture")}
+ root:=t.TempDir();name:=string([]byte{'x',255});if err:=os.WriteFile(filepath.Join(root,name),nil,0600);err!=nil {t.Skipf("filesystem cannot create raw invalid UTF8 name: %v",err)}
+ f:=actionsQATools(t,root,actionsQAAll(),1,256);actionsQAReject(t,f,Action{Kind:"list_dir",Path:"."},root)
+}
+func TestActionsQAPrecancelledContextsPreserveIdentity(t *testing.T) {
+ for _,deadline:=range []bool{false,true} {for _,kind:=range actionsQAAll() {t.Run(fmt.Sprintf("%t-%s",deadline,kind),func(t *testing.T){
+  root:=t.TempDir();actionsQAPut(t,filepath.Join(root,"keep"),"unchanged");f:=actionsQATools(t,root,actionsQAAll(),1,256)
+  var ctx context.Context;var cancel context.CancelFunc;want:=error(context.Canceled)
+  if deadline {ctx,cancel=context.WithDeadline(context.Background(),time.Unix(0,0));want=context.DeadlineExceeded}else{ctx,cancel=context.WithCancel(context.Background());cancel()};defer cancel()
+  path:="keep";if kind=="write_file" {path="not-created/child"};if kind=="list_dir" {path="."}
+  before:=actionsQASnapshot(t,root);out,err:=f.Execute(ctx,Action{Kind:kind,Path:path,Content:"must-not-write"})
+  if !errors.Is(err,want) {t.Errorf("cancellation identity lost: %v",err)};if out!="" {t.Error("cancelled action returned output")};actionsQAUnchanged(t,root,before)
+ })}}
+}
+func TestActionsQASymlinkLeafAndAncestorGuards(t *testing.T) {
+ for _,mode:=range []string{"file-leaf","directory-leaf","directory-ancestor","constructor-leaf","constructor-ancestor","replaced-root","replaced-root-ancestor"} {t.Run(mode,func(t *testing.T){
+  base:=t.TempDir();root:=filepath.Join(base,"work");target:=filepath.Join(base,"target");if err:=os.MkdirAll(filepath.Join(target,"child"),0700);err!=nil {t.Fatal(err)}
+  if err:=os.Mkdir(root,0700);err!=nil {t.Fatal(err)};actionsQAPut(t,filepath.Join(target,"keep"),"linked sentinel");actionsQAPut(t,filepath.Join(target,"child","keep"),"ancestor sentinel")
+  link:=filepath.Join(root,"link");to:=target;if mode=="file-leaf" {to=filepath.Join(target,"keep")}
+  var f *FileTools
+  if mode=="replaced-root" {f=actionsQATools(t,root,actionsQAAll(),10,256);if err:=os.Rename(root,filepath.Join(base,"saved"));err!=nil {t.Fatal(err)};link=root}
+  if mode=="replaced-root-ancestor" {
+   root=filepath.Join(base,"parent","work");if err:=os.MkdirAll(root,0700);err!=nil {t.Fatal(err)};if err:=os.Mkdir(filepath.Join(target,"work"),0700);err!=nil {t.Fatal(err)}
+   actionsQAPut(t,filepath.Join(target,"work","keep"),"root ancestor sentinel");f=actionsQATools(t,root,actionsQAAll(),10,256)
+   if err:=os.Rename(filepath.Dir(root),filepath.Join(base,"saved-parent"));err!=nil {t.Fatal(err)};link=filepath.Dir(root)
+  }
+  if err:=os.Symlink(to,link);err!=nil {t.Skipf("symlink fixture unavailable; link guard NOT exercised: %v",err)}
+  if mode=="constructor-leaf" || mode=="constructor-ancestor" {r:=link;if mode=="constructor-ancestor" {r=filepath.Join(link,"child")};before:=actionsQASnapshot(t,base);if _,err:=NewFileTools(r,actionsQAAll(),1,256);err==nil {t.Error("linked workspace/ancestor accepted")};actionsQAUnchanged(t,base,before);return}
+  if f==nil {f=actionsQATools(t,root,actionsQAAll(),10,256)}
+  path:="link";if mode=="directory-ancestor" {path="link/child/keep"};if strings.HasPrefix(mode,"replaced-root") {path="keep"}
+  for _,kind:=range actionsQAAll() {p:=path;if kind=="list_dir" && mode=="directory-ancestor" {p="link/child"};if kind=="list_dir" && strings.HasPrefix(mode,"replaced-root") {p="."};actionsQAReject(t,f,Action{Kind:kind,Path:p,Content:"must-not-write"},base)}
+ })}
+}

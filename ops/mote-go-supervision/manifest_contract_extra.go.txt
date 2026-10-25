@@ -1,0 +1,14 @@
+package agent
+
+import "testing"
+
+func TestIndependentManifestBlankNamesRejected(t *testing.T) {
+ for _,value:=range []string{" ","\t\n"} {for _,field:=range []string{"name","model"}{t.Run(field+stringify(value),func(t *testing.T){
+  m:=independentlyValid(t);if field=="name" {m["name"]=value}else{m["models"].([]any)[0].(map[string]any)["model"]=value};independentQAReject(t,m)
+ })}}
+}
+func TestIndependentManifestHTTPSHosts(t *testing.T) {
+ for _,endpoint:=range []string{"https://localhost.example.invalid/chat","https://service.localhost/chat"} {t.Run(endpoint,func(t *testing.T){
+  m:=independentlyValid(t);m["models"].([]any)[0].(map[string]any)["endpoint"]=endpoint;independentQAAccept(t,m)
+ })}
+}

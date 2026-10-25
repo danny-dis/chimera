@@ -1,0 +1,271 @@
+package agent
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// Independent contract tests; all data and authentication values are synthetic.
+func independentRunManifest(t *testing.T) Manifest {
+	t.Helper()
+	workspace := filepath.Join(t.TempDir(), "workspace")
+	if err := os.Mkdir(workspace, 0700); err != nil { t.Fatal(err) }
+	wire := map[string]any{"name":"run-qa", "workspace":workspace,
+		"capabilities":[]string{"read_file","write_file","list_dir"},
+		"max_iterations":8,"max_per_tool":8,"max_runtime_seconds":5,
+		"command_timeout_seconds":2,"max_output_bytes":65536,
+		"models":[]any{map[string]any{"provider":"openai-compatible","model":"run-fixture",
+			"endpoint":"http://127.0.0.1:12345/chat","auth_env":"RUN_QA_SYNTHETIC","timeout_seconds":2}}}
+	var m Manifest
+	if err := json.Unmarshal([]byte(independentRunJSON(t, wire)), &m); err != nil { t.Fatal(err) }
+	if err := m.Validate(); err != nil { t.Fatal("invalid independent fixture:", err) }
+	return m
+}
+func independentRunJSON(t *testing.T, value any) string {
+	t.Helper(); b, err := json.Marshal(value); if err != nil { t.Fatal(err) }; return string(b)
+}
+func independentRunAction(t *testing.T, kind, path, content string) string {
+	t.Helper(); a := map[string]string{"action":kind}
+	if kind == "complete" { a["summary"] = content } else { a["path"] = path }
+	if kind == "write_file" { a["content"] = content }; return independentRunJSON(t, a)
+}
+func independentRunPut(t *testing.T, root, path, content string) {
+	t.Helper(); p := filepath.Join(root, path)
+	if err := os.MkdirAll(filepath.Dir(p), 0700); err != nil { t.Fatal(err) }
+	if err := os.WriteFile(p, []byte(content), 0600); err != nil { t.Fatal(err) }
+}
+func independentRunSnapshot(t *testing.T, root string) map[string]string {
+	t.Helper(); out := map[string]string{}
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil { return err }; info, err := d.Info(); if err != nil { return err }
+		rel, err := filepath.Rel(root, path); if err != nil { return err }; value := info.Mode().String()
+		if info.Mode().IsRegular() { b, err := os.ReadFile(path); if err != nil { return err }; value += "\x00" + string(b) }
+		out[rel] = value; return nil
+	}); if err != nil { t.Fatal(err) }; return out
+}
+type independentRunFunc func(context.Context, []Message) (string, error)
+func (fn independentRunFunc) Complete(ctx context.Context, messages []Message) (string, error) { return fn(ctx, messages) }
+type independentRunScript struct {
+	actions []string
+	errAt int
+	err error
+	calls int
+	history [][]Message
+	contexts []context.Context
+}
+func (p *independentRunScript) Complete(ctx context.Context, messages []Message) (string, error) {
+	p.calls++; p.history = append(p.history, append([]Message(nil), messages...)); p.contexts = append(p.contexts, ctx)
+	if p.err != nil && p.calls == p.errAt { return "", p.err }
+	if p.calls > len(p.actions) { return "", errors.New("unexpected fixture decision") }
+	return p.actions[p.calls-1], nil
+}
+type independentRunEvent struct { Type string `json:"type"`; Data map[string]any `json:"data"` }
+type independentRunLog struct { events []independentRunEvent }
+func (log *independentRunLog) sink(t *testing.T) func(Event) error {
+	return func(event Event) error {
+		var copy independentRunEvent
+		if err := json.Unmarshal([]byte(independentRunJSON(t, event)), &copy); err != nil { t.Fatal(err) }
+		log.events = append(log.events, copy); return nil
+	}
+}
+func independentRunTypes(t *testing.T, log independentRunLog, want []string) {
+	t.Helper(); got := make([]string, 0, len(log.events)); for _, e := range log.events { got = append(got, e.Type) }
+	if !reflect.DeepEqual(got, want) { t.Fatalf("event types = %v, want %v", got, want) }
+}
+func independentRunFailure(t *testing.T, err error, log independentRunLog, forbidden ...string) {
+	t.Helper(); if err == nil { t.Fatal("failed run returned success") }
+	n := 0
+	for i, e := range log.events {
+		if e.Type == "RunCompleted" { t.Error("failed run claimed completion") }
+		if e.Type == "Error" {
+			n++; message, ok := e.Data["message"].(string)
+			if !ok || strings.TrimSpace(message) == "" || strings.ContainsAny(message, "\r\n") { t.Error("missing short generic Error message") }
+			if i != len(log.events)-1 { t.Error("events continued after Error") }
+		}
+	}
+	if n != 1 { t.Errorf("Error count = %d, want exactly one", n) }
+	diagnostics := err.Error()
+	for _, e := range log.events { if e.Type == "Error" { diagnostics += independentRunJSON(t, e.Data) } }
+	for _, secret := range forbidden { if secret != "" && strings.Contains(diagnostics, secret) { t.Errorf("diagnostics disclosed fixture marker %q", secret) } }
+}
+func independentRunHistory(t *testing.T, histories [][]Message, actions, observations []string, task string) {
+	t.Helper(); if len(histories) != len(actions) { t.Fatalf("history count = %d, want %d", len(histories), len(actions)) }
+	first := histories[0]
+	if len(first) != 2 || first[0].Role != "system" || first[1].Role != "user" || first[1].Content != task { t.Fatal("initial system/task messages missing or altered") }
+	for _, token := range []string{"read_file","write_file","list_dir","complete","action","path","content","summary","untrusted"} {
+		if !strings.Contains(strings.ToLower(first[0].Content), token) { t.Errorf("system instruction missing %q", token) }
+	}
+	for i := 1; i < len(histories); i++ {
+		prior, next := histories[i-1], histories[i]
+		if len(next) != len(prior)+2 || !reflect.DeepEqual(prior, next[:len(prior)]) { t.Fatalf("decision %d lost or rewrote history", i+1) }
+		a, o := next[len(prior)], next[len(prior)+1]
+		if a.Role != "assistant" || a.Content != actions[i-1] { t.Error("actual assistant action absent from history") }
+		if o.Role != "user" || !strings.Contains(strings.ToLower(o.Content), "observation") || !strings.Contains(o.Content, observations[i-1]) { t.Error("clearly labeled actual observation absent from history") }
+	}
+}
+
+func TestIndependentRunLoopbackReadWriteComplete(t *testing.T) {
+	m := independentRunManifest(t); m.MaxPerTool = 1; m.MaxIterations = 3
+	const payload = "READ_BYTES_RUN_QA_7c2a\nline two: λ\n"
+	const task = "TASK_RUN_QA_428d: copy the actual input into nested/result.txt"
+	independentRunPut(t, m.Workspace, "input.txt", payload)
+	actions := []string{independentRunAction(t,"read_file","input.txt",""), independentRunAction(t,"write_file","nested/result.txt",payload), independentRunAction(t,"complete","","copied")}
+	var requests atomic.Int32; var mu sync.Mutex; var histories [][]Message
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		i := int(requests.Add(1))-1
+		if r.Method != http.MethodPost || r.URL.Path != "/v1/chat/completions" || r.Header.Get("Authorization") != "Bearer run-qa-synthetic-value" || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") { t.Error("incorrect real HTTP request") }
+		var body struct { Model string `json:"model"`; Messages []Message `json:"messages"`; Stream bool `json:"stream"`; Max int `json:"max_completion_tokens"` }
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil { t.Error(err); http.Error(w,"bad fixture request",400); return }
+		if body.Model != "run-fixture" || body.Stream || body.Max != 8192 { t.Error("provider request contract mismatch") }
+		mu.Lock(); histories = append(histories, append([]Message(nil), body.Messages...)); mu.Unlock()
+		if i >= len(actions) { http.Error(w,"unexpected decision",400); return }
+		if i == 1 && (len(body.Messages) < 4 || !strings.Contains(body.Messages[len(body.Messages)-1].Content, payload)) { t.Error("HTTP decision did not receive actual file bytes") }
+		if i == 2 { b, err := os.ReadFile(filepath.Join(m.Workspace,"nested","result.txt")); if err != nil || string(b) != payload { t.Error("completion requested without actual write") } }
+		w.Header().Set("Content-Type","application/json")
+		if err := json.NewEncoder(w).Encode(map[string]any{"choices":[]any{map[string]any{"message":map[string]string{"role":"assistant","content":actions[i]},"finish_reason":"stop"}}}); err != nil { t.Error(err) }
+	})); defer server.Close()
+	m.Models[0].Endpoint = server.URL + "/v1/chat/completions"
+	transport := &http.Transport{Proxy:nil}; defer transport.CloseIdleConnections()
+	provider, err := NewOpenAIProvider(m.Models[0], &http.Client{Transport:transport}, func(name string)(string,bool){ if name != "RUN_QA_SYNTHETIC" { t.Error("wrong synthetic auth name") }; return "run-qa-synthetic-value",true })
+	if err != nil { t.Fatal(err) }; before := independentRunJSON(t,m); var log independentRunLog
+	if err := Run(context.Background(),m,task,provider,log.sink(t)); err != nil { t.Fatal(err) }
+	if requests.Load() != int32(len(actions)) { t.Fatalf("HTTP decision count = %d", requests.Load()) }
+	independentRunTypes(t,log,[]string{"RunStarted","ActionExecuted","ObservationReceived","ActionExecuted","ObservationReceived","RunCompleted"})
+	if log.events[1].Data["capability"] != "read_file" || log.events[2].Data["text"] != payload || log.events[3].Data["capability"] != "write_file" || log.events[5].Data["state"] != "completed" { t.Fatal("incorrect effects/observations/completion events") }
+	writeObservation, ok := log.events[4].Data["text"].(string)
+	if !ok || !strings.Contains(strings.ReplaceAll(writeObservation,"\\","/"),"nested/result.txt") { t.Fatal("write observation did not name actual successful target") }
+	mu.Lock(); gotHistories := append([][]Message(nil), histories...); mu.Unlock()
+	independentRunHistory(t,gotHistories,actions,[]string{payload,writeObservation},task)
+	b, err := os.ReadFile(filepath.Join(m.Workspace,"nested","result.txt")); if err != nil || string(b) != payload { t.Fatal("exact real output bytes missing") }
+	if independentRunJSON(t,m) != before { t.Error("Run mutated caller manifest") }
+}
+
+func TestIndependentRunSeparateCountersAndNilContext(t *testing.T) {
+	m := independentRunManifest(t); m.MaxPerTool = 1; m.MaxIterations = 4
+	independentRunPut(t,m.Workspace,"input.txt","counter fixture\n")
+	actions := []string{independentRunAction(t,"read_file","input.txt",""),independentRunAction(t,"write_file","out.txt","new bytes"),independentRunAction(t,"list_dir",".",""),independentRunAction(t,"complete","","")}
+	p := &independentRunScript{actions:actions}; var log independentRunLog
+	if err := Run(nil,m,"exercise each granted tool once",p,log.sink(t)); err != nil { t.Fatal(err) }
+	independentRunTypes(t,log,[]string{"RunStarted","ActionExecuted","ObservationReceived","ActionExecuted","ObservationReceived","ActionExecuted","ObservationReceived","RunCompleted"})
+	if p.calls != len(actions) { t.Fatal("wrong provider count") }
+	want := []string{"read_file","write_file","list_dir"}; observations := []string{}
+	for i, cap := range want { if log.events[1+2*i].Data["capability"] != cap { t.Error("wrong action capability") }; text, ok := log.events[2+2*i].Data["text"].(string); if !ok { t.Fatal("observation is not text") }; observations = append(observations,text) }
+	var names []string
+	if err := json.Unmarshal([]byte(observations[2]), &names); err != nil { t.Fatal("directory observation is not JSON:",err) }
+	if observations[0] != "counter fixture\n" || !reflect.DeepEqual(names,[]string{"input.txt","out.txt"}) { t.Error("observations do not reflect real filesystem") }
+	if log.events[len(log.events)-1].Data["state"] != "completed" { t.Error("missing completed state") }
+	independentRunHistory(t,p.history,actions,observations,"exercise each granted tool once")
+	for _, ctx := range p.contexts { if ctx == nil || ctx != p.contexts[0] { t.Error("run did not reuse one context") }; if _, ok := ctx.Deadline(); !ok { t.Error("run context has no deadline") } }
+	b, err := os.ReadFile(filepath.Join(m.Workspace,"out.txt")); if err != nil || string(b) != "new bytes" { t.Fatal("real write missing") }
+}
+
+func TestIndependentRunSequenceFailures(t *testing.T) {
+	const secret = "PRIVATE_PROVIDER_BODY_RUN_QA_c91a"
+	type scenario struct { name string; steps []string; grants []string; iterations, perTool, errAt, calls int; executed []string; kept bool }
+	// Symbolic steps are expanded solely into wire actions, never into effects.
+	cases := []scenario{
+		{name:"premature-complete",steps:[]string{"complete","write"},calls:1},
+		{name:"grant-denied",steps:[]string{"blocked","complete"},grants:[]string{"read_file"},calls:1},
+		{name:"denial-retains-write",steps:[]string{"write","read","complete"},grants:[]string{"write_file"},calls:2,executed:[]string{"write_file"},kept:true},
+		{name:"write-budget",steps:[]string{"write","blocked","complete"},perTool:1,calls:2,executed:[]string{"write_file"},kept:true},
+		{name:"read-budget",steps:[]string{"read","read","complete"},perTool:1,calls:2,executed:[]string{"read_file"}},
+		{name:"list-budget",steps:[]string{"list","list","complete"},perTool:1,calls:2,executed:[]string{"list_dir"}},
+		{name:"provider-error",steps:[]string{"read","complete"},errAt:1,calls:1},
+		{name:"provider-error-after-write",steps:[]string{"write","read","complete"},errAt:2,calls:2,executed:[]string{"write_file"},kept:true},
+		{name:"missing-file",steps:[]string{"missing","complete"},calls:1},
+		{name:"tool-error-retains-write",steps:[]string{"write","missing","complete"},calls:2,executed:[]string{"write_file"},kept:true},
+		{name:"oversized-read",steps:[]string{"large","complete"},calls:1},
+		{name:"invalid-path",steps:[]string{"escape","complete"},calls:1},
+		{name:"exhaustion-after-read",steps:[]string{"read","complete"},iterations:1,calls:1,executed:[]string{"read_file"}},
+		{name:"exhaustion-retains-write",steps:[]string{"write","read","complete"},iterations:2,calls:2,executed:[]string{"write_file","read_file"},kept:true},
+	}
+	for _, tc := range cases { t.Run(tc.name,func(t *testing.T){
+		m := independentRunManifest(t); if tc.grants != nil { m.Capabilities = tc.grants }; if tc.iterations != 0 { m.MaxIterations = tc.iterations }; if tc.perTool != 0 { m.MaxPerTool = tc.perTool }
+		independentRunPut(t,m.Workspace,"input.txt","FILE_BYTES_RUN_QA_902b\n")
+		independentRunPut(t,m.Workspace,"large.txt",strings.Repeat("x",m.MaxOutputBytes+1))
+		wire := map[string]string{"read":independentRunAction(t,"read_file","input.txt",""),"list":independentRunAction(t,"list_dir",".",""),"write":independentRunAction(t,"write_file","kept.txt","LEGITIMATE_WRITE_RUN_QA_187b"),"blocked":independentRunAction(t,"write_file","blocked/target.txt","must not exist"),"complete":independentRunAction(t,"complete","","not authorized by failure"),"missing":independentRunAction(t,"read_file","MISSING_PRIVATE_PATH_RUN_QA_4a0e",""),"large":independentRunAction(t,"read_file","large.txt",""),"escape":independentRunAction(t,"write_file","../escape.txt","must not escape")}
+		p := &independentRunScript{errAt:tc.errAt}; if tc.errAt != 0 { p.err = errors.New(secret+" https://127.0.0.1/chat?private=QUERY_RUN_QA_81bf") }; for _, step := range tc.steps { p.actions = append(p.actions,wire[step]) }
+		before := independentRunSnapshot(t,filepath.Dir(m.Workspace)); original := independentRunJSON(t,m); var log independentRunLog
+		err := Run(context.Background(),m,"PRIVATE_TASK_RUN_QA_3179",p,log.sink(t))
+		independentRunFailure(t,err,log,secret,"QUERY_RUN_QA_81bf","MISSING_PRIVATE_PATH_RUN_QA_4a0e","PRIVATE_TASK_RUN_QA_3179","FILE_BYTES_RUN_QA_902b","LEGITIMATE_WRITE_RUN_QA_187b",m.Workspace)
+		if p.calls != tc.calls { t.Errorf("provider calls = %d, want %d",p.calls,tc.calls) }
+		want := []string{"RunStarted"}; for _, cap := range tc.executed { want = append(want,"ActionExecuted","ObservationReceived"); i := len(want)-2; if i < len(log.events) && log.events[i].Data["capability"] != cap { t.Error("incorrect successful capability") } }; want = append(want,"Error"); independentRunTypes(t,log,want)
+		for i := range tc.executed { text, ok := log.events[2+2*i].Data["text"].(string); if !ok || text == "" { t.Error("successful effect missing actual observation") }; if tc.executed[i] == "read_file" && text != "FILE_BYTES_RUN_QA_902b\n" { t.Error("read observation fabricated or changed") } }
+		after := independentRunSnapshot(t,filepath.Dir(m.Workspace)); if tc.kept { expected := "workspace"+string(filepath.Separator)+"kept.txt"; if value, ok := after[expected]; !ok || !strings.HasSuffix(value,"\x00LEGITIMATE_WRITE_RUN_QA_187b") { t.Fatal("prior legitimate write lost") }; delete(after,expected) }; if !reflect.DeepEqual(before,after) { t.Error("failed/denied/exhausted action changed fixture beyond prior successful write") }
+		if independentRunJSON(t,m) != original { t.Error("caller manifest mutated") }
+	}) }
+}
+
+func TestIndependentRunMalformedDecisionStops(t *testing.T) {
+	bad := []string{"",`not JSON PRIVATE_MALFORMED_RUN_QA_9b7d`,"```json\n{\"action\":\"complete\",\"summary\":\"x\"}\n```",`[]`,`null`,`{"action":"read_file","path":"input.txt","path":"other"}`,`{"action":"read_file","path":"input.txt","extra":"PRIVATE_MALFORMED_RUN_QA_9b7d"}`,`{"action":"write_file","path":"blocked.txt","content":null}`,`{"action":"complete"}`,`{"action":"shell","path":"ignored"}`,`{"action":"read_file","path":"input.txt"} {}`,string([]byte{'{','"','a','"',':','"',255,'"','}'})}
+	for i, content := range bad { for _, afterWrite := range []bool{false,true} { t.Run(fmt.Sprintf("case-%d/prior-write-%t",i,afterWrite),func(t *testing.T){
+		m := independentRunManifest(t); independentRunPut(t,m.Workspace,"input.txt","unaltered\n"); before := independentRunSnapshot(t,filepath.Dir(m.Workspace))
+		p := &independentRunScript{}; want := []string{"RunStarted"}; if afterWrite { p.actions = append(p.actions,independentRunAction(t,"write_file","kept.txt","prior write")); want = append(want,"ActionExecuted","ObservationReceived") }; p.actions = append(p.actions,content,independentRunAction(t,"complete","","must not be called")); var log independentRunLog
+		err := Run(context.Background(),m,"malformed fixture",p,log.sink(t)); independentRunFailure(t,err,log,"PRIVATE_MALFORMED_RUN_QA_9b7d"); independentRunTypes(t,log,append(want,"Error"))
+		wantCalls := 1; if afterWrite { wantCalls++ }; if p.calls != wantCalls { t.Error("provider continued after malformed decision") }
+		after := independentRunSnapshot(t,filepath.Dir(m.Workspace)); if afterWrite { key := filepath.Join("workspace","kept.txt"); if !strings.HasSuffix(after[key],"\x00prior write") { t.Error("prior write lost") }; delete(after,key) }; if !reflect.DeepEqual(before,after) { t.Error("malformed action caused filesystem effects") }
+	}) } }
+}
+
+func TestIndependentRunInvalidSetupHasZeroActivity(t *testing.T) {
+	cases := []string{"blank-task","whitespace-task","nil-provider","nil-sink","invalid-capability","duplicate-capability","zero-iterations","zero-per-tool","zero-output","zero-runtime","missing-workspace","file-workspace","invalid-model"}
+	for _, name := range cases { t.Run(name,func(t *testing.T){
+		m := independentRunManifest(t); independentRunPut(t,m.Workspace,"input.txt","setup sentinel")
+		task := "setup fixture"; p := &independentRunScript{actions:[]string{independentRunAction(t,"write_file","blocked.txt","never")}}; var provider CompletionProvider = p; var log independentRunLog; sink := log.sink(t)
+		switch name { case "blank-task": task=""; case "whitespace-task": task=" \n\t"; case "nil-provider": provider=nil; case "nil-sink": sink=nil; case "invalid-capability": m.Capabilities=[]string{"shell"}; case "duplicate-capability": m.Capabilities=[]string{"read_file","read_file"}; case "zero-iterations": m.MaxIterations=0; case "zero-per-tool": m.MaxPerTool=0; case "zero-output": m.MaxOutputBytes=0; case "zero-runtime": m.MaxRuntimeSeconds=0; case "missing-workspace": m.Workspace=filepath.Join(m.Workspace,"missing"); case "file-workspace": m.Workspace=filepath.Join(m.Workspace,"input.txt"); case "invalid-model": m.Models[0].Provider="invalid" }
+		root := m.Workspace; for { info, err := os.Stat(root); if err == nil && info.IsDir() { break }; root=filepath.Dir(root) }; before:=independentRunSnapshot(t,root)
+		if err := Run(context.Background(),m,task,provider,sink); err == nil { t.Error("invalid setup accepted") }
+		if p.calls != 0 || len(log.events) != 0 { t.Error("invalid setup contacted provider or sink") }; if !reflect.DeepEqual(before,independentRunSnapshot(t,root)) { t.Error("invalid setup changed files") }
+	}) }
+}
+
+func TestIndependentRunCancellationPreservesTypedCause(t *testing.T) {
+	for _, mode := range []string{"pre-cancel","past-deadline","provider-error","provider-returns-write","provider-returns-complete","between-decisions","runtime-deadline"} { t.Run(mode,func(t *testing.T){
+		m := independentRunManifest(t); m.MaxRuntimeSeconds=1; independentRunPut(t,m.Workspace,"input.txt","cancel fixture\n"); before:=independentRunSnapshot(t,filepath.Dir(m.Workspace))
+		ctx, cancel := context.WithCancel(context.Background()); defer cancel(); cause:=error(context.Canceled)
+		if mode == "pre-cancel" { cancel() }; if mode == "past-deadline" { var stop context.CancelFunc; ctx,stop=context.WithDeadline(context.Background(),time.Now().Add(-time.Second)); defer stop(); cause=context.DeadlineExceeded }; if mode == "runtime-deadline" { cause=context.DeadlineExceeded }
+		calls:=0; var log independentRunLog
+		p:=independentRunFunc(func(runCtx context.Context,messages []Message)(string,error){
+			calls++; if runCtx == nil { t.Fatal("nil run context") }; deadline,ok:=runCtx.Deadline(); if !ok { t.Fatal("missing run deadline") }; if deadline.After(time.Now().Add(time.Duration(m.MaxRuntimeSeconds)*time.Second)) { t.Fatal("run deadline exceeds configured whole-run limit") }
+			if mode == "runtime-deadline" { <-runCtx.Done(); return "",runCtx.Err() }
+			if (mode == "provider-returns-complete" || mode == "between-decisions") && calls == 1 { return independentRunAction(t,"read_file","input.txt",""),nil }
+			cancel(); if mode == "provider-error" { return "",fmt.Errorf("PRIVATE_CANCEL_RUN_QA: %w",runCtx.Err()) }; if mode == "provider-returns-complete" { return independentRunAction(t,"complete","","cancelled"),nil }; return independentRunAction(t,"write_file","blocked.txt","must not execute"),nil
+		})
+		sink:=log.sink(t); err:=Run(ctx,m,"cancel fixture",p,func(e Event)error{ err:=sink(e); if mode == "between-decisions" && e.Type == "ObservationReceived" { cancel() }; return err })
+		independentRunFailure(t,err,log,"PRIVATE_CANCEL_RUN_QA"); if !errors.Is(err,cause) { t.Errorf("cause = %v, want errors.Is(%v)",err,cause) }
+		wantCalls:=1; if mode == "pre-cancel" || mode == "past-deadline" { wantCalls=0 }; if mode == "provider-returns-complete" { wantCalls=2 }; if calls != wantCalls { t.Errorf("provider calls = %d, want %d",calls,wantCalls) }
+		want:=[]string{"RunStarted"}; if mode == "provider-returns-complete" || mode == "between-decisions" { want=append(want,"ActionExecuted","ObservationReceived") }; independentRunTypes(t,log,append(want,"Error")); if !reflect.DeepEqual(before,independentRunSnapshot(t,filepath.Dir(m.Workspace))) { t.Error("cancelled run caused write effects") }
+	}) }
+}
+
+func TestIndependentRunSinkFailureIsTerminal(t *testing.T) {
+	cases:=[]struct { failType string; calls int; kept bool; attempts []string }{
+		{"RunStarted",0,false,[]string{"RunStarted"}},
+		{"ActionExecuted",1,true,[]string{"RunStarted","ActionExecuted"}},
+		{"ObservationReceived",1,true,[]string{"RunStarted","ActionExecuted","ObservationReceived"}},
+		{"RunCompleted",2,true,[]string{"RunStarted","ActionExecuted","ObservationReceived","RunCompleted"}},
+		{"Error",1,false,[]string{"RunStarted","Error"}},
+	}
+	for _,tc:=range cases { t.Run(tc.failType,func(t *testing.T){
+		m:=independentRunManifest(t); before:=independentRunSnapshot(t,filepath.Dir(m.Workspace))
+		p:=&independentRunScript{actions:[]string{independentRunAction(t,"write_file","kept.txt","prior sink effect"),independentRunAction(t,"complete","","done"),independentRunAction(t,"write_file","blocked.txt","never")}}
+		if tc.failType == "Error" { p.actions[0]=`{"action":"invalid"}` }
+		var attempted,accepted independentRunLog; recordAttempt:=attempted.sink(t); recordAccepted:=accepted.sink(t); rejected:=false
+		err:=Run(context.Background(),m,"sink fixture",p,func(e Event)error{ if rejected { t.Error("sink invoked again after rejection") }; if err:=recordAttempt(e); err!=nil { return err }; if e.Type == tc.failType { rejected=true; return errors.New("synthetic sink refusal") }; return recordAccepted(e) })
+		if err == nil { t.Fatal("sink rejection returned success") }; if !rejected { t.Fatal("test did not reach requested sink boundary") }; if p.calls != tc.calls { t.Errorf("provider calls = %d, want %d",p.calls,tc.calls) }; independentRunTypes(t,attempted,tc.attempts)
+		for _,e:=range accepted.events { if e.Type == "RunCompleted" { t.Error("broken sink run recorded success") } }; for _,e:=range attempted.events { if e.Type == "Error" && tc.failType != "Error" { t.Error("recursive Error emission to broken sink") } }
+		after:=independentRunSnapshot(t,filepath.Dir(m.Workspace)); if tc.kept { key:=filepath.Join("workspace","kept.txt"); if !strings.HasSuffix(after[key],"\x00prior sink effect") { t.Error("real effect preceding sink failure missing") }; delete(after,key) }; if !reflect.DeepEqual(before,after) { t.Error("effects continued after sink refusal") }
+	}) }
+}

@@ -1,0 +1,30 @@
+package agent
+
+import (
+ "encoding/json"
+ "strings"
+ "testing"
+)
+
+func TestIndependentStrictJSONRejects(t *testing.T) {
+ for _,raw:=range []string{`{"a":1,"a":2}`,`{"a":[{"x":1,"x":2}]}`,`[{"x":1,"x":2}]`,`{"a":{"b":1,"b":2}}`,`{} {}`,``, `{"x":`, `null true`, `{"x":1,}`, `[1,]`} {
+  t.Run(raw,func(t *testing.T){var v any;if DecodeStrict([]byte(raw),&v)==nil{t.Fatal("bad JSON accepted")}})
+ }
+ for _,raw:=range [][]byte{{'{','"','x','"',':','"',255,'"','}'},[]byte(strings.Repeat(" ",1048577))} {var v any;if DecodeStrict(raw,&v)==nil{t.Fatal("UTF8/size not enforced")}}
+}
+func TestIndependentStrictJSONValid(t *testing.T) {
+ for _,raw:=range []string{`{"x":[1,true,null,{"a":"b"}]}`,`[1,2,"a"]`,`null`,`123`,`"hello"`,`true`,`{"a":{},"b":{"a":1}}`} {
+  var v any;if e:=DecodeStrict([]byte(raw),&v);e!=nil{t.Fatalf("valid %s: %v",raw,e)}
+ }
+ var raw json.RawMessage;if e:=DecodeStrict([]byte(`{"a":1}`),&raw);e!=nil{t.Fatal(e)}
+ if string(raw)!=`{"a":1}`{t.Fatal("raw bytes changed")}
+}
+func TestIndependentStrictJSONTyped(t *testing.T) {
+ type Config struct { Count int `json:"count"` }
+ for _,raw:=range []string{`{"unknown":1}`,`{"count":true}`,`{"count":"1"}`,`{"count":1.1}`} {var c Config;if DecodeStrict([]byte(raw),&c)==nil{t.Fatal("invalid typed JSON admitted")}}
+ var c Config;if e:=DecodeStrict([]byte(`{"count":2}`),&c);e!=nil||c.Count!=2{t.Fatal("valid typed config failed",e)}
+}
+func TestIndependentStrictJSONErrorRedacted(t *testing.T) {
+ var c struct {Count int `json:"count"`}; secret:="not-a-real-secret-marker";e:=DecodeStrict([]byte(`{"count":"`+secret+`"}`),&c)
+ if e==nil||strings.Contains(e.Error(),secret)||len(e.Error())>200{t.Fatal("error leaks input or missing error")}
+}

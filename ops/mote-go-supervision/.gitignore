@@ -1,0 +1,19 @@
+# Local run data and credentials are never checkpoint source
+.env
+.env.*
+*.dpapi
+*.sealed
+*.key
+auth.json
+credential.local.py
+__pycache__/
+*.py[cod]
+product*/
+operator-import-diagnostic*/
+codex-preflight*/
+codex-diagnostic/
+real-go-proof*/
+factory-go-verification*/
+*.log
+*.exe
+.hermes-tmp.*

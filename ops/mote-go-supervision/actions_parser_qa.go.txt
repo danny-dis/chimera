@@ -1,0 +1,52 @@
+package agent
+
+import ("encoding/json";"fmt";"strings";"testing")
+
+func actionsQAJSON(t *testing.T, v any) []byte {
+ t.Helper(); b,err:=json.Marshal(v); if err!=nil {t.Fatal(err)}; return b
+}
+func actionsQAClone(m map[string]any) map[string]any {
+ out:=make(map[string]any,len(m)); for k,v:=range m {out[k]=v}; return out
+}
+func TestActionsQAParseExactShapes(t *testing.T) {
+ cases:=[]struct{wire string;want Action}{
+  {`{"action":"read_file","path":"nested/é.txt"}`,Action{Kind:"read_file",Path:"nested/é.txt"}},
+  {`{"action":"write_file","path":"x","content":""}`,Action{Kind:"write_file",Path:"x"}},
+  {`{"content":"雪\r\n\u0000","path":"x","action":"write_file"}`,Action{Kind:"write_file",Path:"x",Content:"雪\r\n\x00"}},
+  {`{"action":"list_dir","path":"."}`,Action{Kind:"list_dir",Path:"."}},
+  {`{"action":"complete","summary":""}`,Action{Kind:"complete"}},
+  {" \r\n"+`{"action":"complete","summary":"done\n雪"}`+"\t",Action{Kind:"complete",Summary:"done\n雪"}},
+ }
+ for i,c:=range cases {t.Run(fmt.Sprint(i),func(t *testing.T){got,err:=ParseAction([]byte(c.wire));if err!=nil {t.Fatal(err)};if got!=c.want {t.Fatalf("decoded fields differ: %#v",got)}})}
+}
+func TestActionsQAParseFieldPresenceTypesAndKeys(t *testing.T) {
+ shapes:=[]map[string]any{{"action":"read_file","path":"x"},{"action":"write_file","path":"x","content":""},{"action":"list_dir","path":"."},{"action":"complete","summary":""}}
+ reject:=func(t *testing.T,m map[string]any){t.Helper();if _,err:=ParseAction(actionsQAJSON(t,m));err==nil {t.Fatal("invalid field set/type accepted")}}
+ for _,base:=range shapes {t.Run(base["action"].(string),func(t *testing.T){
+  for key:=range base {
+   t.Run("missing-"+key,func(t *testing.T){m:=actionsQAClone(base);delete(m,key);reject(t,m)})
+   for i,v:=range []any{nil,false,0,1.5,[]any{},map[string]any{}} {t.Run(fmt.Sprintf("type-%s-%d",key,i),func(t *testing.T){m:=actionsQAClone(base);m[key]=v;reject(t,m)})}
+   t.Run("case-"+key,func(t *testing.T){m:=actionsQAClone(base);delete(m,key);m[strings.ToUpper(key)]=base[key];reject(t,m)})
+   t.Run("duplicate-"+key,func(t *testing.T){b:=string(actionsQAJSON(t,base));extra:=string(actionsQAJSON(t,key))+":"+string(actionsQAJSON(t,base[key]));b=b[:len(b)-1]+","+extra+"}";if _,err:=ParseAction([]byte(b));err==nil {t.Fatal("duplicate key accepted")}})
+  }
+  for _,key:=range []string{"action","path","content","summary","Kind","unknown"} {if _,ok:=base[key];ok {continue};t.Run("extra-"+key,func(t *testing.T){m:=actionsQAClone(base);m[key]="";reject(t,m)})}
+  if _,ok:=base["path"];ok {m:=actionsQAClone(base);m["path"]="";reject(t,m)}
+ })}
+ for _,kind:=range []string{"","READ_FILE","shell","git","custom","decision","unknown","read_file "} {reject(t,map[string]any{"action":kind,"path":"x"})}
+ if _,err:=ParseAction([]byte(`{"action":"complete","summary":"a","summ\u0061ry":"b"}`));err==nil {t.Fatal("escaped duplicate key accepted")}
+}
+func TestActionsQAParseFramingUTF8AndSize(t *testing.T) {
+ for i,s:=range []string{""," ","null","[]","true","1",`"x"`,`[{"action":"complete","summary":"x"}]`,`{"action":"complete","summary":"x"} {}`,"```json\n"+`{"action":"complete","summary":"x"}`+"\n```",`prefix {"action":"complete","summary":"x"}`,`{"action":"complete","summary":"x",}`,`{"action":`} {
+  t.Run(fmt.Sprint(i),func(t *testing.T){if _,err:=ParseAction([]byte(s));err==nil {t.Fatal("non-exact JSON action accepted")}})
+ }
+ for _,key:=range []string{"action","path","content","summary"} {
+  wire:=`{"action":"write_file","path":"x","content":"ok"}`;if key=="summary" {wire=`{"action":"complete","summary":"ok"}`}
+  needle:=`"`+key+`":"`;wire=strings.Replace(wire,needle,needle+string([]byte{255}),1)
+  if _,err:=ParseAction([]byte(wire));err==nil {t.Fatalf("invalid UTF8 in %s accepted",key)}
+ }
+ const limit=1048576
+ prefix:=`{"action":"complete","summary":"`;suffix:=`"}`
+ exact:=prefix+strings.Repeat("x",limit-len(prefix)-len(suffix))+suffix
+ if _,err:=ParseAction([]byte(exact));err!=nil {t.Fatal("exact JSON byte limit rejected:",err)}
+ for _,wire:=range []string{exact+" ",prefix+strings.Repeat("é",limit/2)+suffix} {if _,err:=ParseAction([]byte(wire));err==nil {t.Fatal("JSON byte overflow accepted")}}
+}

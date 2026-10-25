@@ -1,0 +1,17 @@
+# MOTE Go Factory supervised continuation — October25
+
+## Current user-authorized worker-route amendment
+User answered the clarification: "Allow another configured worker; no new paid service". Native MOTE/Mercury-only coding is superseded ONLY for choosing the actual Factory coding worker. Use the already authenticated Charlie openai-codex OAuth account (gpt-6.1-sol) through the installed Hermes SDK. No new service, subscription, key, account or profile/global configuration is introduced. Keep original-source prohibition, controller/QA no-product-Go authorship, one owned file, exact-source review, independent tests, generation/token caps and no publication. The actual Go executable must still exercise a real Mercury task and be used as a Factory worker before full acceptance.
+
+The configured SDK read/write probe is retained at codex-diagnostic/evidence/receipt.json and codex-preflight03/workspace/output.txt: real read_file/write_file function calls, exact output, 10124authoritative session tokens, SDK closed and diagnostic subprocess exited0. This proves read/write, NOT Go coding or Factory acceptance. Earlier setup/timeout probes are retained separately and not counted as accepted runs; missing usage is unknown, not zero billing. No primary repo integration yet.
+
+
+User explicitly renewed completion of the Go MOTE implementation through Ghost Factory, with supervision and bug fixes. This is a NEW bounded mission, not a replay or extension of the exhausted October24 generation states. Preserve all old evidence. No cron or unattended continuation configured by this mission.
+
+Scope: actual Factory CLI dispatches native MOTE/Mercury coding workers, using the existing fixed authenticated Inception broker and sealed current-user key. Controller writes operator/independent QA only, not product Go. Original MOTE/SDK source remains excluded; do not consult projects/mote*, ghost-managed/MOTE, or copy source from them. Preserve unrelated work. No installs, unrelated service/process termination, profile/global changes, commits to primary repositories, push/release/deploy.
+
+Baseline: 70ec4184af2c8e2ab627d824f3b247620a4f0324 cloned from prior accepted replica seed. Goal roadmap: strict JSON -> manifest -> provider/action/runner -> separately runnable Go worker -> independent loopback regression/negative tests -> actual Mercury file task -> Go worker under Factory. Partial acceptance is not full parity. YAML/shell/git/decision/custom behavior remain separately tracked downstream.
+
+First reproduced operator bug: blank-line stop truncates valid pretty-printed action JSON. framing-red.log retains deterministic failing regression; new operator removes stop, preserves strict no-salvage/no-batches validation and authoritative usage. Code graph lookup for do_POST returned UNKNOWN because cache helpers are unindexed. Direct consumers are local run_mote and broker tests only; no Factory Rust symbols edited.
+
+Only one active generation; exclusive active-generation.json and owned Windows Job handles. Inspect terminal acceptance, exact source-bound evaluator receipts, source hashes and process closure. Never kill stale PID trees. Maximum12 new coding generations for this supervised session, <=500000 new observed tokens before another dispatch; initial plus one correction per specific failure, then reassess/decompose. No unchanged repeated large assignment. All sources reviewed before trusted-local execution. Prior mission's deadline/cap remain closed; this fresh user's request is the authorization for this new scope.

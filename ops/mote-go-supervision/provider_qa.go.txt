@@ -1,0 +1,303 @@
+package agent
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"reflect"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+const independentProviderToken = "independent-fixture-auth-not-a-real-credential"
+const independentProviderQuery = "independent-private-query-marker"
+const independentProviderBody = "independent-private-body-marker"
+const independentProviderValid = `{"choices":[{"message":{"content":"authored"},"finish_reason":"stop"}]}`
+
+func independentProviderConfig(endpoint string) ModelConfig {
+	return ModelConfig{Provider: "openai-compatible", Model: "independent/model:v1", Endpoint: endpoint, AuthEnv: "MOTE_INDEPENDENT_PROVIDER_KEY", TimeoutSeconds: 2}
+}
+
+func independentProviderLookup(string) (string, bool) { return independentProviderToken, true }
+
+func independentProviderRequireError(t *testing.T, got string, err error) {
+	t.Helper()
+	if err == nil {
+		t.Fatalf("expected rejection, received content length %d", len(got))
+	}
+	if got != "" {
+		t.Error("rejection returned partial or synthetic content")
+	}
+	if len(err.Error()) == 0 || len(err.Error()) >= 200 {
+		t.Error("diagnostic must be nonempty and shorter than 200 bytes")
+	}
+	for _, secret := range []string{independentProviderToken, independentProviderQuery, independentProviderBody, "Authorization", "Bearer "} {
+		if strings.Contains(err.Error(), secret) {
+			t.Error("diagnostic disclosed a sensitive marker")
+		}
+	}
+}
+
+func TestIndependentProviderWireAndLateAuth(t *testing.T) {
+	messages := []Message{{Role: "system", Content: "Follow exactly.\nNo salvage."}, {Role: "user", Content: "quote: \" and UTF-8: λ"}}
+	original := append([]Message(nil), messages...)
+	authored := "\n```json\n{\"action\":\"literal\"}\n```\n"
+	response, err := json.Marshal(map[string]any{"id": "fixture", "usage": map[string]int{"total_tokens": 7}, "choices": []any{map[string]any{"message": map[string]string{"content": authored}, "finish_reason": "stop"}}})
+	if err != nil { t.Fatal(err) }
+	auth := make(chan string, 4)
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		select { case auth <- r.Header.Get("Authorization"): default: t.Error("unexpected excess requests") }
+		if r.Method != http.MethodPost || r.URL.RequestURI() != "/v1/chat/completions?private="+independentProviderQuery {
+			t.Error("request method or exact endpoint changed")
+		}
+		if r.Header.Get("Content-Type") != "application/json" { t.Error("incorrect content type") }
+		defer r.Body.Close()
+		var got map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil { t.Error("invalid request JSON") }
+		want := map[string]any{"model": "independent/model:v1", "messages": []any{map[string]any{"role": "system", "content": messages[0].Content}, map[string]any{"role": "user", "content": messages[1].Content}}, "stream": false, "max_completion_tokens": float64(8192)}
+		if !reflect.DeepEqual(got, want) { t.Error("request JSON differs from exact public contract") }
+		_, _ = w.Write(response)
+	}))
+	defer server.Close()
+	lookups := 0
+	token := independentProviderToken
+	provider, err := NewOpenAIProvider(independentProviderConfig(server.URL+"/v1/chat/completions?private="+independentProviderQuery), nil, func(key string) (string, bool) {
+		lookups++
+		if key != "MOTE_INDEPENDENT_PROVIDER_KEY" { t.Error("lookup used wrong environment name") }
+		return token, true
+	})
+	if err != nil { t.Fatal(err) }
+	var _ CompletionProvider = provider
+	if lookups != 0 || requests.Load() != 0 { t.Fatal("constructor performed credential lookup or I/O") }
+	for i, ctx := range []context.Context{nil, context.Background()} {
+		if i == 1 { token = independentProviderToken + "-rotated" }
+		got, err := provider.Complete(ctx, messages)
+		if err != nil || got != authored { t.Fatalf("exact authored content was not preserved: err=%v", err) }
+		if lookups != i+1 { t.Error("credential must be looked up once per completion") }
+		select {
+		case gotAuth := <-auth:
+			if gotAuth != "Bearer "+token { t.Error("request did not use current bearer credential") }
+		default:
+			t.Error("completion made no real loopback request")
+		}
+	}
+	if requests.Load() != 2 { t.Error("unexpected retries or fallback") }
+	if !reflect.DeepEqual(messages, original) { t.Error("caller messages mutated") }
+}
+
+func TestIndependentProviderConstructorValidation(t *testing.T) {
+	cases := []struct { name string; change func(*ModelConfig) }{
+		{"provider", func(c *ModelConfig) { c.Provider = "other" }},
+		{"empty_model", func(c *ModelConfig) { c.Model = "" }},
+		{"blank_model", func(c *ModelConfig) { c.Model = " \t" }},
+		{"timeout_zero", func(c *ModelConfig) { c.TimeoutSeconds = 0 }},
+		{"timeout_above_max", func(c *ModelConfig) { c.TimeoutSeconds = 91 }},
+		{"auth_empty", func(c *ModelConfig) { c.AuthEnv = "" }},
+		{"auth_invalid", func(c *ModelConfig) { c.AuthEnv = "BAD-NAME" }},
+		{"endpoint_scheme", func(c *ModelConfig) { c.Endpoint = "ftp://127.0.0.1/" }},
+		{"endpoint_userinfo", func(c *ModelConfig) { c.Endpoint = "http://user@127.0.0.1/" }},
+		{"endpoint_fragment", func(c *ModelConfig) { c.Endpoint = "http://127.0.0.1/#fragment" }},
+	}
+	for _, tc := range cases { t.Run(tc.name, func(t *testing.T) {
+		config := independentProviderConfig("http://127.0.0.1:1/completions")
+		tc.change(&config)
+		calls := 0
+		_, err := NewOpenAIProvider(config, nil, func(string) (string, bool) { calls++; return independentProviderToken, true })
+		independentProviderRequireError(t, "", err)
+		if calls != 0 { t.Error("invalid constructor looked up credentials") }
+	}) }
+}
+
+func TestIndependentProviderMissingAuthNeverRequests(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests.Add(1); _, _ = io.WriteString(w, independentProviderValid) }))
+	defer server.Close()
+	for _, tc := range []struct { name, value string; present bool }{{"absent", independentProviderToken, false}, {"empty", "", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			provider, err := NewOpenAIProvider(independentProviderConfig(server.URL), server.Client(), func(string) (string, bool) { calls++; return tc.value, tc.present })
+			if err != nil { t.Fatal(err) }
+			if calls != 0 { t.Fatal("constructor looked up missing authentication") }
+			got, err := provider.Complete(context.Background(), []Message{{Role: "user", Content: "hello"}})
+			independentProviderRequireError(t, got, err)
+			if calls != 1 || requests.Load() != 0 { t.Error("missing authentication made a request or skipped call-time lookup") }
+		})
+	}
+}
+
+func TestIndependentProviderClientIsolationAndRedirects(t *testing.T) {
+	var targetRequests, redirectCalls atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { targetRequests.Add(1); _, _ = io.WriteString(w, independentProviderValid) }))
+	defer target.Close()
+	for _, status := range []int{301, 302, 303, 307, 308} { t.Run(http.StatusText(status), func(t *testing.T) {
+		var sourceRequests atomic.Int32
+		source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { sourceRequests.Add(1); http.Redirect(w, r, target.URL, status) }))
+		defer source.Close()
+		jar, err := cookiejar.New(nil)
+		if err != nil { t.Fatal(err) }
+		client := source.Client()
+		client.Timeout = 7 * time.Second
+		client.Jar = jar
+		client.CheckRedirect = func(*http.Request, []*http.Request) error { redirectCalls.Add(1); return nil }
+		before := *client
+		unchanged := func() bool { return client.Timeout == before.Timeout && client.Transport == before.Transport && client.Jar == before.Jar && reflect.ValueOf(client.CheckRedirect).Pointer() == reflect.ValueOf(before.CheckRedirect).Pointer() }
+		provider, err := NewOpenAIProvider(independentProviderConfig(source.URL), client, independentProviderLookup)
+		if err != nil { t.Fatal(err) }
+		if !unchanged() { t.Fatal("constructor mutated caller-owned client") }
+		got, err := provider.Complete(context.Background(), nil)
+		independentProviderRequireError(t, got, err)
+		if sourceRequests.Load() != 1 || targetRequests.Load() != 0 || redirectCalls.Load() != 0 { t.Error("redirect followed, retried, or delegated to caller policy") }
+		if !unchanged() { t.Error("completion mutated caller-owned client") }
+	}) }
+}
+
+func TestIndependentProviderResponseValidation(t *testing.T) {
+	prefix, suffix := `{"padding":"`, `",`+independentProviderValid[1:]
+	atLimit := prefix + strings.Repeat("x", (4<<20)-len(prefix)-len(suffix)) + suffix
+	cases := []struct { name, body, want string; status int }{
+		{"stop", independentProviderValid, "authored", 200},
+		{"no_finish", `{"choices":[{"message":{"content":"exact"}}]}`, "exact", 200},
+		{"metadata", `{"id":"x","usage":{"n":1},"choices":[{"index":0,"message":{"role":"assistant","content":" λ\\n "},"finish_reason":"stop"}]}`, " λ\\n ", 200},
+		{"whitespace_content", `{"choices":[{"message":{"content":" "}}]}`, " ", 200},
+		{"exactly_4MiB", atLimit, "authored", 200},
+		{"overflow_4MiB_plus_one", atLimit+" ", "", 200},
+		{"invalid_utf8", strings.Replace(independentProviderValid, "authored", string([]byte{0xff}), 1), "", 200},
+		{"empty", "", "", 200}, {"malformed", `{"choices":`, "", 200},
+		{"markdown", "```json\n"+independentProviderValid+"\n```", "", 200},
+		{"trailing", independentProviderValid+"junk", "", 200},
+		{"second_value", independentProviderValid+` {}`, "", 200},
+		{"null", `null`, "", 200}, {"array", `[]`, "", 200}, {"scalar", `true`, "", 200},
+		{"missing_choices", `{}`, "", 200}, {"null_choices", `{"choices":null}`, "", 200},
+		{"object_choices", `{"choices":{}}`, "", 200}, {"empty_choices", `{"choices":[]}`, "", 200},
+		{"two_choices", `{"choices":[{"message":{"content":"a"}},{"message":{"content":"b"}}]}`, "", 200},
+		{"null_choice", `{"choices":[null]}`, "", 200}, {"scalar_choice", `{"choices":[1]}`, "", 200},
+		{"missing_message", `{"choices":[{}]}`, "", 200}, {"null_message", `{"choices":[{"message":null}]}`, "", 200},
+		{"array_message", `{"choices":[{"message":[]}]}`, "", 200},
+		{"missing_content", `{"choices":[{"message":{}}]}`, "", 200},
+		{"null_content", `{"choices":[{"message":{"content":null}}]}`, "", 200},
+		{"list_content", `{"choices":[{"message":{"content":[{"text":"a"}]}}]}`, "", 200},
+		{"number_content", `{"choices":[{"message":{"content":1}}]}`, "", 200},
+		{"empty_content", `{"choices":[{"message":{"content":""}}]}`, "", 200},
+		{"tool_calls_only", `{"choices":[{"message":{"tool_calls":[{}]}}]}`, "", 200},
+		{"length_finish", strings.Replace(independentProviderValid, `"stop"`, `"length"`, 1), "", 200},
+		{"tool_finish", strings.Replace(independentProviderValid, `"stop"`, `"tool_calls"`, 1), "", 200},
+		{"null_finish", strings.Replace(independentProviderValid, `"stop"`, `null`, 1), "", 200},
+		{"number_finish", strings.Replace(independentProviderValid, `"stop"`, `1`, 1), "", 200},
+		{"unknown_finish", strings.Replace(independentProviderValid, `"stop"`, `"other"`, 1), "", 200},
+		{"duplicate_top", `{"choices":[],`+independentProviderValid[1:], "", 200},
+		{"duplicate_choice", `{"choices":[{"message":{},"message":{"content":"x"}}]}`, "", 200},
+		{"duplicate_content", `{"choices":[{"message":{"content":"x","content":"y"}}]}`, "", 200},
+		{"escaped_duplicate", `{"choices":[{"message":{"content":"x","con\u0074ent":"y"}}]}`, "", 200},
+		{"duplicate_metadata", `{"usage":{"details":[{"n":1,"n":2}]},`+independentProviderValid[1:], "", 200},
+		{"duplicate_finish", `{"choices":[{"message":{"content":"x"},"finish_reason":"length","finish_reason":"stop"}]}`, "", 200},
+		{"http_400_valid_body", independentProviderValid, "", 400},
+		{"http_429_valid_body", independentProviderValid, "", 429},
+		{"http_500_sensitive_body", independentProviderBody+independentProviderToken, "", 500},
+	}
+	for _, tc := range cases { t.Run(tc.name, func(t *testing.T) {
+		var requests atomic.Int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests.Add(1); w.WriteHeader(tc.status); _, _ = io.WriteString(w, tc.body) }))
+		defer server.Close()
+		provider, err := NewOpenAIProvider(independentProviderConfig(server.URL+"/?private="+independentProviderQuery), server.Client(), independentProviderLookup)
+		if err != nil { t.Fatal(err) }
+		got, err := provider.Complete(context.Background(), nil)
+		if tc.want == "" { independentProviderRequireError(t, got, err) } else if err != nil || got != tc.want { t.Fatalf("valid response content not preserved: err=%v", err) }
+		if requests.Load() != 1 { t.Error("response handling retried or skipped request") }
+	}) }
+}
+
+func TestIndependentProviderTypedCancellation(t *testing.T) {
+	for _, name := range []string{"pre_cancelled", "mid_cancelled", "deadline"} { t.Run(name, func(t *testing.T) {
+		entered, release := make(chan struct{}, 1), make(chan struct{})
+		var requests atomic.Int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			requests.Add(1)
+			select { case entered <- struct{}{}: default: }
+			<-release
+		}))
+		defer server.Close()
+		defer close(release)
+		config := independentProviderConfig(server.URL)
+		config.TimeoutSeconds = 5
+		provider, err := NewOpenAIProvider(config, server.Client(), independentProviderLookup)
+		if err != nil { t.Fatal(err) }
+		ctx, cancel := context.WithCancel(context.Background())
+		cause := context.Canceled
+		if name == "deadline" { cancel(); ctx, cancel = context.WithTimeout(context.Background(), time.Second); cause = context.DeadlineExceeded }
+		defer cancel()
+		if name == "pre_cancelled" { cancel() }
+		type result struct { text string; err error }
+		done := make(chan result, 1)
+		go func() { text, err := provider.Complete(ctx, nil); done <- result{text, err} }()
+		if name != "pre_cancelled" {
+			select { case <-entered: case <-time.After(4*time.Second): t.Fatal("request never reached loopback") }
+			if name == "mid_cancelled" { cancel() }
+		}
+		select {
+		case got := <-done:
+			independentProviderRequireError(t, got.text, got.err)
+			if !errors.Is(got.err, cause) { t.Error("context cause was not preserved for errors.Is") }
+		case <-time.After(7*time.Second): t.Fatal("completion ignored context termination")
+		}
+		wantRequests := int32(1)
+		if name == "pre_cancelled" { wantRequests = 0 }
+		if requests.Load() != wantRequests { t.Error("cancelled request retried or pre-cancellation ignored") }
+	}) }
+}
+
+type independentProviderRoundTrip func(*http.Request) (*http.Response, error)
+func (f independentProviderRoundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+type independentProviderBodyTracker struct { io.Reader; read int; closed bool }
+func (b *independentProviderBodyTracker) Read(p []byte) (int, error) { n, err := b.Reader.Read(p); b.read += n; return n, err }
+func (b *independentProviderBodyTracker) Close() error { b.closed = true; return nil }
+
+func TestIndependentProviderReadBoundCloseAndTransportPrivacy(t *testing.T) {
+	for _, name := range []string{"success", "overflow", "http_failure", "transport_failure"} { t.Run(name, func(t *testing.T) {
+		body := &independentProviderBodyTracker{Reader: strings.NewReader(independentProviderValid)}
+		if name == "overflow" { body.Reader = strings.NewReader(strings.Repeat(" ", (4<<20)+128)) }
+		calls := 0
+		client := &http.Client{Transport: independentProviderRoundTrip(func(r *http.Request) (*http.Response, error) {
+			calls++
+			if name == "transport_failure" { return nil, errors.New(independentProviderBody+independentProviderToken) }
+			status := 200
+			if name == "http_failure" { status = 500 }
+			return &http.Response{StatusCode: status, Header: make(http.Header), Body: body, Request: r}, nil
+		})}
+		provider, err := NewOpenAIProvider(independentProviderConfig("http://127.0.0.1:1/?private="+independentProviderQuery), client, independentProviderLookup)
+		if err != nil { t.Fatal(err) }
+		got, err := provider.Complete(context.Background(), nil)
+		if name == "success" { if err != nil || got != "authored" { t.Fatal("injected transport did not complete") } } else { independentProviderRequireError(t, got, err) }
+		if calls != 1 { t.Error("transport retried or not used") }
+		if name != "transport_failure" && !body.closed { t.Error("response body was not closed") }
+		if body.read > (4<<20)+1 { t.Error("response read exceeded 4MiB+1") }
+	}) }
+}
+
+func TestIndependentProviderTimeoutBoundsWithoutClientMutation(t *testing.T) {
+	for _, original := range []time.Duration{0, 7*time.Second, 500*time.Millisecond} { t.Run(original.String(), func(t *testing.T) {
+		calls := 0
+		client := &http.Client{Timeout: original, Transport: independentProviderRoundTrip(func(r *http.Request) (*http.Response, error) {
+			calls++
+			deadline, ok := r.Context().Deadline()
+			bound := 2*time.Second
+			if original > 0 && original < bound { bound = original }
+			if !ok || time.Until(deadline) <= 0 || time.Until(deadline) > bound { t.Error("request deadline missing or exceeds configured/injected bound") }
+			return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(independentProviderValid)), Request: r}, nil
+		})}
+		provider, err := NewOpenAIProvider(independentProviderConfig("http://127.0.0.1:1/"), client, independentProviderLookup)
+		if err != nil { t.Fatal(err) }
+		if client.Timeout != original { t.Fatal("constructor changed caller timeout") }
+		got, err := provider.Complete(context.Background(), nil)
+		if err != nil || got != "authored" || calls != 1 { t.Fatal("deadline-injected completion failed") }
+		if client.Timeout != original { t.Error("completion changed caller timeout") }
+	}) }
+}

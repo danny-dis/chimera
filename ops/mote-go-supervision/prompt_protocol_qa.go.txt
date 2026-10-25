@@ -1,0 +1,27 @@
+package agent
+
+import (
+    "context"
+    "errors"
+    "strings"
+    "testing"
+)
+
+func TestIndependentPromptProtocolAgreement(t *testing.T) {
+    m := independentRunManifest(t)
+    observed := 0
+    provider := independentRunFunc(func(_ context.Context, messages []Message) (string, error) {
+        for _, line := range strings.Split(messages[0].Content, "\n") {
+            line = strings.TrimSpace(line)
+            if strings.HasPrefix(line, "{") {
+                observed++
+                if _, err := ParseAction([]byte(line)); err != nil {
+                    t.Errorf("system prompt teaches a rejected action shape: %s", line)
+                }
+            }
+        }
+        return "", errors.New("synthetic stop: no network provider")
+    })
+    _ = Run(context.Background(), m, "inspect system protocol only", provider, func(Event) error { return nil })
+    if observed != 4 { t.Fatalf("expected four concrete action examples, observed %d", observed) }
+}
