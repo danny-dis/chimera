@@ -34,7 +34,7 @@ adapter = load_adapter()
 def make_mock_popen(lines, exit_code=0):
     """Create a mock Popen callable that yields lines and returns exit_code."""
     mock_child = mock.MagicMock()
-    mock_child.stdout = iter(lines)
+    mock_child.stdout = iter([*lines, json.dumps({'type': 'step_finish', 'part': {'reason': 'stop'}})])
     mock_child.wait.return_value = exit_code
     return mock.MagicMock(return_value=mock_child)
 

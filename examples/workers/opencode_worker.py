@@ -42,25 +42,56 @@ def main():
                              stderr=None, text=True, encoding='utf-8', errors='replace')
     text_seen = False
     error_seen = False
+    stopped = False
     for line in child.stdout:
+        if not line.strip():
+            continue
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
+            error_seen = True
             continue
         if not isinstance(event, dict):
             error_seen = True
             continue
-        if event.get('type') == 'error':
+        kind = event.get('type')
+        part = event.get('part')
+        if not isinstance(part, dict):
+            part = {}
+        if kind == 'error':
             error_seen = True
-        if event.get('type') == 'text':
-            part = event.get('part')
-            if isinstance(part, dict) and isinstance(part.get('text'), str):
-                text_seen |= bool(part['text'].strip())
-        # Do not relay prompts, tool arguments or model text into public evidence.
-        if event.get('type') in ('step_start', 'step_finish'):
-            print(json.dumps({'type': 'message', 'text': 'OpenCode ' + event['type']}), flush=True)
+        if kind == 'step_start':
+            text_seen = False
+            stopped = False
+        if kind == 'text' and isinstance(part.get('text'), str):
+            text_seen |= bool(part['text'].strip())
+            stopped = False
+        if kind == 'step_finish':
+            stopped = part.get('reason') == 'stop'
+            if not stopped:
+                text_seen = False
+        # Keep progress without relaying prompts, arguments, output or model text.
+        progress = None
+        if kind in ('step_start', 'step_finish'):
+            progress = 'OpenCode ' + kind
+            usage = part.get('tokens')
+            if kind == 'step_finish' and isinstance(usage, dict):
+                numeric = {key: usage[key] for key in ('input', 'output', 'reasoning')
+                           if type(usage.get(key)) is int and usage[key] >= 0}
+                progress += ' usage=' + json.dumps(numeric, sort_keys=True)
+        if kind == 'tool_use':
+            tool = part.get('tool')
+            state = part.get('state')
+            tool_status = state.get('status') if isinstance(state, dict) else None
+            if tool in {'read', 'write', 'edit', 'patch', 'apply_patch', 'bash', 'glob', 'grep', 'list', 'task', 'todowrite', 'todoread'} and tool_status in {'pending', 'running', 'completed', 'error'}:
+                progress = 'OpenCode ' + tool + ' ' + tool_status
+            if tool_status == 'error':
+                progress = 'OpenCode tool reported error; verification still required'
+            stopped = False
+        if progress is not None:
+            print(json.dumps({'type': 'message', 'text': progress}), flush=True)
     status = child.wait()
-    if status != 0 or error_seen or not text_seen:
+    if status != 0 or error_seen or not text_seen or not stopped:
         print(json.dumps({'type': 'message', 'text': 'OpenCode worker did not complete successfully'}), flush=True)
         return status if 0 < status < 256 else 1
     print(json.dumps({'type': 'final', 'message': 'Worker completed; factory verification is still required'}), flush=True)

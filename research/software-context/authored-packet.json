@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "output-guard",
+      "path": "software/storage.py",
+      "text": "def admit_output(packet, output):\n    if output == packet or output in packet.parents:\n        raise ValueError(\"overlap\")\n    if output.exists() or output.is_symlink():\n        raise FileExistsError(output)\n    return output\n",
+      "digest": "sha256:7c90f2683cb3472210e9d1bfe0ab61a5bd4b54ff714e0b1be1e2aa04863f9467"
+    },
+    {
+      "id": "json-guard",
+      "path": "software/wire.py",
+      "text": "def unique_object(pairs):\n    result = {}\n    for key, value in pairs:\n        if key in result:\n            raise ValueError(\"duplicate JSON key\")\n        result[key] = value\n    return result\n",
+      "digest": "sha256:c779a0b1190ba0cd1237b1d988ac9eae9705619d277dcf0ed5ae1d5d55bf50fc"
+    },
+    {
+      "id": "utf8-guard",
+      "path": "software/spans.py",
+      "text": "def admit_span(raw, start_byte, end_byte):\n    if not 0 <= start_byte < end_byte <= len(raw):\n        raise ValueError(\"invalid span\")\n    for offset in (start_byte, end_byte):\n        if offset < len(raw) and raw[offset] & 0xC0 == 0x80:\n            raise ValueError(\"split UTF-8\")\n    return raw[start_byte:end_byte]\n",
+      "digest": "sha256:ae43e71ce36242975be5a497fa67da0f6afa0c6b91ddef3b2c28fd05d00c0040"
+    },
+    {
+      "id": "a-decoy-0",
+      "path": "notes/admit_output/packet/output/exists/is_symlink.md",
+      "text": "Design note only: the feature was discussed but no executable implementation is present here. This prose is a filename-matching decoy, not admissible evidence for the requested checks.\nDesign note only: the feature was discussed but no executable implementation is present here. This prose is a filename-matching decoy, not admissible evidence for the requested checks.\n",
+      "digest": "sha256:b803fb48b8393e8c0b550b0ed0d4415306e1ccb9d94e01ed8493caeacb4704fb"
+    },
+    {
+      "id": "a-decoy-1",
+      "path": "notes/unique_object/pairs/result/duplicate/JSON.md",
+      "text": "Design note only: the feature was discussed but no executable implementation is present here. This prose is a filename-matching decoy, not admissible evidence for the requested checks.\nDesign note only: the feature was discussed but no executable implementation is present here. This prose is a filename-matching decoy, not admissible evidence for the requested checks.\n",
+      "digest": "sha256:b803fb48b8393e8c0b550b0ed0d4415306e1ccb9d94e01ed8493caeacb4704fb"
+    },
+    {
+      "id": "a-decoy-2",
+      "path": "notes/admit_span/raw/start_byte/end_byte/offset.md",
+      "text": "Design note only: the feature was discussed but no executable implementation is present here. This prose is a filename-matching decoy, not admissible evidence for the requested checks.\nDesign note only: the feature was discussed but no executable implementation is present here. This prose is a filename-matching decoy, not admissible evidence for the requested checks.\n",
+      "digest": "sha256:b803fb48b8393e8c0b550b0ed0d4415306e1ccb9d94e01ed8493caeacb4704fb"
+    }
+  ],
+  "queries": [
+    {
+      "id": "output-admission",
+      "family": "output-admission",
+      "cohort": "output-admission",
+      "query": "admit_output packet output exists is_symlink",
+      "obligations": [
+        {
+          "source_id": "output-guard",
+          "start_byte": 34,
+          "end_byte": 208
+        }
+      ]
+    },
+    {
+      "id": "duplicate-json",
+      "family": "duplicate-json",
+      "cohort": "duplicate-json",
+      "query": "unique_object pairs result duplicate JSON",
+      "obligations": [
+        {
+          "source_id": "json-guard",
+          "start_byte": 75,
+          "end_byte": 176
+        }
+      ]
+    },
+    {
+      "id": "utf8-interval",
+      "family": "utf8-interval",
+      "cohort": "utf8-interval",
+      "query": "admit_span raw start_byte end_byte offset",
+      "obligations": [
+        {
+          "source_id": "utf8-guard",
+          "start_byte": 43,
+          "end_byte": 282
+        }
+      ]
+    },
+    {
+      "id": "absent-oauth",
+      "family": "absent-capability",
+      "cohort": "negative",
+      "query": "Locate oauth_refresh_token rotation enforcement",
+      "obligations": []
+    }
+  ],
+  "baseline": {
+    "case_sensitive": false,
+    "path_weight": 8,
+    "body_weight": 1,
+    "min_match_score": 1,
+    "chunk_bytes": 64,
+    "overlap_bytes": 0
+  },
+  "candidates": [
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 1,
+      "min_match_score": 1,
+      "chunk_bytes": 256,
+      "overlap_bytes": 64
+    },
+    {
+      "case_sensitive": false,
+      "path_weight": 0,
+      "body_weight": 1,
+      "min_match_score": 1,
+      "chunk_bytes": 512,
+      "overlap_bytes": 0
+    }
+  ],
+  "provenance": {
+    "kind": "authored-software-fixture",
+    "description": "Locally authored software engineering diagnostic: executable output-admission, duplicate-JSON, and UTF-8-span guards with filename decoys and an absent OAuth capability question. Byte obligations and predefined configurations are authored engineering judgments, not independent scientific truth. Single split; no heldout or generalization claim."
+  }
+}
