@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task ledger</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b493f'/%3E%3Cpath d='m7 16 6 6 12-13' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; font-family: system-ui,sans-serif; color:#17352f; background:#f4f1e9; }
+* { box-sizing:border-box; }
+body { margin:0; padding:1rem; }
+main { max-width:42rem; margin:2rem auto; }
+h1 { margin-bottom:.5rem; }
+form { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.5rem 0; align-items:end; }
+.field { flex:1 1 16rem; }
+.field label { display:block; margin-bottom:.5rem; font-weight:600; }
+input[type=text] { width:100%; min-height:2.75rem; padding:.5rem; font:inherit; border:1px solid #52675f; }
+button { min-height:2.75rem; padding:.5rem 1rem; background:#1b493f; color:white; border:0; font:inherit; }
+button:disabled { opacity:.6; }
+:focus-visible { outline:3px solid #a2470e; outline-offset:3px; }
+article { padding:1rem 0; border-top:1px solid #9ca9a1; overflow-wrap:anywhere; }
+article label { display:flex; align-items:start; gap:.75rem; cursor:pointer; }
+input[type=checkbox] { width:1.25rem; height:1.25rem; flex-shrink:0; accent-color:#1b493f; }
+article[data-completed=true] span { text-decoration:line-through; }
+#notice { min-height:1.5rem; }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Task ledger</h1><p>A small place for the next things to do.</p></header>
+<form id="composer" novalidate>
+<div class="field"><label for="caption">Task title</label><input id="caption" type="text" maxlength="200" autocomplete="off" aria-describedby="notice"></div>
+<button type="submit">Add task</button>
+</form>
+<p id="notice" role="status" aria-live="polite" aria-atomic="true">Loading tasks…</p>
+<section id="ledger" aria-label="Tasks"></section>
+</main>
+<script>
+'use strict';
+const composer = document.getElementById('composer');
+const caption = document.getElementById('caption');
+const ledger = document.getElementById('ledger');
+const notice = document.getElementById('notice');
+async function exchange(address, method = 'GET', value) {
+  const options = {method};
+  if (value !== undefined) { options.headers = {'Content-Type':'application/json'}; options.body = JSON.stringify(value); }
+  const response = await fetch(address, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Request failed');
+  return result;
+}
+function showFailure(error) { notice.textContent = error.message || 'Connection unavailable'; }
+function makeEntry(record) {
+  const article = document.createElement('article');
+  article.dataset.completed = String(record.done);
+  const label = document.createElement('label');
+  const toggle = document.createElement('input');
+  toggle.type = 'checkbox'; toggle.checked = record.done;
+  toggle.setAttribute('aria-label', 'Complete ' + record.title);
+  const words = document.createElement('span'); words.textContent = record.title;
+  async function saveCompletion() {
+    toggle.disabled = true;
+    try {
+      const saved = await exchange('/api/tasks/' + record.id, 'PATCH', {done:toggle.checked});
+      record.done = saved.done; toggle.checked = saved.done;
+      article.dataset.completed = String(saved.done); notice.textContent = saved.done ? 'Task completed.' : 'Task reopened.';
+    } catch (error) { toggle.checked = record.done; showFailure(error); }
+    finally { toggle.disabled = false; }
+  }
+  toggle.addEventListener('change', saveCompletion);
+  label.append(toggle, words); article.append(label); return article;
+}
+async function loadLedger() {
+  const records = await exchange('/api/tasks');
+  ledger.replaceChildren(...records.map(makeEntry));
+  notice.textContent = records.length ? 'Tasks loaded.' : 'No tasks yet. Add your first task above.';
+}
+async function addEntry(event) {
+  event.preventDefault(); const submit = composer.querySelector('button'); submit.disabled = true;
+  try {
+    const created = await exchange('/api/tasks', 'POST', {title:caption.value});
+    ledger.append(makeEntry(created)); caption.value = ''; notice.textContent = 'Task added.'; caption.focus();
+  } catch (error) { showFailure(error); }
+  finally { submit.disabled = false; }
+}
+composer.addEventListener('submit', addEntry);
+loadLedger().catch(showFailure);
+</script>
+</body>
+</html>
