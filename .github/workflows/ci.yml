@@ -100,22 +100,27 @@ jobs:
   python:
     name: Python truthfulness and boundary tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 185
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 3
       - uses: actions/setup-python@v5
+        timeout-minutes: 2
         with:
           python-version: '3.11'
       - name: Install pinned Python test dependencies
+        timeout-minutes: 8
         run: python -m pip install --requirement requirements-test.txt
       - name: Required complete Python suite
-        run: python -B scripts/verify_python_suite.py --output .agent-work/ci-python-suite
+        timeout-minutes: 155
+        run: python -B scripts/verify_python_suite.py --output .agent-work/ci-python-suite --timeout 900
       - name: Retain Python collection and execution evidence
         if: always()
+        timeout-minutes: 12
         uses: actions/upload-artifact@v4
         with:
           name: python-evidence-${{ matrix.os }}

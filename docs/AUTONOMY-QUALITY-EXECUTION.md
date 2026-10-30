@@ -1,6 +1,22 @@
 # Autonomy-quality execution — recovery and local checkpoint
 
-## Latest reconciled evidence — authoritative resume
+## Retry recovery — current in-progress slice
+
+The new continuation retries missing review and damaged diagnostic evidence before opening C04 production edits. No push, merge, deployment or new provider fallback is authorized.
+
+- `client-pytest-diagnostic-v1/receipt.json` is now 19,425 NUL bytes and its three XML files do not parse. Preserve them as damaged evidence; historical terminal output is not intact retained acceptance.
+- A fresh external diagnostic, `client-pytest-diagnostic-v2`, passed the unchanged isolated case, its immediate predecessors, and all 19 owning-file cases on the existing Python 3.11 environment. Receipt and three XML documents were independently parsed, and client/test hashes match current source. Instrumentation changes timing; no historical incident attribution or full-suite clearance is claimed. No production runtime patch was made.
+- `ci-focused-retry-v1` completed 31 focused runner/bridge-CLI cases with zero failures. Its receipt binds the runner, focused tests, CI YAML and verification documentation before/after. An initial mistaken test path collected nothing and is not a test pass.
+- Current CI/plan/document bytes still match all three pins in `ci-envelope-v1/receipt.json`. Current official GitHub workflow syntax confirms distinct step termination and job cancellation policies; the configured bounds are operator allowances, not guaranteed artifact delivery.
+- Independent CI specification and quality review both returned bounded PASS. Parent reconciled the inspected source identities against current files; no required corrections. The reviewer noted that the plan also updates its status/authorization paragraphs, which are explicitly included in this checkpoint's scope. Hosted Linux/Windows behavior remains unexecuted.
+- The previously skipped real-CLI worker qualification fixture passed separately (`skip-cli-retry-v1.xml`) against the frozen CLI whose SHA-256 and all 335 native source identities were rechecked. It uses scripted loopback Ollama responses; it is not model inference. The dangling-symlink test remains a Windows privilege limitation, not a passed guard.
+- The C04 investigation returned a concrete non-executing native compiler design. Keep proposal fields separate from operator commands; reuse native graph/spec/check admission, exact ordered local criterion IDs, and the existing workflow runner. Library compiler first; no new CLI/scheduler is required for the first slice.
+- OpenCode's first retry returned no events in 90 seconds. The second text probe passed in about 62 seconds, but its multi-step proposal timed out at 240 seconds without an artifact. A final single-response source-excerpt proposal is pending. No partial response is admitted as completed research or worker qualification.
+- Worktree-correct `gitnexus detect-changes --repo ghost-autonomy --scope all` timed out at 60 seconds. Graph change coverage remains UNKNOWN. Current CI changes contain no code symbols; C04 impact must be attempted before existing native symbol edits.
+
+Next: reconcile the review and OpenCode result, save only the accepted CI observation slice locally, freeze source for one complete Python rerun, explicitly disposition skips, then implement the researched smallest C04 compiler contract. Do not change test/component deadlines or call a running queue accepted.
+
+## Latest reconciled evidence — earlier checkpoint resume
 
 The user now authorizes committing completed work, planning the next slices, and continuing with scoped subagents plus OpenCode/DeepSeek. No push, merge, deployment, paid resources, global configuration changes or model installation is authorized. This is a bounded implementation checkpoint, not acceptance of the entire autonomy roadmap.
 

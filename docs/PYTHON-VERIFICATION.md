@@ -38,3 +38,11 @@ Source identity covers Git-visible tracked/untracked source and configuration, e
 This is trusted-local test execution, not a hostile-code sandbox. The reused process capture bounds streams/deadlines and records uncertainty; parent termination does not prove all descendants stopped. A timed-out or otherwise uncertain run is failed evidence, not permission to replay unknown effects. Preserve it and inspect owned child activity before another expensive run.
 
 `--timeout` bounds each capture, not the complete six-stage suite. CI's job deadline applies separately. Collection manifests, test assertions and JUnit reconciliation improve coverage accounting; they do not prove that all requirements have adequate behavioral tests.
+
+## CI observation policy
+
+The Python job explicitly passes `--timeout 900`, preserving the runner's existing per-capture bound. A complete run makes ten serial captures: inventory and HEAD before execution, six test roots, then inventory and HEAD after execution. Their combined capture envelope is 9000 seconds (150 minutes); Python file hashing, reconciliation and process/cancellation overhead are additional work, not covered by that arithmetic.
+
+The suite step permits 155 minutes. Checkout, Python setup, dependency installation and evidence upload permit 3, 2, 8 and 12 minutes respectively. The 185-minute job budget exceeds their 180-minute sum by five minutes. These are explicit operator allowances, not measured worst-case guarantees. Ordinary passing runs need not consume these bounds. The suite step remains shorter than the job deadline to leave room for the `if: always()` evidence upload after a failed/timed-out step; external cancellation, runner failure or unavailable artifact service can still prevent upload.
+
+No test assertion, component deadline, negative control or skip policy is changed. Step/job timeout is failed or incomplete evidence, never acceptance. This configuration has local structural verification only until the actual Linux and Windows hosted jobs execute. GitHub's step/job timeout semantics are documented at https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax .

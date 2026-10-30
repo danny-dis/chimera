@@ -1,8 +1,8 @@
 # Ghost Factory: autonomous delivery with independently verified quality
 
-Status: EXECUTION AUTHORIZED — baseline/requirement-preservation slices in progress; no milestone acceptance yet.
+Status: EXECUTION AND LOCAL COMMITS AUTHORIZED — checkpoint `18ddd91` saved; baseline gates still open. Section 10 is the current continuation sequence; the C01-C16 checklist remains the sole milestone ledger.
 
-Execution authorization: the user requested “Start plan and execute.” Work remains in this checkout; commits, push/merge, production publication/deployment, paid resources and global toolchain changes remain unauthorized. Current execution evidence will be recorded under `.agent-work/autonomy-quality/`. Existing historical evidence is preserved.
+Execution authorization: the user requested “Commit done work then plan for next steps and keep working with subagents and with opencode deepseek.” Local scoped commits, implementation, local checks and the explicitly requested OpenCode/DeepSeek assistance are authorized. Push/merge, production publication/deployment, paid resources and global toolchain changes remain unauthorized. Current execution evidence is recorded under `.agent-work/autonomy-quality/`. Existing historical evidence is preserved. Historical authorization statements below are superseded by this paragraph.
 Prepared 2026-10-30 for Dismas. Checkout: `C:/Users/pc/Documents/projects/ghost-autonomy`.
 Audited branch: `feat/autonomy-research-ree`; HEAD: `dff8589e9a4f40a00d2db517913f44f2f63d5d59`.
 Main remains `898dbaa7b876d94e4c61a0af4ece98086144e345`; this checkpoint is not integrated into main.
@@ -194,3 +194,32 @@ All sources below were fetched during this investigation; none of their experime
 - No defensible overall completion percentage, calendar deadline or throughput claim exists yet. C08 exposes real integration/repair cost; C13 measures reliability and capacity. Re-estimate after those gates, not from code volume.
 - Authorization updated: implementation and local verification of this plan are now approved. Commits, push/merge, publication/deployment, paid resources, global toolchain changes and unrelated sibling-worktree modifications remain unauthorized; qualify resources and effects before model/engine execution.
 - Recommended first execution scope if approved: C01-C02 plus C03 and independent C05/backend discovery preparation, then finish C04-C08 as the first product milestone. Do not postpone a working app until every optional Research/REE capability is complete.
+
+## 10. Current continuation after saved checkpoint
+
+Checkpoint `18ddd9120f9e3b1db05b510e40499c71e93f66c9` contains the parser/runner work, tests and documentation. Commit readback verified all 13 staged blobs, empty index and a clean worktree. Recovery reran the 31 focused Python runner/bridge CLI tests successfully. The full Python failure and broader product gates remain open; no C01-C16 card is marked accepted merely by this checkpoint.
+
+### Immediate slice: finish C01 baseline observation
+
+1. Correct only the Python CI job's observation envelope. Ten serial captures at the unchanged 900-second bound admit 150 minutes before parent reconciliation overhead. Set explicit checkout/setup/install/suite/upload step policies to 3/2/8/155/12 minutes, respectively; job policy 185 minutes leaves five minutes beyond their 180-minute sum. Pass `--timeout 900` explicitly. These overhead allowances are operator policy, not measured worst-case guarantees; source hashing, OS scheduling and artifact service availability remain external limits. Keep `if: always()` and no continue-on-error. Do not relax any component assertion, negative control or test deadline.
+   - Owner: parent; OpenCode/DeepSeek supplies an isolated reviewed proposal. Paths: `.github/workflows/ci.yml`, `docs/PYTHON-VERIFICATION.md`, this plan. No existing code symbol changes.
+   - Acceptance: actual YAML parses; only the Python job differs; suite invocation retains all roots and pins 900 seconds; every step has an explicit policy bound; total step budgets plus margin fit the job budget; evidence upload still requests failure on absent output.
+   - Verification: parse/compare old and new jobs, source-level runner call count, exact numeric arithmetic, focused local timeout/failure evidence tests; independent configuration review. Hosted execution stays unverified until separately authorized push/dispatch.
+2. Diagnose the retained RustClient stalled-header failure before choosing a fix. A subagent owns read-only source/evidence diagnosis; parent owns all production edits. Preserve the 0.06-second request budget and 0.25-second test assertion. Use the original suite's case outcome/elapsed evidence and separate server setup, thread start, caller wait and socket cleanup timings. Ten isolated passes are evidence of nonreproduction, not closure.
+   - Likely paths only if evidence demands change: `python/rust_client.py` and a new focused regression module. Existing tests remain unchanged. Run upstream impact before changing an existing symbol; unknown graph coverage must be recorded, never relabelled LOW.
+   - Acceptance: reproduce an attributable faulty boundary, implement the smallest repair if warranted and pass unchanged owning cases. If only scheduling variability is observed, record that result honestly without a speculative runtime patch.
+3. Freeze source/config/docs and run one complete six-root Python verification with unique evidence and a sufficient operator observation window. Keep failures/skips and exact case identities; do not add focused counts to suite totals. Disposition both existing skips. A fresh full pass alone does not explain a historical timing failure or qualify reliability.
+
+### Following slice: C04 app-contract compilation
+
+Inspect native `Plan`, ownership, check bindings and CLI seams before settling the schema. The planning subagent supplies precise reuse points and negative tests; this is preparation, not accepted implementation. Select one Python/SQLite app profile and compile an approved immutable contract into existing native workflow inputs. Preserve original request bytes and requirement/task/check mappings. Reject uncovered requirements, cycles, overlapping ownership and unsupported stacks before dispatch. Never create a second scheduler or give a planning model authority over acceptance.
+
+Start C04 implementation only after the immediate review/diagnostic result is reconciled and its ownership/acceptance contract is saved. Keep C05 graders, C06 self-hosted Factory worker qualification, C07 bounded whole-app repair and C08 real-model app execution as distinct subsequent gates. OpenCode development assistance does not qualify a Factory coding worker; the local open-weight/self-hosted product requirement is unchanged.
+
+### Parallel ownership and closeout
+
+- Parent: commit/readback, plan/CI integration, diagnostic reproduction, source freeze, consuming tests and acceptance.
+- Subagent A: read-only RustClient source/retained evidence diagnosis; no edits, new inference or duplicate suites.
+- Subagent B: read-only C04 interfaces/acceptance design; no edits or provider calls.
+- OpenCode: exact `opencode/deepseek-v4.1-flash-free` route passed a live text-plus-exact-file probe. It works in Charlie-owned isolated scratch with explicit subprocess cwd/CLI `--dir`; proposals are independently inspected before integration. Reported cost zero is a CLI observation, not a billing guarantee. No credentials or private raw service logs are supplied.
+- Source reviews precede expensive consuming runs; any source correction invalidates affected prior evidence. Commit each accepted bounded slice locally; no push/merge/deployment. Retain failures and uncertainty in the execution handoff.
