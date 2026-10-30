@@ -1,4 +1,4 @@
-"""Qualify the real offline Research→Factory bridge; scripted engineering fixture only."""
+"""Qualify the real offline Research-to-Factory bridge; scripted engineering fixture only."""
 import argparse
 import hashlib
 from pathlib import Path

@@ -10,16 +10,7 @@ pub fn parse(path: &Path) -> Result<NLSpec> {
 
     let lines: Vec<&str> = content.lines().collect();
 
-    // Find the # Spec: header
-    let title_line = lines.iter().find(|l| l.starts_with("# Spec:"));
-    let title = match title_line {
-        Some(line) => line.trim_start_matches("# Spec:").trim().to_string(),
-        None => {
-            return Err(ghost_core::error::Error::Validation(
-                "No '# Spec:' header found in spec file".to_string(),
-            ));
-        }
-    };
+    let mut title = None;
 
     // Parse sections
     let mut goal_text = String::new();
@@ -27,27 +18,62 @@ pub fn parse(path: &Path) -> Result<NLSpec> {
     let mut acceptance_criteria = Vec::new();
     let mut out_of_scope_lines = Vec::new();
 
-    let mut current_section = None;
+    let mut current_section = Some("context");
+    let mut seen_sections = std::collections::HashSet::new();
+    let mut fence: Option<(char, usize)> = None;
 
     for line in &lines {
         let trimmed = line.trim();
-
-        // Detect section headers
-        if trimmed == "## Goal" {
-            current_section = Some("goal");
+        let marker = trimmed.chars().next().filter(|c| matches!(c, '`' | '~'));
+        let width = marker.map_or(0, |c| trimmed.chars().take_while(|x| *x == c).count());
+        let fenced = if let Some((delimiter, minimum)) = fence {
+            if marker == Some(delimiter) && width >= minimum && trimmed[width..].trim().is_empty() {
+                fence = None;
+            }
+            true
+        } else {
+            let opening = width >= 3 && (marker == Some('~') || !trimmed[width..].contains('`'));
+            if opening {
+                fence = marker.map(|c| (c, width));
+            }
+            opening
+        };
+        if fenced {
+            if current_section == Some("out_of_scope") {
+                out_of_scope_lines.push(format!("OUT OF SCOPE: {line}"));
+            } else {
+                context_lines.push((*line).to_string());
+            }
             continue;
-        } else if trimmed == "## Context" {
+        }
+        if trimmed.starts_with("# Spec:") {
+            if title.is_some() {
+                return Err(ghost_core::error::Error::Validation(
+                    "Duplicate # Spec: header".into(),
+                ));
+            }
+            title = Some(trimmed.trim_start_matches("# Spec:").trim().to_string());
+            continue;
+        }
+        let section = match trimmed {
+            "## Goal" => Some("goal"),
+            "## Context" => Some("context"),
+            "## Acceptance Criteria" => Some("acceptance"),
+            "## Out of Scope" => Some("out_of_scope"),
+            _ => None,
+        };
+        if let Some(section) = section {
+            if !seen_sections.insert(section) {
+                return Err(ghost_core::error::Error::Validation(format!(
+                    "Duplicate {trimmed} section"
+                )));
+            }
+            current_section = Some(section);
+            continue;
+        }
+        if trimmed.starts_with("## ") {
             current_section = Some("context");
-            continue;
-        } else if trimmed == "## Acceptance Criteria" {
-            current_section = Some("acceptance");
-            continue;
-        } else if trimmed == "## Out of Scope" {
-            current_section = Some("out_of_scope");
-            continue;
-        } else if trimmed.starts_with("## ") {
-            // Unknown section - ignore
-            current_section = None;
+            context_lines.push(trimmed.to_string());
             continue;
         }
 
@@ -92,8 +118,16 @@ pub fn parse(path: &Path) -> Result<NLSpec> {
         }
     }
 
+    if fence.is_some() {
+        return Err(ghost_core::error::Error::Validation(
+            "Unclosed Markdown fence".into(),
+        ));
+    }
+    let title = title.ok_or_else(|| {
+        ghost_core::error::Error::Validation("No '# Spec:' header found in spec file".into())
+    })?;
     // Build description: title + goal
-    let mut description = title.clone();
+    let mut description = title;
     if !goal_text.is_empty() {
         description.push_str("\n\n");
         description.push_str(&goal_text);

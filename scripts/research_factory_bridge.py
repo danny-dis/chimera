@@ -1,4 +1,4 @@
-"""Explicit trusted-local Research→Factory operator bridge (stdlib only).
+"""Explicit trusted-local Research-to-Factory operator bridge (stdlib only).
 
 No model calls, automatic adoption, daemon or deployment. See
 ../docs/GHOST-RESEARCH-FACTORY-BRIDGE.md for the evidence/approval contract.

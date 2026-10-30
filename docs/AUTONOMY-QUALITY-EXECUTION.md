@@ -1,0 +1,96 @@
+# Autonomy-quality execution — recovery and local checkpoint
+
+## Latest reconciled evidence — authoritative resume
+
+The user now authorizes committing completed work, planning the next slices, and continuing with scoped subagents plus OpenCode/DeepSeek. No push, merge, deployment, paid resources, global configuration changes or model installation is authorized. This is a bounded implementation checkpoint, not acceptance of the entire autonomy roadmap.
+
+- Checkout: `C:/Users/pc/Documents/projects/ghost-autonomy`; branch `feat/autonomy-research-ree`; inherited parent `dff8589e9a4f40a00d2db517913f44f2f63d5d59`. Obtain the checkpoint hash from Git history rather than treating the inherited parent as the new commit.
+- Parser requirement-preservation and mixed pytest/unittest verification are implemented. Both prior independent source-review admissions still match every reviewed file byte: `c01-review-admission.json`, `c03-review-admission.json`. Existing review/test evidence is reused, not presented as a fresh runtime pass.
+- The final unchanged-source engine diagnostic completed: `c03-engine-backtrace-v2/{receipt.json,independent-readback.json}` records 117 passed, 0 failed, 0 ignored across 16 result groups. Recovery rechecked all 335 native source identities with no mismatches. Earlier long-path and 300-second parallel-workflow failures remain preserved and unexplained; this later pass is not parallel reliability qualification or a full-workspace PASS.
+- Complete Python execution finished: 784 collected/executed, 781 passed, 1 failed, 2 skipped, 0 errors, no incomplete groups. Authoritative retained report: `c01-consuming-v2/python-evidence/result.json`. The RustClient stalled-header deadline case failed in that suite; ten isolated instrumented cases passed in `client-deadline-diagnostic-v1`. The isolated pass does not clear the full Python gate.
+- The fresh CLI task-tracker journey passed 14 named assertions, including actual browser create/complete/reload/restart, seeded defect rejection/scripted repair and accepted resume without worker replay. Retained artifact commit: `3059b53c920c2f100a5686af00effdc7b307d45e`. Evidence: `fresh-cli-app-v1/{receipt.json,independent-readback.json}` and `fresh-cli-app-capture-v1/receipt.json`. This is an authored deterministic worker, not model-generated software.
+- CI's Python job is still 10 minutes while the runner permits 900 seconds for each of six child roots. Correct this observation-envelope mismatch separately; do not increase component/test deadlines or label local execution hosted CI.
+- Full workspace formatting, workspace/TypeScript/package/platform gates, real-model app qualification, containment and C04 onward remain open. Overall autonomous Factory acceptance is false.
+- Commit preflight reused exact matching bounded reviews and scanned the explicit 13-path source/document scope without credential findings. `gitnexus detect-changes --repo ghost-autonomy --scope all` was attempted and failed because this checkout is unregistered. Graph change coverage is UNKNOWN, not PASS; the old sibling index does not cover this continuation. Preflight evidence: `recovery-closeout-v1/preflight.json`.
+
+All abbreviated evidence paths above are beneath `.agent-work/autonomy-quality/`, intentionally ignored. Preserve original evidence and sibling worktrees. `LIVE-RESUME.json` and the snapshots below predate final diagnostic completion and must not override these completed receipts.
+
+### Ordered continuation
+
+1. Commit only the completed scoped source/tests/docs/plan after staged scope/secret and blob checks; verify the resulting local commit and empty index.
+2. Diagnose the retained Python deadline failure without weakening deadlines. Align CI observation and evidence-upload headroom with its complete multi-root command. Use exclusive paths and independently verify any OpenCode proposal.
+3. Freeze corrected source and run one reconciled complete Python suite; disposition both skips. Complete remaining native/package/platform gates without claiming hosted CI.
+4. Continue the saved autonomy-quality plan's narrow C04 app-contract compiler, then independent grader qualification and bounded final-app correction. Reuse native workflow authority; do not add another scheduler.
+5. Keep OpenCode development assistance distinct from Factory worker qualification: a DeepSeek CLI probe is not an accepted model-generated Factory app. Self-hosted Factory model and containment gates remain separate.
+
+## Historical implementation snapshot — superseded where later receipts differ
+
+This snapshot originally preceded staging/commit authorization and the final engine/Python/app results. Its pending/RED statements below are retained history, not the latest resume authority.
+
+## Current code and verified scope
+
+- C03 parser correction is implemented: unsupported sections/preamble survive into constraints; fences preserve data and out-of-scope labels; inline backticks remain compatible; duplicate authoritative sections/titles and unclosed fences refuse. Eight native regressions passed, including actual SliceWorker prompt transport. Matched independent source-review admission: `.agent-work/autonomy-quality/c03-review-admission.json`. Semantic completeness/general Markdown conformance remain outside scope.
+- Fresh native CLI build completed with unchanged335-input inventory: `c02-cli-build/receipt.json`. Exact executable frozen at `.agent-work/autonomy-quality/frozen-cli/ghost-cli.exe`, SHA-256 `813c5c5d75844d412d7372c3f989931381b8b47155b4e322edf0298a32f89e2b`,137222536 bytes. It starts from its delivery directory with only Windows System32 on PATH. Debug-artifact startup is not full C02 or app acceptance.
+- Actual build cache is this checkout's `target/`: capture scrubs CARGO_* environment settings, so the originally intended Charlie target/debug settings were NOT effective. Later commands explicitly set `--config build.jobs=1`. No sibling cache writes. Old binary reuse correctly refused changed source (`old-native-reuse-refusal.json`).
+- C01 adds six-root pytest/unittest verification, exact case/phase/JUnit reconciliation, bounded evidence, source pins and CI wiring. Isolated Python3.11.15 at `C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/scratch/factory-quality/python311-env/Scripts/python.exe` has verified pytest8.4.2/psutil7.2.2. No hosted CI ran.
+
+## Evidence and open gates
+
+All short evidence names are beneath `.agent-work/autonomy-quality/`.
+
+- Original native RED: raw Cargo exit101/six failures are retained; the outer summary itself failed with KeyError(valid). `c03-red-observation.json` reads that evidence without rewriting the failed summary.
+- Earlier six-test/32-library-test/strict-Clippy passes are historical for the final expanded parser. Review edge cases were reproduced by `c03-review-red` (5 passed/3 failed), then corrected in `c03-review-green` (8 passed/0 failed/0 ignored). Current matched source review PASS is bounded, not full workspace acceptance.
+- Full engine package `c03-engine-consuming/` failed on Windows Git revision disambiguation under an overly long temporary path. Disposable `git-path-proof.json` reproduced short-path success/long-path failure, with explicit `--` also succeeding. Unchanged isolated native control `c03-git-short-control` passed after the operator selected a shorter owned scratch path. However full `c03-engine-consuming-short/` then failed the same test's300-second timing bound. No test/product deadline or assertion changed. Full engine acceptance remains RED; the timing failure's exact cause is unestablished.
+- `qualification-queue-v1/receipt.json` records the expected stop at the failed native gate. It did NOT run the subsequent Python/app stages. Do not relabel or restart that failed queue. Independent Python and default-one-worker app diagnostics may proceed separately, but cannot clear the native regression gate or establish overall Factory acceptance.
+- Python focused22 then24 passes are historical for newest reporter changes. Per-case swapped outcomes were reproduced in `c01-swap-red/`; a new attribution guard and pre-terminal progress guard both failed in `c01-final-guards-red.xml`, then source was corrected. Reporter now writes collection/progress evidence before completion and labels totals as reconciled-groups-only with incomplete groups explicit.
+- Corrected focused runner plus owning bridge CLI verification completed:31 passed,0 failed/errors/skips on Python3.11. Current-source readback `c01-focused-readback.json` and independent source-review/hash admission `c01-review-admission.json` both passed within that bounded scope. The complete Python suite remains unaccepted.
+- `c01-consuming-v1/result.json` is preserved FAILED diagnostic: main root timed out after900 seconds; completed other groups reconciled179 cases (177 passed/2 failed). This is NOT a whole-suite total. A later scoped process inspection found no retained Python/Node/Java children referencing that run, not universal descendant attestation.
+- The two completed bridge failures were actual Windows Python3.11 cp1252 crashes printing Unicode arrows in help. Only the module descriptions in `research_factory_bridge.py` and `verify_research_factory_bridge.py` were changed to ASCII; no execution authority changes.
+- New collection-only probe found605 main-root cases on that snapshot, not execution. The timeout's exact cause is unestablished. Use the new journal and serialize expensive verification; preserve component deadlines and negative controls.
+- Full workspace formatting failed on18 inherited files outside parser (`c02-format/process/`). No mass formatting, full workspace pass, full package release or TypeScript/hosted Linux-Windows CI pass claimed.
+- Hyper-V was discovered but VM inventory was permission-denied; do not bypass it. No usable WSL/Sandbox/Containers/Docker/Podman backend was qualified. Resource samples remained below frozen model reserve. No inference, model installation, threshold reduction or hosted fallback occurred.
+
+## Next actions under existing authorization
+
+1. Retain the native parallel deadline failure; do not increase its300-second bound or claim full engine/workspace acceptance. No duplicate Cargo run is currently intended.
+2. Freeze effective source/tests/config/docs for an independent six-root Python run. Use a shorter evidence/temporary root and an explicit3600-second per-group operator observer envelope after the605-case root exceeded the initial aggregate900-second envelope. This does not change any test/product/negative-control deadline. Retain all failures/skips/progress; no comparison of throughput or scientific gain is implied.
+3. Exercise the fresh frozen CLI through its actual supported app workflow. Keep authored-worker orchestration, browser/API/persistence acceptance and real-model generation distinct.
+4. Close baseline/platform/package gates in small scoped cards; then advance C04+ contracts/evaluators. Full autonomy remains unfinished.
+
+All initial delegated writers/auditors returned. Parent owns integration. No staged files, commits or publication. Preserve evidence and sibling worktrees.
+
+## Historical startup snapshot — superseded; do not follow its pending instructions
+
+User authorized execution of `.hermes/plans/ghost-factory-autonomy-quality-plan.md`; no commit/push/merge/deployment authorization.
+Checkout `C:/Users/pc/Documents/projects/ghost-autonomy`, branch `feat/autonomy-research-ree`, base `dff8589e9a4f40a00d2db517913f44f2f63d5d59`.
+
+## Current work, not acceptance
+
+- Parent owns CI/dependencies, native parser correction and integration.
+- Writer `sa-0-58046a14` owns only new `scripts/verify_python_suite.py`, optional `scripts/python_suite_report.py`, and `tests/python/test_python_suite_runner.py`. Await final result, inspect files and independently verify before full consumption.
+- Auditor `sa-1-e95b046c` performs read-only toolchain/isolation discovery. No build/cache/service changes assigned.
+- CI now installs `requirements-test.txt`, invokes the new suite runner, and retains evidence. Patch tool timed out after writing; exact current YAML was read back. No CI run has occurred.
+- New requirements currently pin pytest 8.4.2 and psutil 7.2.2. Python 3.11.15 exists under the uv managed installation. Isolated env created at `C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/scratch/factory-quality/python311-env/Scripts/python.exe`; both requirements installed successfully. Global interpreters/toolchains unchanged.
+- Reproduction: Python3.12 unittest on existing `test_ree_ai_intervals.py` runs 0 tests (exit5); pytest collects 52. Collection is not test execution.
+- New `crates/ghost-engine/tests/specparse_preservation.rs` covers unsupported headings/preamble, code fences, duplicate sections, unclosed fences and actual SliceWorker prompt readback. Production parser is NOT modified yet.
+
+## Active native RED run
+
+Parent-owned process `proc_b396d663c464` runs an offline Cargo engine integration test, using exclusively Charlie target `C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/ghost-autonomy-quality-target`, one build job and debug info disabled. It is a fresh build, not reuse of the historical binary. Completion is pending; do not infer RED or PASS from compile progress.
+
+- Supervisor: `C:/Users/pc/AppData/Local/hermes/profiles/charlie/cache/scratch/factory-quality/run_cargo.py`.
+- Evidence: `.agent-work/autonomy-quality/c03-red/{started.json,process/,receipt.json}`; terminal receipt appears only on completion.
+- Test command: `cargo test --manifest-path C:/Users/pc/Documents/projects/ghost-autonomy/Cargo.toml -p ghost-engine --test specparse_preservation --locked --offline -- --test-threads=1`.
+- Source inventory binds Rust/manifests before/after; Python writer changes do not belong to this native inventory.
+- Once RED is actually observed, fix parser conservatively: preserve unsupported sections/preamble in effective constraints, keep fenced example headings as data, reject duplicate authoritative sections/unclosed fences rather than silently reinterpret. Run focused GREEN, engine consumers, lint/build and review on frozen sources. Do not edit existing tests to weaken them.
+
+## Impact boundary
+
+`gitnexus impact parse --repo ghost-autonomy --file crates/ghost-engine/src/slice/specparse.rs` timed out. Disambiguated `ghost-factory` index call completed with LOW, four indexed direct callers, zero indexed processes. This is historical sibling-index coverage, NOT current-worktree coverage. Current manual consumers: CLI check, API scheduler_config, slice runner, workflow contract validation and combined-tree integration. Preserve that limitation in acceptance reports.
+
+## Next gates
+
+1. Consume writer/auditor results and existing native RED completion; do not launch duplicate Cargo jobs.
+2. Independently review runner; freeze Python source/tests/config and run all six groups on the isolated Python3.11 env. Missing/omitted collection and source drift must fail. Reconcile exact cases, failures/errors/skips, not historical totals.
+3. Finish parser correction and real prompt proof. Native source changes invalidate old binary reuse until rebuilt/requalified.
+4. Advance the original plan within current authorization; model/app/containment milestones remain open, not implied by baseline fixes. All evidence and sibling work remain preserved.
