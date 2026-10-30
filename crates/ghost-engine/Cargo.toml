@@ -8,6 +8,8 @@ license.workspace = true
 [dependencies]
 ghost-core = { path = "../ghost-core" }
 ghost-process = { path = "../ghost-process" }
+ghost-storage = { path = "../ghost-storage" }
+sha2 = "=0.10.9"
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1,6 +1,6 @@
 # Ghost Factory: autonomous delivery with independently verified quality
 
-Status: EXECUTION AND LOCAL COMMITS AUTHORIZED — checkpoint `18ddd91` saved; baseline gates still open. Section 10 is the current continuation sequence; the C01-C16 checklist remains the sole milestone ledger.
+Status: EXECUTION AND LOCAL COMMITS AUTHORIZED — CI checkpoint `60471a1` saved; C04a bounded library source is locally verified. Hosted-platform/full-workspace/model/app gates remain open. Section 10 is the current continuation sequence; the C01-C16 checklist remains the sole milestone ledger.
 
 Execution authorization: the user requested “Commit done work then plan for next steps and keep working with subagents and with opencode deepseek.” Local scoped commits, implementation, local checks and the explicitly requested OpenCode/DeepSeek assistance are authorized. Push/merge, production publication/deployment, paid resources and global toolchain changes remain unauthorized. Current execution evidence is recorded under `.agent-work/autonomy-quality/`. Existing historical evidence is preserved. Historical authorization statements below are superseded by this paragraph.
 Prepared 2026-10-30 for Dismas. Checkout: `C:/Users/pc/Documents/projects/ghost-autonomy`.
@@ -97,6 +97,7 @@ Existing `tasks/plan.md`, `tasks/todo.md` and `.hermes/plans/autonomy-research-r
   Acceptance: preserve original request unchanged; reject or explicitly preserve unsupported sections rather than silently losing requirements; distinguish assumptions. Every mandatory requirement survives into effective prompts.
   Verification: unknown/nested headings, duplicated/contradictory/missing criteria and exact effective-prompt readback. Existing approved specs remain compatible or receive an explicit migration, not silent reinterpretation.
 - [ ] C04: Compile a narrow app contract into native workflow inputs. Dependencies: C03. Scope: new contract module, compiler/CLI seam and focused tests; split shared registration if necessary.
+  C04a library slice is verified: approved exact-byte inputs compile and publish to native plans/specs/checks; 18 compiler tests, 36 disjoint native regressions, scoped formatting, strict engine Clippy and exact-hash spec/quality review passed. See `docs/APP-CONTRACT-COMPILER.md` and `c04a-final-readback-v1.json`. This does not close the full C04 card: no model proposal authoring or compiler CLI; operator commands remain trusted-local, not a safe command language. Broader C01/C02 gates are still open.
   Acceptance: start with one approved Python/SQLite web-app profile; produce requirement/task/check/ownership mappings and a valid native Plan. Preserve the same original contract for evaluator and builder. Planning-model output is a proposal validated before dispatch.
   Verification: uncovered criteria, cycles, overlapping ownership, unsafe commands and unsupported stacks block before execution. Initial operator approval remains; test authoring competence is not assumed from schema-valid JSON.
 - [ ] C05: Freeze and challenge independent app graders. Dependencies: C04. Scope: external API/data checker, browser checker, grader challenge tests and check manifest/docs.
@@ -197,9 +198,9 @@ All sources below were fetched during this investigation; none of their experime
 
 ## 10. Current continuation after saved checkpoint
 
-Checkpoint `18ddd9120f9e3b1db05b510e40499c71e93f66c9` contains the parser/runner work, tests and documentation. Commit readback verified all 13 staged blobs, empty index and a clean worktree. Recovery reran the 31 focused Python runner/bridge CLI tests successfully. The full Python failure and broader product gates remain open; no C01-C16 card is marked accepted merely by this checkpoint.
+Checkpoint `18ddd9120f9e3b1db05b510e40499c71e93f66c9` contains the parser/runner work, tests and documentation. Its commit readback verified all 13 staged blobs, empty index and a clean worktree. Recovery reran the 31 focused Python runner/bridge CLI tests successfully. The full Python failure was still open at that checkpoint; the later complete Windows rerun below passed without explaining its historical cause. Broader product gates remain open, and no C01-C16 card is marked accepted merely by a checkpoint.
 
-### Immediate slice: finish C01 baseline observation
+### Earlier slice: local C01 baseline observation; hosted acceptance open
 
 1. Correct only the Python CI job's observation envelope. Ten serial captures at the unchanged 900-second bound admit 150 minutes before parent reconciliation overhead. Set explicit checkout/setup/install/suite/upload step policies to 3/2/8/155/12 minutes, respectively; job policy 185 minutes leaves five minutes beyond their 180-minute sum. Pass `--timeout 900` explicitly. These overhead allowances are operator policy, not measured worst-case guarantees; source hashing, OS scheduling and artifact service availability remain external limits. Keep `if: always()` and no continue-on-error. Do not relax any component assertion, negative control or test deadline.
    - Owner: parent; OpenCode/DeepSeek supplies an isolated reviewed proposal. Paths: `.github/workflows/ci.yml`, `docs/PYTHON-VERIFICATION.md`, this plan. No existing code symbol changes.
@@ -210,11 +211,11 @@ Checkpoint `18ddd9120f9e3b1db05b510e40499c71e93f66c9` contains the parser/runner
    - Acceptance: reproduce an attributable faulty boundary, implement the smallest repair if warranted and pass unchanged owning cases. If only scheduling variability is observed, record that result honestly without a speculative runtime patch.
 3. Freeze source/config/docs and run one complete six-root Python verification with unique evidence and a sufficient operator observation window. Keep failures/skips and exact case identities; do not add focused counts to suite totals. Disposition both existing skips. A fresh full pass alone does not explain a historical timing failure or qualify reliability.
 
-### Following slice: C04 app-contract compilation
+### C04 app-contract compilation: verified bounded library slice
 
-Inspect native `Plan`, ownership, check bindings and CLI seams before settling the schema. The planning subagent supplies precise reuse points and negative tests; this is preparation, not accepted implementation. Select one Python/SQLite app profile and compile an approved immutable contract into existing native workflow inputs. Preserve original request bytes and requirement/task/check mappings. Reject uncovered requirements, cycles, overlapping ownership and unsupported stacks before dispatch. Never create a second scheduler or give a planning model authority over acceptance.
+The C04a library implements the researched Python/SQLite profile using native `Plan`, graph, ownership and spec/check admission. It preserves original request and exact approved contract Context, requirement/task/check mappings and separately approved command authority. It rejects uncovered or criterion-free tasks, cycles, global ownership conflicts, unsupported profiles, authority escalation, byte-pin drift and output amplification. Both review findings were reproduced and corrected before final review/consuming checks. No second scheduler or planning-model acceptance authority was introduced.
 
-Start C04 implementation only after the immediate review/diagnostic result is reconciled and its ownership/acceptance contract is saved. Keep C05 graders, C06 self-hosted Factory worker qualification, C07 bounded whole-app repair and C08 real-model app execution as distinct subsequent gates. OpenCode development assistance does not qualify a Factory coding worker; the local open-weight/self-hosted product requirement is unchanged.
+Local CI correction is committed at `60471a1`; the subsequent complete Windows Python3.11 baseline passed782/skipped2 with explicit skip disposition, without explaining the historical timing incident. C04a's18 compiler +36 disjoint native cases, strict scoped Clippy, scoped formatting and source-bound final readback passed. Wider workspace formatting remains failed on18 unchanged baseline files; do not mark C02 accepted. Full receipts and current checkpoint discovery are in `docs/AUTONOMY-QUALITY-EXECUTION.md`. Next prepare/challenge C05 graders, then separately qualify C06 workers, C07 whole-app repair and C08 real-model app execution. OpenCode assistance is not Factory worker qualification; the local open-weight/self-hosted requirement is unchanged.
 
 ### Parallel ownership and closeout
 

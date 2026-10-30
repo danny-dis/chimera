@@ -1,4 +1,5 @@
 //! Durable dependency execution using the canonical verified slice runner.
+pub mod app_contract;
 mod batch;
 mod candidate;
 mod contract;
