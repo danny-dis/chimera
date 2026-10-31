@@ -16,8 +16,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--program', default='opencode')
     parser.add_argument('--model', default='opencode/longcat-2.5-preview-free')
+    parser.add_argument('--free-only', action='store_true')
+    parser.add_argument('--max-agent-steps', type=int)
+    parser.add_argument('--frozen-free-profile', type=Path)
+    parser.add_argument('--frozen-free-profile-sha256')
     args = parser.parse_args()
-    request = json.load(sys.stdin)
+    if (bool(args.frozen_free_profile) != bool(args.frozen_free_profile_sha256)
+            or args.frozen_free_profile is not None and not args.free_only):
+        parser.error('Frozen profile requires --free-only, file and SHA-256 together')
+    if args.max_agent_steps is not None and (
+            not args.free_only or not 1 <= args.max_agent_steps <= 16):
+        parser.error('--max-agent-steps requires --free-only and a value from 1 to 16')
+    request = (json.loads(sys.stdin.buffer.read().decode('utf-8', 'strict'))
+               if hasattr(sys.stdin, 'buffer') else json.load(sys.stdin))
     workspace = Path(request['workspace']).resolve(strict=True)
     if workspace != Path.cwd().resolve():
         raise ValueError('Workspace must match the factory working directory')
@@ -37,6 +48,22 @@ def main():
     command = [program, 'run', '--pure', '--format', 'json', '--model', args.model,
                '--dir', str(workspace),
                prompt + '\nDo not commit, push, change Git settings, access other directories, or alter verification inputs.']
+    if args.free_only:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        try:
+            from opencode_free_profile import free_profile
+            if args.frozen_free_profile is not None:
+                from opencode_frozen_profile import load_profile
+        finally:
+            del sys.path[0]
+        steps = 8 if args.max_agent_steps is None else args.max_agent_steps
+        if args.frozen_free_profile is not None:
+            profile = load_profile(args.frozen_free_profile, args.frozen_free_profile_sha256,
+                                   program, args.model, steps, workspace)
+        else:
+            profile = free_profile(program, args.model, steps, workspace, env)
+        env['OPENCODE_CONFIG_CONTENT'] = json.dumps(profile)
+        command[2:2] = ['--agent', 'build']
     child = subprocess.Popen(command, cwd=workspace, env=env,
                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                              stderr=None, text=True, encoding='utf-8', errors='replace')

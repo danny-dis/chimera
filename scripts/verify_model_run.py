@@ -3,9 +3,11 @@
 Uses a disposable repository. Never passes the held-out checker to the worker.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -100,6 +102,22 @@ def acceptance_pass(report):
             and report['evidence_retained'] and report['run_pass'])
 
 
+def prepare_worker_profile(program, model, steps, repo, root):
+    """One operator preflight; workers consume a pinned names-only overlay."""
+    resolved = shutil.which(program)
+    if resolved is None or Path(resolved).suffix.lower() in {'.cmd', '.bat'}:
+        raise ValueError('Free profile requires a native OpenCode executable')
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'examples/workers'))
+    try:
+        from opencode_frozen_profile import prepare_profile
+    finally:
+        del sys.path[0]
+    env = dict(os.environ, OPENCODE_CONFIG_CONTENT=json.dumps({'snapshot': False}),
+               PWD=repo.as_posix(), TERMINAL_CWD=str(repo))
+    path = root / 'free-worker-profile.json'
+    return path, prepare_profile(resolved, model, steps, repo, env, path)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--cli', required=True, type=Path)
@@ -109,9 +127,17 @@ def main():
     parser.add_argument('--adapter', choices=['opencode', 'ollama'], default='opencode')
     parser.add_argument('--endpoint', help='Literal loopback Ollama endpoint, without API path')
     parser.add_argument('--expected-digest', help='Pinned installed Ollama model digest')
+    parser.add_argument('--free-only', action='store_true', help='Opt in to the bounded free-SKU OpenCode worker profile')
+    parser.add_argument('--max-agent-steps', type=int, help='Build agent iterations in free-only mode; worker validates 1..16')
     parser.add_argument('--inference-source', choices=['unverified-local-service', 'scripted-fixture'],
                         default='unverified-local-service', help='Operator-declared provenance, not attestation')
     args = parser.parse_args()
+    if args.free_only and args.adapter != 'opencode':
+        parser.error('--free-only requires the opencode adapter')
+    if args.max_agent_steps is not None and not args.free_only:
+        parser.error('--max-agent-steps requires --free-only')
+    if args.free_only and not args.program:
+        parser.error('--free-only requires an explicit native --program')
     if args.adapter == 'ollama' and (not args.endpoint or not args.expected_digest or args.program):
         parser.error('Ollama requires --endpoint and --expected-digest, and forbids --program')
     root = args.output.resolve()
@@ -152,6 +178,15 @@ def main():
                '--test-cmd', '"' + sys.executable.replace('\\', '/') + '" "' + visible.as_posix() + '"']
     if args.program:
         command.extend(['--worker-arg=--program', '--worker-arg=' + args.program])
+    frozen_profile = None
+    frozen_digest = None
+    if args.free_only:
+        steps = 8 if args.max_agent_steps is None else args.max_agent_steps
+        frozen_profile, frozen_digest = prepare_worker_profile(args.program, args.model, steps, repo, root)
+        command.extend(['--worker-arg=--free-only', '--worker-arg=--max-agent-steps',
+                        '--worker-arg=' + str(steps), '--worker-arg=--frozen-free-profile',
+                        '--worker-arg=' + str(frozen_profile), '--worker-arg=--frozen-free-profile-sha256',
+                        '--worker-arg=' + frozen_digest])
     if args.adapter == 'ollama':
         command.extend(['--worker-arg=--endpoint', '--worker-arg=' + args.endpoint,
                         '--worker-arg=--expected-digest', '--worker-arg=' + args.expected_digest,
@@ -183,7 +218,8 @@ def main():
         program=sys.executable if args.adapter == 'ollama' else args.program or 'opencode',
         verification_inputs_unchanged=(spec.read_text(encoding='utf-8') == SPEC
                                        and visible.read_text(encoding='utf-8') == VISIBLE
-                                       and checks.read_bytes() == check_bytes),
+                                       and checks.read_bytes() == check_bytes
+                                       and (frozen_profile is None or hashlib.sha256(frozen_profile.read_bytes()).hexdigest() == frozen_digest)),
         candidate_committed=(git(candidate, 'rev-parse', 'HEAD') != original_head
                              and git(candidate, 'status', '--porcelain') == ''),
         evidence_retained=all(logs[0].with_suffix(suffix).is_file()
