@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     fs::{File, OpenOptions},
-    io::Write,
+    io::{Read, Write},
     path::{Path, PathBuf},
 };
 
@@ -152,6 +152,55 @@ impl Journal {
         )
     }
 
+    pub fn checkpoint_publication(&self, fingerprint: &str, attempt: JobId) -> Result<()> {
+        use super::publication_ledger::{Ledger, Outcome};
+        let ledger = Ledger::open_existing(
+            &self.root.join("publication-state.json"),
+            fingerprint,
+            atomic_write,
+        )?;
+        ledger.ensure_unchanged()?;
+        if !matches!(ledger.outcome(), Outcome::Accepted { attempt: id, .. } if *id == attempt) {
+            return Err(Error::Execution(
+                "publication accepted attempt mismatch".into(),
+            ));
+        }
+        match File::open(&self.marker) {
+            Ok(file) => {
+                let mut bytes = Vec::new();
+                file.take(64 * 1024 + 1).read_to_end(&mut bytes)?;
+                if bytes.len() > 64 * 1024 {
+                    return Err(Error::Validation(
+                        "publication marker exceeds 64 KiB".into(),
+                    ));
+                }
+                let value: serde_json::Value = serde_json::from_slice(&bytes)?;
+                if !value.is_object() {
+                    return Err(Error::Validation(
+                        "publication marker requires an object".into(),
+                    ));
+                }
+                let marker: EffectMarker = serde_json::from_slice(&bytes)?;
+                if marker.state_dir != self.root
+                    || marker.attempt != attempt
+                    || !marker.siblings.is_empty()
+                {
+                    return Err(Error::Execution(
+                        "publication marker does not match the exact root and attempt".into(),
+                    ));
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return ledger.ensure_unchanged(),
+            Err(e) => return Err(e.into()),
+        }
+        ledger.ensure_unchanged()?;
+        match std::fs::remove_file(&self.marker) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e.into()),
+        }
+    }
+
     pub fn checkpoint(&self, state: &WorkflowState) -> Result<()> {
         if self.marker.exists() {
             let marker: EffectMarker = serde_json::from_slice(&std::fs::read(&self.marker)?)?;
@@ -172,7 +221,7 @@ impl Journal {
     }
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     let tmp = path.with_extension(format!("{}.tmp", JobId::new()));
     let mut file = OpenOptions::new().write(true).create_new(true).open(&tmp)?;
     let result = (|| -> std::io::Result<()> {
@@ -190,3 +239,7 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     }
     result.map_err(Error::from)
 }
+
+#[cfg(test)]
+#[path = "publication_journal_tests.rs"]
+mod publication_journal_tests;

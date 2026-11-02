@@ -1,4 +1,8 @@
-use super::journal::NodeState;
+#[cfg(test)]
+#[path = "completion_plan_tests.rs"]
+mod completion_plan_tests;
+
+use super::{completion_policy::PublicationPolicy, journal::NodeState};
 use crate::slice::repair::RepairPolicy;
 use ghost_core::{
     error::{Error, Result},
@@ -28,6 +32,8 @@ struct Manifest {
     final_command: String,
     #[serde(default)]
     repair: Option<RepairPolicy>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    publication: Option<PublicationPolicy>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -36,6 +42,8 @@ pub struct Plan {
     pub final_command: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repair: Option<RepairPolicy>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub publication: Option<PublicationPolicy>,
     inputs: BTreeMap<PathBuf, Vec<u8>>,
     frozen_shape: serde_json::Value,
 }
@@ -43,7 +51,7 @@ pub struct Plan {
 impl Plan {
     pub fn load(path: &Path) -> Result<Self> {
         let path = path.canonicalize()?;
-        let manifest: Manifest = serde_json::from_slice(&bounded_read(&path)?)?;
+        let mut manifest: Manifest = serde_json::from_slice(&bounded_read(&path)?)?;
         if manifest.schema_version != 1 || manifest.nodes.is_empty() || manifest.nodes.len() > 256 {
             return Err(Error::Validation(
                 "workflow requires schema 1 and 1..=256 nodes".into(),
@@ -57,10 +65,14 @@ impl Plan {
         if let Some(policy) = &manifest.repair {
             policy.validate()?;
         }
+        if let Some(policy) = &mut manifest.publication {
+            policy.freeze(path.parent().unwrap())?;
+        }
         let mut plan = Self {
             nodes: manifest.nodes,
             final_command: manifest.final_command,
             repair: manifest.repair,
+            publication: manifest.publication,
             inputs: BTreeMap::new(),
             frozen_shape: serde_json::Value::Null,
         };
@@ -117,6 +129,9 @@ impl Plan {
                 )));
             }
         }
+        if let Some(policy) = &self.publication {
+            policy.ensure_unchanged()?;
+        }
         Ok(())
     }
 
@@ -125,6 +140,10 @@ impl Plan {
             serde_json::json!({"nodes": self.nodes, "final_command": self.final_command});
         if let Some(policy) = &self.repair {
             shape["repair"] = serde_json::to_value(policy).expect("repair policy is serializable");
+        }
+        if let Some(policy) = &self.publication {
+            shape["publication"] =
+                serde_json::to_value(policy).expect("publication policy is serializable");
         }
         shape
     }

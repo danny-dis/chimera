@@ -1,0 +1,237 @@
+{
+  "kind": "unfinished_local_implementation_checkpoint",
+  "branch": "feat/factory-delivery-native-20261102",
+  "base": "ba355dc99666b6f06e655094b8cf0aad3172a453",
+  "semantics": "Raw working bytes; not Git canonical blob hashes, not aggregate test acceptance.",
+  "handover": "docs/DELIVERY-NATIVE-NEXT-SESSION.md",
+  "raw_inputs": {
+    ".hermes/plans/2026-11-02-factory-complete-delivery.md": {
+      "sha256": "1c5db4b216b5b64cae36393fe25573f8e24acd6bdefbc4e7e11f95ae505bac8c",
+      "byte_len": 7329
+    },
+    ".hermes/plans/inventory-invalid-input-observations.md": {
+      "sha256": "4904c71a4037f302df1faf01644cc7384f6ab779d579f27a3ee34da293d20277",
+      "byte_len": 5137
+    },
+    ".hermes/plans/inventory-reservations-contract.md": {
+      "sha256": "4384e9d3349396166f989406ed81efb8f1023fca57133fe7d9386fa51e43557e",
+      "byte_len": 7280
+    },
+    ".hermes/plans/native-publication-capture-observations.md": {
+      "sha256": "54257aee6b119995ff9cd9b5c361640966d012b93ece366e85d4560a35f28bf0",
+      "byte_len": 3513
+    },
+    ".hermes/plans/native-publication-execution-contract.md": {
+      "sha256": "bc68ad17aea2f86595f9efca97b17e238aa53d101885c4e157b0c36d69d9d912",
+      "byte_len": 5876
+    },
+    ".hermes/plans/native-publication-helper-protocol.md": {
+      "sha256": "20781cc7638c08de4f020611bd6fcb8d1e12188505d4bf1087ebe70065d8db41",
+      "byte_len": 3589
+    },
+    ".hermes/plans/native-publication-integration-order.md": {
+      "sha256": "4cf20a2ddbeae48547809e634af82c4902c5e4695148451439ebf98ef7c38f33",
+      "byte_len": 7898
+    },
+    ".hermes/plans/native-publication-journal-fence.md": {
+      "sha256": "6961a808d706b998c85a83de33fff178f18031a65a401861e120f199bd2fc122",
+      "byte_len": 4078
+    },
+    ".hermes/plans/native-publication-preparation-slice.md": {
+      "sha256": "c2ba1cbd539406fd5e6c570b7e75d630faab129c141625ce8ccc5aa40753e996",
+      "byte_len": 4060
+    },
+    ".hermes/plans/native-publication-request-protocol.md": {
+      "sha256": "d3ef1f5191461230f7eb32798bddde6043b7fb594bf2bf82b93c5b393761c953",
+      "byte_len": 5923
+    },
+    "crates/ghost-engine/src/workflow/completion_plan_tests.rs": {
+      "sha256": "260db6eb1963ce5915af3351b9040168cc3404ffeb43919c8eefad297793c715",
+      "byte_len": 2985
+    },
+    "crates/ghost-engine/src/workflow/completion_policy.rs": {
+      "sha256": "bc2e4a152e31a4c61298018923f9805e9a01e93feab27da1441ff8c3d0affaa0",
+      "byte_len": 6443
+    },
+    "crates/ghost-engine/src/workflow/contract.rs": {
+      "sha256": "44c6143a11b7ffb144b65ab933f4de7759a259db7ce57e25f2c67a7733fb5e77",
+      "byte_len": 6980
+    },
+    "crates/ghost-engine/src/workflow/final_budget.rs": {
+      "sha256": "3dc491029b26c1431a801d4fbafaab81e4300ced7926c1abf46103bb8bf9746f",
+      "byte_len": 10356
+    },
+    "crates/ghost-engine/src/workflow/journal.rs": {
+      "sha256": "634dba6a3b3bcdb6bcd11e2c1a9ab67407f5683d9a0aa905c507f018789022ee",
+      "byte_len": 8644
+    },
+    "crates/ghost-engine/src/workflow/mod.rs": {
+      "sha256": "0356bc561d714b90047ba428405b32bbc8e423963994a0bb664322b38e316399",
+      "byte_len": 635
+    },
+    "crates/ghost-engine/src/workflow/publication_journal_tests.rs": {
+      "sha256": "0cc7f93e4eba8a94b09876d5b5d0a33c7ec5ad541b54c6704916cec85a214492",
+      "byte_len": 11521
+    },
+    "crates/ghost-engine/src/workflow/publication_ledger.rs": {
+      "sha256": "06b4bb5c22ff0b81476be17e7c7fb4da18f96765af5ac918b1afdb3b079df386",
+      "byte_len": 10539
+    },
+    "crates/ghost-engine/src/workflow/publication_prepare.rs": {
+      "sha256": "2952ea0111d1df03b93b3cd0e8b56d7155a7b850864ce8dd9ec94b3109663190",
+      "byte_len": 16402
+    },
+    "crates/ghost-engine/src/workflow/publication_prepare_tests.rs": {
+      "sha256": "f8cd6c6046e5219cc88644ebd05d276971c2f3d6f0cc41251d8fa1665ca6d7ec",
+      "byte_len": 21452
+    },
+    "crates/ghost-engine/src/workflow/publication_protocol.rs": {
+      "sha256": "4294cf05fb005147a5b591e6673971040c0942a6656e9b24df300f39a97109c4",
+      "byte_len": 7240
+    },
+    "crates/ghost-engine/tests/final_worker_budget.rs": {
+      "sha256": "f8e32fcee5459123cf60eda4318eae263fe1313b406d8062f9f68a6aa4c91741",
+      "byte_len": 11411
+    },
+    "crates/ghost-engine/tests/final_worker_budget_support/dispatch.rs": {
+      "sha256": "c0f687e8203a9a61b08dcc0790f7943f35f3e8a26e21f370d7558d4dc924a439",
+      "byte_len": 4151
+    },
+    "crates/ghost-engine/tests/workflow_publication_contract.rs": {
+      "sha256": "f60ddee897df1757962f427df98af28af316ca7b7dc3890be3796783b41947a6",
+      "byte_len": 11089
+    },
+    "crates/ghost-engine/tests/workflow_publication_ledger.rs": {
+      "sha256": "d6c3f8520539659d00e660b5743fd5c37fc6e086b805cfbeb795a621286e1acc",
+      "byte_len": 19564
+    },
+    "crates/ghost-engine/tests/workflow_publication_protocol.rs": {
+      "sha256": "8ce7212279b8a995dea38056d912710525ea047c810cace096a455530de51ed9",
+      "byte_len": 16923
+    },
+    "docs/DELIVERY-NATIVE-HANDOFF.md": {
+      "sha256": "0b69107ac2f03a770e22a82d2da65939fb4e06819ee51a951d3fc788dc5dbd9d",
+      "byte_len": 90931
+    },
+    "docs/DELIVERY-NATIVE-NEXT-SESSION.md": {
+      "sha256": "afbc2395ff5e77d0928c2f1338534447f13a2706c1e065fb76e311fdebc25c50",
+      "byte_len": 13130
+    },
+    "examples/generated_publication/admission.py": {
+      "sha256": "7d660f44c93941b7d6943e3d600eaaf6a813e3aabe19fd74240174e09700124a",
+      "byte_len": 12789
+    },
+    "examples/generated_publication/check_publication.py": {
+      "sha256": "b6cf92afe150a818a8293af99a6d7ffbe1769d7e1e3c3be309c20f9495b122c0",
+      "byte_len": 4462
+    },
+    "examples/generated_publication/go-foundation-status.md": {
+      "sha256": "91b9deeb5069c965733112b1397b4ba1e66b9ce751dcd464fed0691bc39056f8",
+      "byte_len": 1236
+    },
+    "examples/generated_publication/guards.py": {
+      "sha256": "e4b1d294ef022eec23799a5a43828ab01ac96d25805d3fbe88b840cae0a8a147",
+      "byte_len": 4303
+    },
+    "examples/generated_publication/launch.py": {
+      "sha256": "c734a2173c3c6c55eb62839605f2bbd0d209ee4088134c2e740f548f9eaada01",
+      "byte_len": 1056
+    },
+    "examples/generated_publication/native_publication_helper.py": {
+      "sha256": "020a4dd99020245715322adb73daa496105cb7d91570c198eed135a84f1d663b",
+      "byte_len": 15185
+    },
+    "examples/generated_publication/native_publication_request.py": {
+      "sha256": "5e604a9d94eba3bfa968f191aa0ddddf4c20293910ffa81b7cceb18a2904d4dd",
+      "byte_len": 6917
+    },
+    "examples/generated_publication/native_qualification.py": {
+      "sha256": "c7fe9afe88d0ea957890a6815a9a150884beb208a81822b81f46abe72db9844b",
+      "byte_len": 3334
+    },
+    "examples/generated_publication/policy.py": {
+      "sha256": "11a9da47aea1d393c37ef1d1aecb00ae3fd2b66cf8c0924b12ed75c14835cec2",
+      "byte_len": 2646
+    },
+    "examples/generated_publication/publication_api.py": {
+      "sha256": "464b14e1ffdd75ebb6cd857e9ecfebe75538532d5f9a33501d3c0ebcffcc5a23",
+      "byte_len": 4561
+    },
+    "examples/generated_publication/publication_worker.py": {
+      "sha256": "acaeda1ee0748d5e38166610973ec382e3119a63d957b2c456b9ed253d4f9ee4",
+      "byte_len": 7860
+    },
+    "examples/generated_publication/run_publication.py": {
+      "sha256": "8fda48e777923442fce6a9942c15644857ed7c925b78c171cb60126edda15912",
+      "byte_len": 11762
+    },
+    "scripts/inventory_grader/api.py": {
+      "sha256": "b7355a741e181fa72bb66c32a7f40350517f28efe49791aed5b06a971ce1b656",
+      "byte_len": 14812
+    },
+    "scripts/inventory_grader/browser.py": {
+      "sha256": "2d0820969b845bbe9e46b204973652f36944111f7e1a02b2bfb08a03a2f667ef",
+      "byte_len": 19187
+    },
+    "scripts/inventory_grader/listeners.py": {
+      "sha256": "d93b9f443312c3377bcb4baed69e518fb6cc62997ec6cc20c2cfb4b6f6c6b482",
+      "byte_len": 2260
+    },
+    "tests/python/test_generated_publication_admission.py": {
+      "sha256": "a06c67c3c99116a4fc4924ef2aa578c5885b5149f9cefcf92331ececeda2fb40",
+      "byte_len": 14148
+    },
+    "tests/python/test_generated_publication_guards.py": {
+      "sha256": "f2c708ebfdaca5ed74b0f92ff7345f50168b652b3672298a7218d10fde6ffe1a",
+      "byte_len": 7653
+    },
+    "tests/python/test_generated_publication_policy.py": {
+      "sha256": "7a778351e126443922cd0987c1b0b34552441908b86944d1bf8d97b37b4a3070",
+      "byte_len": 3949
+    },
+    "tests/python/test_inventory_api_oracle.py": {
+      "sha256": "16a0a8dfe5b2a5b0d2cfc46569e329a90fc52eddee70ef8bd7f8a98b3d82d51e",
+      "byte_len": 16695
+    },
+    "tests/python/test_inventory_browser_oracle.py": {
+      "sha256": "e78737e3c936b4dc8e472c7d8c4b326dce3a247fdaad3e4545f3fcc4bb2e4ba8",
+      "byte_len": 39285
+    },
+    "tests/python/test_inventory_listener_oracle.py": {
+      "sha256": "ea450cd16450a421455cfeefcaa2b05161c1a77c058135b2eff3b240ec65cbb9",
+      "byte_len": 5811
+    },
+    "tests/python/test_native_publication_admission.py": {
+      "sha256": "e06ce9ef721914ae777d61cbdd70ea60ea9ae89e55eb23b7c4a719c6891d59c5",
+      "byte_len": 17272
+    },
+    "tests/python/test_native_publication_helper.py": {
+      "sha256": "1f38781e46bdb5bfe2cd9ecc9660e264708916d02b4333bc37705cb5761f3f27",
+      "byte_len": 25187
+    },
+    "tests/python/test_native_publication_request.py": {
+      "sha256": "0f9baf2d8ae32fce3f5bf618e81ea0f681583f713135049c2293836fdca7b4a4",
+      "byte_len": 18227
+    },
+    "tests/python/test_native_qualification_producer.py": {
+      "sha256": "41f052d33059748ba5cab9465a50a2a7f7054be04a2f7242dbddd0c4535089e1",
+      "byte_len": 6278
+    },
+    "tests/python/test_publication_output_admission.py": {
+      "sha256": "c30411eb3ad7d1e25406ee0f4d5cf95941c30f7d013d55968c0230f384933f97",
+      "byte_len": 4219
+    }
+  },
+  "closeout_diagnostics": {
+    "gitnexus": {
+      "scope": "staged",
+      "repo": "ghost-delivery-native-20261102",
+      "files": 55,
+      "symbols": 78,
+      "processes": 6,
+      "risk": "high",
+      "new_unindexed_coverage": "UNKNOWN"
+    },
+    "diff_check": "known pre-existing helper blank EOF retained to preserve tested raw bytes"
+  }
+}

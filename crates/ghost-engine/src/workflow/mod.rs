@@ -2,13 +2,19 @@
 pub mod app_contract;
 mod batch;
 mod candidate;
+mod completion_policy;
 mod contract;
 mod execute;
+pub mod final_budget;
 mod final_limits;
 mod integrate;
 mod journal;
 mod provenance;
+mod publication_ledger;
+mod publication_prepare;
+mod publication_protocol;
 
+pub use completion_policy::{InputPin, PublicationPolicy};
 pub use contract::{frontier, Node, Plan};
 pub use execute::{abort, execute, execute_with_limit, step, step_with_limit, RunOptions};
 pub use final_limits::FinalCorrectionLimits;
