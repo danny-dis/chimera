@@ -1,5 +1,6 @@
 // lib.rs - Ghost Runtime
 
+mod bounded_store;
 pub mod event_bus;
 pub mod process;
 pub mod runtime;

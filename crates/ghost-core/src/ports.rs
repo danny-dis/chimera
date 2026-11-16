@@ -178,6 +178,27 @@ pub trait JobStore: Send + Sync {
     /// List all jobs, newest first.
     async fn list(&self) -> Result<Vec<crate::job::Job>>;
 
+    /// Optional bounded console read. Refuse rather than silently truncate or
+    /// fall back to the legacy unbounded list. Existing providers stay compatible.
+    async fn list_bounded(
+        &self,
+        max_records: usize,
+        max_bytes: usize,
+    ) -> Result<Vec<crate::job::Job>> {
+        let _ = (max_records, max_bytes);
+        Err(crate::error::Error::Configuration(
+            "bounded console reads unsupported".into(),
+        ))
+    }
+
+    /// Optional bounded single-record read; raw input/results still obey the cap.
+    async fn get_bounded(&self, id: JobId, max_bytes: usize) -> Result<crate::job::Job> {
+        let _ = (id, max_bytes);
+        Err(crate::error::Error::Configuration(
+            "bounded console reads unsupported".into(),
+        ))
+    }
+
     /// Remove a job record. Returns Ok(()) even if it was already absent.
     async fn delete(&self, id: JobId) -> Result<()>;
 

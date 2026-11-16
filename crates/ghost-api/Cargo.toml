@@ -16,6 +16,8 @@ tower.workspace = true
 tower-http.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+chrono.workspace = true
+utoipa = { version = "=5.4.0", features = ["uuid"] }
 tracing.workspace = true
 thiserror.workspace = true
 anyhow.workspace = true

@@ -17,5 +17,12 @@ pub fn create_router(state: AppState) -> Router {
         )
         .route("/api/v1/jobs/:id", get(handlers::get_job))
         .route("/api/v1/jobs/:id/cancel", post(handlers::cancel_job))
+        .route(
+            "/api/v1/capabilities",
+            get(crate::capabilities::capabilities),
+        )
+        .route("/api/v1/console/jobs", get(crate::console::jobs))
+        .route("/api/v1/console/jobs/:id", get(crate::console::job))
+        .route("/api/v1/console/openapi.json", get(crate::console::openapi))
         .with_state(state)
 }

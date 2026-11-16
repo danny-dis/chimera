@@ -1,0 +1,540 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ghost Factory read-only console",
+    "description": "",
+    "contact": {
+      "name": "Ghost Factory Team"
+    },
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/capabilities": {
+      "get": {
+        "tags": [
+          "capabilities"
+        ],
+        "summary": "Report read-only console features and actual attached execution configuration.",
+        "operationId": "getCapabilities",
+        "responses": {
+          "200": {
+            "description": "Read-only console capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/console/jobs": {
+      "get": {
+        "tags": [],
+        "summary": "List bounded job summaries in descending (created_at, id) order.",
+        "description": "Continuations are live, not snapshots. Each admitted read still scans and sorts\nthe finite store. Record count, serialized bytes, directory work and concurrent\nblocking reads are bounded before returning bounded page/text projections.",
+        "operationId": "listConsoleJobs",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size (default 50)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Exact lowercase status filter",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/JobStatus"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque live continuation bound to the exact status filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded live page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or cursor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Job store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Bounded history unavailable or resource budget exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/console/jobs/{id}": {
+      "get": {
+        "tags": [],
+        "summary": "Read bounded job metadata without returning input, result or artifact contents.",
+        "operationId": "getConsoleJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Job UUID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bounded job metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid job ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Job store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Bounded history unavailable or resource budget exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/console/openapi.json": {
+      "get": {
+        "tags": [],
+        "summary": "Read the versioned read-only console OpenAPI document.",
+        "operationId": "getConsoleOpenApi",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 console contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Capabilities": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "service",
+          "version",
+          "console_mode",
+          "execution",
+          "features"
+        ],
+        "properties": {
+          "console_mode": {
+            "$ref": "#/components/schemas/ConsoleMode"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/ExecutionCapabilities"
+          },
+          "features": {
+            "$ref": "#/components/schemas/ConsoleFeatures"
+          },
+          "schema_version": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "Consistency": {
+        "type": "string",
+        "enum": [
+          "live"
+        ]
+      },
+      "ConsoleFeatures": {
+        "type": "object",
+        "required": [
+          "jobs",
+          "job_details",
+          "workflows",
+          "history",
+          "artifacts",
+          "research",
+          "inspection",
+          "submit",
+          "cancel"
+        ],
+        "properties": {
+          "artifacts": {
+            "type": "boolean"
+          },
+          "cancel": {
+            "type": "boolean"
+          },
+          "history": {
+            "type": "boolean"
+          },
+          "inspection": {
+            "type": "boolean"
+          },
+          "job_details": {
+            "type": "boolean"
+          },
+          "jobs": {
+            "type": "boolean"
+          },
+          "research": {
+            "type": "boolean"
+          },
+          "submit": {
+            "type": "boolean"
+          },
+          "workflows": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConsoleMode": {
+        "type": "string",
+        "enum": [
+          "read_only"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "ExecutionCapabilities": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "max_concurrent",
+          "max_queued"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Attached scheduler configuration, not a worker-health assertion."
+          },
+          "max_concurrent": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_queued": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "JobDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "created_at",
+          "updated_at",
+          "description",
+          "description_truncated",
+          "error",
+          "error_truncated",
+          "result_available"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "description_truncated": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Untrusted operator text; truncation does not redact secrets.",
+            "maxLength": 8192
+          },
+          "error_truncated": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "result_available": {
+            "type": "boolean",
+            "description": "Only availability is exposed, never raw result contents or paths."
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "running",
+          "succeeded",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "JobSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "status",
+          "created_at",
+          "updated_at",
+          "description",
+          "description_truncated"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Untrusted operator text, limited to 512 Unicode scalar values.",
+            "maxLength": 512
+          },
+          "description_truncated": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "type": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "JobsPage": {
+        "type": "object",
+        "required": [
+          "jobs",
+          "next_cursor",
+          "consistency"
+        ],
+        "properties": {
+          "consistency": {
+            "$ref": "#/components/schemas/Consistency"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobSummary"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer_auth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,6 +1,10 @@
 // lib.rs - Ghost API
 
+mod auth;
+pub mod capabilities;
 pub mod cas;
+pub mod console;
+pub mod dto;
 pub mod handlers;
 pub mod router;
 pub mod scheduler;

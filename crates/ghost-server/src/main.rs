@@ -5,6 +5,7 @@
 // no permissive CORS browser-execution layer.
 
 mod authority;
+mod ui;
 
 use anyhow::{Context, Result};
 use authority::SchedulerAuthority;
@@ -63,6 +64,17 @@ async fn main() -> Result<()> {
         .ok()
         .filter(|t| !t.trim().is_empty());
 
+    let ui_dir = std::env::var_os("GHOST_UI_DIR").map(std::path::PathBuf::from);
+    if ui_dir.is_some() {
+        let numeric_loopback = host
+            .trim_matches(['[', ']'])
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|ip| ip.is_loopback());
+        if !numeric_loopback || api_token.is_none() {
+            anyhow::bail!("UI mode requires a numeric loopback bind and GHOST_API_TOKEN");
+        }
+    }
+
     // Secure-server rule: remote bind requires a configured bearer token.
     let loopback = ghost_api::scheduler_config::is_loopback_host(&host);
     if !loopback && api_token.is_none() {
@@ -71,6 +83,14 @@ async fn main() -> Result<()> {
             host
         );
     }
+
+    // Bind and capture the immutable UI before scheduler effects can begin.
+    let addr = format!("{}:{}", host, port);
+    let listener = tokio::net::TcpListener::bind(&addr).await?;
+    let ui_assets = ui_dir
+        .as_ref()
+        .map(|root| ui::UiAssets::load(root, listener.local_addr()?.to_string()))
+        .transpose()?;
 
     // Create components
     let workspace_manager: Arc<dyn WorkspaceManager> =
@@ -130,12 +150,16 @@ async fn main() -> Result<()> {
 
     // Create router. No permissive CORS layer: browser job execution is not opened.
     let app = create_router(state);
+    let app = match ui_assets {
+        Some(assets) => ui::attach(app, assets),
+        None => app,
+    };
 
     // Start server
-    let addr = format!("{}:{}", host, port);
-    info!("Ghost Factory server listening on {}", addr);
-
-    let listener = tokio::net::TcpListener::bind(&addr).await?;
+    info!(
+        "Ghost Factory server listening on {}",
+        listener.local_addr()?
+    );
     let server = axum::serve(listener, app);
     // Graceful shutdown: Ctrl-C cancels/drains active scheduler attempts.
     let shutdown_scheduler = scheduler_handle.clone();

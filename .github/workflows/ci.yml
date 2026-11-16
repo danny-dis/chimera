@@ -122,14 +122,69 @@ jobs:
           node-version: '22'
           cache: pnpm
       - name: Install locked TypeScript dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Required compiler build
         run: pnpm build
+
+  console:
+    name: Console contracts and real browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: stable-x86_64-unknown-linux-gnu
+      GHOST_BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable-x86_64-unknown-linux-gnu
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '9.0.0'
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: pnpm
+      - name: Install locked console dependencies without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Resolve locked Rust dependencies
+        run: cargo fetch --locked
+      - name: Require generated contract to match Rust
+        run: pnpm --filter @ghost-factory/api-client check-generated
+      - name: Console client and UI tests
+        run: |
+          pnpm --filter @ghost-factory/api-client test
+          pnpm --filter @ghost-factory/ui test
+          pnpm --filter @ghost-factory/ui typecheck
+      - name: Build production UI despite development parent environment
+        env:
+          NODE_ENV: development
+        run: pnpm --filter @ghost-factory/ui build
+      - name: Build real Rust server
+        run: cargo build -p ghost-server --locked --offline
+      - name: Provision CI-only browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Qualify isolated real server and browser
+        run: |
+          python scripts/verify_console_boundary.py --server "$PWD/target/debug/ghost-server" --output "$RUNNER_TEMP/ghost-console-boundary"
+          python scripts/verify_console_overload.py --server "$PWD/target/debug/ghost-server" --output "$RUNNER_TEMP/ghost-console-overload"
+          python scripts/verify_console.py --server "$PWD/target/debug/ghost-server" --output "$RUNNER_TEMP/ghost-console-acceptance"
+      - name: Retain console qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: console-acceptance
+          path: |
+            ${{ runner.temp }}/ghost-console-acceptance
+            ${{ runner.temp }}/ghost-console-boundary
+            ${{ runner.temp }}/ghost-console-overload
+          if-no-files-found: warn
 
   ci-status:
     name: CI status
     runs-on: ubuntu-latest
-    needs: [rust, python, typescript]
+    needs: [rust, python, typescript, console]
     if: always()
     timeout-minutes: 5
     steps:
@@ -138,8 +193,9 @@ jobs:
           RUST_RESULT: ${{ needs.rust.result }}
           PYTHON_RESULT: ${{ needs.python.result }}
           TYPESCRIPT_RESULT: ${{ needs.typescript.result }}
+          CONSOLE_RESULT: ${{ needs.console.result }}
         run: |
-          for result in "$RUST_RESULT" "$PYTHON_RESULT" "$TYPESCRIPT_RESULT"; do
+          for result in "$RUST_RESULT" "$PYTHON_RESULT" "$TYPESCRIPT_RESULT" "$CONSOLE_RESULT"; do
             if [ "$result" != success ]; then
               echo "Required quality job did not succeed: $result"
               exit 1

@@ -372,6 +372,17 @@ impl JobStore for FileJobStore {
         Ok(true)
     }
 
+    async fn list_bounded(&self, max_records: usize, max_bytes: usize) -> Result<Vec<Job>> {
+        let root = self.root.clone();
+        crate::bounded_store::run(move || crate::bounded_store::list(&root, max_records, max_bytes))
+            .await
+    }
+
+    async fn get_bounded(&self, id: JobId, max_bytes: usize) -> Result<Job> {
+        let root = self.root.clone();
+        crate::bounded_store::run(move || crate::bounded_store::get(&root, id, max_bytes)).await
+    }
+
     async fn list(&self) -> Result<Vec<Job>> {
         if !self.root.exists() {
             return Ok(Vec::new());
