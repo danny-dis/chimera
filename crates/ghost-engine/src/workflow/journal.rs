@@ -172,7 +172,7 @@ impl Journal {
     }
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
+pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     let tmp = path.with_extension(format!("{}.tmp", JobId::new()));
     let mut file = OpenOptions::new().write(true).create_new(true).open(&tmp)?;
     let result = (|| -> std::io::Result<()> {

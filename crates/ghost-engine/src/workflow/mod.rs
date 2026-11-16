@@ -4,6 +4,7 @@ mod batch;
 mod candidate;
 mod contract;
 mod execute;
+pub mod final_budget;
 mod final_limits;
 mod integrate;
 mod journal;

@@ -1,0 +1,40 @@
+# One authorized Factory correction of the rejected task app
+
+## Authority and retained baseline
+
+User explicitly selected: Authorize one bounded Factory correction attempt.
+Worktree: ghost-autonomy-delivery, feat/autonomy-model-repair at ba355dc.
+Rejected trial: .agent-work/autonomy-quality/c08-task-app-model-20261101-140903.
+Retained rejected commit: 42866f20bc91410a112c5d4df44db0e2feddeab3.
+Do not replay its failed native workflow or alter its source/receipts/checker.
+
+## Bounded deliverable
+
+One additional actual Factory worker invocation correcting a clean isolated clone of the retained failed app. Same explicit openrouter/cohere/north-mini-code:free worker, eight agent steps, 240second worker timeout and zero inner repairs. A worker invocation is not an attested inference-call cap. No provider/model fallback, parent-written app, push/deploy, global changes, new installs or sibling source edits.
+
+This is an operator-approved fresh correction workflow, not implemented native automatic final-app repair. Preserve the original failure and the distinct new plan/state/budget. The completed50-case workflow prerequisite is reused on identical current native source, not rerun.
+
+## Research and decisions
+
+The original actual server printed its port then failed at server.py:224 by accessing nonexistent TCPServer.request. The same immutable code independently reproduced exit1/AttributeError. The frozen grader reported api-transport/infrastructure_failure; preserve that grade alongside the observed cause. Source also warrants review of request-body reads, strict JSON types and database initialization; those are static observations, not independently executed product failures.
+
+Reuse the reviewed original app operator and existing clean-export/native final hook. A small derivative must validate pinned rejected-trial result/readback/state/trace and exact source/export/commit before creating new output. Clone with no hardlinks into a fresh input repository, remove its local origin and freeze the failed baseline HEAD. Keep all existing source/scope/check/runtime/owned-process/resource constraints. Require a nonempty changed subset of the three owned deliverables rather than falsely requiring all three files to change in a repair. Check ignored extras as well as Git-visible files in this new trial's source checker.
+
+## Ordered checklist
+
+- [x] Prepare a minimal derivative operator, fresh receipt-gated owned launch envelope and preserved failure feedback. Keep original source and frozen whole-app checker untouched.
+- [x] Exercise helper/admission controls: valid source, extra file, ignored extra file, syntax error, missing deliverable and missing explicit authorization. No model calls in controls.
+- [x] Obtain bounded specification then quality review; reconcile actual reviewed hashes and freeze effective operator/envelope. Preserve failed controls/reviews.
+- [x] Revalidate completed workflow source gate, original worker program bytes, failed artifact pins and two >=1GiB samples before expensive dispatch and after profile preparation. Run one fresh Factory correction workflow only.
+- [ ] Read terminal native acceptance, final grade, exact commit/source/export identity, complete17 browser/API/SQLite/reload/restart journeys and physical saved rows. Independently check README/startup, actual exclusive loopback listeners, ignored-file scope and owned cleanup.
+- [x] Retain original and correction-attempt artifacts/evidence and update the authoritative handoff. If this correction fails or effects become uncertain, stop without another generation or manual patch.
+
+## Acceptance and open boundaries
+
+TERMINAL: the one actual authorized correction worker finished, but the whole-app gate REJECTED it. Candidate93b5b71722903a4e7fb92c6b7001cd779e747969 changes only the POST-body reader; the same startup AttributeError persists. Actual SDK first-user-message readback proves the startup/SQLite feedback and owned scope were delivered; eight agent steps and one edit were observed.130input/evidence pins, exact source/export/commit/scope, original failure preservation and owned cleanup were reconciled. Evidence root c08-app-fix-20261101-144459, with provider-prompt-readback.json, independent-correction-failure-readback.json and checkpoint-readback.json. Native final_state:failed, accepted:false, input_integrity:true, unknown_effect:false. No app journeys passed. Additional worker budget remaining0; no third invocation, manual patch or workflow replay. The full-app acceptance checkbox above remains unmet, not queued. A new budget/worker qualification decision is required for further generation.
+
+Historical launch status:
+
+Launch status: review deleg_b97ddd83 passed; parent source hash readback and explicit one-worker admission completed. The first envelope proc_b59272fc9636 was refused by frozen-runtime validation before output/profile/native dispatch, consuming zero additional workers. Parent-generated bytecode caches were quarantined with exact provenance; unchanged original manifest/validator again passed all six runtime trees (`runtime-bytecode-recovery-20261101-144259/result.json`). All new diagnostic interpreters use -B. The unused correction budget is now running as proc_d39e5d1667f8 at c08-correction-dispatch-20261101-144459, targeting c08-app-fix-20261101-144459. Read terminal state/receipts and execute independent readback before marking runtime/application tasks complete; old refused-envelope uncertainty is preserved separately from proven absent native dispatch.
+
+Only all required gates together establish a working corrected app. A source-check/node pass, normal process exit or clean export alone does not. No full-workspace/hosted CI, broad model reliability, offline qualification, hostile-code isolation or native automatic correction claim follows. No harness commit or publication is authorized.
