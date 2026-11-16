@@ -12,12 +12,14 @@ import sys
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'research/factory-bridge'))
 sys.path.insert(0, str(ROOT / 'research/autonomy'))
 from evidence_inventory import MAX_ENTRIES as MAX_EVIDENCE_ENTRIES, inventory_files
 from bridge_common import (capture, check_pin, file_pin, new_json, read_json,
                            require, safe_path)
 from workflow_artifact import compare_export, _git, _relative_path
+from frozen_check_runtime import read_grade, validate_check
 
 
 def disjoint(a, b):
@@ -48,7 +50,7 @@ def validate_command(argv, paths):
 
 def validate(config, source, output):
     require(type(config) is dict and set(config) == {'schema_version', 'allow_eol', 'checks'}
-            and type(config['schema_version']) is int and config['schema_version'] == 1,
+            and type(config['schema_version']) is int and config['schema_version'] in (1, 2),
             'invalid acceptance configuration')
     require(type(config['allow_eol']) is list and len(config['allow_eol']) <= 128,
             'invalid explicit EOL policy')
@@ -58,7 +60,10 @@ def validate(config, source, output):
             'one to sixteen independent checks required')
     identities = set()
     for check in config['checks']:
-        require(type(check) is dict and set(check) == {'id', 'argv', 'pins', 'timeout_secs'},
+        fields = {'id', 'argv', 'pins', 'timeout_secs'}
+        if config['schema_version'] == 2:
+            fields.add('runtime')
+        require(type(check) is dict and set(check) == fields,
                 'invalid check fields')
         identity = check['id']
         require(type(identity) is str and re.fullmatch('[a-zA-Z0-9_-]{1,64}', identity)
@@ -70,6 +75,8 @@ def validate(config, source, output):
             for x in argv), 'literal bounded argv required')
         require(type(check['timeout_secs']) is int and 1 <= check['timeout_secs'] <= 3600,
                 'invalid check deadline')
+        if config['schema_version'] == 2:
+            validate_check(check, source, output)
         require(type(check['pins']) is list and 1 <= len(check['pins']) <= 128,
                 'external executable/checker pins required')
         paths = set()
@@ -88,6 +95,7 @@ def validate(config, source, output):
 
 def runtime_pins():
     return [file_pin(p) for p in [Path(__file__), ROOT / 'scripts/workflow_artifact.py',
+                                 ROOT / 'scripts/frozen_check_runtime.py', ROOT / 'scripts/frozen_runtime_tree.py',
                                  ROOT / 'research/autonomy/evidence_inventory.py',
                                  ROOT / 'research/factory-bridge/bridge_common.py']]
 
@@ -115,6 +123,18 @@ def evidence_pins(output):
             if entry.name.startswith('check-') or entry.name in {'clone', 'checkout'}:
                 roots.append(Path(entry.path))
     return inventory_files(roots)
+
+
+def recheck_inputs(config, config_pin, tools, source, output, result):
+    for pin in tools + [config_pin] + [p for c in config['checks'] for p in c['pins']]:
+        check_pin(pin)
+    if config['schema_version'] == 2:
+        for check in config['checks']:
+            validate_check(check, source, output)
+    if 'identity' in result:
+        result['identity_after'] = compare_export(source, Path(result['artifact']), result['commit'],
+                                                  eol_paths=config['allow_eol'])
+        require(result['identity'] == result['identity_after'], 'candidate/export drift during checks')
 
 
 def run(config_path, config_sha256, output, *, allow_trusted_local=False, source=None):
@@ -152,6 +172,8 @@ def run(config_path, config_sha256, output, *, allow_trusted_local=False, source
                                             eol_paths=config['allow_eol'])
         for ordinal, check in enumerate(config['checks']):
             check_pin(config_pin)
+            if config['schema_version'] == 2:
+                validate_check(check, source, output)
             for pin in tools + check['pins']:
                 check_pin(pin)
             evidence = output / ('check-%02d' % ordinal)
@@ -160,21 +182,41 @@ def run(config_path, config_sha256, output, *, allow_trusted_local=False, source
             captured = process(argv, evidence, check['timeout_secs'], allow_uncertain=True)
             valid = (captured['exit_code'] == 0 and not captured['unknown_effect']
                      and not captured['timed_out'] and not captured['output_limit_exceeded'])
-            result['checks'].append({'id': check['id'], 'exit_code': captured['exit_code'],
-                                     'passed': valid, 'process': file_pin(evidence / 'process.json')})
             result['unknown_effect'] |= (captured['unknown_effect'] or captured['timed_out']
                                          or captured['output_limit_exceeded'])
+            item = {'id': check['id'], 'exit_code': captured['exit_code'],
+                    'passed': valid, 'process': file_pin(evidence / 'process.json')}
+            if config['schema_version'] == 2:
+                try:
+                    item['grade'] = read_grade(evidence, check['runtime'], Path(result['artifact']))
+                    valid = valid and item['grade']['passed']
+                    result['unknown_effect'] |= item['grade']['unknown_effect']
+                except (Exception, KeyboardInterrupt):
+                    valid = False
+                    result['unknown_effect'] = True
+                    item['grade'] = {'passed': False, 'status': 'unknown', 'unknown_effect': True,
+                                     'failed_check': 'missing-or-invalid-grader-result'}
+            item['passed'] = valid
+            result['checks'].append(item)
             require(valid, 'independent check failed: ' + check['id'])
-        for pin in tools + [config_pin] + [p for c in config['checks'] for p in c['pins']]:
-            check_pin(pin)
-        result['identity_after'] = compare_export(source, output / 'artifact', commit,
-                                                  eol_paths=config['allow_eol'])
-        require(result['identity'] == result['identity_after'], 'candidate/export drift during checks')
         result.update(passed=True, runtime_qualified=True)
     except (Exception, KeyboardInterrupt) as error:
         result.update(passed=False, runtime_qualified=False, error=type(error).__name__ + ': ' + str(error))
         if isinstance(error, (KeyboardInterrupt, UnknownProcessEffect)):
             result['unknown_effect'] = True
+    try:
+        recheck_inputs(config, config_pin, tools, source, output, result)
+        result['input_integrity'] = {'passed': True}
+    except (Exception, KeyboardInterrupt) as error:
+        result.update(passed=False, runtime_qualified=False, infrastructure_failure='frozen-input-drift')
+        result['input_integrity'] = {'passed': False, 'error': type(error).__name__ + ': ' + str(error)}
+        result['unknown_effect'] |= isinstance(error, KeyboardInterrupt)
+        for check in result['checks']:
+            if 'grade' in check:
+                check['reported_grade'] = check['grade']
+                check['grade'] = {'passed': False, 'status': 'unknown' if result['unknown_effect'] else 'infrastructure_failure',
+                                  'unknown_effect': result['unknown_effect'], 'failed_check': 'frozen-input-drift'}
+                check['passed'] = False
     try:
         result['evidence'] = evidence_pins(output)
     except (Exception, KeyboardInterrupt) as error:
@@ -188,7 +230,8 @@ def verify(directory):
     output = safe_path(directory, must_exist=True)
     result = read_json(output / 'result.json')
     require(result.get('passed') is True and result.get('runtime_qualified') is True
-            and result.get('unknown_effect') is False, 'no accepted terminal delivery')
+            and result.get('unknown_effect') is False and result.get('input_integrity') == {'passed': True},
+            'no accepted terminal delivery')
     source = safe_path(result['source'], must_exist=True)
     config_path = check_pin(result['config'])
     config = read_json(config_path)
@@ -206,6 +249,9 @@ def verify(directory):
                 and not receipt['unknown_effect'] and not receipt['timed_out']
                 and not receipt['output_limit_exceeded'], 'invalid retained process evidence')
         original = config['checks'][ordinal]
+        if config['schema_version'] == 2:
+            grade = read_grade(output / ('check-%02d' % ordinal), original['runtime'], Path(result['artifact']))
+            require(grade == check['grade'] and grade['passed'], 'retained app grading changed')
         expected = [x.replace('{artifact}', result['artifact']).replace('{evidence}', str(output / ('check-%02d' % ordinal)))
                     for x in original['argv']]
         require(receipt['command'] == expected, 'retained check command changed')
