@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory reservations — reference fixture</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17212b; background: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 64rem; padding: 1rem; line-height: 1.5; }
+    h1 { font-size: 1.75rem; } h2 { font-size: 1.25rem; }
+    .forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
+    form { border: 1px solid #66727d; padding: 1rem; }
+    label { display: block; margin: .75rem 0; }
+    input, select, button { font: inherit; padding: .5rem; }
+    input, select { display: block; width: 100%; min-width: 0; }
+    button { color: #fff; background: #173e60; border: 1px solid #173e60; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #a54600; outline-offset: 3px; }
+    #status { min-height: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 30rem; }
+    th, td { border: 1px solid #66727d; text-align: left; padding: .5rem; overflow-wrap: anywhere; }
+    td:nth-child(2) { max-width: 24rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Inventory reservations</h1>
+    <p>Independently authored evaluator qualification fixture; not Factory output or a production application.</p>
+  </header>
+  <main>
+    <noscript>This fixture requires JavaScript to use the local API.</noscript>
+    <div class="forms">
+      <form id="create-form" aria-labelledby="create-heading" novalidate>
+        <h2 id="create-heading">Create an item</h2>
+        <label for="name">Item name</label>
+        <input id="name" name="name" type="text" required aria-describedby="name-help">
+        <small id="name-help">1–200 characters after trimming; duplicate names are allowed.</small>
+        <label for="stock">Stock quantity</label>
+        <input id="stock" name="stock" type="number" min="0" max="100000" step="1" required value="0">
+        <p><button type="submit">Create item</button></p>
+      </form>
+      <form id="reserve-form" aria-labelledby="reserve-heading" novalidate>
+        <h2 id="reserve-heading">Reserve stock</h2>
+        <label for="item">Reservation item</label>
+        <select id="item" name="item" required></select>
+        <label for="quantity">Reservation quantity</label>
+        <input id="quantity" name="quantity" type="number" min="1" max="100000" step="1" required value="1">
+        <p><button type="submit">Reserve stock</button></p>
+      </form>
+    </div>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Loading inventory…</p>
+    <section aria-labelledby="inventory-heading">
+      <h2 id="inventory-heading">Inventory</h2>
+      <p id="no-items" hidden>No items yet. Create an item to begin.</p>
+      <div class="table-scroll" role="region" aria-label="Inventory table area" tabindex="0">
+        <table aria-label="Inventory">
+          <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Total</th><th scope="col">Reserved</th><th scope="col">Available</th></tr></thead>
+          <tbody id="items"></tbody>
+        </table>
+      </div>
+    </section>
+    <section aria-labelledby="reservations-heading">
+      <h2 id="reservations-heading">Reservations</h2>
+      <p id="no-reservations" hidden>No reservations yet.</p>
+      <div class="table-scroll" role="region" aria-label="Reservations table area" tabindex="0">
+        <table aria-label="Reservations">
+          <thead><tr><th scope="col">ID</th><th scope="col">Item ID</th><th scope="col">Quantity</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+          <tbody id="reservations"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const message = text => { byId('status').textContent = text; };
+    let busy = false;
+
+    async function request(path, method = 'GET', body) {
+      const response = await fetch(path, {
+        method, cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        message(response.status === 422 ? 'Invalid input' : response.status === 409
+          ? 'Insufficient available stock.'
+          : typeof data.error === 'string' && data.error.trim() ? data.error : 'Request failed.');
+        return null;
+      }
+      return data;
+    }
+
+    async function run(operation) {
+      if (busy) return;
+      busy = true;
+      document.querySelectorAll('button').forEach(button => { button.disabled = true; });
+      try {
+        message('');
+        await operation();
+      } catch {
+        message('Request could not be completed. Reload to inspect saved state before retrying.');
+      } finally {
+        busy = false;
+        document.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      }
+    }
+
+    function cell(row, value) {
+      const td = row.insertCell();
+      td.textContent = String(value);
+      return td;
+    }
+
+    async function refresh() {
+      const [items, reservations] = await Promise.all([
+        request('/api/items'), request('/api/reservations')
+      ]);
+      if (items === null || reservations === null) return false;
+      const selected = byId('item').value;
+      byId('items').replaceChildren();
+      byId('reservations').replaceChildren();
+      byId('item').replaceChildren();
+      for (const item of items) {
+        const row = byId('items').insertRow();
+        for (const key of ['id', 'name', 'total', 'reserved', 'available']) cell(row, item[key]);
+        const option = document.createElement('option');
+        option.value = String(item.id);
+        option.textContent = item.name + ' [' + item.id + ']';
+        byId('item').append(option);
+      }
+      if (items.some(item => String(item.id) === selected)) byId('item').value = selected;
+      for (const reservation of reservations) {
+        const row = byId('reservations').insertRow();
+        for (const key of ['id', 'item_id', 'quantity', 'status']) cell(row, reservation[key]);
+        const action = cell(row, reservation.status === 'released' ? 'Released' : '');
+        if (reservation.status === 'active') {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Release reservation ' + reservation.id;
+          button.addEventListener('click', () => run(async () => {
+            const saved = await mutate('/api/reservations/' + reservation.id, 'PATCH',
+              { status: 'released' }, 'Reservation released.');
+            if (saved) byId('quantity').focus();
+          }));
+          action.append(button);
+        }
+      }
+      byId('no-items').hidden = items.length !== 0;
+      byId('no-reservations').hidden = reservations.length !== 0;
+      return true;
+    }
+
+    async function mutate(path, method, body, success) {
+      const saved = await request(path, method, body);
+      if (saved === null) return false;
+      if (!await refresh()) {
+        message('Saved, but data could not be refreshed. Reload before another write.');
+        return false;
+      }
+      message(success);
+      return true;
+    }
+
+    function validQuantity(raw, minimum) {
+      const value = Number(raw);
+      return raw.trim() !== '' && Number.isInteger(value) && value >= minimum && value <= 100000;
+    }
+
+    byId('create-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (busy) return;
+      const name = byId('name').value.trim(), raw = byId('stock').value;
+      if (!name || Array.from(name).length > 200 || !validQuantity(raw, 0)) {
+        message('Invalid input');
+        return;
+      }
+      run(() => mutate('/api/items', 'POST', { name, quantity: Number(raw) }, 'Item created.'));
+    });
+
+    byId('reserve-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (busy) return;
+      const itemId = Number(byId('item').value), raw = byId('quantity').value;
+      if (!Number.isSafeInteger(itemId) || itemId <= 0 || !validQuantity(raw, 1)) {
+        message('Invalid input');
+        return;
+      }
+      run(() => mutate('/api/reservations', 'POST',
+        { item_id: itemId, quantity: Number(raw) }, 'Stock reserved.'));
+    });
+
+    run(async () => { if (await refresh()) message('Ready'); });
+  </script>
+</body>
+</html>

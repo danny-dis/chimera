@@ -1,0 +1,7 @@
+server.py text eol=lf
+storage.py text eol=lf
+index.html text eol=lf
+README.md text eol=lf
+ACCEPTANCE.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

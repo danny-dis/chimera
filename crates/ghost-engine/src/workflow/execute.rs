@@ -142,6 +142,10 @@ async fn drive(
     }
     plan.ensure_unchanged()?;
     candidate::validate_checkpoints(&state).await?;
+    if plan.publication.is_some() && matches!(state.final_state, NodeState::Accepted { .. }) {
+        super::publication_controller::complete(plan, &journal, &mut state).await?;
+        return Ok(state);
+    }
     journal.checkpoint(&state)?;
     if state.accepted {
         if !matches!(state.final_state, NodeState::Accepted { .. })
@@ -217,7 +221,7 @@ async fn drive(
             return Err(e);
         }
     };
-    state.accepted = check.is_ok();
+    state.accepted = check.is_ok() && plan.publication.is_none();
     state.final_state = match &check {
         Ok(()) => NodeState::Accepted {
             attempt,
@@ -231,7 +235,11 @@ async fn drive(
         },
     };
     journal.save(&state)?;
-    journal.checkpoint(&state)?;
+    if check.is_ok() && plan.publication.is_some() {
+        super::publication_controller::complete(plan, &journal, &mut state).await?;
+    } else {
+        journal.checkpoint(&state)?;
+    }
     check?;
     Ok(state)
 }

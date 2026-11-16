@@ -412,7 +412,7 @@ fn check(path: &Path, directory: bool) -> Result<()> {
     }
     Ok(())
 }
-fn read(path: &Path, cap: u64) -> Result<Vec<u8>> {
+pub(super) fn read(path: &Path, cap: u64) -> Result<Vec<u8>> {
     check(path, false)?;
     let mut bytes = Vec::new();
     File::open(path)?.take(cap + 1).read_to_end(&mut bytes)?;
@@ -421,7 +421,7 @@ fn read(path: &Path, cap: u64) -> Result<Vec<u8>> {
     }
     Ok(bytes)
 }
-fn file_pin(path: &Path) -> Result<FilePin> {
+pub(super) fn file_pin(path: &Path) -> Result<FilePin> {
     check(path, false)?;
     let mut file = File::open(path)?.take(512 * 1024 * 1024 + 1);
     let mut hash = Sha256::new();

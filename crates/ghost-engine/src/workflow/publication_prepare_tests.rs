@@ -560,3 +560,7 @@ async fn unsafe_paths_and_redirected_metadata_refuse() {
         assert!(!f.ledger_path().exists());
     }
 }
+
+#[cfg(windows)]
+#[path = "publication_controller_fault_tests.rs"]
+mod controller_faults;

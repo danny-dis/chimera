@@ -7,10 +7,16 @@ import time
 from playwright.sync_api import Error as BrowserError
 from task_app_grader.protocol import Failure
 from .api import Expected, OracleFailure, _expected, _port, _records, _request, same
+from .browser_presentation import observe
+from .error_presentation import CASES, ErrorPresentation, configuration_error
 
 
 class InventoryBrowser:
-    def __init__(self, runtime):
+    def __init__(self, runtime, *, error_presentation=None):
+        if error_presentation is not None and type(error_presentation) is not ErrorPresentation:
+            raise configuration_error('ErrorPresentation instance required')
+        self.error_presentation = error_presentation
+        self.error_presentation_observations = []
         self.runtime = runtime
         self.events = []
         self.phase = 'initial'
@@ -145,6 +151,9 @@ class InventoryBrowser:
                 self._require(time.monotonic() < deadline, check, 'Validation status has no rendered text')
                 self._action(lambda: page.wait_for_timeout(50))
             self._verify(saved, state_check)
+            if self.error_presentation is not None:
+                observe(self.error_presentation, self.error_presentation_observations,
+                        self.runtime.output, phase, observation['after'])
         finally:
             self._shot(phase)
             (self.runtime.output / 'inventory-validation-observations.json').write_text(
@@ -301,6 +310,9 @@ class InventoryBrowser:
         self._ui('ui-error-visible', lambda: self.runtime.expect(status).not_to_have_text(before))
         self._require(bool(status.text_content().strip()), 'ui-error-visible', 'Error status is empty')
         self._verify(saved, 'ui-conflict-preserves-state')
+        if self.error_presentation is not None:
+            observe(self.error_presentation, self.error_presentation_observations,
+                    self.runtime.output, 'conflict', self._action(status.inner_text))
         self.phase = 'release'
         self._shot('before-release')
         self._click(page.get_by_role('button', name='Release reservation ' + str(reservation['id']), exact=True), 'ui-release')
@@ -317,6 +329,11 @@ class InventoryBrowser:
                   'ui-item-invalid-status', 'ui-item-invalid-preserves-state',
                   'ui-reservation-invalid-status', 'ui-reservation-invalid-preserves-state',
                   'ui-error-visible', 'ui-conflict-preserves-state', 'ui-release', 'ui-reload', 'ui-browser-events']
+        if self.error_presentation is not None:
+            phases = [row['phase'] for row in self.error_presentation_observations]
+            if len(phases) != len(CASES) or set(phases) != CASES:
+                raise configuration_error('All four error-presentation phases required exactly once')
+            checks += ['ui-' + phase + '-error-presentation' for phase in phases]
         saved['checks'] = list(dict.fromkeys(saved['checks'] + checks))
         return saved
 

@@ -3,6 +3,7 @@ import os
 import queue
 import subprocess
 import threading
+from urllib.parse import urlsplit
 from .evidence import new_json
 from .owned_process import OwnedProcess
 from .protocol import Failure, endpoint, require
@@ -12,8 +13,12 @@ ENVIRONMENT = {'PATH', 'SystemRoot', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'PATHEXT
 
 
 class Server:
-    def __init__(self, app, python, db, output):
+    def __init__(self, app, python, db, output, *, port=0, endpoint_parser=endpoint):
+        if type(port) is not int or not 0 <= port <= 65535 or not callable(endpoint_parser):
+            raise Failure('service-configuration', 'integer port 0..65535 and callable endpoint parser required',
+                          'infrastructure_failure')
         self.app, self.python, self.db, self.output = app, python, db, output
+        self.port, self.endpoint_parser = port, endpoint_parser
         self.owner = None
         self.threads = []
         self.first = queue.Queue(maxsize=1)
@@ -47,7 +52,7 @@ class Server:
 
     def __enter__(self):
         self.output.mkdir(exist_ok=False)
-        command = [str(self.python), '-S', '-E', '-B', str(self.app / 'server.py'), '--port', '0', '--db', str(self.db)]
+        command = [str(self.python), '-S', '-E', '-B', str(self.app / 'server.py'), '--port', str(self.port), '--db', str(self.db)]
         new_json(self.output / 'intent.json', {'command': command, 'scope': 'owned-process-lifetime-not-hostile-code-isolation'})
         try:
             self.owner = OwnedProcess(command, cwd=self.app, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -61,7 +66,10 @@ class Server:
             except queue.Empty as error:
                 raise Failure('startup-timeout', 'no bound-port announcement', 'infrastructure_failure') from error
             require(line.endswith(b'\n') and len(line) <= 1024, 'startup-protocol', 'bounded complete startup line required')
-            return endpoint(line)
+            base_url = self.endpoint_parser(line)
+            require(not self.port or urlsplit(base_url).port == self.port,
+                    'startup-protocol', 'announced port differs from requested port')
+            return base_url
         except BaseException:
             self.__exit__(None, None, None)
             raise

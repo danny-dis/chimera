@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "policy_id": "inventory-error-presentation-v1",
+  "match": "exact-observed-status-text",
+  "cases": {
+    "invalid-item-name": ["Invalid input"],
+    "invalid-item-quantity": ["Invalid input"],
+    "invalid-reservation-quantity": ["Invalid input"],
+    "conflict": ["Insufficient available stock."]
+  }
+}
