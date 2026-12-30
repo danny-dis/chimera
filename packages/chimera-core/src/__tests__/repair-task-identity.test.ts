@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 it('carries failed verification through actual delegated workers without changing the task', async () => {
   const root = mkdtempSync(join(tmpdir(), 'chimera-delegated-repair-'));
-  const req = createRequire(resolve('packages/chimera-cli/package.json'));
+  const req = createRequire(resolve(__dirname, '../../../../packages/chimera-cli/package.json'));
   const { ToolRegistry, ToolExecutor, allTools } = req('@chimera/tools');
   const registry = new ToolRegistry();
   for (const tool of allTools.filter((tool: any) => ['write_file', 'run_shell_command'].includes(tool.name))) registry.register(tool);
