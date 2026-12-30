@@ -1,0 +1,19 @@
+{
+  "complete": true,
+  "expected": 1,
+  "passed": false,
+  "rows": [
+    {
+      "mode": "plan",
+      "preset": "duo",
+      "surface": "public-cli",
+      "exitCode": 1,
+      "timedOut": false,
+      "elapsedMs": 99821,
+      "status": "needs_user",
+      "verifierUntouched": true,
+      "contentVerified": true,
+      "passed": false
+    }
+  ]
+}

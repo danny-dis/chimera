@@ -1,0 +1,510 @@
+{
+  "target": {
+    "id": "Interface:packages/chimera-core/src/coordinator/deliberation/types.ts:DeliberationEngineDeps",
+    "name": "DeliberationEngineDeps",
+    "type": "Interface",
+    "filePath": "packages/chimera-core/src/coordinator/deliberation/types.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 89,
+  "risk": "CRITICAL",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 7,
+    "processes_affected": 48,
+    "modules_affected": 20
+  },
+  "byDepthCounts": {
+    "1": 7,
+    "2": 67,
+    "3": 15
+  },
+  "affected_processes": [
+    {
+      "name": "runEval",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "affected_process_count": 9,
+      "total_hits": 19,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeWithDeliberation",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 9,
+      "total_hits": 18,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "DetectAndSynthesize → DetectDomain",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 12,
+      "total_hits": 12,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "learn",
+      "type": "Function",
+      "filePath": "packages/chimera-learning/src/learning-engine.ts",
+      "affected_process_count": 9,
+      "total_hits": 9,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "runReviewer",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 5,
+      "total_hits": 9,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "resolvePresetProviders",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 4,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "registerLearnCommand",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/commands/learn.ts",
+      "affected_process_count": 8,
+      "total_hits": 8,
+      "earliest_broken_step": 3
+    },
+    {
+      "name": "Constructor → CheckpointStore",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 8,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "TriggerHandoff → ExtractDecisions",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 8,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "runChallenger",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 4,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "main",
+      "type": "Function",
+      "filePath": "scripts/check-hook-gate.ts",
+      "affected_process_count": 7,
+      "total_hits": 7,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "executeQualityGateParallel",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 3,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Create → ToWorktreePath",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 7,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Run → BuildThinkPrompt",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 7,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeToolCalls",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 5,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "StartRepl → InvalidConfigError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "RunHive → BuildStylePrompt",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 3,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "activate",
+      "type": "Function",
+      "filePath": "packages/chimera-vscode/src/extension.ts",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "constructor",
+      "type": "Function",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "affected_process_count": 3,
+      "total_hits": 4,
+      "earliest_broken_step": 4
+    },
+    {
+      "name": "StartTui → InvalidConfigError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Run → Tier",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "initializeMcpTools",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/mcp-tools.ts",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "AddServer → HandleMessage",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "learnFromSession",
+      "type": "Function",
+      "filePath": "packages/chimera-learning/src/learning-engine.ts",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "ExecuteQualityGateViaTrio → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteToolCall → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "SetupCommands → GenerateSessionId",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/tools/shell.ts",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "Get → DirectoryExists",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Adopt → Git",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/tools/web.ts",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "CreateWorktree → ToString",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteAll → PermissionCheck",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "HandleRecoverable → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Execute → IsBlocked",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "HandleMessage → EscapeHtml",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteWithAnalysis → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeWithBackoff",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 4
+    },
+    {
+      "name": "Sidebar",
+      "type": "Function",
+      "filePath": "packages/chimera-tui/src/components/sidebar.tsx",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 4
+    },
+    {
+      "name": "executeWorkflow",
+      "type": "Function",
+      "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "createPolicyStackFromConfig",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/permission/policy-stack.ts",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "HandleLspError → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteWithAnalysis → IsConversationalTask",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Execute → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "onSendMessage",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "onSessionSelect",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 3
+    },
+    {
+      "name": "CostTracker",
+      "type": "Function",
+      "filePath": "packages/chimera-tui/src/components/cost-tracker.tsx",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 3
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Coordinator",
+      "hits": 13,
+      "impact": "direct"
+    },
+    {
+      "name": "Commands",
+      "hits": 13,
+      "impact": "direct"
+    },
+    {
+      "name": "Services",
+      "hits": 10,
+      "impact": "direct"
+    },
+    {
+      "name": "Workflow",
+      "hits": 5,
+      "impact": "direct"
+    },
+    {
+      "name": "Memory",
+      "hits": 5,
+      "impact": "direct"
+    },
+    {
+      "name": "Agent",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_16",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Deliberation",
+      "hits": 2,
+      "impact": "direct"
+    },
+    {
+      "name": "Providers",
+      "hits": 2,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_60",
+      "hits": 2,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_17",
+      "hits": 2,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_39",
+      "hits": 2,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_20",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_475",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_303",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_361",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_479",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_397",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_476",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Permission",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ]
+}

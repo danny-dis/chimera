@@ -1,0 +1,35 @@
+{
+  "target": {
+    "id": "Class:packages/chimera-cli/src/cli-router.ts:CliRouter",
+    "name": "CliRouter",
+    "type": "Class",
+    "filePath": "packages/chimera-cli/src/cli-router.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "File:packages/chimera-cli/src/index.ts",
+        "name": "index.ts",
+        "filePath": "packages/chimera-cli/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

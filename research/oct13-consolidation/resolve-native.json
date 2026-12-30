@@ -1,0 +1,581 @@
+{
+  "schema_version": 1,
+  "mode": "neutral-frozen-conflict-review",
+  "source": "research/oct13-consolidation/conflicts-native.json",
+  "scope": "All native/tools entries in the supplied frozen JSON; decisions only, no implementation.",
+  "read_accounting": {
+    "frozen_reads": 1,
+    "context_reads": 2,
+    "context_files": [
+      "packages/chimera-lsp/src/connection.ts",
+      "packages/chimera-lsp/src/lsp-service.ts"
+    ],
+    "report_writes": 1,
+    "note": "No frozen hunk rereads; first frozen current connection hunk contains an explicit truncation marker recovered using its context read."
+  },
+  "counts": {
+    "entries": 8,
+    "hunks": 28,
+    "hunk_decisions": {
+      "current": 23,
+      "worker": 1,
+      "combine": 0,
+      "superseded": 3,
+      "needs-context": 1
+    },
+    "unresolved": 1
+  },
+  "patch_contract": {
+    "applied": false,
+    "selection_identity": "Exact frozen key plus hunk index; same file can have multiple distinct keys.",
+    "guidance": "All replacements are proposals, not source edits. select-frozen-side replacement is the exact chosen frozen side. superseded means worker intent is already served or the old transport premise is replaced, with current retained. First connection replacement is recovered context, not the frozen truncation marker; it overlaps the later startup-capture hunk and both retain the same capture lines. needs-context baseline is not a final resolution.",
+    "surrounding_code": "Retain unchanged surrounding code, default-deny/read-only/cancellation gates, policy checks and literal quoting; never replace an entire file with these fragments."
+  },
+  "invariants": [
+    "Keep literal argv encoding, windowsVerbatimArguments and JSON.stringify fixture path quoting; no string re-tokenization or shell broadening.",
+    "Keep private Job Object host, stable owned birth IDs and refused identity-mismatch kills; no PID-only/CIM ownership replacement.",
+    "Preserve failedServices, retained child/connection/startupCleanup receipts and disposal retry state; no best-effort success masking.",
+    "Preserve cancellation outcomes, fresh verification context after abort, containment-before-read/start and explicit default-deny/read-only guards.",
+    "Do not expand deadlines or weaken detached-descendant/positive-start/termination assertions.",
+    "Do not infer performance or new merge correctness from worker self-report."
+  ],
+  "evidence_limits": {
+    "tests_run": false,
+    "builds_run": false,
+    "git_run": false,
+    "network_used": false,
+    "source_modified": false,
+    "performance_verdict": "NOT_ASSESSED",
+    "supplied_real_checks": "Task context reports 9 positive/retry/termination real checks PASS with unchanged deadlines. Not independently observed here and not performance evidence or verification of this proposed resolution.",
+    "unseen_helpers": "windows-process-tree.ts and windows-owned-process.ts internals, registry trust/config implementation and full tools test/executor surroundings were not read. Ownership/read-only assertions are required retention constraints, not newly audited helper behavior.",
+    "implementation_verdict": "NEEDS_REVISION: one trust/config decision remains blocked; execution not authorized in this review."
+  },
+  "entries": [
+    {
+      "key": "05f3ccdfc3217478ee9410c9c94f0de733b349fa0335feb03ee5a5756e38d856",
+      "file": "packages/chimera-lsp/src/connection.ts",
+      "branches": [
+        "harden/daily-lsp"
+      ],
+      "decision": "superseded",
+      "reason": "Worker spawn/listen ordering and post-spawn error containment already exist outside this hunk; its unbounded factory race and best-effort kill cannot replace bounded startup and retryable cleanup.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "superseded",
+          "reason": "Retain current deadline wrappers, late factory disposal, retained connection/child/cleanup receipts, and awaited native termination. Worker error/exit listeners are already present at context lines 83-100; re-inserting them would duplicate declarations. The frozen current string ends in a literal truncation marker, so the proposed replacement is recovered from the allowed context read, not that marker.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:10-12",
+            "packages/chimera-lsp/src/connection.ts:83-155"
+          ],
+          "patch": {
+            "kind": "context-recovered-replacement",
+            "side": "current",
+            "replacement": "  const timeoutMs = options.requestTimeoutMs ?? 10_000;\n  let failed = false;\n  let connection: LspConnection | undefined;\n  const factory = options.connectionFactory ?? createJsonRpcConnection;\n  let factorySettled = false;\n  let lateConnection: LspConnection | undefined;\n  const pending = Promise.resolve().then(() => factory(child, options.config));\n  void pending.then(acquired => {\n    factorySettled = true;\n    lateConnection = acquired;\n    if (failed) {\n      try { acquired.dispose(); lateConnection = undefined; }\n      catch { /* Retained by the startup error's cleanup callback. */ }\n    }\n  }, () => { factorySettled = true; });\n  const cleanupLateConnection = async (): Promise<void> => {\n    await withDeadline(pending.catch(() => undefined), timeoutMs, 'late connection cleanup');\n    if (lateConnection) { lateConnection.dispose(); lateConnection = undefined; }\n  };\n  try {\n    connection = await withDeadline(Promise.race([pending, spawnSettled]), 10_000, 'connection');\n    lateConnection = undefined;\n    const acquired = connection;\n    connection = {\n      listen: () => acquired.listen(),\n      sendRequest: <T>(method: string, params?: unknown) => withDeadline(acquired.sendRequest<T>(method, params), timeoutMs, method),\n      sendNotification: (method, params) => withDeadline(Promise.resolve().then(() => acquired.sendNotification(method, params)), timeoutMs, method),\n      onNotification: (method, handler) => acquired.onNotification(method, handler),\n      dispose: () => acquired.dispose(),\n    };\n    if (onSpawnError) child.removeListener('error', onSpawnError);\n    if (onEarlyExit) child.removeListener('exit', onEarlyExit);\n    connection.listen();\n    return { child, connection };\n  } catch (err) {\n    failed = true;\n    const lateCleanup = !connection && (!factorySettled || lateConnection) ? { cleanup: cleanupLateConnection } : {};\n    if (onSpawnError) child.removeListener('error', onSpawnError);\n    if (onEarlyExit) child.removeListener('exit', onEarlyExit);\n    const failures: unknown[] = [err];\n    let retainedConnection: LspConnection | undefined;\n    try { await captureLspProcessTree(child); }\n    catch (error) { failures.push(error); }\n    try { connection?.dispose(); }\n    catch (error) { failures.push(error); retainedConnection = connection; }\n    try {\n      await terminateLspProcess(child);\n    } catch (error) {\n      throw Object.assign(new AggregateError([...failures, error], 'LSP startup cleanup failed'), { ...lateCleanup, child, connection: retainedConnection });\n    }\n    if (failures.length > 1) throw Object.assign(new AggregateError(failures, 'LSP startup cleanup failed'), { ...lateCleanup, connection: retainedConnection });\n    if ('cleanup' in lateCleanup) throw Object.assign(err instanceof Error ? err : new Error(String(err)), lateCleanup);\n    throw err;\n  }\n",
+            "apply": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "d3a2e98757390b35df782ea35591b3f91465e44432093ed30488aecb1265729c",
+      "file": "packages/chimera-lsp/src/lsp-service.ts",
+      "branches": [
+        "harden/daily-lsp"
+      ],
+      "decision": "current",
+      "reason": "Keep serialized document synchronization, post-notification state commits, disposal barriers, and retryable startup cleanup; worker stale-document intent is already served by ensureFile.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "current",
+          "reason": "Deleting these fields removes the per-document synchronization queue, deadline setting, disposal single-flight state and exit handler still referenced by the service.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:24-26",
+            "packages/chimera-lsp/src/lsp-service.ts:67-129",
+            "packages/chimera-lsp/src/lsp-service.ts:335-342"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "  private readonly documentSyncs = new Map<string, Promise<void>>();\n  private readonly requestTimeoutMs: number;\n  private disposed = false;\n  private disposal?: Promise<void>;\n  private readonly onProcessExit = () => {\n    for (const server of this.servers.values()) server.child?.kill();\n  };\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 1,
+          "decision": "superseded",
+          "reason": "ensureFile already awaits openDocument, which serializes syncDocument, compares disk text and emits awaited didChange. Worker re-reads and sends outside that queue, allowing racing or unobserved notifications; its stale-text/duplicate-change intent is already met.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:29-31",
+            "packages/chimera-lsp/src/lsp-service.ts:218-246",
+            "packages/chimera-lsp/src/lsp-service.ts:335-376"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    await this.ensureFile(filePath);\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "reason": "Capture error-carried child/connection/late-cleanup receipts before stopServer, and keep error status even when cleanup itself rejects. Worker drops the receipts and assigns error status only after successful cleanup.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:34-36",
+            "packages/chimera-lsp/src/lsp-service.ts:294-309",
+            "packages/chimera-lsp/src/lsp-service.ts:384-410"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      if (err && typeof err === 'object' && 'child' in err) {\n        server.child = err.child as ChildProcessWithoutNullStreams;\n      }\n      if (err && typeof err === 'object' && 'connection' in err) {\n        server.connection = err.connection as LspConnection | undefined;\n      }\n      if (err && typeof err === 'object' && 'cleanup' in err) {\n        server.startupCleanup = err.cleanup as () => Promise<void>;\n      }\n      server.status = 'error';\n      server.error = message;\n      try { await this.stopServer(server); }\n      finally { server.status = 'error'; }\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "reason": "Await didOpen before claiming the document is open. Worker precommits cached text/version/open state and ignores the notification promise, masking failures and losing retryability. Resolve together with hunk 4.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:39-41",
+            "packages/chimera-lsp/src/lsp-service.ts:345-363"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      await server.connection.sendNotification(DidOpenTextDocumentNotification.method, {\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "reason": "Retain the cache/open-set commit after successful awaited didOpen; paired with hunk 3, this avoids duplicate commits and preserves retry after failure.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:44-46",
+            "packages/chimera-lsp/src/lsp-service.ts:350-363"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      this.documentTexts.set(uri, text);\n      this.documentVersions.set(uri, version);\n      server.openDocuments.add(uri);\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 5,
+          "decision": "current",
+          "reason": "Await didChange before committing its snapshot/version so failed sends remain retryable and callers cannot query ahead of synchronization.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:49-51",
+            "packages/chimera-lsp/src/lsp-service.ts:365-376"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      await server.connection.sendNotification(DidChangeTextDocumentNotification.method, {\n        textDocument: { uri, version },\n        contentChanges: [{ text }],\n      });\n      this.documentTexts.set(uri, text);\n      this.documentVersions.set(uri, version);\n",
+            "apply": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "404d11d332a3f41d60aadf0434983c43194d759b75741663ce14aa2a618a1784",
+      "file": "packages/chimera-tools/src/lsp-registry.ts",
+      "branches": [
+        "harden/daily-lsp"
+      ],
+      "decision": "needs-context",
+      "reason": "Keep package-owned TypeScript initialization and registry lifecycle guards. Worker trusted-only configPath is a distinct intent that cannot be discarded or accepted without checking trust authority and config loading.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "current",
+          "reason": "Retain explicit package-resolved tsserver path, disabled automatic typing acquisition and empty plugins. Worker supplies no alternative preserving those constraints; configPath question remains separately unresolved in hunk 2.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:63-65"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "        initializationOptions: {\n          tsserver: { path: require.resolve('typescript/lib/tsserver.js', { paths: [__dirname] }) },\n          disableAutomaticTypingAcquisition: true,\n          plugins: [],\n        },\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "reason": "Retain failed-cleanup block, existing-service reuse, startup single-flight and generation capture. Worker simple cache lookup removes these concurrency/disposal protections.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:68-70"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "  if (failedServices.has(root)) throw new Error('LSP service cleanup failed; retry registry disposal');\n  const existing = services.get(root);\n  if (existing) return existing;\n  const starting = startingServices.get(root);\n  if (starting) return starting;\n  const currentGeneration = generation;\n  const pending = (async () => {\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 2,
+          "decision": "needs-context",
+          "reason": "Worker proposes trusted-only workspace YAML loading, an independent behavior absent from current. Service start loads that path, but this review did not inspect trusted derivation, loadLspConfig/mergeLspConfig or registry publication. Do not silently lose that intent; retain safe current while blocked. Any accepted configPath addition must keep current generation/dispose/failedServices receipts and explicit default-deny/read-only guards.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:73-75",
+            "packages/chimera-lsp/src/lsp-service.ts:50-55",
+            "packages/chimera-lsp/src/lsp-service.ts:75-106"
+          ],
+          "patch": {
+            "kind": "blocked-safe-baseline",
+            "side": "current",
+            "replacement": "    const service = new ChimeraLspService(root, { config });\n    try {\n      await service.start();\n      if (currentGeneration !== generation) throw new Error('LSP registry disposed during startup');\n    } catch (error) {\n      try { await service.dispose(); }\n      catch (cleanupError) { failedServices.set(root, service); throw cleanupError; }\n      throw error;\n    }\n",
+            "apply": false
+          },
+          "conditional_patch": {
+            "apply": false,
+            "condition": "Only after trusted authority, workspace config containment, policy/read-only gate ordering and merge precedence are verified.",
+            "replacement": "    const service = new ChimeraLspService(root, {\n      config,\n      ...(trusted ? { configPath: path.join(root, '.chimera', 'config.yaml') } : {}),\n    });\n    try {\n      await service.start();\n      if (currentGeneration !== generation) throw new Error('LSP registry disposed during startup');\n    } catch (error) {\n      try { await service.dispose(); }\n      catch (cleanupError) { failedServices.set(root, service); throw cleanupError; }\n      throw error;\n    }\n"
+          }
+        }
+      ]
+    },
+    {
+      "key": "b8a8884d8ea4ea5ac48d4183e41d02668f0e7d05ce5a9be6c3d6a327afa611c6",
+      "file": "packages/chimera-tools/src/tool-executor.ts",
+      "branches": [
+        "harden/daily-tools"
+      ],
+      "decision": "current",
+      "reason": "Maintain fail-closed cloning and independent snapshots at policy/hook/preview/approval boundaries; do not trade integrity for accepting non-cloneable payloads.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "current",
+          "reason": "Shallow fallback shares nested mutable references when structuredClone fails. Fail closed instead of allowing hooks or approvals to mutate a payload different from the one authorized.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:87-89"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "  return structuredClone(params);\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "reason": "Keep explicit denial on clone failure, paired with hunk 0; worker assumes clone success and removes this fail-closed outcome.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:92-94"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    let execParams: Record<string, unknown>;\n    try { execParams = cloneParams(normalized.params); }\n    catch { return deniedResult(toolName); }\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "reason": "Pre-hooks receive an independent clone, not live execution params. Intentional hook rewrites must pass the rewrite validation/authorization branch rather than mutate the authorized object in place.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:97-99",
+            "research/oct13-consolidation/conflicts-native.json:102-104"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      const pre = await runPreHooks(this.hooks, toolName, cloneParams(execParams), context);\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "reason": "Snapshot rewritten params once, deny clone failure, evaluate a separate clone, preserve abort and approval outcomes, and execute that snapshot. Worker re-clones the mutable hook-return object after an approval await, opening a change-after-authorization window.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:102-104"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "          let rewrittenParams: Record<string, unknown>;\n          try { rewrittenParams = cloneParams(rewritten.params); }\n          catch { return deniedResult(toolName); }\n          const decision = this.evaluate(toolName, cloneParams(rewrittenParams));\n          if (decision === 'deny') return deniedResult(toolName);\n          if (context.signal?.aborted) return cancelledResult();\n          if (decision === 'ask') {\n            const outcome = await this.promptForApproval(tool, toolName, rewrittenParams, context);\n            if (outcome === 'aborted') return cancelledResult();\n            if (outcome === 'deny') return deniedResult(toolName);\n          }\n          execParams = rewrittenParams;\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "reason": "A preview implementation must not mutate the actual execution/approval payload through a shared reference; preserve separate preview snapshot.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:107-109"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "        const diffs = await tool.previewDiff(cloneParams(params), context);\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 5,
+          "decision": "current",
+          "reason": "Approval call args must be an independent snapshot, not the live execution object that an external approval consumer could mutate.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:112-114"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      call: { tool: toolName, args: cloneParams(params) },\n",
+            "apply": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "4a87f184d8b051da919c38f3a1d7a7c1814312652603308c195b7814e70c50d0",
+      "file": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts",
+      "branches": [
+        "harden/daily-tools"
+      ],
+      "decision": "combine",
+      "reason": "Accept worker type-only test import while preserving current executable environment probes, positive assertions, exact-PID cancellation check, and finally cleanup.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "worker",
+          "reason": "ToolDefinition is a type-only import and adds no runtime capability; preserve worker test-typing intent alongside existing ToolContext. The full test body was not read, so this does not certify that all uses or unused-import lint pass.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:126-128"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "worker",
+            "replacement": "import type { ToolDefinition, ToolContext } from '../tool-schema.js';\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "reason": "Require the env probe to execute successfully and return exactly NOT_FOUND. Worker negative substring assertion can pass on launch failure; the file fixture avoids changing inline literal quoting across shells.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:131-133"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      await fs.writeFile(path.join(workspaceRoot, 'env.cjs'), `console.log(process.env.${sentinel} || 'NOT_FOUND');`);\n      const result = await runShellCommandTool.execute(\n        { command: 'node env.cjs', timeout: 30_000 },\n        context,\n      );\n      expect(result.exitCode, result.stderr).toBe(0);\n      expect(result.stdout.trim()).toBe('NOT_FOUND');\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "reason": "Retain file-based environment probe and successful exit/nonempty output assertions. Worker inline quoting differs and removes positive assertions from this hunk; an empty/error result must not count as isolation evidence.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:136-138"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    await fs.writeFile(path.join(workspaceRoot, 'env.cjs'), \"console.log(process.env.PATH || process.env.Path || 'NO_PATH');\");\n    const result = await runShellCommandTool.execute(\n      { command: 'node env.cjs', timeout: 30_000 },\n      context,\n    );\n    expect(result.exitCode, result.stderr).toBe(0);\n    expect(result.stdout.trim()).not.toBe('');\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "reason": "Read the supplied environment variable through a Node fixture on all supported platforms; worker echo %MY_VAR% is cmd-specific and changes literal-command behavior outside Windows.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:141-143"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    await fs.writeFile(path.join(workspaceRoot, 'env.cjs'), 'console.log(process.env.MY_VAR);');\n    const result = await runShellCommandTool.execute(\n      {\n        command: 'node env.cjs',\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "reason": "Keep the successful-execution assertion so an environment assertion cannot be satisfied by a failed command.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:146-148"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    expect(result.exitCode, result.stderr).toBe(0);\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 5,
+          "decision": "current",
+          "reason": "Retain exact descendant-PID birth/start presence and cancellation/reaping checks with unchanged 5-second start and 2-second stop deadlines; finally aborts and awaits even on assertion failure. The tasklist string check is only supplemental and not proof of ownership or performance.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:151-153"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    try {\n      const startDeadline = Date.now() + 5_000;\n      while (!existsSync(pidFile) && Date.now() < startDeadline) await new Promise(resolve => setTimeout(resolve, 25));\n      expect(existsSync(pidFile)).toBe(true);\n      const descendantPid = Number(await fs.readFile(pidFile, 'utf-8'));\n      expect(alive(descendantPid)).toBe(true);\n      controller.abort();\n      const result = await promise;\n      expect(result.exitCode).not.toBe(0);\n      const stopDeadline = Date.now() + 2_000;\n      while (alive(descendantPid) && Date.now() < stopDeadline) await new Promise(resolve => setTimeout(resolve, 25));\n      expect(alive(descendantPid), 'owned descendant must be reaped by exact PID').toBe(false);\n      if (process.platform === 'win32') {\n        // Fresh verification context: the cancelled one must not be reused.\n        const check = await runShellCommandTool.execute(\n          { command: 'tasklist /FI \"IMAGENAME eq node.exe\" /FO CSV /NH', timeout: 10_000 },\n          makeContext(),\n        );\n        expect(check.stdout).not.toContain('setInterval');\n      }\n    } finally {\n      controller.abort();\n      await promise;\n",
+            "apply": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "3fa2ee02c94179b8b18445b07884ff4e759d9e7c95e64486d99ab0f4dcb44b9b",
+      "file": "packages/chimera-lsp/src/connection.ts",
+      "branches": [
+        "harden/launch-luna",
+        "harden/launch-sol"
+      ],
+      "decision": "current",
+      "reason": "Preserve owned native Windows host and descendant cleanup even when the root has exited. Batch transport compatibility is not permission to bypass the ownership host.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "superseded",
+          "reason": "Worker launches .cmd/.bat directly through Execa, bypassing ownedWindowsProcess for that branch. Keep the owned-host integration and windowsVerbatimArguments/literal argument boundary. Supplied context says the private host now uses Execa instead of cross-spawn: preserve that downstream replacement; do not resurrect snapshot transport internals or route batch files around the Job Object. Host internals were not read here.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:166-168",
+            "packages/chimera-lsp/src/connection.ts:64-83",
+            "Supplied task context: stable birth-ID/native cleanup and private Job Object host; Execa replaced cross-spawn after snapshot"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "  if (process.platform === 'win32') {\n    const nodeOptionsKey = Object.keys(spawnOptions.env).find(key => key.toUpperCase() === 'NODE_OPTIONS');\n    const launch = ownedWindowsProcess(options.config.command, options.config.args ?? [], false, nodeOptionsKey ? spawnOptions.env[nodeOptionsKey] : undefined);\n    child = spawn(launch.command, launch.args, {\n      ...spawnOptions, env: Object.fromEntries(Object.entries(spawnOptions.env).filter(([key]) => key.toUpperCase() !== 'NODE_OPTIONS')),\n      stdio: ['pipe','pipe','pipe'], windowsVerbatimArguments: launch.windowsVerbatimArguments,\n    });\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "reason": "Retain capture before cleanup so owned descendants remain represented for native termination/retry. Worker removes that integration without an alternative in the hunk. Keep stable owned birth IDs and refusal of identity-mismatch kills in the existing helper; do not replace them with PID-only or CIM inference.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:171-173",
+            "packages/chimera-lsp/src/connection.ts:136-154",
+            "Supplied task context: native ownership invariants"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    try { await captureLspProcessTree(child); }\n    catch (error) { failures.push(error); }\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "reason": "Run Windows tree cleanup before checking root exitCode/signalCode: a dead root is not evidence that owned descendants are gone. Worker early return skips that cleanup and loses retry behavior. Keep awaited termination, native refusal receipts, and existing deadlines.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:176-178",
+            "packages/chimera-lsp/src/connection.ts:167-184"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "  if (!child.pid) return;\n  if (process.platform === 'win32' && child.spawnfile) {\n    await terminateWindowsProcessTree(child);\n    return;\n  }\n  if (child.exitCode !== null || child.signalCode !== null) return;\n",
+            "apply": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "4d2063ac91e9ab926600e39c8b657bf74d5f50f7eae6a5f843a6c474eaaeb351",
+      "file": "packages/chimera-lsp/src/lsp-service.ts",
+      "branches": [
+        "harden/launch-luna",
+        "harden/launch-sol"
+      ],
+      "decision": "current",
+      "reason": "Retain service integration with native ownership capture rather than deleting it for direct batch transport.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "current",
+          "reason": "Import remains necessary for stopServer capture. Resolve with hunk 1; dropping either removes ownership integration or creates an unresolved symbol.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:191-193",
+            "packages/chimera-lsp/src/lsp-service.ts:34",
+            "packages/chimera-lsp/src/lsp-service.ts:384-410"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "import { captureLspProcessTree } from './windows-process-tree.js';\n",
+            "apply": false
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "reason": "Capture before shutdown/exit requests while the process tree is observable, and retain finally termination plus receipt clearing only after successful termination. Worker deletion has no replacement guaranteeing descendants remain owned.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:196-198",
+            "packages/chimera-lsp/src/lsp-service.ts:384-410",
+            "Supplied task context: stable birth-ID/native cleanup"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "      if (child) await captureLspProcessTree(child);\n",
+            "apply": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "9654c42adef29bf9863057eefc6e670184d1fa46cab1a08ce258c5e4ee1e4eb8",
+      "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+      "branches": [
+        "harden/launch-luna",
+        "harden/launch-sol"
+      ],
+      "decision": "current",
+      "reason": "Do not weaken the real ownership fixture by making the descendant non-detached.",
+      "hunks": [
+        {
+          "index": 0,
+          "decision": "current",
+          "reason": "Retain detached:true and unref() so descendant survival is not accidentally prevented by parent stdio/reference lifetime. Worker changes the target scenario to an easier attached child. Preserve JSON.stringify path literal encoding and unchanged test deadlines; this fixture choice is not a claim that it passed.",
+          "evidence": [
+            "research/oct13-consolidation/conflicts-native.json:211-213"
+          ],
+          "patch": {
+            "kind": "select-frozen-side",
+            "side": "current",
+            "replacement": "    await fs.writeFile(join(root, 'parent.cjs'), `const child=require('node:child_process').spawn(process.execPath,[${JSON.stringify(join(root, 'descendant.cjs'))}],{stdio:'ignore',detached:true}); child.unref(); console.log(child.pid); setInterval(()=>{},1000);`);\n",
+            "apply": false
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "key": "404d11d332a3f41d60aadf0434983c43194d759b75741663ce14aa2a618a1784",
+      "file": "packages/chimera-tools/src/lsp-registry.ts",
+      "hunk": 2,
+      "decision": "needs-context",
+      "severity": "HIGH",
+      "question": "Is trusted an explicit capability authorized before any project config read/start, and does loading .chimera/config.yaml preserve canonical containment, disabled/default-deny/read-only behavior, safe server initialization and intended config precedence?",
+      "needed_context": [
+        "packages/chimera-tools/src/lsp-registry.ts: getLspService trusted derivation, config construction and startup/publication/disposal flow",
+        "packages/chimera-lsp/src/config.ts: loadLspConfig and mergeLspConfig, especially explicit enabled/autoStart and custom executable/env/plugin settings",
+        "Worker stated intent for trusted-only project config loading"
+      ],
+      "interim": "Retain current hunk 2 without configPath, do not mark worker intent rejected or complete; apply conditional combination only when the trust contract is established."
+    }
+  ]
+}

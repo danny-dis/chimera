@@ -1,0 +1,20 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tui/src/tui.tsx:TUI",
+    "name": "TUI",
+    "type": "Function",
+    "filePath": "packages/chimera-tui/src/tui.tsx"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": []
+}

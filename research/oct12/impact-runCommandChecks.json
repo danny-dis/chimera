@@ -1,0 +1,21 @@
+{
+  "target": {
+    "id": "Method:packages/chimera-core/src/services/verification-controller.ts:VerificationController.runCommandChecks#1",
+    "name": "runCommandChecks",
+    "type": "Method",
+    "filePath": "packages/chimera-core/src/services/verification-controller.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {}
+}

@@ -1,0 +1,71 @@
+{
+  "task": "Read-only workflow cancellation ownership investigation",
+  "verdict": "NEEDS_REVISION",
+  "scope": ["packages/chimera-cli/src/workflow-runtime.ts", "packages/chimera-core/src/workflow/runner.ts", "CLI workflow invocation and lifecycle sites"],
+  "verification": {
+    "method": "Static source inspection only; no runtime reproduction",
+    "repository_reads_or_searches": 6,
+    "operations": ["Read workflow-runtime.ts", "Read runner.ts lines 1-500", "CLI invocation/lifecycle search failed on regex parsing", "Retry literal runWorkflowInContext search", "Read runner.ts lines 501-673", "One read-only Python CLI-source scan printing workflow invocation and lifecycle excerpts"],
+    "source_modified": false,
+    "tests_builds_network_git_writes": false,
+    "important_limit": "withAbort implementation, provider adapters, tool executor internals and orchestrator internals were outside the assigned scope and were not inspected. Findings about early rejection use the abort-racing withAbort semantics stated in the task; source proves this boundary does not retain or drain underlying promises. Whether each concrete primitive continues after receiving abort depends on its implementation."
+  },
+  "findings": [
+    {
+      "id": "CANCEL-OWNERSHIP-1",
+      "severity": "HIGH",
+      "title": "Workflow cancellation rejects the host-visible promise without an underlying-settlement barrier",
+      "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:38-39 composes local completion, five-minute timeout and optional host abort signals", "packages/chimera-cli/src/workflow-runtime.ts:59-109 races the entire runWorkflow against that signal; finally only aborts the local controller", "packages/chimera-cli/src/workflow-runtime.ts:85-86 awaits orchestrator.execute inside the raced workflow", "packages/chimera-cli/src/workflow-runtime.ts:46 and 93-107 also race provider/tool completion, without retaining raw promises"],
+      "observed_behavior": "No owned underlying-work promise or drainage await exists in runWorkflowInContext. Aborting a signal requests cancellation; it does not establish that async work has settled. The outer abort race can reject while runWorkflow still awaits orchestrator.execute, and inner races can settle handler promises while their real providers/tools remain pending.",
+      "failure_sequence": ["A workflow starts a delayed provider, tool, or coding orchestrator operation", "Host cancellation or the runtime timeout aborts the composed signal", "withAbort rejects the wrapper while the underlying operation has not settled", "runWorkflowInContext finally aborts its private controller and immediately finishes", "The caller clears its busy state or disposes the orchestrator even though old work still owns host resources"],
+      "impact": "Potential cross-run workspace mutations, shared event/cost state updates, session restoration interference, or callbacks after disposal. Concrete primitive cooperation may shorten the window but this boundary does not guarantee its absence.",
+      "confidence": "High for missing ownership barrier; conditional on the documented abort-race semantics for timing"
+    },
+    {
+      "id": "CANCEL-OWNERSHIP-2",
+      "severity": "HIGH",
+      "title": "Runner allSettled waits for handler wrappers, not the real primitives detached by those wrappers",
+      "evidence": ["packages/chimera-core/src/workflow/runner.ts:111-120 RunWorkflowOptions has no cancellation signal", "packages/chimera-core/src/workflow/runner.ts:160-197 catches step exceptions; optional steps continue", "packages/chimera-core/src/workflow/runner.ts:420-426 explicitly waits for all branch runStep promises before reporting required failures", "packages/chimera-core/src/workflow/runner.ts:448-460 sequence dispatch has no abort check", "packages/chimera-core/src/workflow/runner.ts:563-601 and 618-642 loop emits events and catches until_bash errors without a cancellation-specific boundary"],
+      "observed_behavior": "The core parallel settlement contract is sound at its own handler boundary. However CLI handlers return abort-raced promises, so settling every branch does not imply the underlying tool/provider operations settled. The runner may also finish error/completion events after the host-visible outer rejection; optional failure continuation and gate-only paths are not globally cancellation-aware.",
+      "impact": "Removing only the outer withAbort is insufficient: inner tool/provider races still detach real work, and finally abort after normal/error completion cannot serve as a settlement barrier.",
+      "confidence": "High"
+    },
+    {
+      "id": "CANCEL-SIGNAL-3",
+      "severity": "MED",
+      "title": "Bounded provider wrappers race the workflow signal but do not enforce forwarding it to the underlying provider",
+      "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:43-46 checks the runtime signal then forwards provider.complete(...args) unchanged", "packages/chimera-cli/src/workflow-runtime.ts:85 passes toolProviders and signal to orchestrator.execute", "packages/chimera-cli/src/workflow-runtime.ts:93-96 explicitly provides signal for the text-only caller"],
+      "observed_behavior": "Text-only workflow calls explicitly pass the composed signal. Tool-enabled calls depend on the uninspected orchestrator to supply it in complete options. The wrapper does not combine an incoming provider-call signal with the runtime signal. Consequently its own cancellation race cannot alone prove provider transport cancellation. Cost recording at lines 47-52 is downstream of the race and is skipped if that race rejects before the actual provider finishes.",
+      "recommendation": "At the same shared provider boundary, forward the workflow signal, combining it with any existing provider-call signal rather than replacing or aborting a caller-owned signal. Treat detached completion accounting as a separate review item; drainage alone does not fix spend omitted after an early raced rejection.",
+      "confidence": "High for missing enforcement; actual orchestrator forwarding was not inspected"
+    }
+  ],
+  "exact_direct_callers": [
+    {"site": "packages/chimera-cli/src/cli-router.ts:1331-1341", "symbol": "startTui local runWorkflow callback", "call_line": 1336, "signal": "runOperation composed host/local signal", "host_release": "runOperation finally at 1249-1258 aborts its controller and clears activeController/activeOperation, allowing reuse and mode/preset/session changes; onCancel at 1392 aborts activeController", "host_disposal": "shutdown at 1214-1224 aborts activeController and awaits activeOperation before orchestrator.dispose; that wait only covers the prematurely rejected wrapper"},
+    {"site": "packages/chimera-cli/src/cli-router.ts:1635-1649", "symbol": "CliRouter.executeWorkflowDefinition", "call_line": 1643, "signal": "No caller signal supplied; runtime still has its five-minute timeout", "host_disposal": "finally at 1649 immediately calls context.orchestrator.dispose when runWorkflowInContext resolves or rejects", "observed_upstream": ["Constructor callback passed to buildHelpProgram at cli-router.ts:170-171", "CliRouter.runNamedWorkflow calls executeWorkflowDefinition at cli-router.ts:1652-1657"]}
+  ],
+  "smallest_shared_fix": {
+    "location": "packages/chimera-cli/src/workflow-runtime.ts: runWorkflowInContext",
+    "approach": "Retain existing abort races for cancellation/error semantics, but make the exported promise own and drain actual work before settling. Use one local in-flight set and one small ownership helper; no dependency, global mutex, caller-specific patch, or new lifecycle API.",
+    "required_changes": ["Track the actual runWorkflow promise created inside the outer withAbort callback, not just its raced return", "Track actual provider.complete and toolExecutor.execute promises inside their withAbort callbacks, before those callbacks return", "Track actual context.orchestrator.execute promise as well so ownership is explicit for coding steps", "In the outer async finally, abort only the runtime-owned controller, then await Promise.allSettled of owned work until the set is empty; absorb drainage failures so the original result/rejection is preserved", "Observe settlement/removal with both fulfillment and rejection handlers; do not create an unobserved rejecting promise via a discarded finally", "Keep pre-abort checks before primitive creation, including inside a lazily scheduled ownership callback if it introduces a microtask", "In boundedProviders.complete, pass the composed runtime signal into provider options, combining any incoming signal with AbortSignal.any so the existing per-call cancellation contract remains intact"],
+    "why_track_both_layers": "Awaiting only raw runWorkflow does not drain providers/tools detached by inner withAbort. Awaiting only primitives does not drain runner events or orchestrator completion after the outer race. Owning both keeps all host-affecting continuations within the exported promise lifetime.",
+    "contract_preservation": ["Keep runWorkflow's failed-step result.status/error contract unchanged", "Keep runRequiredBranches Promise.allSettled semantics unchanged", "Keep original external abort reason/rejection rather than substituting workflow-finished", "Do not abort options.signal or an incoming provider-call signal", "Keep existing text-provider budget checks and tool-orchestrator accounting ownership"],
+    "runner_change_needed_for_ownership_fix": false,
+    "optional_follow_up": "An optional runner signal plus step/loop entry checks can prevent post-abort gate/optional-step progression, but is not required to close the host-release gap if raw runner and primitive promises are drained. It is not a substitute for drainage.",
+    "tradeoff": "Cancellation is requested immediately, but host-visible settlement waits for actual owned work. A signal-ignoring primitive that never settles keeps the host busy. Do not reintroduce a drainage timeout that silently releases/reuses/disposes the host; truly prompt hard cancellation would require process isolation or an explicit separate settled/quarantined-host contract, neither present in these sites."
+  },
+  "regression_ideas": [
+    {"name": "Delayed signal-ignoring direct tool", "check": "Start execute with a deferred raw promise, abort host signal, prove runWorkflowInContext remains unsettled and primitive receives aborted signal; release raw work and expect original abort rejection"},
+    {"name": "Delayed signal-ignoring text provider", "check": "Repeat with real-provider-shaped fake complete; verify underlying options.signal is composed and settlement is held until completion; late rejection must not create an unhandled rejection"},
+    {"name": "Delayed coding orchestrator", "check": "Use withTools true and an execute promise that observes abort but defers settlement; assert workflow rejection waits for execute completion"},
+    {"name": "Parallel branch raw settlement", "check": "Two parallel tools/providers: one aborts/rejects its wrapper quickly and the other finishes later; ensure all raw work is drained even after runner branch wrappers report failure"},
+    {"name": "TUI reuse barrier", "check": "Cancel a workflow with deferred work; another operation, mode change or session restoration must remain blocked until raw settlement, then become available"},
+    {"name": "TUI shutdown barrier", "check": "Shutdown aborts the workflow but orchestrator.dispose and LSP cleanup do not run until deferred work and runner final events settle"},
+    {"name": "executeWorkflowDefinition timeout disposal", "check": "Trigger the runtime timeout using controlled time; verify finally disposal waits for actual provider/tool/orchestrator settlement"},
+    {"name": "Already-aborted input", "check": "No workflow/provider/tool/orchestrator primitive starts, original reason is retained, and the caller-owned controller is not aborted by cleanup"},
+    {"name": "Signal composition", "check": "Supply a distinct per-provider-call signal and host signal; either cancels the provider, neither is overwritten or aborted by runtime cleanup"},
+    {"name": "Ordinary completion and required failure", "check": "Successful results, required branch aggregation, optional-step behavior and final runner events stay compatible; cleanup does not replace original errors"}
+  ],
+  "issues_encountered": ["Initial search regex was rejected by the search backend; retried with literal symbol", "Search output was truncated; final bounded CLI source scan retrieved all direct non-test runWorkflowInContext sites and their lifecycle excerpts", "Six-read/search budget prevented further implementation inspection or upstream runNamedWorkflow tracing; no concrete provider/tool cancellation implementation claims are made"],
+  "artifact": "research/oct14-reliability/cancellation-investigation.json"
+}

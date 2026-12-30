@@ -1,0 +1,53 @@
+{
+  "passed": false,
+  "security_concerns": [],
+  "logic_errors": [
+    {
+      "severity": "MED",
+      "path": "packages/chimera-tui/src/tui.tsx",
+      "lines": [197, 198, 199, 302],
+      "evidence": "research/oct13-consolidation/precommit-tui.diff:516-520,563-567",
+      "issue": "Tab ownership disappears when a task runs while the composer holds focus. Input is disabled by isRunning and consequently removes its stdin listener, but the global Tab handler only moves focus when focus.isFocused(0) is false. A Tab or Shift+Tab during this state reaches neither focus-navigation path, so keyboard users cannot move from the composer to the transcript using the advertised focus cycle.",
+      "suggested_fix": "Let the global Tab handler own focus navigation whenever the composer is not capturing input, including isRunning, while preserving the existing overlay and minimum-size guards. Add an integrated regression starting with composer focus, rerendering isRunning=true, and asserting Tab reaches the transcript without submitting or changing mode/preset."
+    },
+    {
+      "severity": "MED",
+      "path": "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx",
+      "lines": [32, 38, 39, 53, 59],
+      "related_locations": [
+        {
+          "path": "packages/chimera-tui/src/__tests__/interactive-screen.ts",
+          "lines": [13, 14, 16, 24, 26]
+        }
+      ],
+      "issue": "The sidebar-isolation and empty-viewport cases assert only that callbacks were not invoked. Neither asserts a healthy mounted frame or checks the captured stderr. The helper returns any stdout frame, including an Ink error overview, as lastFrame and does not expose a fatal render/unmount error. A render failure before keyboard interaction therefore satisfies these negative assertions, so these tests cannot certify the intended behavior.",
+      "suggested_fix": "Make the helper surface fatal Ink render errors through its exit/error channel and check that channel during assertions or teardown. Assert empty stderr where appropriate and a positive healthy-render marker before sending keys in both negative-only cases; an empty viewport can be wrapped with a visible sentinel. Do not rely solely on stderr because an Ink error overview can appear in stdout."
+    }
+  ],
+  "suggestions": [
+    {
+      "severity": "LOW",
+      "path": "packages/chimera-tui/src/__tests__/interactive-screen.ts",
+      "lines": [6, 7],
+      "issue": "setRawMode is a no-op returning stdin, so these regressions do not observe raw-mode acquisition/release or lifecycle balance.",
+      "suggested_fix": "Record raw-mode calls and isRaw transitions in the injected stream, then assert lifecycle behavior across focus changes, busy state, overlays, minimum-size resize, and unmount. Keep this within the existing native-terminal helper; no UI redesign is needed."
+    }
+  ],
+  "summary": {
+    "verdict": "FAIL: fix busy-state Tab ownership and prevent negative-only interaction tests from passing on error screens.",
+    "reviewed": [
+      "research/oct13-consolidation/precommit-tui.diff",
+      "packages/chimera-tui/src/index.ts",
+      "packages/chimera-tui/src/__tests__/interactive-screen.ts",
+      "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx"
+    ],
+    "observations": [
+      "The frozen changes remove the independent focus-hook key listener and make sidebar selector focus mutually exclusive through activeFocus.",
+      "Input now acquires/releases raw mode through Ink's useStdin API and removes the listener from the injected stdin on effect cleanup.",
+      "The resize change preserves the mounted main subtree while disabling composer/sidebar interaction below minimum size; the composer draft is not reset by this change.",
+      "Viewport navigation now guards empty collections, pages using row offsets, clips partially visible tall content, and distinguishes manual scrollback from tail following.",
+      "Current index.ts synchronously merges updates into latestRef, applies post-readiness updates with functional state merges, and unmounts before Ink cleanup. No additional live-prop merge issue was identified in that file."
+    ],
+    "verification_limits": "Static review only, limited to the four assigned files. No tests, builds, source edits, or Git mutations were performed. The reported green TUI checks were provided context, not independently executed evidence. Full overlay handlers and the unchanged viewport selection callbacks are outside the frozen diff's visible context, so this verdict does not claim exhaustive runtime verification of those paths."
+  }
+}

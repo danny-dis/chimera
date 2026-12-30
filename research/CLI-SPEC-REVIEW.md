@@ -1,0 +1,16 @@
+# CLI independent SPEC review — FAIL / HIGH
+
+Review full output: C:/Users/pc/AppData/Local/hermes/profiles/chimera/cache/delegation/subagent-summary-0-20261009_175143_970546.txt. Reviewed original CLI patch; current correction process proc_bb8407a31b36 is still live. Do not relaunch it or assume these are findings against finished correction. Initial patch MUST NOT be integrated as accepted.
+
+Confirmed controller source evidence:
+- createToolContext hardcodes yolo=false/interactive=false, allows missing mode->undefined engine. Initial TUI/REPL/one-shot pre-write gating lost. tool-context.ts71-81, cli-router541-565,1147,1392-1406,1789 (initial worker lines). Covered by current correction brief.
+- **ADDITIONAL effective-auto risk:** parent core session-orchestrator927-935 resolves requested auto and emits mode_suggested; 940-947 emits mode_preset_resolved BEFORE normal execution. Initial CLI build grants editFiles for auto but doesn't update on actual resolved ask/plan/review. Use existing resolved-mode event and preserve yolo/interactive settings; no extra runtime framework, check deny before tools/hooks. Conservative valid mode required; unknown/missing mode cannot elevate.
+- Real recorder reconstructs reduced orchestrator without registry/rateLimiter/runtime options; core _registry=null bypasses daily deliberation path. Reuse configured user RunContext/provider adapter, don't clone registration logic. Test actual record(), not constructor existence.
+- **ADDITIONAL false-success:** parent chimera-eval/src/eval-harness225-234 evaluates response without check error as success. Removing fake synthetic pass:true ALONE is insufficient. Distinguish plumbing mode in both JSON/Markdown reports and never advertise verified task-pass/quality for synthetic response. Preserve public exports; do not edit sibling eval package without assigned scope/approval.
+- **ADDITIONAL mock path:** CLI getRoleMappedProviders438-445 populates fallback via ProviderFactory.createFromEnv; can be MockProvider. Presence of providers object is not real readiness. --real must reject/mock-label mock/offline providers, propagate failure/status/actual acceptance evidence before scoring. Smoke zero-exit mock runs also cannot enter live task passed totals. Unknown usage != measured0.
+- Startup immediate router dynamic import still loads services/config before help; covered by correction brief.
+- Strict typecheck EXIT2 eval-runner390 and tool-context51; CLI targeted22/22 tests PASS. Covered by correction brief.
+
+Reviewer identified coverage gaps, NOT proven bypasses: CLI parallel omits CoordinatorEngine.toolDeps; loop/goal provider-only workflows; core automatic delegation also omits toolDeps (original core1368-1375). Coordinate with core owner; no cross-worktree source edits. Daemon explicit mode policy+hooks exists but has stub inference writer; mocked daemon tests don't prove live coding. Keep limitations honest.
+
+Next supervisor: read this plus CLI-CONTROLLER-REVIEW.md and correction report; if correction ends before it has addressed these supplements, pass SUPPLEMENT-SPEC-REVIEW.md in its SAME saved session once finished. Never concurrently resume. Spec pass required BEFORE independent quality review. Final acceptance must execute built CLI/real artifacts, not trust green constructor checks. Parent source unchanged by review.

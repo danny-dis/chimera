@@ -12,6 +12,7 @@ import { taskWantsFiles } from './path-from-task.js';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { executeProseActions } from './file-write-fallback.js';
+import { PLAN_RESPONSE_GUIDANCE } from './planning-guidance.js';
 import type {
   SoloConfig,
   SoloContext,
@@ -48,6 +49,7 @@ RESEARCH BEFORE WRITING:
 - If you have a known documentation URL, use webfetch to pull its contents.`;
 
 interface SoloExecutorDeps {
+  readOnly?: boolean;
   eventStream: EventStream;
   /** Model registry — used for cost lookups. */
   registry: ModelRegistry;
@@ -59,6 +61,8 @@ interface SoloExecutorDeps {
   toolExecutor?: ToolExecutorInterface;
   /** Optional tool registry — supplies tool definitions to the LLM. */
   toolRegistry?: ToolRegistryInterface;
+  /** Per-run abort signal, forwarded to the writer's tool loop. */
+  signal?: AbortSignal;
 }
 
 /**
@@ -84,20 +88,24 @@ function expectedPathFromTask(task: string): string | undefined {
 }
 
 export class SoloExecutor {
+  private readOnly: boolean;
   private eventStream: EventStream;
   private registry: ModelRegistry;
   private costTracker: CostTracker | undefined;
   private workspaceRoot?: string;
   private toolExecutor?: ToolExecutorInterface;
   private toolRegistry?: ToolRegistryInterface;
+  private signal?: AbortSignal;
 
   constructor(deps: SoloExecutorDeps) {
+    this.readOnly = deps.readOnly ?? false;
     this.eventStream = deps.eventStream;
     this.registry = deps.registry;
     this.costTracker = deps.costTracker;
     this.workspaceRoot = deps.workspaceRoot;
     this.toolExecutor = deps.toolExecutor;
     this.toolRegistry = deps.toolRegistry;
+    this.signal = deps.signal;
   }
 
   /**
@@ -129,7 +137,7 @@ export class SoloExecutor {
     let wroteFileCount = 0;
     const selfVerify = config.selfVerify ?? true;
     // Whether the task wants files created on disk (used for the completion gate).
-    const wantsFiles = taskWantsFiles(task);
+    const wantsFiles = !this.readOnly && taskWantsFiles(task);
     // Capture the pre-existing target file content (if any) so the prose
     // fallback can detect "the model only NARRATED the fix" — a write tool may
     // have been *called* yet failed to land, leaving the file at its seed/old
@@ -176,7 +184,7 @@ export class SoloExecutor {
     try {
       // For tool-driven (code) tasks, force an agentic system prompt so the
       // model actually invokes tools instead of narrating a plan in prose.
-      const writerConfig: SoloConfig = this.toolRegistry
+      const writerConfig: SoloConfig = this.toolRegistry && !this.readOnly
         ? { ...config, systemPrompt: [CODE_MODE_PROMPT, config.systemPrompt].filter(Boolean).join('\n\n') }
         : config;
       const res = await this.callPeer(
@@ -202,13 +210,13 @@ export class SoloExecutor {
       let currentToolCalls = res.toolCalls;
       let lastContent = res.content;
       let draftContentForLoop = draftContent;
-      const MAX_TOOL_ROUNDS = Math.max(1, config.maxDepth ?? 4);
+      const MAX_TOOL_ROUNDS = Math.max(1, config.maxToolRounds ?? config.maxDepth ?? 4);
       let round = 0;
 
       // Shared bounded LLM→tool→feedback loop (single source of truth).
       const loop = await runAgentToolLoop({
         provider: providerFactory(config.model),
-        messages: [{ role: 'user', content: task }],
+        messages: res.messages,
         options: { temperature: config.temperature, maxTokens: config.maxCompletionTokens },
         toolExecutor: this.toolExecutor,
         toolRegistry: this.toolRegistry,
@@ -225,6 +233,7 @@ export class SoloExecutor {
         systemPrompt: config.systemPrompt,
         toolDefs: this.toolRegistry ? this.listToolDefs() : undefined,
         sanitize: sanitizeWriterOutput,
+        signal: this.signal,
       });
       round = loop.round;
       wroteFileCount += loop.wroteFileCount;
@@ -376,7 +385,7 @@ export class SoloExecutor {
     draft?: string,
     thought?: string,
     tools?: Array<{ name: string; description: string; parameters: Record<string, unknown> }>,
-  ): Promise<{ content: string; inputTokens: number; outputTokens: number; durationMs: number; toolCalls?: import('../types/agent.js').ToolCall[] }> {
+  ): Promise<{ content: string; inputTokens: number; outputTokens: number; durationMs: number; toolCalls?: import('../types/agent.js').ToolCall[]; messages: Array<{ role: 'system' | 'user'; content: string }> }> {
     const start = Date.now();
     const provider = providerFactory(modelId);
     let prompt: string;
@@ -409,6 +418,7 @@ export class SoloExecutor {
       outputTokens: r.usage?.outputTokens ?? 0,
       durationMs: Date.now() - start,
       toolCalls: r.toolCalls,
+      messages,
     };
   }
 
@@ -543,7 +553,7 @@ export class SoloExecutor {
         `TASK: ${task}${contextBlock}\n\nANSWER:`;
     }
     const thoughtPrefix = thought ? `STRATEGIC PLAN:\n${thought}\n\n` : '';
-    return `You are the writer. Provide a complete answer to the following task. ${thought ? 'Follow the strategic plan provided.' : 'Be specific and concrete.'}\n\nCRITICAL — NO HALLUCINATED FILE PATHS: Only cite source files you have actually opened with read_file (or seen via list_directory). Before naming any file path in your answer, confirm it exists on disk. Do NOT invent file paths from dependency names or guesses — if you have not verified a path, say "I did not inspect this file" instead of naming it.\n\n${thoughtPrefix}TASK: ${task}${contextBlock}\n\nANSWER:`;
+    return `You are the writer. Provide a complete answer to the following task. ${thought ? 'Follow the strategic plan provided.' : 'Be specific and concrete.'} ${PLAN_RESPONSE_GUIDANCE}\n\nCRITICAL — NO HALLUCINATED FILE PATHS: Claims about existing source files require read_file or directory evidence. Proposed new files need not exist; label them as proposed rather than claiming they were inspected or created. Do NOT invent existing file paths from dependency names or guesses.\n\n${thoughtPrefix}TASK: ${task}${contextBlock}\n\nANSWER:`;
   }
 
   private buildReviewPrompt(task: string, draft: string, isConversational?: boolean, context?: string): string {
@@ -558,7 +568,7 @@ export class SoloExecutor {
         `Do NOT produce a JSON verdict with findings. Instead, provide an improved version of the answer.\n\n` +
         `TASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;
     }
-    return `You are the reviewer. Read the following draft answer to the task and identify any issues, hallucinations, or missing parts. Provide an improved version of the answer.\n\n` +
+    return `You are the reviewer. Read the following draft answer to the task and identify any issues, hallucinations, or missing parts. Provide an improved version of the answer. ${PLAN_RESPONSE_GUIDANCE}\n\n` +
       `IMPORTANT: Do NOT produce a JSON verdict with findings. Instead, provide an improved version of the answer.\n` +
       `If the draft is correct, return it with minor improvements. Only flag issues if the answer is factually wrong or incomplete.\n\n` +
       `TASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;

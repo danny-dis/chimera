@@ -1,0 +1,97 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-lsp/src/connection.ts:terminateLspProcess",
+    "name": "terminateLspProcess",
+    "type": "Function",
+    "filePath": "packages/chimera-lsp/src/connection.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 6,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 2,
+    "processes_affected": 0,
+    "modules_affected": 2
+  },
+  "byDepthCounts": {
+    "1": 2,
+    "2": 2,
+    "3": 2
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Cluster_349",
+      "hits": 5,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_342",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.stopServer#1",
+        "name": "stopServer",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "Function:packages/chimera-lsp/src/connection.ts:startLspConnection",
+        "name": "startLspConnection",
+        "filePath": "packages/chimera-lsp/src/connection.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.disposeServers#0",
+        "name": "disposeServers",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.doStartServer#1",
+        "name": "doStartServer",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "3": [
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.dispose#0",
+        "name": "dispose",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.startServer#1",
+        "name": "startServer",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

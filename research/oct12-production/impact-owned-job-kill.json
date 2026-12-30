@@ -1,0 +1,38 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tools/src/tools/shell.ts:ownedTreeKill",
+    "name": "ownedTreeKill",
+    "type": "Function",
+    "filePath": "packages/chimera-tools/src/tools/shell.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 4,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 2,
+    "processes_affected": 1,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 2,
+    "2": 2
+  },
+  "affected_processes": [
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/tools/shell.ts",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Tools",
+      "hits": 4,
+      "impact": "direct"
+    }
+  ]
+}

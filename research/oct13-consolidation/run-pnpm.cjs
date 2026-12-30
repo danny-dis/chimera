@@ -1,0 +1,10 @@
+const { spawnSync } = require('node:child_process');
+const path = require('node:path');
+const fs = require('node:fs');
+const cli = path.join(process.env.APPDATA, 'npm/node_modules/pnpm/bin/pnpm.cjs');
+if (!fs.existsSync(cli)) throw new Error('Installed pnpm CLI not found');
+const prefix = path.dirname(process.execPath);
+const env = { ...process.env, PATH: `${prefix};${process.env.PATH}`, Path: `${prefix};${process.env.Path || process.env.PATH}` };
+const result = spawnSync(process.execPath, [cli, ...process.argv.slice(2)], { env, stdio: 'inherit' });
+if (result.error) throw result.error;
+process.exit(result.status ?? 1);

@@ -1,0 +1,191 @@
+{
+  "started": "2026-10-13T09:57:57.012Z",
+  "runtime": "v22.23.3",
+  "revision": "b459df4206e925d263703d430edd738be0474495",
+  "sourceDigest": "87d960e51e9f6e1179ee867d6d52192c4a400c991d5f1e4da357d533abc4a6b2",
+  "sources": [
+    "packages/chimera-cli/src/__tests__/eval-evidence-contract.test.ts",
+    "packages/chimera-cli/src/__tests__/resume-active-contract.test.ts",
+    "packages/chimera-cli/src/__tests__/resume-no-replay.test.ts",
+    "packages/chimera-cli/src/__tests__/workflow-input-boundary.test.ts",
+    "packages/chimera-cli/src/__tests__/workflow-operation-bounds.test.ts",
+    "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts",
+    "packages/chimera-cli/src/cli-router.ts",
+    "packages/chimera-cli/src/commands/workflow.ts",
+    "packages/chimera-cli/src/eval-runner.ts",
+    "packages/chimera-cli/src/workflow-runtime.ts",
+    "packages/chimera-core/src/__tests__/checkpoint-budget-retention.test.ts",
+    "packages/chimera-core/src/__tests__/checkpoint-spend-restore.test.ts",
+    "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+    "packages/chimera-core/src/__tests__/final-artifact-preservation.test.ts",
+    "packages/chimera-core/src/__tests__/task-contract-isolation.test.ts",
+    "packages/chimera-core/src/__tests__/verification-integrity.test.ts",
+    "packages/chimera-core/src/coordinator/__tests__/hive-runtime-contract.test.ts",
+    "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+    "packages/chimera-core/src/coordinator/deliberation/types.ts",
+    "packages/chimera-core/src/services/durable-session-ordering.test.ts",
+    "packages/chimera-core/src/services/durable-session-state.ts",
+    "packages/chimera-core/src/services/verification-controller.ts",
+    "packages/chimera-core/src/session-orchestrator.ts",
+    "packages/chimera-core/src/workflow/__tests__/runner.test.ts",
+    "packages/chimera-core/src/workflow/__tests__/runtime-safety.test.ts",
+    "packages/chimera-core/src/workflow/builtins/index.ts",
+    "packages/chimera-core/src/workflow/runner.ts",
+    "packages/chimera-eval/src/__tests__/execution-evidence.test.ts",
+    "packages/chimera-eval/src/eval-harness.ts",
+    "packages/chimera-lsp/package.json",
+    "packages/chimera-lsp/src/__tests__/windows-cleanup-retry.real.test.ts",
+    "packages/chimera-lsp/src/__tests__/windows-inaccessible-ownership.test.ts",
+    "packages/chimera-lsp/src/__tests__/windows-pid-ownership.test.ts",
+    "packages/chimera-lsp/src/__tests__/windows-process-native.real.test.ts",
+    "packages/chimera-lsp/src/connection.ts",
+    "packages/chimera-lsp/src/index.ts",
+    "packages/chimera-lsp/src/windows-owned-process-host.cjs",
+    "packages/chimera-lsp/src/windows-owned-process.ts",
+    "packages/chimera-lsp/src/windows-process-native.ts",
+    "packages/chimera-lsp/src/windows-process-tree.ts",
+    "packages/chimera-tools/src/__tests__/shell-orphan-ownership.real.test.ts",
+    "packages/chimera-tools/src/__tests__/shell-quoting.real.test.ts",
+    "packages/chimera-tools/src/tools/shell.ts",
+    "scripts/package-smoke.mjs"
+  ],
+  "results": [
+    {
+      "name": "workspace-build-static",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "node_modules/turbo/bin/turbo",
+        "run",
+        "build",
+        "typecheck",
+        "lint",
+        "--force",
+        "--concurrency=1",
+        "--continue"
+      ],
+      "code": 0,
+      "signal": null,
+      "elapsedMs": 2346669,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\workspace-build-static.log"
+    },
+    {
+      "name": "workspace-tests",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "node_modules/turbo/bin/turbo",
+        "run",
+        "test",
+        "--force",
+        "--concurrency=1",
+        "--continue",
+        "--",
+        "--pool=forks",
+        "--maxWorkers=1",
+        "--minWorkers=1"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 6591472,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\workspace-tests.log"
+    },
+    {
+      "name": "clean-consumer",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "C:\\Users\\pc\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.cjs",
+        "smoke:package"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 494345,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\clean-consumer.log"
+    },
+    {
+      "name": "offline-json",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12/json-offline-acceptance.cjs"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 41583,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\offline-json.log"
+    },
+    {
+      "name": "fault-resume",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12-production/fault-and-resume-acceptance.cjs"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 88339,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\fault-resume.log"
+    },
+    {
+      "name": "live-code",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12-production/live-boundaries.cjs",
+        "code"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 144652,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\live-code.log"
+    },
+    {
+      "name": "live-debug",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12-production/live-boundaries.cjs",
+        "debug"
+      ],
+      "code": 0,
+      "signal": null,
+      "elapsedMs": 106211,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\live-debug.log"
+    },
+    {
+      "name": "live-parallel",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12-production/live-boundaries.cjs",
+        "parallel"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 139977,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\live-parallel.log"
+    },
+    {
+      "name": "live-goal",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12-production/live-boundaries.cjs",
+        "goal"
+      ],
+      "code": 0,
+      "signal": null,
+      "elapsedMs": 27103,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\live-goal.log"
+    },
+    {
+      "name": "live-workflow",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "research/oct12-production/live-boundaries.cjs",
+        "workflow"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 25059,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct13-readiness\\verification\\live-workflow.log"
+    }
+  ],
+  "completed": "2026-10-13T12:44:43.639Z",
+  "finalSourceDigest": "b8703d3221be5e0a2005ba3955e24a3267678956c666943d58912ea810f10ea8",
+  "unchanged": false,
+  "complete": true,
+  "passed": false
+}

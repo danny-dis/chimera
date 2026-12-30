@@ -1,0 +1,4324 @@
+{
+  "summary": {
+    "changed_count": 360,
+    "affected_count": 138,
+    "changed_files": 160,
+    "risk_level": "critical"
+  },
+  "changed_symbols": [
+    {
+      "id": "Section:DOCS/DAILY_DRIVER_STATUS.md:L1:Daily-driver hardening: verification and remaining work",
+      "name": "Daily-driver hardening: verification and remaining work",
+      "filePath": "DOCS/DAILY_DRIVER_STATUS.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/DAILY_DRIVER_STATUS.md:L7:Current root integration — uncommitted, 2026-10-12",
+      "name": "Current root integration — uncommitted, 2026-10-12",
+      "filePath": "DOCS/DAILY_DRIVER_STATUS.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/DAILY_DRIVER_STATUS.md:L69:Historical published checkpoint",
+      "name": "Historical published checkpoint",
+      "filePath": "DOCS/DAILY_DRIVER_STATUS.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/DAILY_DRIVER_STATUS.md:L71:Publication scope",
+      "name": "Publication scope",
+      "filePath": "DOCS/DAILY_DRIVER_STATUS.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/DAILY_DRIVER_STATUS.md:L83:Verification",
+      "name": "Verification",
+      "filePath": "DOCS/DAILY_DRIVER_STATUS.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L1:Chimera",
+      "name": "Chimera",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L15:What it does",
+      "name": "What it does",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L35:Quick start",
+      "name": "Quick start",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L38:Install",
+      "name": "Install",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L44:Run",
+      "name": "Run",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:README.md:L50:How Chimera works",
+      "name": "How Chimera works",
+      "filePath": "README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/README.md:L1:Chimera Documentation",
+      "name": "Chimera Documentation",
+      "filePath": "DOCS/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/README.md:L18:Source-of-truth rules",
+      "name": "Source-of-truth rules",
+      "filePath": "DOCS/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/README.md:L30:Documentation hierarchy",
+      "name": "Documentation hierarchy",
+      "filePath": "DOCS/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:DOCS/README.md:L44:What Chimera is not",
+      "name": "What Chimera is not",
+      "filePath": "DOCS/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L11:or run without installing:",
+      "name": "or run without installing:",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L17:First run (zero config)",
+      "name": "First run (zero config)",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L39:Adaptive guidance",
+      "name": "Adaptive guidance",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L53:Modes",
+      "name": "Modes",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L1:Web Search Providers for Chimera",
+      "name": "Web Search Providers for Chimera",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L5:Providers",
+      "name": "Providers",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L7:1. DuckDuckGo (Free, No API Key)",
+      "name": "1. DuckDuckGo (Free, No API Key)",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L22:2. SearXNG (Free, Self-Hosted)",
+      "name": "2. SearXNG (Free, Self-Hosted)",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L32:Run SearXNG with Docker",
+      "name": "Run SearXNG with Docker",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L38:Set environment variable",
+      "name": "Set environment variable",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-tools/src/tools/web-search-providers/README.md:L49:3. Brave Search (Paid, Free Tier Available)",
+      "name": "3. Brave Search (Paid, Free Tier Available)",
+      "filePath": "packages/chimera-tools/src/tools/web-search-providers/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L1:Chimera",
+      "name": "Chimera",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L7:Install",
+      "name": "Install",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L11:or run without installing:",
+      "name": "or run without installing:",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Section:packages/chimera-cli/README.md:L17:First run (zero config)",
+      "name": "First run (zero config)",
+      "filePath": "packages/chimera-cli/README.md",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:renderTiered",
+      "name": "renderTiered",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:validateStartupProviders",
+      "name": "validateStartupProviders",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.lspDiagnostics",
+      "name": "lspDiagnostics",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.onSendMessage",
+      "name": "onSendMessage",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.onSessionSelect",
+      "name": "onSessionSelect",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.onSessionDelete",
+      "name": "onSessionDelete",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.getSessionStore",
+      "name": "getSessionStore",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.boundedProvider",
+      "name": "boundedProvider",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-cli/src/cli-router.ts:CliRouter",
+      "name": "CliRouter",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/cli-router.ts:orchestrator",
+      "name": "orchestrator",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/cli-router.ts:yolo",
+      "name": "yolo",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/cli-router.ts:result",
+      "name": "result",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/cli-router.ts:boundedProvider",
+      "name": "boundedProvider",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/cli-router.ts:execute",
+      "name": "execute",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-cli/src/cli-router.ts:CliRouter.memoryPersistence",
+      "name": "memoryPersistence",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-cli/src/cli-router.ts:CliRouter.learningEngine",
+      "name": "learningEngine",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-cli/src/cli-router.ts:CliRouter._runtimeInitialized",
+      "name": "_runtimeInitialized",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.constructor#0",
+      "name": "constructor",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.initializeRuntime#0",
+      "name": "initializeRuntime",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.buildRunContext#2",
+      "name": "buildRunContext",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.initOrchestrator#2",
+      "name": "initOrchestrator",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.getRoleMappedProviders#0",
+      "name": "getRoleMappedProviders",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.run#3",
+      "name": "run",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.printDiffs#1",
+      "name": "printDiffs",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.printResult#2",
+      "name": "printResult",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.setupCommands#0",
+      "name": "setupCommands",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.startTui#2",
+      "name": "startTui",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.runNamedWorkflow#3",
+      "name": "runNamedWorkflow",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.exitAfterLspShutdown#0",
+      "name": "exitAfterLspShutdown",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.startRepl#0",
+      "name": "startRepl",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.runParallel#1",
+      "name": "runParallel",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.runLoop#2",
+      "name": "runLoop",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.runGoal#2",
+      "name": "runGoal",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.executeGoal#2",
+      "name": "executeGoal",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.complete",
+      "name": "complete",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.printModeList#0",
+      "name": "printModeList",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.runCli#1",
+      "name": "runCli",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/commands/registry.ts:runSlashCommand",
+      "name": "runSlashCommand",
+      "filePath": "packages/chimera-cli/src/commands/registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleGoal",
+      "name": "handleGoal",
+      "filePath": "packages/chimera-cli/src/commands/registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleUnknown",
+      "name": "handleUnknown",
+      "filePath": "packages/chimera-cli/src/commands/registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-cli/src/commands/registry.ts:ReplContext",
+      "name": "ReplContext",
+      "filePath": "packages/chimera-cli/src/commands/registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/commands/workflow.ts:loadWorkflowRegistry",
+      "name": "loadWorkflowRegistry",
+      "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/commands/workflow.ts:registerWorkflowCommand",
+      "name": "registerWorkflowCommand",
+      "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/commands/workflow.ts:findInSources",
+      "name": "findInSources",
+      "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/commands/workflow.ts:template",
+      "name": "template",
+      "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/config-loader.ts:resolveProviders",
+      "name": "resolveProviders",
+      "filePath": "packages/chimera-cli/src/config-loader.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/eval-runner.ts:buildSyntheticTrajectory",
+      "name": "buildSyntheticTrajectory",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/eval-runner.ts:runEval",
+      "name": "runEval",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-cli/src/eval-runner.ts:RealTrajectoryRecorder",
+      "name": "RealTrajectoryRecorder",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/eval-runner.ts:RealTrajectoryRecorder.record#2",
+      "name": "record",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-cli/src/eval-runner.ts:RealTrajectoryRecorder.buildTrajectory#5",
+      "name": "buildTrajectory",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/help-program.ts:readPackageVersion",
+      "name": "readPackageVersion",
+      "filePath": "packages/chimera-cli/src/help-program.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/help-program.ts:buildHelpProgram",
+      "name": "buildHelpProgram",
+      "filePath": "packages/chimera-cli/src/help-program.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/index.ts:argv",
+      "name": "argv",
+      "filePath": "packages/chimera-cli/src/index.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/index.ts:main",
+      "name": "main",
+      "filePath": "packages/chimera-cli/src/index.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/tool-context.ts:buildPermissionEngine",
+      "name": "buildPermissionEngine",
+      "filePath": "packages/chimera-cli/src/tool-context.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/tool-context.ts:createToolContext",
+      "name": "createToolContext",
+      "filePath": "packages/chimera-cli/src/tool-context.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-cli/src/tool-context.ts:WRITE_GATE_TOOLS",
+      "name": "WRITE_GATE_TOOLS",
+      "filePath": "packages/chimera-cli/src/tool-context.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-cli/src/tool-context.ts:ToolContext",
+      "name": "ToolContext",
+      "filePath": "packages/chimera-cli/src/tool-context.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/workflow-runtime.ts:runWorkflowInContext",
+      "name": "runWorkflowInContext",
+      "filePath": "packages/chimera-cli/src/workflow-runtime.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/workflow-runtime.ts:toolExecutor",
+      "name": "toolExecutor",
+      "filePath": "packages/chimera-cli/src/workflow-runtime.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-cli/src/workflow-runtime.ts:permissionCheck",
+      "name": "permissionCheck",
+      "filePath": "packages/chimera-cli/src/workflow-runtime.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-cli/src/workflow-runtime.ts:WorkflowRuntimeContext",
+      "name": "WorkflowRuntimeContext",
+      "filePath": "packages/chimera-cli/src/workflow-runtime.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/agent/worktree-isolation.ts:WorktreeIsolation",
+      "name": "WorktreeIsolation",
+      "filePath": "packages/chimera-core/src/agent/worktree-isolation.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/agent/worktree-isolation.ts:WorktreeIsolation.createIsolatedWorktree#2",
+      "name": "createIsolatedWorktree",
+      "filePath": "packages/chimera-core/src/agent/worktree-isolation.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/agent/worktree-isolation.ts:WorktreeIsolation.hasWorktreeChanges#2",
+      "name": "hasWorktreeChanges",
+      "filePath": "packages/chimera-core/src/agent/worktree-isolation.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/agent-tool-loop.ts:RunAgentToolLoopParams",
+      "name": "RunAgentToolLoopParams",
+      "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/agent-tool-loop.ts:LLM_MAX_RETRIES",
+      "name": "LLM_MAX_RETRIES",
+      "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:completeWithRetry",
+      "name": "completeWithRetry",
+      "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:onAbort",
+      "name": "onAbort",
+      "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:timer",
+      "name": "timer",
+      "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:runAgentToolLoop",
+      "name": "runAgentToolLoop",
+      "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine.complete",
+      "name": "complete",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine.safeEmit#1",
+      "name": "safeEmit",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine.execute#3",
+      "name": "execute",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine.aggregateResults#1",
+      "name": "aggregateResults",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/coordinator-engine.ts:provider",
+      "name": "provider",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine",
+      "name": "CoordinatorEngine",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/coordinator/coordinator-engine.ts:CoordinatorEngine.signal",
+      "name": "signal",
+      "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine",
+      "name": "DeliberationEngine",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runSolo#1",
+      "name": "runSolo",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runDuo#1",
+      "name": "runDuo",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runTrio#1",
+      "name": "runTrio",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runFusion#1",
+      "name": "runFusion",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runMerge#1",
+      "name": "runMerge",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runHive#1",
+      "name": "runHive",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.normalizeTrio#2",
+      "name": "normalizeTrio",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/deliberation/types.ts:DeliberationResult",
+      "name": "DeliberationResult",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/deliberation/types.ts:DeliberationEngineDeps",
+      "name": "DeliberationEngineDeps",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor",
+      "name": "DuoExecutor",
+      "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor.callPeer#6",
+      "name": "callPeer",
+      "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutorDeps",
+      "name": "DuoExecutorDeps",
+      "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/fusion-executor.ts:FusionExecutorDeps",
+      "name": "FusionExecutorDeps",
+      "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/fusion-executor.ts:FusionExecutor.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/fusion-executor.ts:FusionExecutor.executeWithAnalysis#4",
+      "name": "executeWithAnalysis",
+      "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/fusion-executor.ts:FusionExecutor",
+      "name": "FusionExecutor",
+      "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/path-from-task.ts:snapshotTarget",
+      "name": "snapshotTarget",
+      "filePath": "packages/chimera-core/src/coordinator/path-from-task.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/path-from-task.ts:contentHash",
+      "name": "contentHash",
+      "filePath": "packages/chimera-core/src/coordinator/path-from-task.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/path-from-task.ts:targetChanged",
+      "name": "targetChanged",
+      "filePath": "packages/chimera-core/src/coordinator/path-from-task.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/result-aggregator.ts:ResultAggregator",
+      "name": "ResultAggregator",
+      "filePath": "packages/chimera-core/src/coordinator/result-aggregator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/result-aggregator.ts:ResultAggregator.aggregate#2",
+      "name": "aggregate",
+      "filePath": "packages/chimera-core/src/coordinator/result-aggregator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/review-verdict.ts:asFindings",
+      "name": "asFindings",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/review-verdict.ts:parseReviewVerdict",
+      "name": "parseReviewVerdict",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/review-verdict.ts:ReviewFinding",
+      "name": "ReviewFinding",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/review-verdict.ts:ParsedReview",
+      "name": "ParsedReview",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/review-verdict.ts:VERDICTS",
+      "name": "VERDICTS",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/review-verdict.ts:SEVERITIES",
+      "name": "SEVERITIES",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/review-verdict.ts:verdict",
+      "name": "verdict",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/review-verdict.ts:confidence",
+      "name": "confidence",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/review-verdict.ts:findings",
+      "name": "findings",
+      "filePath": "packages/chimera-core/src/coordinator/review-verdict.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutor",
+      "name": "SoloExecutor",
+      "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutorDeps",
+      "name": "SoloExecutorDeps",
+      "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutor.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutor.executeWithAnalysis#4",
+      "name": "executeWithAnalysis",
+      "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:DEFAULT_BASE_BACKOFF_MS",
+      "name": "DEFAULT_BASE_BACKOFF_MS",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:validate",
+      "name": "validate",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:schedule",
+      "name": "schedule",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:dependencies",
+      "name": "dependencies",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:abort",
+      "name": "abort",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:timer",
+      "name": "timer",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:run",
+      "name": "run",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:provider",
+      "name": "provider",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.validate",
+      "name": "validate",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.schedule",
+      "name": "schedule",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.abort",
+      "name": "abort",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.timer",
+      "name": "timer",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.run",
+      "name": "run",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.onAllocated",
+      "name": "onAllocated",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.complete",
+      "name": "complete",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.execute",
+      "name": "execute",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner",
+      "name": "SubAgentSpawner",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.constructor#5",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.executeAll#2",
+      "name": "executeAll",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.executeWithBackoff#1",
+      "name": "executeWithBackoff",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.executeOne#2",
+      "name": "executeOne",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.withTimeout#2",
+      "name": "withTimeout",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/tool-execution-helper.ts:runToolCalls",
+      "name": "runToolCalls",
+      "filePath": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.runReview",
+      "name": "runReview",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.executeWithAnalysis#4",
+      "name": "executeWithAnalysis",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.parseReviewer#1",
+      "name": "parseReviewer",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.tryExtractChallenges#1",
+      "name": "tryExtractChallenges",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutorDeps",
+      "name": "TrioExecutorDeps",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/trio-executor.ts:runReview",
+      "name": "runReview",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/trio-executor.ts:needsUserEscalation",
+      "name": "needsUserEscalation",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/coordinator/trio-executor.ts:escalationReason",
+      "name": "escalationReason",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor",
+      "name": "TrioExecutor",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.errorRecovery",
+      "name": "errorRecovery",
+      "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/trio-types.ts:TrioStageResult",
+      "name": "TrioStageResult",
+      "filePath": "packages/chimera-core/src/coordinator/trio-types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/types.ts:SubTask",
+      "name": "SubTask",
+      "filePath": "packages/chimera-core/src/coordinator/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/coordinator/types.ts:SubTaskResult",
+      "name": "SubTaskResult",
+      "filePath": "packages/chimera-core/src/coordinator/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/cost-tracker.ts:CostTracker",
+      "name": "CostTracker",
+      "filePath": "packages/chimera-core/src/cost-tracker.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/cost-tracker.ts:CostTracker.getSpendByProvider#0",
+      "name": "getSpendByProvider",
+      "filePath": "packages/chimera-core/src/cost-tracker.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/auto-dream.ts:AutoDreamService.constructor#3",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/memory/auto-dream.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/auto-dream.ts:AutoDreamService.checkRecurrence#0",
+      "name": "checkRecurrence",
+      "filePath": "packages/chimera-core/src/memory/auto-dream.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/auto-dream.ts:AutoDreamService.consolidate#1",
+      "name": "consolidate",
+      "filePath": "packages/chimera-core/src/memory/auto-dream.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/memory/auto-dream.ts:AutoDreamService",
+      "name": "AutoDreamService",
+      "filePath": "packages/chimera-core/src/memory/auto-dream.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/auto-extract.ts:AutoExtractService.constructor#3",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/memory/auto-extract.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/auto-extract.ts:AutoExtractService.extract#1",
+      "name": "extract",
+      "filePath": "packages/chimera-core/src/memory/auto-extract.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/memory/auto-extract.ts:AutoExtractService",
+      "name": "AutoExtractService",
+      "filePath": "packages/chimera-core/src/memory/auto-extract.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/memory/long-term-memory.ts:LongTermMemory",
+      "name": "LongTermMemory",
+      "filePath": "packages/chimera-core/src/memory/long-term-memory.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/long-term-memory.ts:LongTermMemory.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/memory/long-term-memory.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/long-term-memory.ts:LongTermMemory.write#1",
+      "name": "write",
+      "filePath": "packages/chimera-core/src/memory/long-term-memory.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/long-term-memory.ts:LongTermMemory.retrieve#1",
+      "name": "retrieve",
+      "filePath": "packages/chimera-core/src/memory/long-term-memory.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/memory/long-term-memory.ts:LongTermMemory.loadFromDisk#0",
+      "name": "loadFromDisk",
+      "filePath": "packages/chimera-core/src/memory/long-term-memory.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/memory/runtime-memory.ts:createRuntimeMemory",
+      "name": "createRuntimeMemory",
+      "filePath": "packages/chimera-core/src/memory/runtime-memory.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/provider-adapter.ts:parseArguments",
+      "name": "parseArguments",
+      "filePath": "packages/chimera-core/src/provider-adapter.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/provider-adapter.ts:adaptProvider",
+      "name": "adaptProvider",
+      "filePath": "packages/chimera-core/src/provider-adapter.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/provider-adapter.ts:id",
+      "name": "id",
+      "filePath": "packages/chimera-core/src/provider-adapter.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/provider-adapter.ts:name",
+      "name": "name",
+      "filePath": "packages/chimera-core/src/provider-adapter.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/provider-adapter.ts:complete#2",
+      "name": "complete",
+      "filePath": "packages/chimera-core/src/provider-adapter.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/services/verification-controller.ts:workspaceFingerprint",
+      "name": "workspaceFingerprint",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/services/verification-controller.ts:visit",
+      "name": "visit",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/services/verification-controller.ts:VerificationController",
+      "name": "VerificationController",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/services/verification-controller.ts:VerificationController.runCommandChecks#1",
+      "name": "runCommandChecks",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/services/verification-controller.ts:VerificationController.shouldVerify#3",
+      "name": "shouldVerify",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/services/verification-controller.ts:VerificationController.runVerification#2",
+      "name": "runVerification",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/services/verification-controller.ts:CommandVerification",
+      "name": "CommandVerification",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/services/verification-controller.ts:VerificationRequest",
+      "name": "VerificationRequest",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.admit",
+      "name": "admit",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.wrap",
+      "name": "wrap",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.get",
+      "name": "get",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.execute",
+      "name": "execute",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/session-orchestrator.ts:signal",
+      "name": "signal",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/session-orchestrator.ts:admit",
+      "name": "admit",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/session-orchestrator.ts:wrap",
+      "name": "wrap",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/session-orchestrator.ts:providers",
+      "name": "providers",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator",
+      "name": "SessionOrchestrator",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:ToolExecutorInterface.execute#3",
+      "name": "execute",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.executeRun#1",
+      "name": "executeRun",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.executeConversational#6",
+      "name": "executeConversational",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.executeWithDeliberation#10",
+      "name": "executeWithDeliberation",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.resolvePresetProviders#3",
+      "name": "resolvePresetProviders",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.deliberationToOrchestratorResult#4",
+      "name": "deliberationToOrchestratorResult",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.fileTaskHasLandedFile#1",
+      "name": "fileTaskHasLandedFile",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.finalize#5",
+      "name": "finalize",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.completeResult#2",
+      "name": "completeResult",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.runReviewer#1",
+      "name": "runReviewer",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.executeQualityGateParallel#1",
+      "name": "executeQualityGateParallel",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.transition#1",
+      "name": "transition",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.estimateCost#2",
+      "name": "estimateCost",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/session-orchestrator.ts:ToolExecutorInterface",
+      "name": "ToolExecutorInterface",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.toolCallHistory",
+      "name": "toolCallHistory",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator._costCap",
+      "name": "_costCap",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator._executing",
+      "name": "_executing",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator._spendBaseline",
+      "name": "_spendBaseline",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator._completion",
+      "name": "_completion",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/side-query.ts:SideQueryChannel.timer",
+      "name": "timer",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-core/src/side-query.ts:SideQueryProvider",
+      "name": "SideQueryProvider",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/side-query.ts:provider",
+      "name": "provider",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-core/src/side-query.ts:maxTokens",
+      "name": "maxTokens",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/side-query.ts:SideQueryChannel.resolveProvider",
+      "name": "resolveProvider",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-core/src/side-query.ts:SideQueryChannel.defaultMaxTokens",
+      "name": "defaultMaxTokens",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-core/src/side-query.ts:SideQueryChannel",
+      "name": "SideQueryChannel",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/side-query.ts:SideQueryProvider.complete#2",
+      "name": "complete",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/side-query.ts:SideQueryChannel.constructor#1",
+      "name": "constructor",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/side-query.ts:SideQueryChannel.query#1",
+      "name": "query",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/side-query.ts:SideQueryChannel.runWithTimeout#2",
+      "name": "runWithTimeout",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-core/src/side-query.ts:SideQueryChannel.callOnce#3",
+      "name": "callOnce",
+      "filePath": "packages/chimera-core/src/side-query.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/utils/abort.ts:withAbort",
+      "name": "withAbort",
+      "filePath": "packages/chimera-core/src/utils/abort.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-core/src/workflow/goal-input.ts:parseGoalInput",
+      "name": "parseGoalInput",
+      "filePath": "packages/chimera-core/src/workflow/goal-input.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-daemon/src/config-loader.ts:resolveProviders",
+      "name": "resolveProviders",
+      "filePath": "packages/chimera-daemon/src/config-loader.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-daemon/src/config-loader.ts:getProvidersByRole",
+      "name": "getProvidersByRole",
+      "filePath": "packages/chimera-daemon/src/config-loader.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-daemon/src/server.ts:ChimeraDaemon.makeProvider",
+      "name": "makeProvider",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-daemon/src/server.ts:ChimeraDaemon.lspDiagnostics",
+      "name": "lspDiagnostics",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-daemon/src/server.ts:ChimeraDaemon.unsubscribe",
+      "name": "unsubscribe",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-daemon/src/server.ts:Worker",
+      "name": "Worker",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-daemon/src/server.ts:workerId",
+      "name": "workerId",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-daemon/src/server.ts:makeProvider",
+      "name": "makeProvider",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-daemon/src/server.ts:writer",
+      "name": "writer",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-daemon/src/server.ts:orchestrator",
+      "name": "orchestrator",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-daemon/src/server.ts:unsubscribe",
+      "name": "unsubscribe",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-daemon/src/server.ts:ChimeraDaemon",
+      "name": "ChimeraDaemon",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.constructor#0",
+      "name": "constructor",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.handleRequest#1",
+      "name": "handleRequest",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.executeTask#1",
+      "name": "executeTask",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.getState#0",
+      "name": "getState",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.getCost#0",
+      "name": "getCost",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.streamEvents#1",
+      "name": "streamEvents",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.cleanupSubscription#1",
+      "name": "cleanupSubscription",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-daemon/src/server.ts:ChimeraDaemon.dispose#0",
+      "name": "dispose",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-daemon/src/server.ts:ChimeraDaemon.completedSpend",
+      "name": "completedSpend",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-daemon/src/server.ts:ChimeraDaemon.disposed",
+      "name": "disposed",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-daemon/src/server.ts:ChimeraDaemon.startTime",
+      "name": "startTime",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-daemon/src/server.ts:ChimeraDaemon.scheduler",
+      "name": "scheduler",
+      "filePath": "packages/chimera-daemon/src/server.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-daemon/src/types.ts:ExecuteTaskParams",
+      "name": "ExecuteTaskParams",
+      "filePath": "packages/chimera-daemon/src/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-daemon/src/types.ts:GetStateResult",
+      "name": "GetStateResult",
+      "filePath": "packages/chimera-daemon/src/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-lsp/src/config.ts:LspServerConfigSchema",
+      "name": "LspServerConfigSchema",
+      "filePath": "packages/chimera-lsp/src/config.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-lsp/src/connection.ts:LspConnection",
+      "name": "LspConnection",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-lsp/src/connection.ts:JsonRpcLspConnection",
+      "name": "JsonRpcLspConnection",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/connection.ts:JsonRpcLspConnection.sendNotification#2",
+      "name": "sendNotification",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:startLspConnection",
+      "name": "startLspConnection",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:pending",
+      "name": "pending",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:cleanupLateConnection",
+      "name": "cleanupLateConnection",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:listen",
+      "name": "listen",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:sendRequest",
+      "name": "sendRequest",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:sendNotification",
+      "name": "sendNotification",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:onNotification",
+      "name": "onNotification",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:dispose",
+      "name": "dispose",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:withDeadline",
+      "name": "withDeadline",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:terminateLspProcess",
+      "name": "terminateLspProcess",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:exited",
+      "name": "exited",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:finish",
+      "name": "finish",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:onExit",
+      "name": "onExit",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:timer",
+      "name": "timer",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/connection.ts:resolveCwd",
+      "name": "resolveCwd",
+      "filePath": "packages/chimera-lsp/src/connection.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.pending",
+      "name": "pending",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/lsp-service.ts:normalizeDocumentSymbols",
+      "name": "normalizeDocumentSymbols",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/lsp-service.ts:isWithinRoot",
+      "name": "isWithinRoot",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/lsp-service.ts:assertWorkspaceContainment",
+      "name": "assertWorkspaceContainment",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/lsp-service.ts:languageIdForPath",
+      "name": "languageIdForPath",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-lsp/src/lsp-service.ts:languageId",
+      "name": "languageId",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-lsp/src/lsp-service.ts:ManagedServer",
+      "name": "ManagedServer",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-lsp/src/lsp-service.ts:LspServiceOptions",
+      "name": "LspServiceOptions",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-lsp/src/lsp-service.ts:pending",
+      "name": "pending",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-lsp/src/lsp-service.ts:message",
+      "name": "message",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.requestTimeoutMs",
+      "name": "requestTimeoutMs",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.disposed",
+      "name": "disposed",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.disposal",
+      "name": "disposal",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Property:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.onProcessExit",
+      "name": "onProcessExit",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService",
+      "name": "ChimeraLspService",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.constructor#2",
+      "name": "constructor",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.start#0",
+      "name": "start",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.dispose#0",
+      "name": "dispose",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.disposeServers#0",
+      "name": "disposeServers",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.goToDefinition#3",
+      "name": "goToDefinition",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.findReferences#4",
+      "name": "findReferences",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.hover#3",
+      "name": "hover",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.documentSymbols#1",
+      "name": "documentSymbols",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.workspaceSymbols#1",
+      "name": "workspaceSymbols",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.ensureFile#1",
+      "name": "ensureFile",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.startServer#1",
+      "name": "startServer",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.doStartServer#1",
+      "name": "doStartServer",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.initializeParams#1",
+      "name": "initializeParams",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.openDocument#2",
+      "name": "openDocument",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.syncDocument#2",
+      "name": "syncDocument",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService.stopServer#1",
+      "name": "stopServer",
+      "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-lsp/src/types.ts:LspServerConfig",
+      "name": "LspServerConfig",
+      "filePath": "packages/chimera-lsp/src/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-lsp/src/types.ts:LspService",
+      "name": "LspService",
+      "filePath": "packages/chimera-lsp/src/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Class:packages/chimera-providers/src/providers/openai-compatible.ts:OpenAICompatibleProvider",
+      "name": "OpenAICompatibleProvider",
+      "filePath": "packages/chimera-providers/src/providers/openai-compatible.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-providers/src/providers/openai-compatible.ts:OpenAICompatibleProvider.complete#2",
+      "name": "complete",
+      "filePath": "packages/chimera-providers/src/providers/openai-compatible.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-providers/src/providers/openai-compatible.ts:OpenAICompatibleProvider.stream#2",
+      "name": "stream",
+      "filePath": "packages/chimera-providers/src/providers/openai-compatible.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Method:packages/chimera-providers/src/providers/openai-compatible.ts:OpenAICompatibleProvider.fetchJson#2",
+      "name": "fetchJson",
+      "filePath": "packages/chimera-providers/src/providers/openai-compatible.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-providers/src/providers/openai-compatible.ts:OpenAICompatibleOptions",
+      "name": "OpenAICompatibleOptions",
+      "filePath": "packages/chimera-providers/src/providers/openai-compatible.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-providers/src/types/provider.ts:CompletionOptions",
+      "name": "CompletionOptions",
+      "filePath": "packages/chimera-providers/src/types/provider.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:resolveAppInstalledTypeScriptServer",
+      "name": "resolveAppInstalledTypeScriptServer",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:resolveSafeDefaultLspConfig",
+      "name": "resolveSafeDefaultLspConfig",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:getTypeScriptServerAvailability",
+      "name": "getTypeScriptServerAvailability",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:isTypeScriptServerAvailable",
+      "name": "isTypeScriptServerAvailable",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:resolveDefaultLspConfig",
+      "name": "resolveDefaultLspConfig",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:getOrCreateLspService",
+      "name": "getOrCreateLspService",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:pending",
+      "name": "pending",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/lsp-registry.ts:disposeAllLspServices",
+      "name": "disposeAllLspServices",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-tools/src/lsp-registry.ts:generation",
+      "name": "generation",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-tools/src/lsp-registry.ts:disposing",
+      "name": "disposing",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-tools/src/lsp-registry.ts:failedServices",
+      "name": "failedServices",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-tools/src/lsp-registry.ts:TypeScriptServerAvailability",
+      "name": "TypeScriptServerAvailability",
+      "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tools/src/tools/lsp.ts:execute",
+      "name": "execute",
+      "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-tools/src/tools/lsp.ts:lspTool",
+      "name": "lspTool",
+      "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tui/src/commands/commands.ts:runCommand",
+      "name": "runCommand",
+      "filePath": "packages/chimera-tui/src/commands/commands.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-tui/src/commands/commands.ts:CommandContext",
+      "name": "CommandContext",
+      "filePath": "packages/chimera-tui/src/commands/commands.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Const:packages/chimera-tui/src/tui.tsx:TUI",
+      "name": "TUI",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tui/src/tui.tsx:TUI",
+      "name": "TUI",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tui/src/tui.tsx:buildCommandContext",
+      "name": "buildCommandContext",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tui/src/tui.tsx:requestExit",
+      "name": "requestExit",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-tui/src/tui.tsx:handleSlashCommand",
+      "name": "handleSlashCommand",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "change_type": "touched"
+    },
+    {
+      "id": "Interface:packages/chimera-tui/src/types.ts:TUIProps",
+      "name": "TUIProps",
+      "filePath": "packages/chimera-tui/src/types.ts",
+      "change_type": "touched"
+    },
+    {
+      "id": "Function:packages/chimera-workflows/src/workflow-discovery.ts:discoverWorkflows",
+      "name": "discoverWorkflows",
+      "filePath": "packages/chimera-workflows/src/workflow-discovery.ts",
+      "change_type": "touched"
+    }
+  ],
+  "affected_processes": [
+    {
+      "id": "proc_2_executequalitygatepa",
+      "name": "ExecuteQualityGateParallel → Notify",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeQualityGateParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_3_handlerequest",
+      "name": "HandleRequest → GetEnv",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 2
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_4_startrepl",
+      "name": "StartRepl → InvalidConfigError",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_5_startrepl",
+      "name": "StartRepl → AnthropicProvider",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_6_dream",
+      "name": "Dream → Embed",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 4
+        },
+        {
+          "symbol": "consolidate",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_7_dream",
+      "name": "Dream → GetAll",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 4
+        },
+        {
+          "symbol": "consolidate",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_8_dream",
+      "name": "Dream → Remove",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 4
+        },
+        {
+          "symbol": "consolidate",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_9_dream",
+      "name": "Dream → Serialize",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 4
+        },
+        {
+          "symbol": "consolidate",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_10_runreviewer",
+      "name": "RunReviewer → Notify",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "runReviewer",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_12_constructor",
+      "name": "Constructor → GetEnv",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 2
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_13_constructor",
+      "name": "Constructor → WrapHandlers",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_14_constructor",
+      "name": "Constructor → Persist",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_15_constructor",
+      "name": "Constructor → ParseRange",
+      "process_type": "intra_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_16_starttui",
+      "name": "StartTui → InvalidConfigError",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 2
+        },
+        {
+          "symbol": "startTui",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_18_resolvepresetprovide",
+      "name": "ResolvePresetProviders → GetEnv",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_19_resolvepresetprovide",
+      "name": "ResolvePresetProviders → InvalidConfigError",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_21_executewithbackoff",
+      "name": "ExecuteWithBackoff → ExpectedPathFromTask",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        },
+        {
+          "symbol": "snapshotTarget",
+          "step": 5
+        },
+        {
+          "symbol": "runAgentToolLoop",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_22_executewithbackoff",
+      "name": "ExecuteWithBackoff → ContentHash",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        },
+        {
+          "symbol": "contentHash",
+          "step": 6
+        },
+        {
+          "symbol": "snapshotTarget",
+          "step": 5
+        },
+        {
+          "symbol": "runAgentToolLoop",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_25_runparallel",
+      "name": "RunParallel → InvalidConfigError",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "runParallel",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_27_runstdioserver",
+      "name": "RunStdioServer → GetEnv",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 3
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_28_runstdioserver",
+      "name": "RunStdioServer → GetConfigPath",
+      "process_type": "cross_community",
+      "step_count": 6,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 3
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_29_execute",
+      "name": "Execute → UriToPath",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "ensureFile",
+          "step": 3
+        },
+        {
+          "symbol": "goToDefinition",
+          "step": 2
+        },
+        {
+          "symbol": "execute",
+          "step": 1
+        },
+        {
+          "symbol": "assertWorkspaceContainment",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_30_execute",
+      "name": "Execute → IsAbsolutePath",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "ensureFile",
+          "step": 3
+        },
+        {
+          "symbol": "goToDefinition",
+          "step": 2
+        },
+        {
+          "symbol": "execute",
+          "step": 1
+        },
+        {
+          "symbol": "assertWorkspaceContainment",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_31_execute",
+      "name": "Execute → IsWithinRoot",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "ensureFile",
+          "step": 3
+        },
+        {
+          "symbol": "goToDefinition",
+          "step": 2
+        },
+        {
+          "symbol": "execute",
+          "step": 1
+        },
+        {
+          "symbol": "assertWorkspaceContainment",
+          "step": 4
+        },
+        {
+          "symbol": "isWithinRoot",
+          "step": 5
+        }
+      ]
+    },
+    {
+      "id": "proc_32_executewithanalysis",
+      "name": "ExecuteWithAnalysis → Notify",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_33_startrepl",
+      "name": "StartRepl → OnTrigger",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_34_startrepl",
+      "name": "StartRepl → MatchesCronField",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_37_run",
+      "name": "Run → BuildThinkPrompt",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 3
+        },
+        {
+          "symbol": "runSolo",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_38_run",
+      "name": "Run → LookupModel",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 3
+        },
+        {
+          "symbol": "runSolo",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_39_run",
+      "name": "Run → Complete",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "callPeer",
+          "step": 4
+        },
+        {
+          "symbol": "runDuo",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_40_run",
+      "name": "Run → GetAll",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "callPeer",
+          "step": 4
+        },
+        {
+          "symbol": "runDuo",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_41_constructor",
+      "name": "Constructor → GetConfigPath",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 2
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_42_constructor",
+      "name": "Constructor → OnTrigger",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_43_constructor",
+      "name": "Constructor → MatchesCronField",
+      "process_type": "intra_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_45_resolvepresetprovide",
+      "name": "ResolvePresetProviders → AnthropicProvider",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_46_resolvepresetprovide",
+      "name": "ResolvePresetProviders → GoogleProvider",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_49_executequalitygatevi",
+      "name": "ExecuteQualityGateViaTrio → Notify",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_50_runhive",
+      "name": "RunHive → Complete",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_51_runhive",
+      "name": "RunHive → Notify",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        },
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "safeEmit",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_52_runhive",
+      "name": "RunHive → BuildStylePrompt",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        },
+        {
+          "symbol": "execute",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_58_run",
+      "name": "Run → Clamp",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "run",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_59_run",
+      "name": "Run → Tier",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "run",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_60_run",
+      "name": "Run → InvalidConfigError",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "run",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_61_executewithbackoff",
+      "name": "ExecuteWithBackoff → RepairWriteTargets",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        },
+        {
+          "symbol": "runAgentToolLoop",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_62_executewithbackoff",
+      "name": "ExecuteWithBackoff → StatFile",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        },
+        {
+          "symbol": "runAgentToolLoop",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_65_runparallel",
+      "name": "RunParallel → Notify",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "safeEmit",
+          "step": 3
+        },
+        {
+          "symbol": "runParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_66_runparallel",
+      "name": "RunParallel → BuildStylePrompt",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "runParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_68_runstdioserver",
+      "name": "RunStdioServer → ResolveEnvRef",
+      "process_type": "cross_community",
+      "step_count": 5,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 3
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 2
+        },
+        {
+          "symbol": "resolveProviders",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_73_executewithanalysis",
+      "name": "ExecuteWithAnalysis → IsConversationalTask",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_74_executewithanalysis",
+      "name": "ExecuteWithAnalysis → Notify",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_75_setupcommands",
+      "name": "SetupCommands → ApplyRoleModelOverrides",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 2
+        },
+        {
+          "symbol": "setupCommands",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_76_setupcommands",
+      "name": "SetupCommands → GenerateSessionId",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 3
+        },
+        {
+          "symbol": "startTui",
+          "step": 2
+        },
+        {
+          "symbol": "setupCommands",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_77_setupcommands",
+      "name": "SetupCommands → Subscribe",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "startTui",
+          "step": 2
+        },
+        {
+          "symbol": "setupCommands",
+          "step": 1
+        },
+        {
+          "symbol": "buildRunContext",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_78_executewithanalysis",
+      "name": "ExecuteWithAnalysis → IsConversationalTask",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "callPeer",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_82_onsendmessage",
+      "name": "OnSendMessage → GetConfigPath",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "onSendMessage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_83_onsendmessage",
+      "name": "OnSendMessage → EnsureDir",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "onSendMessage",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_84_runreviewer",
+      "name": "RunReviewer → BuildStylePrompt",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "runReviewer",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_92_stream",
+      "name": "Stream → ProviderUnavailableError",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "fetchJson",
+          "step": 3
+        },
+        {
+          "symbol": "stream",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_94_executetoolcalls",
+      "name": "ExecuteToolCalls → GetTotalCost",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "admit",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_107_run",
+      "name": "Run → Degraded",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "runDuo",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_108_constructor",
+      "name": "Constructor → ResolveEnvRef",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 2
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        },
+        {
+          "symbol": "resolveProviders",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_109_starttui",
+      "name": "StartTui → ApplyRoleModelOverrides",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 2
+        },
+        {
+          "symbol": "startTui",
+          "step": 1
+        },
+        {
+          "symbol": "getRoleMappedProviders",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_120_runeval",
+      "name": "RunEval → Destroy",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "record",
+          "step": 2
+        },
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_121_runeval",
+      "name": "RunEval → EventToStep",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "buildTrajectory",
+          "step": 3
+        },
+        {
+          "symbol": "record",
+          "step": 2
+        },
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_122_runeval",
+      "name": "RunEval → CalculateTokens",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "buildTrajectory",
+          "step": 3
+        },
+        {
+          "symbol": "record",
+          "step": 2
+        },
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_137_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → Notify",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_138_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → ProviderFactory",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_139_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → GetAll",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_140_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → IsConversationalTask",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        },
+        {
+          "symbol": "runSolo",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_141_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → NormalizeSolo",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        },
+        {
+          "symbol": "runSolo",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_142_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → SoloExecutor",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        },
+        {
+          "symbol": "runSolo",
+          "step": 3
+        },
+        {
+          "symbol": "SoloExecutor",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_148_runhive",
+      "name": "RunHive → EstimateTokens",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        },
+        {
+          "symbol": "execute",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_149_runhive",
+      "name": "RunHive → ValidateSubTaskType",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        },
+        {
+          "symbol": "execute",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_157_run",
+      "name": "Run → GetConfigPath",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "run",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_158_constructor",
+      "name": "Constructor → Subscribe",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "buildRunContext",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_159_constructor",
+      "name": "Constructor → Register",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "buildRunContext",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_160_constructor",
+      "name": "Constructor → EventStream",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "buildRunContext",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_161_constructor",
+      "name": "Constructor → GetMemory",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "setupCommands",
+          "step": 2
+        },
+        {
+          "symbol": "initializeRuntime",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_162_constructor",
+      "name": "Constructor → CheckpointStore",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "setupCommands",
+          "step": 2
+        },
+        {
+          "symbol": "initializeRuntime",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_163_constructor",
+      "name": "Constructor → MemoryPersistence",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "setupCommands",
+          "step": 2
+        },
+        {
+          "symbol": "initializeRuntime",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_164_constructor",
+      "name": "Constructor → LearningEngine",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "setupCommands",
+          "step": 2
+        },
+        {
+          "symbol": "initializeRuntime",
+          "step": 3
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_165_constructor",
+      "name": "Constructor → GenerateSessionId",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "startRepl",
+          "step": 3
+        },
+        {
+          "symbol": "setupCommands",
+          "step": 2
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_166_onsessionselect",
+      "name": "OnSessionSelect → ValidateProfile",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "buildPermissionEngine",
+          "step": 2
+        },
+        {
+          "symbol": "onSessionSelect",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_167_onsessiondelete",
+      "name": "OnSessionDelete → EnsureDir",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "onSessionDelete",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_168_registerworkflowcomm",
+      "name": "RegisterWorkflowCommand → DirExists",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "registerWorkflowCommand",
+          "step": 1
+        },
+        {
+          "symbol": "loadWorkflowRegistry",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_169_registerworkflowcomm",
+      "name": "RegisterWorkflowCommand → WarnLegacy",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "registerWorkflowCommand",
+          "step": 1
+        },
+        {
+          "symbol": "loadWorkflowRegistry",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_171_executewithbackoff",
+      "name": "ExecuteWithBackoff → Abort",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "withTimeout",
+          "step": 3
+        },
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "abort",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_172_executewithbackoff",
+      "name": "ExecuteWithBackoff → CreateIsolatedWorktree",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "createIsolatedWorktree",
+          "step": 4
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_173_executewithbackoff",
+      "name": "ExecuteWithBackoff → Complete",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_174_executewithbackoff",
+      "name": "ExecuteWithBackoff → EventStream",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeOne",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        },
+        {
+          "symbol": "run",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_175_executewithbackoff",
+      "name": "ExecuteWithBackoff → Notify",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeWithBackoff",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_176_supersede",
+      "name": "Supersede → Embed",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_177_supersede",
+      "name": "Supersede → GetAll",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_178_supersede",
+      "name": "Supersede → Remove",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_179_supersede",
+      "name": "Supersede → Serialize",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "write",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_190_runparallel",
+      "name": "RunParallel → Complete",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "runParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_191_runparallel",
+      "name": "RunParallel → EstimateTokens",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "runParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_192_runparallel",
+      "name": "RunParallel → ValidateSubTaskType",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "execute",
+          "step": 2
+        },
+        {
+          "symbol": "runParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_193_runstdioserver",
+      "name": "RunStdioServer → Stop",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "dispose",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_194_runstdioserver",
+      "name": "RunStdioServer → CleanupSubscription",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "dispose",
+          "step": 3
+        },
+        {
+          "symbol": "cleanupSubscription",
+          "step": 4
+        }
+      ]
+    },
+    {
+      "id": "proc_195_runstdioserver",
+      "name": "RunStdioServer → ValidateWorkspaceRoot",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 3
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_196_runstdioserver",
+      "name": "RunStdioServer → GetCost",
+      "process_type": "intra_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "getCost",
+          "step": 4
+        },
+        {
+          "symbol": "getState",
+          "step": 3
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_197_runstdioserver",
+      "name": "RunStdioServer → GetAll",
+      "process_type": "cross_community",
+      "step_count": 4,
+      "changed_steps": [
+        {
+          "symbol": "getState",
+          "step": 3
+        },
+        {
+          "symbol": "handleRequest",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_200_executequalitygatepa",
+      "name": "ExecuteQualityGateParallel → BuildAgentConfig",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeQualityGateParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_201_executequalitygatepa",
+      "name": "ExecuteQualityGateParallel → RegisterAgentWithRegistry",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeQualityGateParallel",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_202_execute",
+      "name": "Execute → ToPosition",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "goToDefinition",
+          "step": 2
+        },
+        {
+          "symbol": "execute",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_203_tui",
+      "name": "TUI → UseWindowSize",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "TUI",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_207_execute",
+      "name": "Execute → GetTotalCost",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeRun",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_208_execute",
+      "name": "Execute → MapModeToDeliberationMode",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeRun",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_211_executeconversationa",
+      "name": "ExecuteConversational → GetTotalCost",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeConversational",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_212_dream",
+      "name": "Dream → Query",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "consolidate",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_213_deliberationtoorches",
+      "name": "DeliberationToOrchestratorResult → Notify",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "deliberationToOrchestratorResult",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_214_deliberationtoorches",
+      "name": "DeliberationToOrchestratorResult → GetAll",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "completeResult",
+          "step": 2
+        },
+        {
+          "symbol": "deliberationToOrchestratorResult",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_215_deliberationtoorches",
+      "name": "DeliberationToOrchestratorResult → VerificationController",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "completeResult",
+          "step": 2
+        },
+        {
+          "symbol": "deliberationToOrchestratorResult",
+          "step": 1
+        },
+        {
+          "symbol": "VerificationController",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_216_runreviewer",
+      "name": "RunReviewer → BuildAgentConfig",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runReviewer",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_217_runreviewer",
+      "name": "RunReviewer → RegisterAgentWithRegistry",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runReviewer",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_218_runreviewer",
+      "name": "RunReviewer → IsConversationalTask",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runReviewer",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_223_runcommandchecks",
+      "name": "RunCommandChecks → GetEvidencesForRun",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runCommandChecks",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_224_runcommandchecks",
+      "name": "RunCommandChecks → Notify",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runCommandChecks",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_246_run",
+      "name": "Run → NormalizeDuo",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runDuo",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_247_run",
+      "name": "Run → DuoExecutor",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runDuo",
+          "step": 2
+        },
+        {
+          "symbol": "DuoExecutor",
+          "step": 3
+        }
+      ]
+    },
+    {
+      "id": "proc_248_createruntimememory",
+      "name": "CreateRuntimeMemory → CreateInProcessLock",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "SideQueryChannel",
+          "step": 2
+        },
+        {
+          "symbol": "createRuntimeMemory",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_249_constructor",
+      "name": "Constructor → ValidateWorkspaceRoot",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeTask",
+          "step": 2
+        },
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_250_constructor",
+      "name": "Constructor → Notify",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "constructor",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_258_starttui",
+      "name": "StartTui → Register",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "startTui",
+          "step": 1
+        },
+        {
+          "symbol": "buildRunContext",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_259_starttui",
+      "name": "StartTui → EventStream",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "startTui",
+          "step": 1
+        },
+        {
+          "symbol": "buildRunContext",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_261_runeval",
+      "name": "RunEval → Subscribe",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "record",
+          "step": 2
+        },
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_262_runeval",
+      "name": "RunEval → EventStream",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "record",
+          "step": 2
+        },
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_263_runeval",
+      "name": "RunEval → EvaluateSuccess",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_264_runeval",
+      "name": "RunEval → EvaluateQuality",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_265_runeval",
+      "name": "RunEval → EvaluateCost",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_266_runeval",
+      "name": "RunEval → EvaluateLatency",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runEval",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_287_executequalitygatevi",
+      "name": "ExecuteQualityGateViaTrio → Degraded",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeWithAnalysis",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "proc_288_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → Resolve",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "resolvePresetProviders",
+          "step": 2
+        },
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_289_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → MapModeToDeliberationMode",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_290_executewithdeliberat",
+      "name": "ExecuteWithDeliberation → RunConversational",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "executeWithDeliberation",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_297_runhive",
+      "name": "RunHive → LlmRouter",
+      "process_type": "intra_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        }
+      ]
+    },
+    {
+      "id": "proc_298_runhive",
+      "name": "RunHive → AssignProviders",
+      "process_type": "cross_community",
+      "step_count": 3,
+      "changed_steps": [
+        {
+          "symbol": "runHive",
+          "step": 1
+        },
+        {
+          "symbol": "execute",
+          "step": 2
+        }
+      ]
+    }
+  ]
+}

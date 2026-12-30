@@ -1,0 +1,1195 @@
+diff --git a/packages/chimera-core/src/coordinator/agent-tool-loop.ts b/packages/chimera-core/src/coordinator/agent-tool-loop.ts
+index e6d54a1..322b555 100644
+--- a/packages/chimera-core/src/coordinator/agent-tool-loop.ts
++++ b/packages/chimera-core/src/coordinator/agent-tool-loop.ts
+@@ -152,6 +152,7 @@ export interface RunAgentToolLoopParams {
+   toolDefs?: Array<{ name: string; description: string; parameters: Record<string, unknown> }>;
+   /** Optional content sanitizer applied to follow-up / force content (solo: sanitizeWriterOutput). */
+   sanitize?: (s: string) => string;
++  signal?: AbortSignal;
+ }
+ 
+ export interface RunAgentToolLoopResult {
+@@ -234,8 +235,7 @@ const FILE_NUDGE =
+ // task with no recovery. `completeWithRetry` wraps `provider.complete` with a
+ // bounded exponential backoff so one transient error can't kill a task.
+ // ponytail: one global retry budget; if per-model 429 budgets ever matter,
+-// move the cap into provider config. NOT retried on AbortSignal — out of
+-// scope here; add a signal passthrough only if the loop gains cancellation.
++// move the cap into provider config.
+ const LLM_MAX_RETRIES = 3;
+ const LLM_BASE_BACKOFF_MS = 800;
+ const LLM_MAX_BACKOFF_MS = 8000;
+@@ -246,12 +246,17 @@ async function completeWithRetry(
+   options: Record<string, unknown>,
+   eventStream: EventStream,
+   label: string,
++  signal?: AbortSignal,
+ ): Promise<any> {
+   let attempt = 0;
+   for (;;) {
++    if (signal?.aborted) throw new Error('Aborted');
+     try {
+-      return await provider.complete(messages as any, options as any);
++      // Forward the owned run signal so the provider adapter can abort an
++      // in-flight request (not only the retry loop below).
++      return await provider.complete(messages as any, { ...options, ...(signal ? { signal } : {}) } as any);
+     } catch (err) {
++      if (signal?.aborted || (err as Error)?.name === 'AbortError') throw err;
+       if (attempt >= LLM_MAX_RETRIES) throw err;
+       const backoff = Math.min(LLM_BASE_BACKOFF_MS * 2 ** attempt, LLM_MAX_BACKOFF_MS);
+       eventStream.append({
+@@ -262,7 +267,18 @@ async function completeWithRetry(
+         error: String((err as Error)?.message ?? err),
+         backoffMs: backoff,
+       } as any);
+-      await new Promise((r) => setTimeout(r, backoff));
++      await new Promise<void>((resolve, reject) => {
++        const onAbort = () => {
++          clearTimeout(timer);
++          reject(new Error('Aborted'));
++        };
++        const timer = setTimeout(() => {
++          signal?.removeEventListener('abort', onAbort);
++          resolve();
++        }, backoff);
++        signal?.addEventListener('abort', onAbort, { once: true });
++        if (signal?.aborted) onAbort();
++      });
+       attempt++;
+     }
+   }
+@@ -311,6 +327,11 @@ export async function runAgentToolLoop(
+   const sanitizeFn = sanitize ?? ((s: string) => s);
+   const messages: LoopChatMessage[] = seedMessages.map((m) => ({ ...m }));
+ 
++  // A pre-aborted run must not execute the initial tool call (or any other
++  // side effect). The loop entry guard below only stops the *provider*
++  // follow-up; this catches cancellation before the first tool batch runs.
++  if (params.signal?.aborted) throw new Error('Aborted');
++
+   let currentToolCalls: ToolCall[] = initialToolCalls ?? [];
+   let assistantContent = initialContent;
+   let lastContent = initialContent;
+@@ -376,6 +397,7 @@ export async function runAgentToolLoop(
+       eventStream,
+       workspaceRoot: workspaceRoot!,
+       sessionId,
++      signal: params.signal,
+     });
+ 
+     for (const tr of toolResults) messages.push(toolResultMessage(mode, tr));
+@@ -410,10 +432,10 @@ export async function runAgentToolLoop(
+ 
+     const nudge = mode === 'trio'
+       ? CONTINUE_NUDGE
+-      : (wroteFileCount === 0 ? FILE_NUDGE : CONTINUE_NUDGE);
++      : (wantsFiles && wroteFileCount === 0 ? FILE_NUDGE : CONTINUE_NUDGE);
+     messages.push({ role: 'user', content: nudge });
+ 
+-    const r = await completeWithRetry(provider, messages, options, eventStream, 'loop');
++    const r = await completeWithRetry(provider, messages, options, eventStream, 'loop', params.signal);
+     const nextContent = sanitizeFn(r.content ?? '');
+     inputTokens += (r as any).usage?.inputTokens ?? 0;
+     outputTokens += (r as any).usage?.outputTokens ?? 0;
+@@ -485,6 +507,7 @@ export async function runAgentToolLoop(
+           },
+           eventStream,
+           'force',
++          params.signal,
+         );
+         const forcedContent = sanitizeFn(forced.content ?? '');
+         inputTokens += (forced as any).usage?.inputTokens ?? 0;
+@@ -508,6 +531,7 @@ export async function runAgentToolLoop(
+             eventStream,
+             workspaceRoot: workspaceRoot!,
+             sessionId,
++            signal: params.signal,
+           });
+           for (const tc of forced.toolCalls) {
+             if (tc.name === 'write_file' || tc.name === 'edit_file') {
+@@ -523,7 +547,8 @@ export async function runAgentToolLoop(
+           }
+         }
+         realFiles = countSourceFiles(workspaceRoot!);
+-      } catch {
++      } catch (err) {
++        if (params.signal?.aborted || (err as Error)?.name === 'AbortError') throw err;
+         /* best-effort; do not crash the run */
+       }
+     }
+@@ -549,9 +574,11 @@ export async function runAgentToolLoop(
+             eventStream,
+             workspaceRoot: workspaceRoot!,
+             sessionId,
++            signal: params.signal,
+           });
+           if (fileLandedOnDisk(targetPath, workspaceRoot!)) wroteFileCount++;
+-        } catch {
++        } catch (err) {
++          if (params.signal?.aborted || (err as Error)?.name === 'AbortError') throw err;
+           /* best-effort; do not crash the run */
+         }
+       }
+@@ -590,6 +617,7 @@ export async function runAgentToolLoop(
+           { ...options, tools: toolDefs, toolChoice: { type: 'function', function: { name: 'write_file' } } },
+           eventStream,
+           'path-fix',
++          params.signal,
+         );
+         if (correction.toolCalls && correction.toolCalls.length > 0) {
+           await runToolCalls({
+@@ -599,11 +627,13 @@ export async function runAgentToolLoop(
+             eventStream,
+             workspaceRoot: workspaceRoot!,
+             sessionId,
++            signal: params.signal,
+           });
+           eventStream.append({ type: 'hallucinated_paths_corrected', file: targetPath, removed: missing } as any);
+         }
+       }
+-    } catch {
++    } catch (err) {
++      if (params.signal?.aborted || (err as Error)?.name === 'AbortError') throw err;
+       /* best-effort; do not crash the run */
+     }
+   }
+diff --git a/packages/chimera-core/src/coordinator/deliberation/engine.ts b/packages/chimera-core/src/coordinator/deliberation/engine.ts
+index f959939..cf5dfc6 100644
+--- a/packages/chimera-core/src/coordinator/deliberation/engine.ts
++++ b/packages/chimera-core/src/coordinator/deliberation/engine.ts
+@@ -125,6 +125,7 @@ export class DeliberationEngine {
+       ...(this.deps.workspaceRoot ? { workspaceRoot: this.deps.workspaceRoot } : {}),
+       ...(this.deps.toolExecutor ? { toolExecutor: this.deps.toolExecutor } : {}),
+       ...(this.deps.toolRegistry ? { toolRegistry: this.deps.toolRegistry } : {}),
++      ...(this.deps.signal ? { signal: this.deps.signal } : {}),
+     });
+ 
+     const isConversational = TaskRouter.isConversationalTask(cfg.task);
+@@ -230,6 +231,7 @@ export class DeliberationEngine {
+       ...(this.deps.workspaceRoot ? { workspaceRoot: this.deps.workspaceRoot } : {}),
+       ...(this.deps.toolExecutor ? { toolExecutor: this.deps.toolExecutor } : {}),
+       ...(this.deps.toolRegistry ? { toolRegistry: this.deps.toolRegistry } : {}),
++      ...(this.deps.signal ? { signal: this.deps.signal } : {}),
+     });
+ 
+     const duoConfig: DuoConfig = {
+@@ -272,6 +274,7 @@ export class DeliberationEngine {
+       ...(this.deps.toolExecutor ? { toolExecutor: this.deps.toolExecutor } : {}),
+       ...(this.deps.toolRegistry ? { toolRegistry: this.deps.toolRegistry } : {}),
+       ...(this.deps.style ? { style: this.deps.style } : {}),
++      ...(this.deps.signal ? { signal: this.deps.signal } : {}),
+     });
+ 
+     const trioConfig: TrioConfig = {
+@@ -319,6 +322,7 @@ export class DeliberationEngine {
+       ...(this.deps.workspaceRoot ? { workspaceRoot: this.deps.workspaceRoot } : {}),
+       ...(this.deps.toolExecutor ? { toolExecutor: this.deps.toolExecutor } : {}),
+       ...(this.deps.toolRegistry ? { toolRegistry: this.deps.toolRegistry } : {}),
++      ...(this.deps.signal ? { signal: this.deps.signal } : {}),
+     });
+ 
+     const fusionConfig: FusionConfig = {
+@@ -878,6 +882,8 @@ export class DeliberationEngine {
+       durationMs: inner.durationMs ?? Date.now() - startTime,
+       degraded: inner.degraded,
+       ...(inner.degradationReason ? { degradationReason: inner.degradationReason } : {}),
++      ...(inner.needsUserEscalation ? { needsUserEscalation: inner.needsUserEscalation } : {}),
++      ...(inner.escalationReason ? { escalationReason: inner.escalationReason } : {}),
+     };
+   }
+ }
+diff --git a/packages/chimera-core/src/coordinator/deliberation/types.ts b/packages/chimera-core/src/coordinator/deliberation/types.ts
+index f42559c..942ead7 100644
+--- a/packages/chimera-core/src/coordinator/deliberation/types.ts
++++ b/packages/chimera-core/src/coordinator/deliberation/types.ts
+@@ -176,6 +176,10 @@ export interface DeliberationResult {
+   durationMs: number;
+   degraded: boolean;
+   degradationReason?: string;
++  /** True when the deliberation flagged a result that needs human review. */
++  needsUserEscalation?: boolean;
++  /** Human-readable reason for escalation, if any. */
++  escalationReason?: string;
+   /** Present when mode === 'auto'. Records which preset was selected and why. */
+   autoSelection?: {
+     selectedPreset: DeliberationMode;
+@@ -207,4 +211,6 @@ export interface DeliberationEngineDeps {
+   toolRegistry?: import('../../session-orchestrator.js').ToolRegistryInterface;
+   /** Resolved output style, injected by the caller (which owns `learning`). */
+   style?: import('../../output-styles/index.js').OutputStyle;
++  /** Per-run abort signal, threaded to every executor's writer tool loop. */
++  signal?: AbortSignal;
+ }
+diff --git a/packages/chimera-core/src/coordinator/duo-executor.ts b/packages/chimera-core/src/coordinator/duo-executor.ts
+index f707c8b..eb0fa94 100644
+--- a/packages/chimera-core/src/coordinator/duo-executor.ts
++++ b/packages/chimera-core/src/coordinator/duo-executor.ts
+@@ -39,6 +39,8 @@ interface DuoExecutorDeps {
+   toolExecutor?: ToolExecutorInterface;
+   /** Optional tool registry — supplies tool definitions to the writer. */
+   toolRegistry?: ToolRegistryInterface;
++  /** Per-run abort signal, forwarded to the writer's tool loop. */
++  signal?: AbortSignal;
+ }
+ 
+ /**
+@@ -63,6 +65,7 @@ export class DuoExecutor {
+   private workspaceRoot: string | undefined;
+   private toolExecutor: ToolExecutorInterface | undefined;
+   private toolRegistry: ToolRegistryInterface | undefined;
++  private signal: AbortSignal | undefined;
+ 
+   constructor(deps: DuoExecutorDeps) {
+     this.eventStream = deps.eventStream;
+@@ -71,6 +74,7 @@ export class DuoExecutor {
+     this.workspaceRoot = deps.workspaceRoot;
+     this.toolExecutor = deps.toolExecutor;
+     this.toolRegistry = deps.toolRegistry;
++    this.signal = deps.signal;
+   }
+ 
+   /**
+@@ -305,6 +309,7 @@ export class DuoExecutor {
+               }))
+             : undefined,
+           sanitize: sanitizeWriterOutput,
++          signal: this.signal,
+         });
+         let content = loop.content || r.content;
+         // Prose fallback: if the file still hasn't landed on disk, parse the
+diff --git a/packages/chimera-core/src/coordinator/fusion-executor.ts b/packages/chimera-core/src/coordinator/fusion-executor.ts
+index 7a38c21..dcc8480 100644
+--- a/packages/chimera-core/src/coordinator/fusion-executor.ts
++++ b/packages/chimera-core/src/coordinator/fusion-executor.ts
+@@ -83,6 +83,8 @@ interface FusionExecutorDeps {
+   toolExecutor?: ToolExecutorInterface;
+   toolRegistry?: ToolRegistryInterface;
+   workspaceRoot?: string;
++  /** Per-run abort signal, forwarded to the writer's tool loop. */
++  signal?: AbortSignal;
+ }
+ 
+ function expectedPathFromTask(task: string): string | undefined {
+@@ -101,6 +103,7 @@ export class FusionExecutor {
+   private toolExecutor: ToolExecutorInterface | undefined;
+   private toolRegistry: ToolRegistryInterface | undefined;
+   private workspaceRoot: string | undefined;
++  private signal: AbortSignal | undefined;
+ 
+   constructor(deps: FusionExecutorDeps) {
+     this.eventStream = deps.eventStream;
+@@ -109,6 +112,7 @@ export class FusionExecutor {
+     this.toolExecutor = deps.toolExecutor;
+     this.toolRegistry = deps.toolRegistry;
+     this.workspaceRoot = deps.workspaceRoot;
++    this.signal = deps.signal;
+   }
+ 
+   async execute(
+@@ -233,6 +237,7 @@ export class FusionExecutor {
+               task,
+               toolDefs,
+               sanitize: sanitizeWriterOutput,
++              signal: this.signal,
+             });
+             content = loop.content || res.content;
+             extraInput = (res.usage?.inputTokens ?? 0) + loop.inputTokens;
+diff --git a/packages/chimera-core/src/coordinator/path-from-task.ts b/packages/chimera-core/src/coordinator/path-from-task.ts
+index f16903f..8cdc5da 100644
+--- a/packages/chimera-core/src/coordinator/path-from-task.ts
++++ b/packages/chimera-core/src/coordinator/path-from-task.ts
+@@ -40,8 +40,9 @@ export function taskWantsFiles(task: string): boolean {
+   return false;
+ }
+ 
+-import { existsSync, statSync } from 'fs';
++import { existsSync, statSync, readFileSync } from 'fs';
+ import { isAbsolute, resolve } from 'path';
++import { createHash } from 'crypto';
+ 
+ /**
+  * Ground-truth check: did the task's expected output file actually land on
+@@ -65,13 +66,14 @@ export function fileLandedOnDisk(task: string, workspaceRoot: string): boolean {
+  * leave the pre-existing file in place (which `fileLandedOnDisk` falsely
+  * reports as "landed").
+  */
+-export function snapshotTarget(task: string, workspaceRoot: string): { mtime: number; size: number } | null {
++export function snapshotTarget(task: string, workspaceRoot: string): { mtime: number; size: number; contentHash: string | null } | null {
+   const rel = expectedPathFromTask(task);
+   if (!rel) return null;
+   const abs = isAbsolute(rel) ? rel : resolve(workspaceRoot, rel);
+   try {
+     const s = statSync(abs);
+-    return { mtime: s.mtimeMs, size: s.size };
++    const hash = contentHash(abs);
++    return { mtime: s.mtimeMs, size: s.size, contentHash: hash };
+   } catch {
+     return null;
+   }
+@@ -85,9 +87,18 @@ export function snapshotTarget(task: string, workspaceRoot: string): { mtime: nu
+  * new-file and edit tasks — unlike `fileLandedOnDisk`, which is always true
+  * for an edit of a pre-existing file and thus yields a false `done`.
+  */
+-export function targetChanged(task: string, workspaceRoot: string, before: { mtime: number; size: number } | null): boolean {
++function contentHash(filepath: string): string | null {
++  try {
++    return createHash('sha256').update(readFileSync(filepath)).digest('hex');
++  } catch {
++    return null;
++  }
++}
++
++export function targetChanged(task: string, workspaceRoot: string, before: { mtime: number; size: number; contentHash: string | null } | null): boolean {
+   const after = snapshotTarget(task, workspaceRoot);
+   if (before === null) return after !== null;
+   if (after === null) return false;
++  if (before.contentHash && after.contentHash) return before.contentHash !== after.contentHash;
+   return before.mtime !== after.mtime || before.size !== after.size;
+ }
+diff --git a/packages/chimera-core/src/coordinator/solo-executor.ts b/packages/chimera-core/src/coordinator/solo-executor.ts
+index 8798b56..97e967d 100644
+--- a/packages/chimera-core/src/coordinator/solo-executor.ts
++++ b/packages/chimera-core/src/coordinator/solo-executor.ts
+@@ -59,6 +59,8 @@ interface SoloExecutorDeps {
+   toolExecutor?: ToolExecutorInterface;
+   /** Optional tool registry — supplies tool definitions to the LLM. */
+   toolRegistry?: ToolRegistryInterface;
++  /** Per-run abort signal, forwarded to the writer's tool loop. */
++  signal?: AbortSignal;
+ }
+ 
+ /**
+@@ -90,6 +92,7 @@ export class SoloExecutor {
+   private workspaceRoot?: string;
+   private toolExecutor?: ToolExecutorInterface;
+   private toolRegistry?: ToolRegistryInterface;
++  private signal?: AbortSignal;
+ 
+   constructor(deps: SoloExecutorDeps) {
+     this.eventStream = deps.eventStream;
+@@ -98,6 +101,7 @@ export class SoloExecutor {
+     this.workspaceRoot = deps.workspaceRoot;
+     this.toolExecutor = deps.toolExecutor;
+     this.toolRegistry = deps.toolRegistry;
++    this.signal = deps.signal;
+   }
+ 
+   /**
+@@ -225,6 +229,7 @@ export class SoloExecutor {
+         systemPrompt: config.systemPrompt,
+         toolDefs: this.toolRegistry ? this.listToolDefs() : undefined,
+         sanitize: sanitizeWriterOutput,
++        signal: this.signal,
+       });
+       round = loop.round;
+       wroteFileCount += loop.wroteFileCount;
+diff --git a/packages/chimera-core/src/coordinator/tool-execution-helper.ts b/packages/chimera-core/src/coordinator/tool-execution-helper.ts
+index 16c45b2..d5f9dba 100644
+--- a/packages/chimera-core/src/coordinator/tool-execution-helper.ts
++++ b/packages/chimera-core/src/coordinator/tool-execution-helper.ts
+@@ -102,6 +102,7 @@ export async function runToolCalls(
+   const results: Array<{ toolName: string; args: Record<string, unknown>; result: ToolCallResult }> = [];
+ 
+   for (const tc of toolCalls) {
++    if (signal?.aborted) throw new Error('Aborted');
+     if (!tc || typeof tc.name !== 'string') continue;
+     eventStream.append({
+       type: 'tool_call_requested',
+@@ -115,6 +116,7 @@ export async function runToolCalls(
+       eventStream,
+       signal,
+     });
++    if (signal?.aborted) throw new Error('Aborted');
+ 
+     // ── Single bounded retry on write failure ──────────────────────────
+     // Only retry write-side tools, only once, and only when not aborted.
+diff --git a/packages/chimera-core/src/coordinator/trio-executor.ts b/packages/chimera-core/src/coordinator/trio-executor.ts
+index 91907dc..a0cd96f 100644
+--- a/packages/chimera-core/src/coordinator/trio-executor.ts
++++ b/packages/chimera-core/src/coordinator/trio-executor.ts
+@@ -14,6 +14,7 @@ import { TaskRouter } from '../task-router.js';
+ import { runAgentToolLoop } from './tool-execution-helper.js';
+ import { executeProseActions } from './file-write-fallback.js';
+ import { taskWantsFiles, snapshotTarget, targetChanged } from './path-from-task.js';
++import { parseReviewVerdict } from './review-verdict.js';
+ import type { Mode, ToolCall } from '../types/agent.js';
+ import type { OutputStyle } from '../output-styles/index.js';
+ import type {
+@@ -63,6 +64,8 @@ interface TrioExecutorDeps {
+    * create a dependency cycle (learning value-imports core).
+    */
+   style?: OutputStyle;
++  /** Per-run abort signal, forwarded to the writer's tool loop. */
++  signal?: AbortSignal;
+ }
+ 
+ /**
+@@ -97,6 +100,7 @@ export class TrioExecutor {
+   private toolExecutor?: ToolExecutorInterface;
+   private toolRegistry?: ToolRegistryInterface;
+   private style?: OutputStyle;
++  private signal?: AbortSignal;
+   private errorRecovery: ErrorRecovery;
+ 
+   constructor(deps: TrioExecutorDeps) {
+@@ -108,6 +112,7 @@ export class TrioExecutor {
+     this.toolExecutor = deps.toolExecutor;
+     this.toolRegistry = deps.toolRegistry;
+     this.style = deps.style;
++    this.signal = deps.signal;
+     this.errorRecovery = new ErrorRecovery({ eventStream: this.eventStream });
+   }
+ 
+@@ -230,6 +235,7 @@ export class TrioExecutor {
+           systemPrompt: CHIMERA_CORE_IDENTITY,
+           toolDefs: toolDefs,
+           sanitize: sanitizeWriterOutput,
++          signal: this.signal,
+         });
+         if (loop.round > 0) {
+           draftContent = sanitizeWriterOutput(loop.content);
+@@ -322,6 +328,7 @@ export class TrioExecutor {
+         );
+         const inputTokens = result.usage?.inputTokens ?? 0;
+         const outputTokens = result.usage?.outputTokens ?? 0;
++        const parsed = this.parseReviewer(result.content);
+         return {
+           modelId: config.reviewer,
+           role: 'reviewer',
+@@ -329,7 +336,8 @@ export class TrioExecutor {
+           inputTokens,
+           outputTokens,
+           durationMs: Date.now() - start,
+-          issues: this.tryExtractIssues(result.content),
++          issues: parsed.issues,
++          verdict: parsed.verdict,
+         };
+       };
+ 
+@@ -375,7 +383,7 @@ export class TrioExecutor {
+         totalCostUsd += cost;
+         this.recordSpend(config.reviewer, cost);
+         stages.push(reviewStage);
+-        this.safeEmit({ type: 'verified', agentId: config.reviewer, verdict: reviewStage.issues && reviewStage.issues.length > 0 ? 'needs_revision' : 'pass', findings: (reviewStage.issues ?? []).map((i) => ({ description: i.description, severity: i.severity as 'high' | 'med' | 'low', evidence: i.evidence })) });
++        this.safeEmit({ type: 'verified', agentId: config.reviewer, verdict: reviewStage.verdict === 'PASS' ? 'pass' : reviewStage.verdict === 'FAIL' ? 'fail' : 'needs_revision', findings: (reviewStage.issues ?? []).map((i) => ({ description: i.description, severity: i.severity as 'high' | 'med' | 'low', evidence: i.evidence })) });
+       }
+ 
+       // Extract challenge result — optional, graceful degradation
+@@ -420,7 +428,7 @@ export class TrioExecutor {
+           ), { maxRetries: 2, baseDelayMs: 3000, maxDelayMs: 20000 });
+           const inputTokens = reviewResult.usage?.inputTokens ?? 0;
+           const outputTokens = reviewResult.usage?.outputTokens ?? 0;
+-          const issues = this.tryExtractIssues(reviewResult.content);
++          const parsed = this.parseReviewer(reviewResult.content);
+           reviewStage = {
+             modelId: config.reviewer,
+             role: 'reviewer',
+@@ -428,7 +436,8 @@ export class TrioExecutor {
+             inputTokens,
+             outputTokens,
+             durationMs: Date.now() - reviewStart,
+-            issues,
++            issues: parsed.issues,
++            verdict: parsed.verdict,
+           };
+           totalTokens += inputTokens + outputTokens;
+           const cost = this.computeCost(config.reviewer, inputTokens, outputTokens);
+@@ -438,7 +447,7 @@ export class TrioExecutor {
+           return this.degraded(`review stage failed: ${String(err)}`, totalTokens, totalCostUsd, startTime, false, stages, worktreePath);
+         }
+         stages.push(reviewStage);
+-        this.safeEmit({ type: 'verified', agentId: config.reviewer, verdict: reviewStage.issues && reviewStage.issues.length > 0 ? 'needs_revision' : 'pass', findings: (reviewStage.issues ?? []).map((i) => ({ description: i.description, severity: i.severity as 'high' | 'med' | 'low', evidence: i.evidence })) });
++        this.safeEmit({ type: 'verified', agentId: config.reviewer, verdict: reviewStage.verdict === 'PASS' ? 'pass' : reviewStage.verdict === 'FAIL' ? 'fail' : 'needs_revision', findings: (reviewStage.issues ?? []).map((i) => ({ description: i.description, severity: i.severity as 'high' | 'med' | 'low', evidence: i.evidence })) });
+ 
+         if (this.isOverBudget(config, totalCostUsd)) {
+           return this.degraded(
+@@ -488,12 +497,21 @@ export class TrioExecutor {
+       }
+     }
+ 
++    // ── Non-PASS verdict escalation (before synthesis) ───────────────
++    // A reviewer verdict of FAIL or NEEDS_REVISION must escalate to the user
++    // regardless of what the synthesizer produces. This prevents a non-PASS
++    // review from being silently overridden by a confident synthesis.
++    let needsUserEscalation = false;
++    let escalationReason: string | undefined;
++    if (reviewStage && reviewStage.verdict && reviewStage.verdict !== 'PASS') {
++      needsUserEscalation = true;
++      escalationReason = `reviewer verdict: ${reviewStage.verdict}`;
++    }
++
+     // ── Stage 4: Synthesize ───────────────────────────────────────────
+     const synthesisStart = Date.now();
+     let analysis: Partial<TrioAnalysis>;
+     let finalResponse: string;
+-    let needsUserEscalation = false;
+-    let escalationReason: string | undefined;
+ 
+     if (config.synthesizer) {
+       // LLM synthesizer with failover chain
+@@ -903,6 +921,19 @@ export class TrioExecutor {
+     return undefined;
+   }
+ 
++  /**
++   * Strictly parse a reviewer response into a validated verdict + findings.
++   * Reuses the shared fail-closed parser so a malformed/absent verdict maps to
++   * NEEDS_REVISION (never an inferred pass from "no issues found").
++   */
++  private parseReviewer(content: string): {
++    verdict: 'PASS' | 'FAIL' | 'NEEDS_REVISION';
++    issues: Array<{ description: string; severity: string; evidence: string }>;
++  } {
++    const parsed = parseReviewVerdict(content);
++    return { verdict: parsed.verdict, issues: parsed.findings };
++  }
++
+   private tryExtractChallenges(content: string): string[] | undefined {
+     try {
+       const parsed = JSON.parse(content);
+diff --git a/packages/chimera-core/src/coordinator/trio-types.ts b/packages/chimera-core/src/coordinator/trio-types.ts
+index dc53e74..a6828a6 100644
+--- a/packages/chimera-core/src/coordinator/trio-types.ts
++++ b/packages/chimera-core/src/coordinator/trio-types.ts
+@@ -90,6 +90,8 @@ export interface TrioStageResult {
+   durationMs: number;
+   /** Issues raised by the reviewer. */
+   issues?: Array<{ description: string; severity: string; evidence: string }>;
++  /** Strictly-validated reviewer verdict (absent when not a reviewer stage). */
++  verdict?: 'PASS' | 'FAIL' | 'NEEDS_REVISION';
+   /** Challenges raised by the challenger. */
+   challenges?: string[];
+   /** Alternative approaches with tradeoffs, raised by the challenger. */
+diff --git a/packages/chimera-core/src/services/verification-controller.ts b/packages/chimera-core/src/services/verification-controller.ts
+index 60af8af..d29b39c 100644
+--- a/packages/chimera-core/src/services/verification-controller.ts
++++ b/packages/chimera-core/src/services/verification-controller.ts
+@@ -1,6 +1,36 @@
+ import type { Complexity, Evidence, EvidenceBundle, Checkpoint, AgentId, RunId } from '@chimera/domain';
+ import { AgentMesh } from '../agent-mesh.js';
+ import { EventStream } from '../event-stream.js';
++import { createHash } from 'node:crypto';
++import { readdirSync, readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { EvidenceCollector } from './evidence-collector.js';
++import type { ToolExecutorInterface, ToolRegistryInterface } from '../session-orchestrator.js';
++import type { Mode } from '../types/agent.js';
++
++export interface CommandVerification {
++  verified: boolean;
++  reason?: string;
++  bundle: EvidenceBundle;
++}
++
++function workspaceFingerprint(root: string): string {
++  const hash = createHash('sha256');
++  // ponytail: conservative whole-workspace scan; scope to declared inputs if large repos need it.
++  const visit = (dir: string): void => {
++    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
++      if (['.git', 'node_modules', '.chimera', '.ssh', '.aws', '.azure', '.gnupg'].includes(entry.name)
++        || /(?:^\.env(?:\.|$)|credential|secret|^\.npmrc$|^\.netrc$|^id_(?:rsa|ed25519)|\.(?:pem|key|p12|pfx)$)/i.test(entry.name)) continue;
++      const file = join(dir, entry.name);
++      if (entry.isSymbolicLink()) throw new Error('Cannot verify symlinked workspace inputs');
++      hash.update(JSON.stringify(file));
++      if (entry.isDirectory()) visit(file);
++      else hash.update(createHash('sha256').update(readFileSync(file)).digest());
++    }
++  };
++  visit(root);
++  return hash.digest('hex');
++}
+ 
+ export interface VerificationRequest {
+   task: string;
+@@ -36,6 +66,53 @@ export class VerificationController {
+     }
+   }
+ 
++  async runCommandChecks(request: {
++    runId: RunId;
++    commands: string[];
++    executor: ToolExecutorInterface | null;
++    registry: ToolRegistryInterface | null;
++    workspaceRoot: string;
++    mode: Mode;
++    signal?: AbortSignal;
++  }): Promise<CommandVerification> {
++    const collector = new EvidenceCollector();
++    let reason: string | undefined;
++    try {
++      if (request.signal?.aborted) throw new Error('Aborted');
++      if (!request.commands.length) throw new Error('No caller-owned verification commands executed');
++      const shell = request.registry?.has('run_shell_command') ? 'run_shell_command' : 'shell';
++      if (!request.executor || !request.registry?.has(shell)) throw new Error('Registered shell executor required for verification');
++      const before = workspaceFingerprint(request.workspaceRoot);
++      for (const command of request.commands) {
++        if (typeof command !== 'string' || !command.trim()) throw new Error('Verification commands must be nonempty strings');
++        if (request.signal?.aborted) throw new Error('Aborted');
++        const result = await request.executor.execute(shell, { command }, {
++          workspaceRoot: request.workspaceRoot, sessionId: request.runId,
++          eventStream: this.eventStream, mode: request.mode, signal: request.signal,
++        });
++        const passed = result.success && result.data?.exitCode === 0 && !request.signal?.aborted;
++        collector.addEvidence({
++          runId: request.runId, agentId: 'verification', type: 'test_result',
++          verdict: passed ? 'pass' : 'fail', description: command, severity: passed ? 'info' : 'high',
++          data: { command, cwd: request.workspaceRoot, exitCode: result.data?.exitCode,
++            durationMs: result.duration, fingerprint: before },
++        });
++        if (!passed) throw new Error(request.signal?.aborted ? 'Aborted' : 'Verification failed or was denied');
++      }
++      if (request.signal?.aborted) throw new Error('Aborted');
++      if (workspaceFingerprint(request.workspaceRoot) !== before) throw new Error('Verification is stale: workspace changed during checks');
++    } catch (err) {
++      // Executor exceptions can include raw output or credentials; retain no arbitrary error text.
++      reason = request.signal?.aborted ? 'Aborted' :
++        (err instanceof Error && /^(No caller-owned verification commands executed|Registered shell executor required for verification|Verification commands must be nonempty strings|Verification failed or was denied|Verification is stale: workspace changed during checks|Cannot verify symlinked workspace inputs)$/.test(err.message)
++          ? err.message : 'Verification unavailable');
++    }
++    const bundle = collector.buildBundle(request.runId);
++    const verified = !reason && collector.verifyAllPassed(request.runId);
++    this.eventStream.append({ type: 'evidence_bundle_created', runId: request.runId, bundle } as any);
++    return { verified, reason, bundle };
++  }
++
+   /**
+    * Determine if verification should run based on strategy and complexity.
+    */
+diff --git a/packages/chimera-core/src/session-orchestrator.ts b/packages/chimera-core/src/session-orchestrator.ts
+index fb7f992..fa0d490 100644
+--- a/packages/chimera-core/src/session-orchestrator.ts
++++ b/packages/chimera-core/src/session-orchestrator.ts
+@@ -1,6 +1,6 @@
+ import { EventStream } from './event-stream.js';
+ import * as path from 'path';
+-import { existsSync } from 'fs';
++import { existsSync, readFileSync } from 'fs';
+ import { CostTracker } from './cost-tracker.js';
+ import { TaskRouter } from './task-router.js';
+ import { AgentMesh } from './agent-mesh.js';
+@@ -11,6 +11,7 @@ import { AuditLog } from './security/audit-log.js';
+ import { BiomeLinter } from './coordinator/biome-linter.js';
+ import { sanitizeWriterOutput, sanitizeReviewerOutput } from './coordinator/output-sanitizer.js';
+ import { expectedPathFromTask, snapshotTarget, targetChanged } from './coordinator/path-from-task.js';
++import { parseReviewVerdict } from './coordinator/review-verdict.js';
+ import type { LongTermMemory } from './memory/long-term-memory.js';
+ import { Mode, type ToolCall, type ToolCallResult } from './types/agent.js';
+ import { zodToJsonSchema } from './zod-json.js';
+@@ -22,7 +23,7 @@ import type { ToolController } from './services/tool-controller.js';
+ import type { ContextController } from './services/context-controller.js';
+ import type { AgentRegistry } from './services/agent-registry.js';
+ import type { ModelSelector } from './services/model-selector.js';
+-import type { VerificationController } from './services/verification-controller.js';
++import { VerificationController, type CommandVerification } from './services/verification-controller.js';
+ import type { CheckpointManager } from './services/checkpoint-manager.js';
+ import type { ServiceContainer } from './services/service-container.js';
+ import type { RoleComposer } from './services/role-composition.js';
+@@ -132,6 +133,7 @@ export interface ToolExecutorInterface {
+       sessionId: string;
+       eventStream: EventStream;
+       skillPaths?: string[];
++      mode?: Mode;
+       /**
+        * Forwarded by the orchestrator from its execute()-scoped
+        * AbortController so long-running tools can be cancelled in tandem
+@@ -176,6 +178,7 @@ export interface OrchestratorResult {
+   cost: number;
+   agentCount: number;
+   events: ChimeraEvent[];
++  verification?: CommandVerification;
+ }
+ 
+ export interface QualityGateResult {
+@@ -709,8 +712,12 @@ export class SessionOrchestrator {
+     skillModel?: UserSkillModel;
+     /** Already-resolved output style (CLI layer owns `learning`). core does not import `learning`. */
+     style?: OutputStyle;
++    signal?: AbortSignal;
++    verificationCommands?: string[];
+   }): Promise<OrchestratorResult> {
+-    const { task, mode, providers, preset, presetAliases, costCap = 10, conversationHistory, skillModel, style } = params;
++    const { task, mode, preset, presetAliases, costCap = 10, conversationHistory, skillModel, style } = params;
++    this._costCap = costCap;
++    this._spendBaseline = this.costTracker.getTotalCost();
+     // Snapshot the task's target file on disk BEFORE deliberation runs, so
+     // the completion gate can tell a real edit (mtime/size change) from a
+     // no-op: an edit of a pre-existing file always "exists", which would be
+@@ -726,7 +733,39 @@ export class SessionOrchestrator {
+     // (no challenger output needed) or when the tool loop hits its
+     // iteration cap.
+     const ac = new AbortController();
+-    const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS)]);
++    const executeSignal = params.signal ?? composeAbortSignals([ac.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS)]);
++    const completion = this._completion = {
++      commands: [...(params.verificationCommands ?? [])], signal: executeSignal, mode,
++      pendingTools: new Map<string, number>(), providerSpend: 0, stopReason: undefined as string | undefined,
++    };
++    const admit = (): void => {
++      if (executeSignal.aborted) completion.stopReason = 'Aborted';
++      if (Math.max(completion.providerSpend, this.costTracker.getTotalCost() - this._spendBaseline) >= costCap) {
++        completion.stopReason = 'Budget exceeded';
++      }
++      if (completion.stopReason) throw new Error(completion.stopReason);
++    };
++    const wrap = (provider: LLMProvider): LLMProvider => new Proxy(provider, {
++      get: (target, key) => key === 'complete' ? async (messages: Parameters<LLMProvider['complete']>[0], options?: Parameters<LLMProvider['complete']>[1]) => {
++        admit();
++        const result = await target.complete(messages, { ...options, signal: executeSignal });
++        completion.providerSpend += this.estimateCost(result.usage, target);
++        if (executeSignal.aborted) { completion.stopReason = 'Aborted'; throw new Error('Aborted'); }
++        for (const call of result.toolCalls ?? []) completion.pendingTools.set(call.name, (completion.pendingTools.get(call.name) ?? 0) + 1);
++        return result;
++      } : typeof Reflect.get(target, key) === 'function' ? Reflect.get(target, key).bind(target) : Reflect.get(target, key),
++    });
++    const providers = { writer: wrap(params.providers.writer), reviewer: wrap(params.providers.reviewer),
++      ...(params.providers.challenger ? { challenger: wrap(params.providers.challenger) } : {}) };
++    const originalExecutor = this.toolExecutor;
++    if (originalExecutor) this.toolExecutor = { execute: async (name, args, context) => {
++      admit();
++      const result = await originalExecutor.execute(name, args, { ...context, signal: executeSignal, mode: completion.mode });
++      if (executeSignal.aborted) { completion.stopReason = 'Aborted'; throw new Error('Aborted'); }
++      const pending = completion.pendingTools.get(name) ?? 0;
++      if (pending > 0) completion.pendingTools.set(name, pending - 1);
++      return result;
++    } };
+     // Style is resolved by the caller (CLI layer owns the `learning`
+     // dependency) and injected here. Never blocks. Injected LAST in the
+     // system prompt so it can never override the core pact or safety gates.
+@@ -765,6 +804,8 @@ export class SessionOrchestrator {
+     }
+ 
+     try {
++      admit();
++      if (!Number.isFinite(costCap) || costCap < 0) throw new Error('costCap must be finite and nonnegative');
+       this.eventStream.append({ type: 'user_request', text: task, mode });
+ 
+       if (this.autoDream) {
+@@ -936,6 +977,7 @@ export class SessionOrchestrator {
+       }
+ 
+       // Telemetry: track mode+preset combination for optimization
++      completion.mode = resolvedMode;
+       const resolvedPresetForTelemetry = (preset && preset !== 'auto') ? effectivePreset : this.mapModeToDeliberationMode(resolvedMode, complexity);
+       this.eventStream.append({
+         type: 'mode_preset_resolved',
+@@ -947,8 +989,8 @@ export class SessionOrchestrator {
+       });
+ 
+       // --- Conversational fast path: bypass full pipeline for simple questions ---
+-      if (TaskRouter.isConversationalTask(task)) {
+-        return this.executeConversational(task, providers, costCap, memoryContext, conversationHistory, executeSignal);
++      if (!['code', 'debug', 'oal'].includes(resolvedMode) && TaskRouter.isConversationalTask(task)) {
++        return await this.executeConversational(task, providers, costCap, memoryContext, conversationHistory, executeSignal);
+       }
+ 
+       // --- Step 6: explicit subagent delegation decision (before inline path) ---
+@@ -974,14 +1016,15 @@ export class SessionOrchestrator {
+         try {
+           const delegated = await this.runDelegated(task, providers.writer, executeSignal);
+           this._attemptTrail.push('subagent-delegation', 'success', `resolved=${delegated.resolved}`);
+-          return {
++          return await this.completeResult({
+             status: delegated.resolved ? 'done' : 'needs_user',
+             output: delegated.output,
+             cost: totalCost,
+             agentCount: delegated.subTaskResults.length,
+             events: [...this.eventStream.getAll()],
+-          };
++          }, resolvedMode);
+         } catch (derr) {
++          if (executeSignal.aborted || completion.stopReason) throw derr;
+           const dmsg = derr instanceof Error ? derr.message : String(derr);
+           this._attemptTrail.push('subagent-delegation', 'failed', dmsg);
+           // Fall through to inline path — delegation is one rung, not a dead end.
+@@ -1005,14 +1048,16 @@ export class SessionOrchestrator {
+             memoryContext,
+             conversationHistory,
+             presetAliases,
++            executeSignal,
+           );
+-          return this.deliberationToOrchestratorResult(
++          return await this.deliberationToOrchestratorResult(
+             delibResult,
+             task,
+             resolvedMode,
+             targetBefore,
+           );
+         } catch (err) {
++          if (executeSignal.aborted || completion.stopReason) throw err;
+           const msg = err instanceof Error ? err.message : String(err);
+           this.eventStream.append({
+             type: 'error',
+@@ -1207,7 +1252,7 @@ export class SessionOrchestrator {
+       });
+ 
+       if (!needsVerification) {
+-        return this.finalize('done', outputs, totalCost, task, resolvedMode);
++        return await this.finalize('done', outputs, totalCost, task, resolvedMode);
+       }
+ 
+       const reviewerId = this.nextAgentId();
+@@ -1235,15 +1280,15 @@ export class SessionOrchestrator {
+       this.costTracker.recordSpend('reviewer', reviewCost);
+       this.logLLMCall('reviewer', reviewResult.usage?.inputTokens ?? 0, reviewResult.usage?.outputTokens ?? 0, reviewCost, { role: 'reviewer' });
+ 
+-      const reviewParsed = this.parseJSON<ReviewVerdict>(reviewResult.content);
+-      const verdict = reviewParsed.verdict ?? 'PASS';
+-      const findings = reviewParsed.findings ?? [];
++      const reviewParsed = parseReviewVerdict(reviewResult.content);
++      const verdict = reviewParsed.verdict;
++      const findings = reviewParsed.findings;
+ 
+       outputs.push({
+         agentId: reviewerId,
+         role: 'reviewer',
+         content: sanitizeReviewerOutput(reviewResult.content),
+-        confidence: reviewParsed.confidence ?? 0.5,
++        confidence: reviewParsed.confidence,
+         provider: 'llm',
+         model: 'default',
+         tokensUsed: (reviewResult.usage?.inputTokens ?? 0) + (reviewResult.usage?.outputTokens ?? 0),
+@@ -1312,12 +1357,16 @@ export class SessionOrchestrator {
+         });
+ 
+         if (verdict === 'FAIL') {
+-          return this.finalize('needs_user', outputs, totalCost, task, resolvedMode);
++          return await this.finalize('needs_user', outputs, totalCost, task, resolvedMode);
+         }
+       }
+ 
+-      return this.finalize('done', outputs, totalCost, task, resolvedMode);
+-    } catch (err) {
++      if (verdict !== 'PASS') {
++              return await this.finalize('needs_user', outputs, totalCost, task, resolvedMode);
++            }
++
++            return await this.finalize('done', outputs, totalCost, task, resolvedMode);
++          } catch (err) {
+       const message = err instanceof Error ? err.message : String(err);
+       const safeMessage = message && message.length > 0 ? message : 'unknown orchestration error';
+       // If the task wanted files and at least one valid source file already
+@@ -1337,7 +1386,7 @@ export class SessionOrchestrator {
+           agentCount: outputs.length,
+           output: note,
+         });
+-        return { status: 'needs_user', output: note, cost: totalCost, agentCount: outputs.length, events: [...this.eventStream.getAll()] };
++        return await this.completeResult({ status: 'needs_user', output: note, cost: totalCost, agentCount: outputs.length, events: [...this.eventStream.getAll()] }, completion.mode);
+       }
+       // Step 2 — never return a bare dead end. Append the rung trail so the
+       // caller sees what was attempted, in what order, and why each fell short.
+@@ -1350,12 +1399,13 @@ export class SessionOrchestrator {
+         agentCount: outputs.length,
+         output: trailReport,
+       });
+-      return { status: 'error', output: trailReport, cost: totalCost, agentCount: outputs.length, events: [...this.eventStream.getAll()] };
++      return await this.completeResult({ status: 'error', output: trailReport, cost: totalCost, agentCount: outputs.length, events: [...this.eventStream.getAll()] }, completion.mode);
+     } finally {
+       // Ensure we never leak a pending timeout signal. The AbortController
+       // is single-use and any future readers of executeSignal would see
+       // the already-aborted state.
+       ac.abort('execute-finished');
++      this.toolExecutor = originalExecutor;
+     }
+   }
+ 
+@@ -1397,6 +1447,9 @@ export class SessionOrchestrator {
+     const messages = buildConversationalMessages(task, context, this._workspaceRoot, conversationHistory);
+ 
+     try {
++      // Budget admission: a conversational call is still a real model call, so
++      // it must respect the same spend cap (e.g. costCap=0 refuses it).
++      this.checkBudget(0);
+       const result = await providers.writer.complete(messages, {
+         temperature: 0.7,
+         maxTokens: 2048,
+@@ -1457,6 +1510,7 @@ export class SessionOrchestrator {
+     context?: string,
+     conversationHistory?: Array<{ role: string; content: string }>,
+     presetAliases?: Record<string, string>,
++    signal?: AbortSignal,
+   ): Promise<DeliberationResult> {
+     if (!this._registry) {
+       throw new Error('ModelRegistry required for deliberation — pass options.registry');
+@@ -1493,6 +1547,9 @@ export class SessionOrchestrator {
+       // Required by the swarm preset (runSwarm) and auto preset to build the
+       // provider pool. Without it, swarm silently degrades to "no providers".
+       availableProviders: ['writer', 'reviewer', 'challenger'],
++      // Per-run cancellation: thread the orchestrator's execute signal to the
++      // executors' writer tool loops so an in-flight tool/provider can abort.
++      ...(signal ? { signal } : {}),
+       // Resolved output style (already resolved from `learning` by the CLI
+       // caller) — threaded down so trio's draft prompt can use it. core
+       // never imports `learning` (dependency cycle).
+@@ -1759,7 +1816,7 @@ export class SessionOrchestrator {
+     delib: DeliberationResult,
+     task: string,
+     mode: Mode,
+-    targetBefore: { mtime: number; size: number } | null,
++    targetBefore: { mtime: number; size: number; contentHash: string | null } | null,
+   ): Promise<OrchestratorResult> {
+     // ── Status resolution ───────────────────────────────────────────
+     // `delib.degraded` is the ONLY source of an `error` status. But an
+@@ -1785,29 +1842,12 @@ export class SessionOrchestrator {
+     // should review, not a harness crash, so it maps to `needs_user`.
+     const expectsFile = mode === 'code' || mode === 'debug';
+ 
+-    let status: OrchestratorResult['status'];
+-    if (delib.degraded) {
+-      // A landed file is the deliverable; a degraded post-write review must
+-      // not override a completed build. Keep `done` (the skipped review is
+-      // noted below) and only escalate to `error`/`needs_user` when no file
+-      // was actually modified. This preserves the anti-false-success
+-      // guarantee while not masking a real deliverable.
+-      status = fileChanged ? 'done' : (expectsFile ? 'error' : 'needs_user');
+-    } else if (delib.analysis.confidence < 0.3) {
+-      // A low confidence here usually means the executor's file-write counter
+-      // never ticked. If the task's expected output file was actually
+-      // MODIFIED on disk, the deliverable is real — report `done` rather than
+-      // a false `needs_user`. Otherwise escalate for human review.
+-      status = fileChanged ? 'done' : 'needs_user';
+-    } else {
+-      // Change-aware: a code/debug task that did not modify its target (the
+-      // model narrated instead of editing) must NOT report `done`.
+-      status = fileChanged ? 'done' : (expectsFile ? 'needs_user' : 'done');
+-    }
++    let status: OrchestratorResult['status'] = delib.degraded || delib.needsUserEscalation || delib.analysis.confidence < 0.3
++      ? 'needs_user' : 'done';
+ 
+     // (a) Never emit a bare `error`: always attach a readable message.
+     let output = delib.output ?? '';
+-    if (status === 'error' && !output.trim()) {
++    if (delib.degraded && !output.trim()) {
+       output = delib.degradationReason
+         ? `[chimera] ${delib.degradationReason}`
+         : '[chimera] deliberation degraded but produced no detail.';
+@@ -1861,7 +1901,7 @@ export class SessionOrchestrator {
+     // ends its last turn with empty content, but the SYNTHESIZER's final
+     // answer carries the complete fixed code in a fence. The deliverable
+     // exists in the output; landing it is strictly better than needs_user.
+-    if ((mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {
++    if (status === 'done' && !this._completion?.signal.aborted && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {
+       try {
+         const prosePath = expectedPathFromTask(task);
+         const proseCalls = parseProseActions(output, prosePath);
+@@ -1886,7 +1926,6 @@ export class SessionOrchestrator {
+                 files: landed,
+                 path: prosePath ?? '(parsed)',
+               } as any);
+-              status = 'done';
+               output = `${output}\n\n[chimera] ${landed} file(s) recovered from model narration and written to disk by the final prose fallback.`;
+             }
+           }
+@@ -1896,19 +1935,13 @@ export class SessionOrchestrator {
+       }
+     }
+ 
+-    if ((mode === 'code' || mode === 'debug') && status === 'done') {
+-      if (!fileChanged) {
+-        return {
+-          status: 'needs_user',
+-          output: delib.output + '\n\n[chimera] No file was written — the model narrated the result without producing a file. Needs user attention.',
+-          cost: delib.totalCostUsd,
+-          agentCount,
+-          events: [...this.eventStream.getAll()],
+-        };
+-      }
+-    }
++    const completion = await this.completeResult({ status, output, cost: delib.totalCostUsd,
++      agentCount, events: [...this.eventStream.getAll()] }, mode);
++    status = completion.status;
++    output = completion.output;
+ 
+-    this.transition({ status: 'complete', result: delib.output, cost: delib.totalCostUsd });
++    this.transition(status === 'done' ? { status: 'complete', result: output, cost: delib.totalCostUsd }
++      : { status: 'needs_user', error: output } as never);
+ 
+     this.eventStream.append({
+       type: 'deliberation_result',
+@@ -1960,6 +1993,7 @@ export class SessionOrchestrator {
+       cost: delib.totalCostUsd,
+       agentCount,
+       events: [...this.eventStream.getAll()],
++      verification: completion.verification,
+     };
+   }
+ 
+@@ -1990,27 +2024,35 @@ export class SessionOrchestrator {
+     const rel = expectedPathFromTask(task);
+     if (rel) {
+       const abs = path.isAbsolute(rel) ? rel : path.resolve(this._workspaceRoot, rel);
+-      if (existsSync(abs)) return true;
++      if (existsSync(abs)) {
++        try {
++          const content = readFileSync(abs, 'utf8');
++          return content.trim().length > 0;
++        } catch {
++          return false;
++        }
++      }
+     }
+     return false;
+   }
+ 
+-  private finalize(
++  private async finalize(
+     status: OrchestratorResult['status'],
+     outputs: AgentOutput[],
+     totalCost: number,
+     task?: string,
+     mode?: Mode,
+-  ): OrchestratorResult {
++  ): Promise<OrchestratorResult> {
+     const synthesis = this.synthesizer.synthesize(this.toSynthesisInputs(outputs));
+-    // A landed file is the deliverable; a degraded synthesis must not
+-    // override it. Only escalate to needs_user when no file landed.
+-    const landedFile =
+-      task && mode && (mode === 'code' || mode === 'debug') && this.fileTaskHasLandedFile(task);
+-    const resolvedStatus =
+-      synthesis.needsUserEscalation && !landedFile ? 'needs_user' : status;
++    const completion = await this.completeResult({
++      status: synthesis.needsUserEscalation ? 'needs_user' : status,
++      output: synthesis.unifiedResponse, cost: totalCost, agentCount: outputs.length,
++      events: [...this.eventStream.getAll()],
++    }, mode ?? 'ask');
++    const resolvedStatus = completion.status;
+ 
+-    this.transition({ status: 'complete', result: synthesis.unifiedResponse, cost: totalCost });
++    this.transition(resolvedStatus === 'done' ? { status: 'complete', result: completion.output, cost: totalCost }
++      : { status: 'needs_user', error: completion.output } as never);
+ 
+     // Map internal synthesis to external deliberation analysis shape
+     const analysis = {
+@@ -2068,10 +2110,31 @@ export class SessionOrchestrator {
+ 
+     return {
+       status: resolvedStatus,
+-      output: synthesis.unifiedResponse,
++      output: completion.output,
+       cost: totalCost,
+       agentCount: outputs.length,
+       events: [...this.eventStream.getAll()],
++      verification: completion.verification,
++    };
++  }
++
++  private async completeResult(result: OrchestratorResult, mode: Mode): Promise<OrchestratorResult> {
++    if (!['code', 'debug', 'oal'].includes(mode)) return result;
++    const run = this._completion;
++    const reason = run?.signal.aborted ? 'Aborted' : run?.stopReason
++      ?? ((run?.providerSpend ?? 0) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)
++      ?? ([...(run?.pendingTools.values() ?? [])].some(count => count > 0) ? 'Outstanding tool work' : undefined)
++      ?? (result.status !== 'done' ? 'Run did not complete; user attention required' : undefined);
++    const verification = await (this._services.verification ?? new VerificationController(this.eventStream)).runCommandChecks({
++      runId: this._sessionId, commands: reason ? [] : (run?.commands ?? []),
++      executor: this.toolExecutor, registry: this.toolRegistry,
++      workspaceRoot: this._workspaceRoot, mode, signal: run?.signal,
++    });
++    if (reason) { verification.verified = false; verification.reason = reason; }
++    const status = result.status === 'done' && !verification.verified ? 'needs_user' : result.status;
++    return { ...result, status, verification,
++      output: verification.verified ? result.output : `${result.output}\n\n[chimera] Unverified: ${verification.reason}.`,
++      events: [...this.eventStream.getAll()],
+     };
+   }
+ 
+@@ -2125,14 +2188,14 @@ export class SessionOrchestrator {
+     const reviewCost = this.estimateCost(reviewResult.usage, args.reviewer);
+     this.costTracker.recordSpend('reviewer', reviewCost);
+ 
+-    const reviewParsed = this.parseJSON<ReviewVerdict>(reviewResult.content);
+-    const verdict = reviewParsed.verdict ?? 'PASS';
+-    const findings = reviewParsed.findings ?? [];
+-    const reviewSummary = this.buildReviewerSummary(verdict, findings, reviewParsed.thought);
++    const reviewParsed = parseReviewVerdict(reviewResult.content);
++    const verdict = reviewParsed.verdict;
++    const findings = reviewParsed.findings;
++    const reviewSummary = this.buildReviewerSummary(verdict, findings, undefined);
+ 
+     return {
+       verdict,
+-      confidence: reviewParsed.confidence ?? 0.5,
++      confidence: reviewParsed.confidence,
+       findings,
+       reviewSummary,
+       reviewContent: reviewResult.content,
+@@ -2333,13 +2396,13 @@ export class SessionOrchestrator {
+       const cost = this.estimateCost(result.usage);
+       this.costTracker.recordSpend('reviewer', cost);
+ 
+-      const parsed = this.parseJSON<ReviewVerdict>(result.content);
++      const parsed = parseReviewVerdict(result.content);
+ 
+       outputs.push({
+         agentId: reviewerId,
+         role: 'reviewer',
+         content: sanitizeReviewerOutput(result.content),
+-        confidence: parsed.confidence ?? 0.5,
++        confidence: parsed.confidence,
+         provider: 'llm',
+         model: 'default',
+         tokensUsed: (result.usage?.inputTokens ?? 0) + (result.usage?.outputTokens ?? 0),      });
+@@ -2348,7 +2411,7 @@ export class SessionOrchestrator {
+         type: 'verified',
+         agentId: reviewerId,
+         verdict: parsed.verdict === 'PASS' ? 'pass' : parsed.verdict === 'FAIL' ? 'fail' : 'needs_revision',
+-        findings: (parsed.findings ?? []).map((f) => ({
++        findings: parsed.findings.map((f) => ({
+           description: f.description,
+           severity: f.severity,
+           evidence: f.evidence,
+@@ -2356,9 +2419,9 @@ export class SessionOrchestrator {
+       });
+ 
+       return {
+-        verdict: parsed.verdict ?? 'PASS',
+-        confidence: parsed.confidence ?? 0.5,
+-        findings: parsed.findings ?? [],
++        verdict: parsed.verdict,
++        confidence: parsed.confidence,
++        findings: parsed.findings,
+         raw: result.content,
+       };
+     })();
+@@ -2453,10 +2516,29 @@ export class SessionOrchestrator {
+     this.state = next;
+   }
+ 
+-  // ponytail: budgetEnforcer was removed with @chimera/providers BudgetEnforcer.
+-  // Budget enforcement now lives in chimera-core/CostTracker. This method
+-  // is a no-op stub — delete when all callers are upgraded.
++  private _costCap: number | undefined;
++  private _spendBaseline = 0;
++  private _completion?: {
++    commands: string[];
++    signal: AbortSignal;
++    mode: Mode;
++    stopReason?: string;
++    pendingTools: Map<string, number>;
++    providerSpend: number;
++  };
++
++  /**
++   * Admission gate for real model calls. Consults the ACTUAL recorded spend
++   * (CostTracker) rather than a token estimate, so a provider whose real cost
++   * already crossed the cap is refused further calls. Preflight estimation is
++   * not a hard reservation — unknown pricing is not claimed as a ceiling.
++   */
+   private checkBudget(_estimatedTokens: number): null {
++    const cap = this._costCap ?? Infinity;
++    const spent = this.costTracker.getTotalCost() - this._spendBaseline;
++    if (spent >= cap) {
++      throw new Error(`Budget exceeded: spent $${spent.toFixed(4)} >= cap $${cap}`);
++    }
+     return null;
+   }
+ 
+@@ -2784,7 +2866,7 @@ export class SessionOrchestrator {
+     // prompt-caching and per-model rates are honored. We compute from
+     // `getPricing` rather than `getCost` because `getCost` does not
+     // surface the cache rates.
+-    if (provider && typeof provider.getCost === 'function' && typeof provider.getPricing === 'function') {
++    if (provider && typeof provider.getPricing === 'function') {
+       const pricing = provider.getPricing();
+       const cacheReadTokens = usage.cacheReadTokens ?? 0;
+       const cacheWriteTokens = usage.cacheWriteTokens ?? 0;

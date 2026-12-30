@@ -1,0 +1,37 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'callPeer'. Blast radius differs per candidate (max 4 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "callPeer"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 4,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Method:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor.callPeer#6",
+      "name": "callPeer",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+      "line": 260,
+      "score": 0.54,
+      "impactedCount": 4,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutor.callPeer#8",
+      "name": "callPeer",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+      "line": 374,
+      "score": 0.54,
+      "impactedCount": 4,
+      "risk": "LOW",
+      "direct": 1
+    }
+  ]
+}

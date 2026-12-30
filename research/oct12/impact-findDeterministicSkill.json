@@ -1,0 +1,21 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-core/src/escalation-ladder.ts:findDeterministicSkill",
+    "name": "findDeterministicSkill",
+    "type": "Function",
+    "filePath": "packages/chimera-core/src/escalation-ladder.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {}
+}

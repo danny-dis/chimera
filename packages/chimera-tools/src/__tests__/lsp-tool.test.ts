@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
-import { promises as fs } from 'fs';
+import { existsSync, promises as fs } from 'fs';
 import os from 'os';
 import path from 'path';
 import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
@@ -10,7 +10,9 @@ import { disposeAllLspServices } from '../lsp-registry.js';
 let workspaceRoot: string;
 let service: ChimeraLspService;
 
-const tsLspBin = path.join(__dirname, '..', '..', 'node_modules', '.bin', 'typescript-language-server.CMD');
+const tsLspBin = ['typescript-language-server.CMD', 'typescript-language-server.exe', 'typescript-language-server']
+    .map((name) => path.join(__dirname, '..', '..', 'node_modules', '.bin', name))
+    .find((candidate) => existsSync(candidate)) ?? path.join(__dirname, '..', '..', 'node_modules', '.bin', 'typescript-language-server');
 
 async function testConnectionFactory(
   child: ChildProcessWithoutNullStreams,

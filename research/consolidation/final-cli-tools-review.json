@@ -1,0 +1,91 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "severity": "HIGH",
+  "scope": "Current CLI/workflow/tool WIP: settlement ownership, permission contract, duplicate accounting, completed-session replay, and lazy LSP startup/disposal",
+  "verification": {
+    "method": "Read-only static control-flow review of current working tree and scoped git diffs",
+    "file_read_calls": 12,
+    "builds_run": false,
+    "tests_run": false,
+    "runtime_reproduction": false,
+    "source_or_test_edits": false,
+    "limitation": "Per delegation, no builds/tests or native process probes were run. Findings describe reachable source paths, not experimentally reproduced executions. This is not a full repository merge approval."
+  },
+  "issues": [
+    {
+      "id": "CLI-GOAL-SETTLEMENT",
+      "severity": "HIGH",
+      "blocking": true,
+      "title": "Standalone goal releases its orchestrator before cancelled execution settles",
+      "location": "packages/chimera-cli/src/cli-router.ts:2010-2017",
+      "evidence": [
+        "packages/chimera-cli/src/cli-router.ts:1954 calls executeGoal without a shared context.",
+        "packages/chimera-cli/src/cli-router.ts:1978 composes the five-minute deadline; lines 2001-2009 start canonical execution with that signal.",
+        "packages/chimera-cli/src/cli-router.ts:2010 awaits withAbort(() => execution, signal) for precisely the standalone case, rather than awaiting execution settlement.",
+        "packages/chimera-cli/src/cli-router.ts:2016-2017 immediately dispose the standalone orchestrator after the raced promise rejects.",
+        "packages/chimera-cli/src/workflow-runtime.ts:40-46,97-98,122-124 demonstrate the ownership barrier used for the corresponding workflow path; workflow-cancellation-settlement.test.ts:12-36 explicitly requires an aborted coding/tool promise to remain owned until settlement."
+      ],
+      "reachable_trigger": "Run standalone chimera goal with a real provider; its deadline fires while a stateful tool or approval is still pending inside execute. The abort race settles before execute, allowing dispose and command completion/LSP cleanup while the execution promise remains pending.",
+      "impact": "The standalone owner drops its execution settlement barrier. Cleanup and possible process exit can overlap still-owned tool work; the fixed shared TUI path does not have this race.",
+      "smallest_fix": "Replace the conditional raced await at line 2010 with await execution for both shared and standalone contexts. The execution already receives the deadline signal. Keep disposal in finally, after execution settles.",
+      "confidence": "high",
+      "change_relation": "The WIP fixes the shared-context branch but explicitly retains the same ownership defect for standalone goal."
+    },
+    {
+      "id": "CLI-APPROVAL-CANCELLATION",
+      "severity": "MED",
+      "blocking": true,
+      "title": "Cancellation cannot settle a tool waiting for interactive approval",
+      "location": "packages/chimera-tools/src/tool-executor.ts:430-431",
+      "evidence": [
+        "packages/chimera-tools/src/tool-executor.ts:153-162 creates readline and resolves approval only when rl.question receives input; neither an abort signal nor an abort listener is supplied.",
+        "packages/chimera-tools/src/tool-executor.ts:278-282 awaits that approval; lines 430-431 only inspect context.signal after promptAsk returns.",
+        "packages/chimera-cli/src/cli-router.ts:1397 cancels by aborting activeController, while lines 1239-1263 keep the host busy until the operation settles and lines 1219-1228 await that operation before shutdown cleanup.",
+        "packages/chimera-cli/src/workflow-runtime.ts:112-124 retains the actual ToolExecutor promise and drains it on cancellation, so the same unresolved approval prevents workflow cancellation settlement."
+      ],
+      "reachable_trigger": "In an interactive non-yolo coding session, reach a tool with an ask permission decision, then cancel or close the TUI without answering its approval prompt. ToolExecutor remains inside promptAsk, even though its signal is aborted.",
+      "impact": "Cancellation does not release the approval wait. The host remains busy and shutdown awaits input indefinitely. Retaining stateful ownership is correct, but an approval wait must itself cooperate with cancellation.",
+      "smallest_fix": "Pass context.signal into promptAsk. On abort, close readline and resolve deny (the existing post-await signal check will return aborted); handle pre-abort and remove the abort listener after normal approval. Do not weaken the settlement barrier or auto-approve on cancellation.",
+      "confidence": "high",
+      "change_relation": "The unmodified ToolExecutor approval seam is an existing gap exposed by the new TUI/workflow settlement ownership contract; it is not claimed to originate in the current ToolExecutor diff."
+    }
+  ],
+  "reviewed_without_additional_blocker": [
+    {
+      "area": "Workflow settlement ownership",
+      "evidence": "packages/chimera-cli/src/workflow-runtime.ts:40-46,97-98,112-124",
+      "result": "Retains runner, canonical coding, and direct tool promises, then aborts and drains owned work before returning. Pure text calls are raced without being treated as stateful tool ownership. Approval cancellation is the concrete exception reported above."
+    },
+    {
+      "area": "Permission contract",
+      "evidence": "packages/chimera-cli/src/cli-router.ts:1240-1248,1348-1357; packages/chimera-tools/src/tool-executor.ts:198-205,274-282",
+      "result": "Mode/preset changes are refused while active; each operation reattaches the mode-specific engine. ToolExecutor uses its engine/callback authorization seam, so workflow-runtime's context.permissionCheck deny value alone is not evidence that all workflow tools are denied or that policy is bypassed."
+    },
+    {
+      "area": "Duplicate accounting",
+      "evidence": "packages/chimera-cli/src/workflow-runtime.ts:49-68,97-102; packages/chimera-cli/src/__tests__/workflow-accounting-owner.test.ts:19-26",
+      "result": "Text wrappers record tracker spend; canonical coding wrappers explicitly do not. The inspected regression asserts canonical usage is charged once. The test was read, not run."
+    },
+    {
+      "area": "Completed-session replay",
+      "evidence": "packages/chimera-cli/src/cli-router.ts:857-862 (scoped git diff); packages/chimera-cli/src/__tests__/resume-no-replay.test.ts:5-14",
+      "result": "The completed-checkpoint branch now returns without run or orchestrator initialization. No remaining completed-task replay blocker identified in this branch."
+    },
+    {
+      "area": "Lazy LSP startup/disposal race",
+      "evidence": "packages/chimera-tools/src/tools/lsp.ts:94-105; packages/chimera-tools/src/lsp-registry.ts:126-157,170-184; packages/chimera-tools/src/__tests__/lsp-tool-disposal-race.test.ts:15-21",
+      "result": "URI conversion is loaded synchronously before registry acquisition. Registry startup is inserted into startingServices before returning, and disposal changes generation, drains startups, and retains failed cleanup ownership. No additional lazy-startup race blocker identified on these inspected paths."
+    },
+    {
+      "area": "Shell settlement",
+      "evidence": "packages/chimera-tools/src/tools/shell.ts:172-190,199-221,250-256",
+      "result": "Inspection found lazy dependencies, owned-host launch, and a close barrier with a bounded cleanup failure path. Native quoting/orphan assertions were not executed; this report does not certify native process cleanup."
+    }
+  ],
+  "files_created": ["research/consolidation/final-cli-tools-review.json"],
+  "files_modified": [],
+  "follow_up_verification": [
+    "After the standalone-goal await fix, use a controllable execute promise: abort the signal while execute is pending and assert standalone disposal does not occur until that promise settles.",
+    "After approval cancellation is made signal-aware, cancel an actual interactive ask-permission wait without providing input and assert denial/aborted settlement plus readline cleanup."
+  ]
+}

@@ -1,0 +1,1712 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 2f61e6f..322765a 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -12,22 +12,19 @@ jobs:
+     strategy:
+       matrix:
+         os: [ubuntu-latest, windows-latest]
+-        node-version: [20]
++        node-version: [22]
+ 
+     steps:
+       - name: Checkout repository
+         uses: actions/checkout@v4
+ 
+-      - name: Setup pnpm
+-        uses: pnpm/action-setup@v4
+-        with:
+-          version: 11
+-
+       - name: Setup Node.js ${{ matrix.node-version }}
+         uses: actions/setup-node@v4
+         with:
+           node-version: ${{ matrix.node-version }}
+-          cache: 'pnpm'
++
++      - name: Setup pnpm
++        uses: pnpm/action-setup@v4
+ 
+       - name: Install dependencies
+         run: pnpm install --frozen-lockfile
+@@ -50,3 +47,8 @@ jobs:
+       # grader pipeline against a scripted mock provider — no network, no keys.
+       - name: Harness smoke
+         run: node scripts/harness-smoke.mjs
++
++      - name: Clean package consumer smoke
++        run: pnpm smoke:package
++        env:
++          CHIMERA_PACKAGE_OFFLINE: '1'
+diff --git a/.github/workflows/e2e-smoke.yml b/.github/workflows/e2e-smoke.yml
+index b82c249..c2bed24 100644
+--- a/.github/workflows/e2e-smoke.yml
++++ b/.github/workflows/e2e-smoke.yml
+@@ -20,16 +20,13 @@ jobs:
+       - name: Checkout repository
+         uses: actions/checkout@v4
+ 
+-      - name: Setup pnpm
+-        uses: pnpm/action-setup@v4
+-        with:
+-          version: 11
+-
+       - name: Setup Node.js
+         uses: actions/setup-node@v4
+         with:
+-          node-version: 20
+-          cache: 'pnpm'
++          node-version: 22
++
++      - name: Setup pnpm
++        uses: pnpm/action-setup@v4
+ 
+       - name: Install dependencies
+         run: pnpm install --frozen-lockfile
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index f8bb4f0..d2e733b 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -20,18 +20,15 @@ jobs:
+       - name: Checkout repository
+         uses: actions/checkout@v4
+ 
+-      - name: Setup pnpm
+-        uses: pnpm/action-setup@v4
+-        with:
+-          version: 11
+-
+       - name: Setup Node.js
+         uses: actions/setup-node@v4
+         with:
+-          node-version: 20
+-          cache: 'pnpm'
++          node-version: 22
+           registry-url: 'https://registry.npmjs.org'
+ 
++      - name: Setup pnpm
++        uses: pnpm/action-setup@v4
++
+       - name: Install dependencies
+         run: pnpm install --frozen-lockfile
+ 
+@@ -48,26 +45,50 @@ jobs:
+         run: pnpm test
+ 
+       - name: Sync version
++        id: version
+         run: |
+-          VERSION="${{ github.event.inputs.version || github.ref_name }}"
+-          VERSION="${VERSION#v}"
+-          node -e "
+-            const fs = require('fs');
+-            const glob = require('path');
+-            const root = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+-            root.version = '$VERSION';
+-            fs.writeFileSync('package.json', JSON.stringify(root, null, 2) + '\n');
+-            const pkgs = require('child_process').execSync('ls packages/chimera-*/package.json', { encoding: 'utf8' }).trim().split('\n');
+-            for (const p of pkgs) {
+-              const pkg = JSON.parse(fs.readFileSync(p, 'utf8'));
+-              pkg.version = '$VERSION';
+-              fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + '\n');
++          node -e '
++            const fs = require("node:fs");
++            const raw = process.env.VERSION;
++            const version = raw.startsWith("v") ? raw.slice(1) : raw;
++            if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(version)) {
++              throw new Error("Invalid release version");
++            }
++            for (const file of ["package.json", ...fs.readdirSync("packages").filter((name) => name.startsWith("chimera-")).map((name) => `packages/${name}/package.json`)]) {
++              const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
++              pkg.version = version;
++              fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+             }
+-            console.log('All packages set to $VERSION');
+-          "
++            console.log(`Synchronized package versions to ${version}`);
++            fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
++          '
++        env:
++          VERSION: ${{ github.event.inputs.version || github.ref_name }}
+ 
+-      - name: Publish @chimera/cli to npm
+-        run: pnpm --filter @chimera/cli publish --no-git-checks --access public
++      - name: Clean package consumer smoke
++        run: pnpm smoke:package
++        env:
++          CHIMERA_PACKAGE_OFFLINE: '1'
++
++      - name: Publish runtime packages to npm
++        run: |
++          for package in \
++            @chimera/paths \
++            @chimera/domain \
++            @chimera/context \
++            @chimera/providers \
++            @chimera/lsp \
++            @chimera/core \
++            @chimera/isolation \
++            @chimera/tools \
++            @chimera/session \
++            @chimera/eval \
++            @chimera/tui \
++            @chimera/learning \
++            @chimera/daemon \
++            @chimera/cli; do
++            pnpm --filter "$package" publish --no-git-checks --access public
++          done
+         env:
+           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+ 
+@@ -75,4 +96,5 @@ jobs:
+         uses: softprops/action-gh-release@v2
+         with:
+           generate_release_notes: true
+-          name: "v${{ github.event.inputs.version || github.ref_name }}"
++          tag_name: "v${{ steps.version.outputs.version }}"
++          name: "v${{ steps.version.outputs.version }}"
+diff --git a/DOCS/DAILY_DRIVER_STATUS.md b/DOCS/DAILY_DRIVER_STATUS.md
+index 5e3380a..b3da3d9 100644
+--- a/DOCS/DAILY_DRIVER_STATUS.md
++++ b/DOCS/DAILY_DRIVER_STATUS.md
+@@ -4,6 +4,90 @@ This is a partial-delivery checkpoint, not a declaration that Chimera is ready
+ for unattended daily use. Completed code and unfinished local work are kept
+ separate. The original implementation baseline is `0624d6b`.
+ 
++## Harness checkpoint — 2026-10-12
++
++This checkpoint captures the integrated harness, provider, memory, CLI, daemon,
++LSP, workflow, and packaging work after `78246a2`. It is a development checkpoint,
++not a release or unattended-use certification. Local research logs, worktrees,
++temporary worker files, and unfinished native Windows Job Object drafts are
++excluded from the commit.
++
++Latest executed checks before preparing this checkpoint:
++- Provider suite: **147 passed**, including five real HTTP cancellation checks.
++- CLI suite: **82 passed**; provider and CLI project builds exited 0.
++- Focused core integrity, output-scope, security/memory, and diagnostic checks:
++  **16 passed**.
++- Built CLI verbose/offline JSON acceptance passed for ask, plan, and review.
++- Real configured-provider debug acceptance exited 0 in 60,458 ms: the target
++  changed, independent artifact verification passed, and the verifier was untouched.
++- Frozen dependency installation with scripts disabled exited 0; Koffi's Windows
++  x64 prebuild loaded and its native PID call matched the owning process.
++
++Remaining blockers: Windows ownership-safe cleanup exceeded the existing
++1.5-second bound under full-suite load; native Job Object integration is unfinished;
++parallel coding acceptance failed its independent artifact check; final full
++workspace tests/static gates and whole-system acceptance remain outstanding.
++
++The records below describe earlier integration and publication snapshots.
++They are historical evidence, not fresh approval of this checkpoint.
++
++Delayed reviews were reconciled against current source, not accepted as current
++line-by-line findings. Regression failures were reproduced before production fixes:
++- Coordinator/goal waits and every synthesis retry now check or race cancellation;
++  direct merge forwards its signal, and cancelled aggregation preserves child evidence.
++- Real Git dirty detection includes staged, unstaged, and untracked artifacts.
++- TUI custom workflows dispatch the real runner; goal uses a shared writer/reviewer
++  call ceiling, rejects hung/late completion, and forwards explicit `--yolo` while
++  retaining default-deny and read-only mode protections.
++- Daemon pending initialization is discoverable and cancellable before awaits;
++  completed/rejected spend is retained, exact RPC IDs remain distinct, and shutdown
++  cannot resurrect event subscriptions. Async RPC rejection is serialized.
++- LSP transport ownership survives failed listen/disposal and late factories;
++  retained transports remain deadline-wrapped. Notification promises are awaited
++  before document bookkeeping; concurrent opens share synchronization. Failed
++  registry ownership is associated with its workspace and blocks replacement.
++
++Observed current-source checks (logs under `research/oct11/`):
++- Core: **1,099 passed** (`reconcile-core-full.log`).
++- CLI: **67 passed** (`reconcile-final-cli.log`).
++- Daemon: **74 passed**, own project compiler exit 0 (`reconcile-daemon-final-green.log`).
++- LSP: **91 passed**, own project compiler exit 0 (`reconcile-sync-chokepoint-green.log`).
++  Public document updates now reuse the same serialized query synchronization path.
++  Final LSP/tools/daemon/CLI consumer rebuild and integrity check exited 0
++  (`reconcile-last-build.log`).
++- TUI: **142 passed, 3 skipped** (`reconcile-latest-tui.log`).
++- Uncached workspace build: **20/20 passed, 0 cached**, integrity check passed
++  (`reconcile-latest-build.log`), before the last private LSP/registry refinements.
++  The final LSP/tools/daemon/CLI consumer rebuild also passed, exit 0.
++- Built CLI real coding acceptance passed repeatedly: exit 0, status `done`,
++  independently executed artifact, untouched caller verifier. Last completed
++  post-refinement records: `reconcile-shipped-live.log` and `reconcile-last-offline.log`.
++  Final live run: exit 0, no timeout, status `done`, artifact verified, verifier
++  untouched. This is one small task, not all-mode or unattended-use certification.
++- Six built offline checks passed: real shell execution, exact owned-process
++  cancellation, permission denial, failed verification, pre-aborted execution,
++  and subsequent recovery. These are offline boundary probes, not live repair proof.
++
++Remaining gates are explicit:
++- Full tools suite remains RED: **344 passed, 4 failed, 1 skipped** in
++  `reconcile-latest-tools.log`. Three legacy tests invoke a Windows `.CMD` server
++  directly and fail with `spawn EINVAL`; a real-TypeScript fixture's directory
++  cleanup failed with `EBUSY`.
++- The real TypeScript/trust/registry subset passed **8 tests** in isolation
++  (`reconcile-real-lsp-final.log`), then the latest combined subset had **7 passed,
++  1 failed** due to `EBUSY` cleanup (`reconcile-registry-last.log`). The isolated
++  pass does not erase the full-run or repeated cleanup failure.
++- Goal/aggregation, daemon, and the final LSP revision received scoped independent
++  quality approval. These reviews cover their explicitly inspected paths; they
++  do not certify whole-system or unattended runtime readiness.
++- Turbo warns that `packages/chimera-agent-pc` is absent from the lockfile's workspace
++  inventory. Remote CI, sustained concurrency, all mode/preset/provider combinations,
++  live failed-check recovery, and restart durability remain uncertified.
++- Disk pressure was observed throughout verification. No WIP/worktree cleanup,
++  dependency installation, new commit, or push was performed in this reconciliation.
++
++## Historical published checkpoint
++
+ ## Publication scope
+ 
+ This checkpoint's code is confined to `packages/chimera-tools`:
+diff --git a/LICENSE b/LICENSE
+new file mode 100644
+index 0000000..f7e7959
+--- /dev/null
++++ b/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Chimera contributors
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/README.md b/README.md
+index a849b22..7e0a3a3 100644
+--- a/README.md
++++ b/README.md
+@@ -18,12 +18,12 @@ A simple edit can stay on one inexpensive model. A difficult refactor can use a
+ - **Dynamic model mixing** — different models/providers can handle different roles in one run.
+ - **Adaptive execution** — solo, sequential, parallel, Duo, Trio, debate and repair strategies.
+ - **Trio Mode** — complementary planner/worker/reviewer execution with cheap, balanced and pro profiles.
+-- **Cost-per-success optimization** — choose the smallest strategy likely to succeed, then escalate only when evidence requires it.
++- **Cost-aware execution** — spending is tracked and later calls can stop at configured thresholds. These are post-response stop thresholds, not guaranteed hard dollar ceilings for in-flight requests.
+ - **Repository intelligence** — Git, symbols, dependencies, LSP, tests, semantic search and impact analysis.
+ - **Context engineering** — focused context packs, compaction and structured handoffs instead of repository dumps.
+ - **Verification** — tests, lint, typecheck, builds, security checks and independent review with evidence.
+-- **Safe execution** — capability permissions, command policy, worktree isolation, sandboxing and audit events.
+-- **Durable sessions** — checkpoints, recovery, cancellation and resumable long runs.
++- **Safe execution** — permission and workspace-trust gates, bounded cancellation, and audit events. Shared-workspace coding children run serially until isolated patch merge-back is verified.
++- **Saved sessions** — history/checkpoint storage and cancellation. Crash-safe continuation without replaying side effects is not yet certified.
+ - **Terminal first** — CLI/TUI first, with IDE and API integrations available around the same core.
+ 
+ ## Independence
+@@ -34,18 +34,24 @@ Those systems may integrate with Chimera through documented APIs, SDKs, CLI usag
+ 
+ ## Quick start
+ 
++The source-checkout workflow requires Node.js 22.13 or newer and pnpm 11. Install
++and configure a provider before asking Chimera to run a task.
++
+ ```bash
+-# Install
+ git clone https://github.com/danny-dis/chimera.git
+ cd chimera
+-pnpm install
++corepack enable
++corepack prepare pnpm@11.0.8 --activate
++pnpm install --frozen-lockfile
+ pnpm build
+-
+-# Run
+-pnpm chimera "fix the failing tests"
++pnpm chimera setup
++pnpm chimera code "fix the failing tests" --verify "pnpm test"
+ ```
+ 
+-If the published package is available in your environment, the package-manager entry point can also be used.
++`setup` configures a provider; an API provider needs its credentials in the
++environment, or configure a local provider supported by your setup. Review the
++resulting diff and run the repository's relevant tests/build checks yourself.
++The public npm release and clean-consumer install have not been certified.
+ 
+ ## How Chimera works
+ 
+diff --git a/package.json b/package.json
+index 5dc2bb3..2e25df6 100644
+--- a/package.json
++++ b/package.json
+@@ -13,6 +13,7 @@
+     "lint": "turbo lint",
+     "typecheck": "node scripts/check-build-integrity.mjs && turbo typecheck",
+     "smoke:harness": "node scripts/harness-smoke.mjs",
++    "smoke:package": "node scripts/package-smoke.mjs",
+     "check:build": "node scripts/check-build-integrity.mjs",
+     "fix:build": "node scripts/check-build-integrity.mjs --fix",
+     "chimera": "node packages/chimera-cli/dist/index.js"
+@@ -27,7 +28,7 @@
+     "vitest": "^2.0.0"
+   },
+   "engines": {
+-    "node": ">=20.0.0"
++    "node": ">=22.13.0"
+   },
+   "packageManager": "pnpm@11.0.8",
+   "dependencies": {
+diff --git a/packages/chimera-agent-pc/package.json b/packages/chimera-agent-pc/package.json
+index d79c075..df0853f 100644
+--- a/packages/chimera-agent-pc/package.json
++++ b/packages/chimera-agent-pc/package.json
+@@ -10,7 +10,7 @@
+   "scripts": {
+     "build": "tsc",
+     "dev": "tsc --watch",
+-    "test": "vitest run",
++    "test": "vitest run --passWithNoTests",
+     "typecheck": "tsc --noEmit"
+   },
+   "dependencies": {
+diff --git a/packages/chimera-cli/README.md b/packages/chimera-cli/README.md
+index 2470b2f..2bc2e95 100644
+--- a/packages/chimera-cli/README.md
++++ b/packages/chimera-cli/README.md
+@@ -1,84 +1,36 @@
+-# Chimera
++# Chimera CLI
+ 
+-Terminal-native parallel multi-agent coding platform. Multiple specialized
+-agents (writer / reviewer / challenger / synthesizer) work behind one
+-unified response so you ship code safely on cheap or local models.
++Chimera is a terminal coding agent. The CLI requires a configured provider;
++provider availability and task results depend on your local configuration.
+ 
+-## Install
++## Requirements
+ 
+-```bash
+-npm install -g @chimera/cli
+-# or run without installing:
+-npx @chimera/cli
+-```
+-
+-Requires Node.js >= 20.
++- Node.js 22.13 or newer.
++- A provider configured for your environment. API providers require valid
++  credentials; local provider detection has not been certified as a zero-config
++  first-run path.
+ 
+-## First run (zero config)
++## Install and configure
+ 
+-Chimera auto-detects a provider on first run — no API key required if you
+-have a local model:
+-
+-- **Ollama** — if `ollama` is running locally (`ollama pull llama3`), Chimera
+-  uses your pulled model automatically. Nothing to configure.
+-- **Any API key** — set one of these env vars and Chimera picks it up:
+-  `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GOOGLE_API_KEY`,
+-  `OPENROUTER_API_KEY`, or the `CHIMERA_CHEAP_API_KEY` + `CHIMERA_CHEAP_BASE_URL`
+-  pair for any OpenAI-compatible endpoint. Model-agnostic: whatever model the
+-  key maps to is what runs.
++After the CLI and its runtime packages are published together:
+ 
+ ```bash
+-chimera init        # writes AGENTS.md + .chimera/config.yaml from your env
+-chimera code "fix the off-by-one in src/parser.ts"
++npm install -g @chimera/cli
++chimera setup
+ ```
+ 
+-`chimera init` generates `.chimera/config.yaml` from detected providers; every
+-role (writer/reviewer/challenger) is assigned automatically. Override any role
+-with `CHIMERA_WRITER_MODEL` / `CHIMERA_REVIEWER_MODEL` / `CHIMERA_CHALLENGER_MODEL`.
+-
+-## Adaptive guidance
+-
+-Chimera adapts how much it explains to *you* — not what it lets you do. It
+-infers a confidence score from how you use it (flags you pass, how you phrase
+-requests, whether a step needs repeating) and shows more or less hand-holding
+-accordingly. New or ambiguous sessions start in the middle. You can always shift
+-it:
+-
+-- Say **"explain more"** (or "teach me") for a why-first, jargon-defined walkthrough.
+-- Say **"explain less"** (or "skip the explanation") for terse, shortcut-first output.
+-
+-The toggle is reversible at any time. Set `CHIMERA_DEV=1` to see, in one line,
+-why a given depth was chosen (`[skill] score≈0.62 intermediate — …`).
+-
+-## Modes
+-
+-| Mode | What it does |
+-|------|--------------|
+-| `ask` | Answer a question |
+-| `plan` | Produce an implementation plan |
+-| `code` | Write/edit files (lands real files on disk) |
+-| `debug` | Find and fix a bug |
+-| `review` | Review a change |
+-| `oal` | Autonomous loop |
+-| `auto` | Self-selects the best preset |
+-
+-## Presets
+-
+-`solo` · `duo` · `trio` · `fusion` · `hive` · `swarm` · `auto`.
+-`code`/`debug` tasks default to a file-writing preset (`trio`/`fusion`);
+-`swarm` is reserved for analysis (review/plan) and is remapped to `trio` for
+-code tasks so a file always lands.
++For a source checkout, see the repository README for the Node/pnpm setup and
++build steps, then run `pnpm chimera setup`.
+ 
+-## Examples
++## Run and verify
+ 
+ ```bash
+-chimera code "add a --verbose flag to cli.ts"
+-chimera review "did PR #42 introduce a regression?"
+-chimera debug "tests fail with TypeError in session.ts"
++chimera code "fix the off-by-one in src/parser.ts" --verify "npm test"
+ ```
+ 
+-## Config
++Inspect the worktree diff and run the relevant tests and build checks yourself;
++the command's completion status alone is not proof that a task is correct.
+ 
+-`~/.chimera/config.yaml` or `.chimera/config.yaml` (per-project). Set
+-`CHIMERA_CHEAP_*` / `OPENROUTER_*` / vendor keys in your shell or `.env`.
+-API keys are never written to disk by Chimera — only `${ENV_VAR}` references.
++Project configuration can live at `.chimera/config.yaml`; user configuration
++can live at `~/.chimera/config.yaml`. Keep credentials in environment variables
++or another local secret store rather than committing them.
+diff --git a/packages/chimera-cli/package.json b/packages/chimera-cli/package.json
+index d44a5a0..6de2f0c 100644
+--- a/packages/chimera-cli/package.json
++++ b/packages/chimera-cli/package.json
+@@ -9,14 +9,18 @@
+     "directory": "packages/chimera-cli"
+   },
+   "engines": {
+-    "node": ">=20.0.0"
++    "node": ">=22.13.0"
+   },
+   "publishConfig": {
+     "access": "public"
+   },
+   "files": [
+     "dist",
+-    "README.md"
++    "!dist/**/__tests__/**",
++    "!dist/**/*.test.*",
++    "!dist/**/*.spec.*",
++    "README.md",
++    "LICENSE"
+   ],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+diff --git a/packages/chimera-context/package.json b/packages/chimera-context/package.json
+index 1e7e55d..0d0ded3 100644
+--- a/packages/chimera-context/package.json
++++ b/packages/chimera-context/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/context",
+   "version": "0.5.7",
+   "description": "Context engine: repo indexing, retrieval, instruction hierarchy, relay racing, handoff protocol",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-core/package.json b/packages/chimera-core/package.json
+index 282cb70..54cd3cc 100644
+--- a/packages/chimera-core/package.json
++++ b/packages/chimera-core/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/core",
+   "version": "0.5.7",
+   "description": "Core orchestrator, event stream, and agent mesh coordination",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-daemon/package.json b/packages/chimera-daemon/package.json
+index 643cce5..980fdc2 100644
+--- a/packages/chimera-daemon/package.json
++++ b/packages/chimera-daemon/package.json
+@@ -1,8 +1,20 @@
+ {
+   "name": "@chimera/daemon",
+   "version": "0.5.7",
+-  "private": true,
+   "description": "Chimera daemon process — JSON-RPC stdio server wrapping the core orchestrator",
++  "license": "MIT",
++  "repository": {
++    "type": "git",
++    "url": "https://github.com/danny-dis/chimera.git",
++    "directory": "packages/chimera-daemon"
++  },
++  "engines": {
++    "node": ">=22.13.0"
++  },
++  "publishConfig": {
++    "access": "public"
++  },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "bin": {
+diff --git a/packages/chimera-domain/package.json b/packages/chimera-domain/package.json
+index 96d7933..83a8d33 100644
+--- a/packages/chimera-domain/package.json
++++ b/packages/chimera-domain/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/domain",
+   "version": "0.5.7",
+   "description": "Canonical domain types: Session, Run, Task, Mission, Agent, Model, Tool, Artifact, Evidence, Checkpoint",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-eval/package.json b/packages/chimera-eval/package.json
+index b2f0e75..2759971 100644
+--- a/packages/chimera-eval/package.json
++++ b/packages/chimera-eval/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/eval",
+   "version": "0.5.7",
+   "description": "Evaluation harness: trajectory replay, SWE-bench adapters, cost/quality metrics",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-isolation/package.json b/packages/chimera-isolation/package.json
+index 79eeaf5..38f05e9 100644
+--- a/packages/chimera-isolation/package.json
++++ b/packages/chimera-isolation/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/isolation",
+   "version": "0.5.7",
+   "description": "Worktree-based isolation for parallel agent runs (git worktree, lifecycle, cleanup, error classification)",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-learning/package.json b/packages/chimera-learning/package.json
+index f6149b0..4bed63f 100644
+--- a/packages/chimera-learning/package.json
++++ b/packages/chimera-learning/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/learning",
+   "version": "0.5.7",
+   "description": "Self-improvement engine: session analysis → skill/workflow synthesis",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-lsp/package.json b/packages/chimera-lsp/package.json
+index 942cbaf..d40d93c 100644
+--- a/packages/chimera-lsp/package.json
++++ b/packages/chimera-lsp/package.json
+@@ -2,6 +2,21 @@
+   "name": "@chimera/lsp",
+   "version": "0.5.7",
+   "description": "Language Server Protocol service for Chimera",
++  "license": "MIT",
++  "engines": {
++    "node": ">=22.13.0"
++  },
++  "publishConfig": {
++    "access": "public"
++  },
++  "files": [
++    "dist",
++    "!dist/**/__tests__/**",
++    "!dist/**/*.test.*",
++    "!dist/**/*.spec.*",
++    "README.md",
++    "LICENSE"
++  ],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+@@ -13,6 +28,7 @@
+   },
+   "dependencies": {
+     "execa": "^9.0.0",
++    "koffi": "^3.3.3",
+     "vscode-jsonrpc": "^8.2.1",
+     "vscode-languageserver-protocol": "^3.17.5",
+     "vscode-uri": "^3.0.8",
+diff --git a/packages/chimera-paths/package.json b/packages/chimera-paths/package.json
+index a229e80..cbcf63e 100644
+--- a/packages/chimera-paths/package.json
++++ b/packages/chimera-paths/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/paths",
+   "version": "0.5.7",
+   "description": "Cross-cutting utilities: pino logger with lazy-init, path resolution (future)",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-providers/package.json b/packages/chimera-providers/package.json
+index 2255edb..dab8cf3 100644
+--- a/packages/chimera-providers/package.json
++++ b/packages/chimera-providers/package.json
+@@ -2,6 +2,10 @@
+   "name": "@chimera/providers",
+   "version": "0.5.7",
+   "description": "Provider abstraction layer with LiteLLM integration and fallback chains",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-session/package.json b/packages/chimera-session/package.json
+index eb8b90a..8f69642 100644
+--- a/packages/chimera-session/package.json
++++ b/packages/chimera-session/package.json
+@@ -2,11 +2,14 @@
+   "name": "@chimera/session",
+   "version": "0.5.7",
+   "type": "module",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
+   "main": "./dist/index.js",
+   "exports": {
+     ".": "./dist/index.js"
+   },
+-  "files": ["dist"],
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "scripts": {
+     "build": "tsc",
+     "dev": "tsc --build --watch",
+@@ -16,7 +19,7 @@
+   "dependencies": {
+     "@chimera/core": "workspace:*",
+     "yaml": "^2.4.0",
+-    "js-yaml": "^4.1.0"
++    "js-yaml": "^4.3.2"
+   },
+   "devDependencies": {
+     "@types/node": "^22.0.0",
+diff --git a/packages/chimera-tools/package.json b/packages/chimera-tools/package.json
+index 03de869..e16b47c 100644
+--- a/packages/chimera-tools/package.json
++++ b/packages/chimera-tools/package.json
+@@ -2,6 +2,21 @@
+   "name": "@chimera/tools",
+   "version": "0.5.7",
+   "description": "Tool registry: filesystem, search, shell, git, patch engine, test runner, LSP, MCP",
++  "license": "MIT",
++  "engines": {
++    "node": ">=22.13.0"
++  },
++  "publishConfig": {
++    "access": "public"
++  },
++  "files": [
++    "dist",
++    "!dist/**/__tests__/**",
++    "!dist/**/*.test.*",
++    "!dist/**/*.spec.*",
++    "README.md",
++    "LICENSE"
++  ],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "exports": {
+@@ -24,9 +39,9 @@
+   "dependencies": {
+     "@chimera/core": "workspace:*",
+     "@chimera/lsp": "workspace:*",
+-    "diff": "^7.0.0",
++    "diff": "^8.0.4",
+     "execa": "^9.0.0",
+-    "js-yaml": "^4.1.0",
++    "js-yaml": "^4.3.2",
+     "pdf-parse": "^1.1.1",
+     "typescript-language-server": "^5.3.0",
+     "yaml": "^2.4.0",
+diff --git a/packages/chimera-tui/package.json b/packages/chimera-tui/package.json
+index 60683ba..9005994 100644
+--- a/packages/chimera-tui/package.json
++++ b/packages/chimera-tui/package.json
+@@ -3,6 +3,10 @@
+   "version": "0.5.7",
+   "type": "module",
+   "description": "Terminal UI: setup wizard, chat, agent dashboard, cost tracker, session browser, diff viewer",
++  "license": "MIT",
++  "engines": { "node": ">=22.13.0" },
++  "publishConfig": { "access": "public" },
++  "files": ["dist", "!dist/**/__tests__/**", "!dist/**/*.test.*", "!dist/**/*.spec.*", "README.md", "LICENSE"],
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+diff --git a/packages/chimera-workflows/package.json b/packages/chimera-workflows/package.json
+index 6e6942b..039683a 100644
+--- a/packages/chimera-workflows/package.json
++++ b/packages/chimera-workflows/package.json
+@@ -14,8 +14,8 @@
+   "dependencies": {
+     "zod": "^3.23.0",
+     "@chimera/paths": "workspace:*",
+-    "fast-glob": "^3.3.0",
+-    "js-yaml": "^4.1.0"
++
++    "js-yaml": "^4.3.2"
+   },
+   "devDependencies": {
+     "@types/node": "^22.0.0",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index b147607..bd71383 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -7,6 +7,10 @@ settings:
+ importers:
+ 
+   .:
++    dependencies:
++      ts-morph:
++        specifier: ^28.0.0
++        version: 28.0.0
+     devDependencies:
+       '@types/node':
+         specifier: ^22.0.0
+@@ -61,6 +65,31 @@ importers:
+         specifier: ^1.2.0
+         version: 1.6.1(@types/node@22.19.19)
+ 
++  packages/chimera-agent-pc:
++    dependencies:
++      '@chimera/isolation':
++        specifier: workspace:*
++        version: link:../chimera-isolation
++      '@chimera/paths':
++        specifier: workspace:*
++        version: link:../chimera-paths
++      playwright:
++        specifier: ^1.49.0
++        version: 1.64.0
++      zod:
++        specifier: ^3.23.0
++        version: 3.25.76
++    devDependencies:
++      '@types/node':
++        specifier: ^22.0.0
++        version: 22.19.19
++      typescript:
++        specifier: ^5.5.0
++        version: 5.9.3
++      vitest:
++        specifier: ^1.2.0
++        version: 1.6.1(@types/node@22.19.19)
++
+   packages/chimera-cli:
+     dependencies:
+       '@chimera/core':
+@@ -230,6 +259,9 @@ importers:
+       execa:
+         specifier: ^9.0.0
+         version: 9.6.1
++      koffi:
++        specifier: ^3.3.3
++        version: 3.3.3
+       vscode-jsonrpc:
+         specifier: ^8.2.1
+         version: 8.2.1
+@@ -293,8 +325,8 @@ importers:
+         specifier: workspace:*
+         version: link:../chimera-core
+       js-yaml:
+-        specifier: ^4.1.0
+-        version: 4.1.1
++        specifier: ^4.3.2
++        version: 4.3.2
+       yaml:
+         specifier: ^2.4.0
+         version: 2.9.0
+@@ -321,14 +353,14 @@ importers:
+         specifier: workspace:*
+         version: link:../chimera-lsp
+       diff:
+-        specifier: ^7.0.0
+-        version: 7.0.0
++        specifier: ^8.0.4
++        version: 8.0.4
+       execa:
+         specifier: ^9.0.0
+         version: 9.6.1
+       js-yaml:
+-        specifier: ^4.1.0
+-        version: 4.1.1
++        specifier: ^4.3.2
++        version: 4.3.2
+       pdf-parse:
+         specifier: ^1.1.1
+         version: 1.1.4
+@@ -400,12 +432,9 @@ importers:
+       '@chimera/paths':
+         specifier: workspace:*
+         version: link:../chimera-paths
+-      fast-glob:
+-        specifier: ^3.3.0
+-        version: 3.3.3
+       js-yaml:
+-        specifier: ^4.1.0
+-        version: 4.1.1
++        specifier: ^4.3.2
++        version: 4.3.2
+       zod:
+         specifier: ^3.23.0
+         version: 3.25.76
+@@ -776,17 +805,105 @@ packages:
+   '@jridgewell/sourcemap-codec@1.5.5':
+     resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
+ 
+-  '@nodelib/fs.scandir@2.1.5':
+-    resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
+-    engines: {node: '>= 8'}
++  '@koromix/koffi-android-arm64@3.3.3':
++    resolution: {integrity: sha512-c8iDq/mPXkgQmrmZ6SpqWIVF3ZnJEpjVQswzKzbrCSdr68pmSY/cNj1t4qvv32T8nNjW71/hB+E8Rq1+vVpmQg==}
++    cpu: [arm64]
++    os: [android]
+ 
+-  '@nodelib/fs.stat@2.0.5':
+-    resolution: {integrity: sha512-RkhPPp2zrqDAQA/2jNhnztcPAlv64XdhIp7a7454A5ovI7Bukxgt7MX7udwAu3zg1DcpPU0rz3VV1SeaqvY4+A==}
+-    engines: {node: '>= 8'}
++  '@koromix/koffi-android-x64@3.3.3':
++    resolution: {integrity: sha512-yAFu4oX6rpBCqr4HiGo3FpywmRN11LOSde4+GJZvfkFymqV3wZtx6TgVe8rZ4ogJZz9B8o1tDeKsZ6pqeoH40g==}
++    cpu: [x64]
++    os: [android]
+ 
+-  '@nodelib/fs.walk@1.2.8':
+-    resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
+-    engines: {node: '>= 8'}
++  '@koromix/koffi-darwin-arm64@3.3.3':
++    resolution: {integrity: sha512-aFYI3YMdQWOAmHlVA+GfBlJZTpvfbUv/NoeBBkqblWN7BxuY02bkWMyoksUEl+mnx7ScoMonnjzXKJkNQXmR3w==}
++    cpu: [arm64]
++    os: [darwin]
++
++  '@koromix/koffi-darwin-x64@3.3.3':
++    resolution: {integrity: sha512-6Q8/DDhVADPMm3lFnZFJRETJtf485jZKzn1KogXeA9Gfztv/XMFiCOK4aEouFc256h9uWzC69mGimtcVcwK+Ww==}
++    cpu: [x64]
++    os: [darwin]
++
++  '@koromix/koffi-freebsd-arm64@3.3.3':
++    resolution: {integrity: sha512-IynEDMMU9pp7EVVqQwXVU9x0JH7Opj8KB0wbcKgYNEhRM9eGzJ4ai7iwG8y8tdD/Y8niSVrVTj5WLNCCvUWXIw==}
++    cpu: [arm64]
++    os: [freebsd]
++
++  '@koromix/koffi-freebsd-ia32@3.3.3':
++    resolution: {integrity: sha512-5b4W9jX+wmfWn9vG7DvKIrNhhRpPDAx7YQV5i9epUR0Ogxz4s4a3APz/beLCvgHt4WhaSRrazxGYQz1oFOlfow==}
++    cpu: [ia32]
++    os: [freebsd]
++
++  '@koromix/koffi-freebsd-x64@3.3.3':
++    resolution: {integrity: sha512-+NmMrp3ji1NN4PTaLaXDCKMaJ5Fl+0+nrClmtsu/7wi+fjCrCSGMrJZUmTIJPm1nd8Z5fMRjWesiVvQiy/ETDg==}
++    cpu: [x64]
++    os: [freebsd]
++
++  '@koromix/koffi-linux-arm64@3.3.3':
++    resolution: {integrity: sha512-y7UHjwOKbj2IjIpWtHmI8LEKXchidt47k605DCv5+YQMIDTbzhz/i3zTI1kRp6EYBLTBwRkR1X1PGt3uUi+rKQ==}
++    cpu: [arm64]
++    os: [linux]
++
++  '@koromix/koffi-linux-arm@3.3.3':
++    resolution: {integrity: sha512-K+NFO4/SiF4ANCS1ykem36wbEjfBJKsaakLKZ+6LbaLqyLjHHGky4fEIgipac/+XJtD4ZXjhexPIVjwzkO+rMQ==}
++    cpu: [arm]
++    os: [linux]
++
++  '@koromix/koffi-linux-ia32@3.3.3':
++    resolution: {integrity: sha512-dbcpe7IrWr18AAbIKa/RvJ8pM1lEpSELWYW6wsEBIYw/RTLfXqWJ6d9Ya0NWJgHTW+N7783KVQaV5c1Sr3ONDQ==}
++    cpu: [ia32]
++    os: [linux]
++
++  '@koromix/koffi-linux-loong64@3.3.3':
++    resolution: {integrity: sha512-kbJFmWSoDHGZgxgDhInuvDi8MzrHafBfQ7iWN5P+nHv297beQXrHecFfCNBApnG9d2wrhEoY+EH/TdITuvaSwQ==}
++    cpu: [loong64]
++    os: [linux]
++
++  '@koromix/koffi-linux-ppc64@3.3.3':
++    resolution: {integrity: sha512-YwGxjudYHsiDZ6qH4WmEawHXmTaZzjiZ4xdjcbzsVHqNvgZ3Nz7WG03PybecJ+BVH2vqBOntGZ2VsG/sL0WY1g==}
++    cpu: [ppc64]
++    os: [linux]
++
++  '@koromix/koffi-linux-riscv64@3.3.3':
++    resolution: {integrity: sha512-k/txpUsOO/L4TexahQHxqdFRmBEGE+g++np9M5eNcsHWNXmazeWBrrfB9sjl6cZAP69KZFO0toP+ZMfDUDHmnQ==}
++    cpu: [riscv64]
++    os: [linux]
++
++  '@koromix/koffi-linux-x64@3.3.3':
++    resolution: {integrity: sha512-AI4kcNNWeGmzQzsNb0S+ZL/ht4HMtDcQl5nYFkkuVUO2g1/2KdvNekkwNWhpp805mDbLSDoRZtlioHyH/v8poQ==}
++    cpu: [x64]
++    os: [linux]
++
++  '@koromix/koffi-openbsd-arm64@3.3.3':
++    resolution: {integrity: sha512-NEbQMrixbAWSmWCh4XyHWuhgEqgO4tegWyHoJej7Q3PmyIlgxKHTcRZsjAJ9C3sfgBDNIqPWTjMy3KO2mqEp1g==}
++    cpu: [arm64]
++    os: [openbsd]
++
++  '@koromix/koffi-openbsd-ia32@3.3.3':
++    resolution: {integrity: sha512-zGFX0KwZGmrV7AZY0+oozBpMuQZT7yQEY3NCDSb0rEqKyOrYLBNiXiXA5T8NSY3ipaW0b71L5Cu0KLKabdLY0A==}
++    cpu: [ia32]
++    os: [openbsd]
++
++  '@koromix/koffi-openbsd-x64@3.3.3':
++    resolution: {integrity: sha512-c1HMWkZPAZKQesKj2HqA6Zk1YEcv7Doc6JU9YJepXG8KpK4XZmI0L5vESSfySmidmasm05QDyLAcwDnNSvtfRA==}
++    cpu: [x64]
++    os: [openbsd]
++
++  '@koromix/koffi-win32-arm64@3.3.3':
++    resolution: {integrity: sha512-eL7gW4D22OBb3fi04s5ElzzNk+gkGEahaTNMB29UDLDeORe+0qIkhccBPovXW3/IRpdt8W7o8X2myUDXlTSYDQ==}
++    cpu: [arm64]
++    os: [win32]
++
++  '@koromix/koffi-win32-ia32@3.3.3':
++    resolution: {integrity: sha512-3sw9vvQqro4yKsOWfKebzfTcdPKRwMrodGXWbfwkTsL61EQKdwsMNKA/0dDe0/ubAAZ0yPgstX8/gs94Svzfgw==}
++    cpu: [ia32]
++    os: [win32]
++
++  '@koromix/koffi-win32-x64@3.3.3':
++    resolution: {integrity: sha512-tLTF17wl4CCwOlo1Tt0NbduwUduDvM6c8JSyearcLu6hpNHQo44RF3rKN2i7UkxwCqXyiudZK0lS421CC/TPZA==}
++    cpu: [x64]
++    os: [win32]
+ 
+   '@pinojs/redact@0.4.0':
+     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
+@@ -939,6 +1056,9 @@ packages:
+     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
+     engines: {node: '>=18'}
+ 
++  '@ts-morph/common@0.29.0':
++    resolution: {integrity: sha512-35oUmphHbJvQ/+UTwFNme/t2p3FoKiGJ5auTjjpNTop2dyREspirjMy82PLSC1pnDJ8ah1GU98hwpVt64YXQsg==}
++
+   '@turbo/darwin-64@2.9.14':
+     resolution: {integrity: sha512-t7QiPflaEyBE4oayeZtSmu4mEfjgIrcNlNNl1z1dmIVPqEdtA7+CfTf8d7KXsOGPh6aNgWjKxyvQg9uGfDQF+A==}
+     cpu: [x64]
+@@ -1168,16 +1288,12 @@ packages:
+   base64-js@1.5.1:
+     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
+ 
+-  brace-expansion@1.1.14:
+-    resolution: {integrity: sha512-MWPGfDxnyzKU7rNOW9SP/c50vi3xrmrua/+6hfPbCS2ABNWfx24vPidzvC7krjU/RTo235sV776ymlsMtGKj8g==}
++  brace-expansion@1.1.21:
++    resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==}
+ 
+-  brace-expansion@5.0.6:
+-    resolution: {integrity: sha512-kLpxurY4Z4r9sgMsyG0Z9uzsBlgiU/EFKhj/h91/8yHu0edo7XuixOIH3VcJ8kkxs6/jPzoI6U9Vj3WqbMQ94g==}
+-    engines: {node: 18 || 20 || >=22}
+-
+-  braces@3.0.3:
+-    resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
+-    engines: {node: '>=8'}
++  brace-expansion@5.0.12:
++    resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
++    engines: {node: 20 || >=22}
+ 
+   buffer@6.0.3:
+     resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
+@@ -1229,6 +1345,9 @@ packages:
+     resolution: {integrity: sha512-nPdaFdQ0h/GEigbPClz11D0v/ZJEwxmeVZGeMo3Z5StPtUTkA9o1lD6QwoirYiSDzbcwn2XcjwmCp68W1IS4TA==}
+     engines: {node: '>=18'}
+ 
++  code-block-writer@13.0.3:
++    resolution: {integrity: sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==}
++
+   code-excerpt@4.0.0:
+     resolution: {integrity: sha512-xxodCmBen3iy2i0WtAK8FlFNrRzjUqjRsMfho58xT/wvZU1YTM3fCnRjcy1gJPMepaRlgm/0e6w8SpWHpn3/cA==}
+     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+@@ -1291,8 +1410,8 @@ packages:
+     resolution: {integrity: sha512-EjePK1srD3P08o2j4f0ExnylqRs5B9tJjcp9t1krH2qRi8CCdsYfwe9JgSLurFBWwq4uOlipzfk5fHNvwFKr8Q==}
+     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
+ 
+-  diff@7.0.0:
+-    resolution: {integrity: sha512-PJWHUb1RFevKCwaFA9RlG5tCd+FO5iRh9A8HEtkmBH2Li03iJriB6m6JIN4rGz3K3JLawI7/veA1xzRKP6ISBw==}
++  diff@8.0.4:
++    resolution: {integrity: sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==}
+     engines: {node: '>=0.3.1'}
+ 
+   dotenv@16.6.1:
+@@ -1402,16 +1521,12 @@ packages:
+     resolution: {integrity: sha512-knvyeauYhqjOYvQ66MznSMs83wmHrCycNEN6Ao+2AeYEfxUIkuiVxdEa1qlGEPK+We3n0THiDciYSsCcgW/DoA==}
+     engines: {node: '>=12.0.0'}
+ 
+-  fast-copy@3.0.2:
+-    resolution: {integrity: sha512-dl0O9Vhju8IrcLndv2eU4ldt1ftXMqqfgN4H1cpmGV7P6jeB9FwpN9a2c8DPGE1Ys88rNUJVYDHq73CGAGOPfQ==}
++  fast-copy@3.1.0:
++    resolution: {integrity: sha512-IuCOCDFM1F/s4LtG7Bjr3yUUwPHybyhqN74xk2cMYoP51vVeErMy8+6HGFchi/+45lW8uzhs6lBeEqks2GWt6A==}
+ 
+   fast-deep-equal@3.1.3:
+     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+ 
+-  fast-glob@3.3.3:
+-    resolution: {integrity: sha512-7MptL8U0cqcFdzIzwOTHoilX9x5BrNqye7Z/LuC7kCMRio1EMSyqRK3BEAUD7sXRq4iT4AzTVuZdhgQ2TCvYLg==}
+-    engines: {node: '>=8.6.0'}
+-
+   fast-json-stable-stringify@2.1.0:
+     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
+ 
+@@ -1421,9 +1536,6 @@ packages:
+   fast-safe-stringify@2.1.1:
+     resolution: {integrity: sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA==}
+ 
+-  fastq@1.20.1:
+-    resolution: {integrity: sha512-GGToxJ/w1x32s/D2EKND7kTil4n8OVk/9mycTc4VDza13lOvpUZTGX3mFSCtV9ksdGBVzvsyAVLM6mHFThxXxw==}
+-
+   fdir@6.5.0:
+     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
+     engines: {node: '>=12.0.0'}
+@@ -1441,10 +1553,6 @@ packages:
+     resolution: {integrity: sha512-XXTUwCvisa5oacNGRP9SfNtYBNAMi+RPwBFmblZEF7N7swHYQS6/Zfk7SRwx4D5j3CH211YNRco1DEMNVfZCnQ==}
+     engines: {node: '>=16.0.0'}
+ 
+-  fill-range@7.1.1:
+-    resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
+-    engines: {node: '>=8'}
+-
+   find-up@5.0.0:
+     resolution: {integrity: sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng==}
+     engines: {node: '>=10'}
+@@ -1476,10 +1584,6 @@ packages:
+     resolution: {integrity: sha512-kVCxPF3vQM/N0B1PmoqVUqgHP+EeVjmZSQn+1oCRPxd2P21P2F19lIgbR3HBosbB1PUhOAoctJnfEn2GbN2eZA==}
+     engines: {node: '>=18'}
+ 
+-  glob-parent@5.1.2:
+-    resolution: {integrity: sha512-AOIgSQCepiJYwP3ARnGx+5VnTu2HBYdzbGP45eLw1vr3zB3vZLeyed1sC9hnbcOc9/SrMyM5RPQrkGz4aS9Zow==}
+-    engines: {node: '>= 6'}
+-
+   glob-parent@6.0.2:
+     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
+     engines: {node: '>=10.13.0'}
+@@ -1576,10 +1680,6 @@ packages:
+     engines: {node: '>=18'}
+     hasBin: true
+ 
+-  is-number@7.0.0:
+-    resolution: {integrity: sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==}
+-    engines: {node: '>=0.12.0'}
+-
+   is-plain-obj@4.1.0:
+     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
+     engines: {node: '>=12'}
+@@ -1609,8 +1709,8 @@ packages:
+   js-tokens@9.0.1:
+     resolution: {integrity: sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ==}
+ 
+-  js-yaml@4.1.1:
+-    resolution: {integrity: sha512-qQKT4zQxXl8lLwBtHMWwaTcGfFOZviOJet3Oy/xmGk2gZH677CJM9EvtfdSkgWcATZhj/55JZ0rmy3myCT5lsA==}
++  js-yaml@4.3.2:
++    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+     hasBin: true
+ 
+   json-buffer@3.0.1:
+@@ -1625,6 +1725,9 @@ packages:
+   keyv@4.5.4:
+     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
+ 
++  koffi@3.3.3:
++    resolution: {integrity: sha512-XWNI4eyxJJzR2MakPZzR3QeZ06JOklLbxglin0dHhx/qIQCby8lqHs9Acq4Q7CpCKnOrBSj+6b9J5y69wfr2ZA==}
++
+   levn@0.4.1:
+     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
+     engines: {node: '>= 0.8.0'}
+@@ -1656,14 +1759,6 @@ packages:
+   merge-stream@2.0.0:
+     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
+ 
+-  merge2@1.4.1:
+-    resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
+-    engines: {node: '>= 8'}
+-
+-  micromatch@4.0.8:
+-    resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
+-    engines: {node: '>=8.6'}
+-
+   mimic-fn@2.1.0:
+     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
+     engines: {node: '>=6'}
+@@ -1750,6 +1845,9 @@ packages:
+     resolution: {integrity: sha512-0YNdUceMdaQwoKce1gatDScmMo5pu/tfABfnzEqeG0gtTmd7mh/WcwgUjtAeOU7N8nFFlbQBnFK2gXW5fGvmMA==}
+     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+ 
++  path-browserify@1.0.1:
++    resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
++
+   path-exists@4.0.0:
+     resolution: {integrity: sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==}
+     engines: {node: '>=8'}
+@@ -1782,10 +1880,6 @@ packages:
+   picocolors@1.1.1:
+     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
+ 
+-  picomatch@2.3.2:
+-    resolution: {integrity: sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA==}
+-    engines: {node: '>=8.6'}
+-
+   picomatch@4.0.4:
+     resolution: {integrity: sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==}
+     engines: {node: '>=12'}
+@@ -1807,6 +1901,16 @@ packages:
+   pkg-types@1.3.1:
+     resolution: {integrity: sha512-/Jm5M4RvtBFVkKWRu2BLUTNP8/M2a+UwuAX+ae4770q1qVGtfjG+WTCupoZixokjmHiry8uI+dlY8KXYV5HVVQ==}
+ 
++  playwright-core@1.64.0:
++    resolution: {integrity: sha512-T9r+MZkTECl2+oUcZ26YgZzTrYidTsIhYYkJix+6iDOymOb1FB2RLLSOxRGnZGv5DStt+aduIVbt+E8WygXYpg==}
++    engines: {node: '>=20'}
++    hasBin: true
++
++  playwright@1.64.0:
++    resolution: {integrity: sha512-kVzTnYFYEyQ9RGzBjNCd2+yEqWmVbxl3AHPynv3qQ6JTjv4a+kwRcnqQwIpuP3NnrnIrE/Q6wWAIAvMfIE2/Yg==}
++    engines: {node: '>=20'}
++    hasBin: true
++
+   postcss@8.5.14:
+     resolution: {integrity: sha512-SoSL4+OSEtR99LHFZQiJLkT59C5B1amGO1NzTwj7TT1qCUgUO6hxOvzkOYxD+vMrXBM3XJIKzokoERdqQq/Zmg==}
+     engines: {node: ^10 || ^12 || >=14}
+@@ -1837,9 +1941,6 @@ packages:
+     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
+     engines: {node: '>=6'}
+ 
+-  queue-microtask@1.2.3:
+-    resolution: {integrity: sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==}
+-
+   quick-format-unescaped@4.0.4:
+     resolution: {integrity: sha512-tYC1Q1hgyRuHgloV/YXs2w15unPVh8qfu/qCTfhTYamaw7fyhumKa2yGpdSo87vY32rIclj+4fWYQXUMs9EHvg==}
+ 
+@@ -1872,18 +1973,11 @@ packages:
+     resolution: {integrity: sha512-I9fPXU9geO9bHOt9pHHOhOkYerIMsmVaWB0rA2AI9ERh/+x/i7MV5HKBNrg+ljO5eoPVgCcnFuRjJ9uH6I/3eg==}
+     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+ 
+-  reusify@1.1.0:
+-    resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
+-    engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
+-
+   rollup@4.60.4:
+     resolution: {integrity: sha512-WHeFSbZYsPu3+bLoNRUuAO+wavNlocOPf3wSHTP7hcFKVnJeWsYlCDbr3mTS14FCizf9ccIxXA8sGL8zKeQN3g==}
+     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
+     hasBin: true
+ 
+-  run-parallel@1.2.0:
+-    resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
+-
+   safe-buffer@5.2.1:
+     resolution: {integrity: sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==}
+ 
+@@ -2012,16 +2106,15 @@ packages:
+     resolution: {integrity: sha512-n1cw8k1k0x4pgA2+9XrOkFydTerNcJ1zWCO5Nn9scWHTD+5tp8dghT2x1uduQePZTZgd3Tupf+x9BxJjeJi77Q==}
+     engines: {node: '>=14.0.0'}
+ 
+-  to-regex-range@5.0.1:
+-    resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
+-    engines: {node: '>=8.0'}
+-
+   ts-api-utils@2.5.0:
+     resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
+     engines: {node: '>=18.12'}
+     peerDependencies:
+       typescript: '>=4.8.4'
+ 
++  ts-morph@28.0.0:
++    resolution: {integrity: sha512-Wp3tnZ2bzwxyTZMtgWVzXDfm7lB1Drz+y9DmmYH/L702PQhPyVrp3pkou3yIz4qjS14GY9kcpmLiOOMvl8oG1g==}
++
+   turbo@2.9.14:
+     resolution: {integrity: sha512-BQqXRr4UoWI3UPFrtznCLykYHxwxWh53iCB57x092jPMjIlW1wnm3N895g5irpiXmnxUhREBB0n6+y8BHhs4nw==}
+     hasBin: true
+@@ -2198,8 +2291,8 @@ packages:
+   wrappy@1.0.2:
+     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
+ 
+-  ws@8.20.1:
+-    resolution: {integrity: sha512-It4dO0K5v//JtTXuPkfEOaI3uUN87iYPnqo/ZzqCoG3g8uhA66QUMs/SrM0YK7/NAu+r4LMh/9dq2A7k+rHs+w==}
++  ws@8.22.0:
++    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+     engines: {node: '>=10.0.0'}
+     peerDependencies:
+       bufferutil: ^4.0.1
+@@ -2415,7 +2508,7 @@ snapshots:
+       globals: 14.0.0
+       ignore: 5.3.2
+       import-fresh: 3.3.1
+-      js-yaml: 4.1.1
++      js-yaml: 4.3.2
+       minimatch: 3.1.5
+       strip-json-comments: 3.1.1
+     transitivePeerDependencies:
+@@ -2452,17 +2545,65 @@ snapshots:
+ 
+   '@jridgewell/sourcemap-codec@1.5.5': {}
+ 
+-  '@nodelib/fs.scandir@2.1.5':
+-    dependencies:
+-      '@nodelib/fs.stat': 2.0.5
+-      run-parallel: 1.2.0
++  '@koromix/koffi-android-arm64@3.3.3':
++    optional: true
+ 
+-  '@nodelib/fs.stat@2.0.5': {}
++  '@koromix/koffi-android-x64@3.3.3':
++    optional: true
+ 
+-  '@nodelib/fs.walk@1.2.8':
+-    dependencies:
+-      '@nodelib/fs.scandir': 2.1.5
+-      fastq: 1.20.1
++  '@koromix/koffi-darwin-arm64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-darwin-x64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-freebsd-arm64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-freebsd-ia32@3.3.3':
++    optional: true
++
++  '@koromix/koffi-freebsd-x64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-arm64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-arm@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-ia32@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-loong64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-ppc64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-riscv64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-linux-x64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-openbsd-arm64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-openbsd-ia32@3.3.3':
++    optional: true
++
++  '@koromix/koffi-openbsd-x64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-win32-arm64@3.3.3':
++    optional: true
++
++  '@koromix/koffi-win32-ia32@3.3.3':
++    optional: true
++
++  '@koromix/koffi-win32-x64@3.3.3':
++    optional: true
+ 
+   '@pinojs/redact@0.4.0': {}
+ 
+@@ -2547,6 +2688,12 @@ snapshots:
+ 
+   '@sindresorhus/merge-streams@4.0.0': {}
+ 
++  '@ts-morph/common@0.29.0':
++    dependencies:
++      minimatch: 10.2.5
++      path-browserify: 1.0.1
++      tinyglobby: 0.2.17
++
+   '@turbo/darwin-64@2.9.14':
+     optional: true
+ 
+@@ -2799,19 +2946,15 @@ snapshots:
+ 
+   base64-js@1.5.1: {}
+ 
+-  brace-expansion@1.1.14:
++  brace-expansion@1.1.21:
+     dependencies:
+       balanced-match: 1.0.2
+       concat-map: 0.0.1
+ 
+-  brace-expansion@5.0.6:
++  brace-expansion@5.0.12:
+     dependencies:
+       balanced-match: 4.0.4
+ 
+-  braces@3.0.3:
+-    dependencies:
+-      fill-range: 7.1.1
+-
+   buffer@6.0.3:
+     dependencies:
+       base64-js: 1.5.1
+@@ -2865,6 +3008,8 @@ snapshots:
+       slice-ansi: 5.0.0
+       string-width: 7.2.0
+ 
++  code-block-writer@13.0.3: {}
++
+   code-excerpt@4.0.0:
+     dependencies:
+       convert-to-spaces: 2.0.1
+@@ -2909,7 +3054,7 @@ snapshots:
+ 
+   diff-sequences@29.6.3: {}
+ 
+-  diff@7.0.0: {}
++  diff@8.0.4: {}
+ 
+   dotenv@16.6.1: {}
+ 
+@@ -3088,28 +3233,16 @@ snapshots:
+ 
+   expect-type@1.3.0: {}
+ 
+-  fast-copy@3.0.2: {}
++  fast-copy@3.1.0: {}
+ 
+   fast-deep-equal@3.1.3: {}
+ 
+-  fast-glob@3.3.3:
+-    dependencies:
+-      '@nodelib/fs.stat': 2.0.5
+-      '@nodelib/fs.walk': 1.2.8
+-      glob-parent: 5.1.2
+-      merge2: 1.4.1
+-      micromatch: 4.0.8
+-
+   fast-json-stable-stringify@2.1.0: {}
+ 
+   fast-levenshtein@2.0.6: {}
+ 
+   fast-safe-stringify@2.1.1: {}
+ 
+-  fastq@1.20.1:
+-    dependencies:
+-      reusify: 1.1.0
+-
+   fdir@6.5.0(picomatch@4.0.4):
+     optionalDependencies:
+       picomatch: 4.0.4
+@@ -3122,10 +3255,6 @@ snapshots:
+     dependencies:
+       flat-cache: 4.0.1
+ 
+-  fill-range@7.1.1:
+-    dependencies:
+-      to-regex-range: 5.0.1
+-
+   find-up@5.0.0:
+     dependencies:
+       locate-path: 6.0.0
+@@ -3152,10 +3281,6 @@ snapshots:
+       '@sec-ant/readable-stream': 0.4.1
+       is-stream: 4.0.1
+ 
+-  glob-parent@5.1.2:
+-    dependencies:
+-      is-glob: 4.0.3
+-
+   glob-parent@6.0.2:
+     dependencies:
+       is-glob: 4.0.3
+@@ -3220,7 +3345,7 @@ snapshots:
+       type-fest: 4.41.0
+       widest-line: 5.0.0
+       wrap-ansi: 9.0.2
+-      ws: 8.20.1
++      ws: 8.22.0
+       yoga-layout: 3.2.1
+     optionalDependencies:
+       '@types/react': 18.3.28
+@@ -3242,8 +3367,6 @@ snapshots:
+ 
+   is-in-ci@1.0.0: {}
+ 
+-  is-number@7.0.0: {}
+-
+   is-plain-obj@4.1.0: {}
+ 
+   is-stream@3.0.0: {}
+@@ -3260,7 +3383,7 @@ snapshots:
+ 
+   js-tokens@9.0.1: {}
+ 
+-  js-yaml@4.1.1:
++  js-yaml@4.3.2:
+     dependencies:
+       argparse: 2.0.1
+ 
+@@ -3274,6 +3397,29 @@ snapshots:
+     dependencies:
+       json-buffer: 3.0.1
+ 
++  koffi@3.3.3:
++    optionalDependencies:
++      '@koromix/koffi-android-arm64': 3.3.3
++      '@koromix/koffi-android-x64': 3.3.3
++      '@koromix/koffi-darwin-arm64': 3.3.3
++      '@koromix/koffi-darwin-x64': 3.3.3
++      '@koromix/koffi-freebsd-arm64': 3.3.3
++      '@koromix/koffi-freebsd-ia32': 3.3.3
++      '@koromix/koffi-freebsd-x64': 3.3.3
++      '@koromix/koffi-linux-arm': 3.3.3
++      '@koromix/koffi-linux-arm64': 3.3.3
++      '@koromix/koffi-linux-ia32': 3.3.3
++      '@koromix/koffi-linux-loong64': 3.3.3
++      '@koromix/koffi-linux-ppc64': 3.3.3
++      '@koromix/koffi-linux-riscv64': 3.3.3
++      '@koromix/koffi-linux-x64': 3.3.3
++      '@koromix/koffi-openbsd-arm64': 3.3.3
++      '@koromix/koffi-openbsd-ia32': 3.3.3
++      '@koromix/koffi-openbsd-x64': 3.3.3
++      '@koromix/koffi-win32-arm64': 3.3.3
++      '@koromix/koffi-win32-ia32': 3.3.3
++      '@koromix/koffi-win32-x64': 3.3.3
++
+   levn@0.4.1:
+     dependencies:
+       prelude-ls: 1.2.1
+@@ -3306,24 +3452,17 @@ snapshots:
+ 
+   merge-stream@2.0.0: {}
+ 
+-  merge2@1.4.1: {}
+-
+-  micromatch@4.0.8:
+-    dependencies:
+-      braces: 3.0.3
+-      picomatch: 2.3.2
+-
+   mimic-fn@2.1.0: {}
+ 
+   mimic-fn@4.0.0: {}
+ 
+   minimatch@10.2.5:
+     dependencies:
+-      brace-expansion: 5.0.6
++      brace-expansion: 5.0.12
+ 
+   minimatch@3.1.5:
+     dependencies:
+-      brace-expansion: 1.1.14
++      brace-expansion: 1.1.21
+ 
+   minimist@1.2.8: {}
+ 
+@@ -3394,6 +3533,8 @@ snapshots:
+ 
+   patch-console@2.0.0: {}
+ 
++  path-browserify@1.0.1: {}
++
+   path-exists@4.0.0: {}
+ 
+   path-key@3.1.1: {}
+@@ -3414,8 +3555,6 @@ snapshots:
+ 
+   picocolors@1.1.1: {}
+ 
+-  picomatch@2.3.2: {}
+-
+   picomatch@4.0.4: {}
+ 
+   pino-abstract-transport@2.0.0:
+@@ -3426,7 +3565,7 @@ snapshots:
+     dependencies:
+       colorette: 2.0.20
+       dateformat: 4.6.3
+-      fast-copy: 3.0.2
++      fast-copy: 3.1.0
+       fast-safe-stringify: 2.1.1
+       help-me: 5.0.0
+       joycon: 3.1.1
+@@ -3461,6 +3600,12 @@ snapshots:
+       mlly: 1.8.2
+       pathe: 2.0.3
+ 
++  playwright-core@1.64.0: {}
++
++  playwright@1.64.0:
++    dependencies:
++      playwright-core: 1.64.0
++
+   postcss@8.5.14:
+     dependencies:
+       nanoid: 3.3.12
+@@ -3490,8 +3635,6 @@ snapshots:
+ 
+   punycode@2.3.1: {}
+ 
+-  queue-microtask@1.2.3: {}
+-
+   quick-format-unescaped@4.0.4: {}
+ 
+   react-is@18.3.1: {}
+@@ -3523,8 +3666,6 @@ snapshots:
+       onetime: 5.1.2
+       signal-exit: 3.0.7
+ 
+-  reusify@1.1.0: {}
+-
+   rollup@4.60.4:
+     dependencies:
+       '@types/estree': 1.0.8
+@@ -3556,10 +3697,6 @@ snapshots:
+       '@rollup/rollup-win32-x64-msvc': 4.60.4
+       fsevents: 2.3.3
+ 
+-  run-parallel@1.2.0:
+-    dependencies:
+-      queue-microtask: 1.2.3
+-
+   safe-buffer@5.2.1: {}
+ 
+   safe-stable-stringify@2.5.0: {}
+@@ -3661,14 +3798,15 @@ snapshots:
+ 
+   tinyspy@3.0.2: {}
+ 
+-  to-regex-range@5.0.1:
+-    dependencies:
+-      is-number: 7.0.0
+-
+   ts-api-utils@2.5.0(typescript@5.9.3):
+     dependencies:
+       typescript: 5.9.3
+ 
++  ts-morph@28.0.0:
++    dependencies:
++      '@ts-morph/common': 0.29.0
++      code-block-writer: 13.0.3
++
+   turbo@2.9.14:
+     optionalDependencies:
+       '@turbo/darwin-64': 2.9.14
+@@ -3855,7 +3993,7 @@ snapshots:
+ 
+   wrappy@1.0.2: {}
+ 
+-  ws@8.20.1: {}
++  ws@8.22.0: {}
+ 
+   yaml@2.9.0: {}
+ 
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 244e064..2535ec0 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -3,3 +3,4 @@ packages:
+ allowBuilds:
+   better-sqlite3: true
+   esbuild: true
++  koffi: false
+diff --git a/scripts/package-smoke.mjs b/scripts/package-smoke.mjs
+new file mode 100644
+index 0000000..84e4d2b
+--- /dev/null
++++ b/scripts/package-smoke.mjs
+@@ -0,0 +1,74 @@
++import assert from 'node:assert/strict';
++import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { createRequire } from 'node:module';
++import { spawnSync } from 'node:child_process';
++
++const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
++const pnpm = process.env.npm_execpath;
++assert(pnpm && /pnpm/i.test(pnpm), 'Run this gate with pnpm smoke:package');
++const stage = mkdtempSync(join(tmpdir(), 'chimera-packed-consumer-'));
++const manifests = new Map(readdirSync(join(root, 'packages')).flatMap(name => {
++  try {
++    const dir = join(root, 'packages', name);
++    const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
++    return [[manifest.name, { dir, manifest }]];
++  } catch { return []; }
++}));
++const ordered = [];
++const visited = new Set();
++const visit = name => {
++  if (visited.has(name)) return;
++  visited.add(name);
++  const pkg = manifests.get(name);
++  assert(pkg, `Missing runtime workspace package: ${name}`);
++  assert(!pkg.manifest.private, `Private runtime dependency cannot be published: ${name}`);
++  for (const dep of Object.keys(pkg.manifest.dependencies ?? {})) if (dep.startsWith('@chimera/')) visit(dep);
++  ordered.push(pkg);
++};
++visit('@chimera/cli');
++const run = (executable, args, cwd = root, env = process.env) => {
++  const result = spawnSync(executable, args, { cwd, env, encoding: 'utf8', timeout: 600000, maxBuffer: 8 * 1024 * 1024, windowsHide: true });
++  assert(!result.error, `Process failed: ${result.error?.code}`);
++  assert.equal(result.status, 0, `${executable} failed (${result.status}): ${result.stderr || result.stdout}`);
++  return result.stdout;
++};
++try {
++  const tarFlags = run('tar', ['--version']).includes('GNU tar') ? ['--force-local'] : [];
++  const archives = {};
++  for (const { dir, manifest } of ordered) {
++    const packed = JSON.parse(run(process.execPath, [pnpm, '--dir', dir, 'pack', '--json', '--pack-destination', stage]));
++    assert.equal(packed.name, manifest.name);
++    const files = packed.files.map(file => file.path);
++    assert(files.includes('LICENSE'), `${manifest.name}: missing license`);
++    assert(files.includes(manifest.main.replace(/^\.\//, '')), `${manifest.name}: missing built main`);
++    const forbidden = files.filter(file => /(?:^|\/)(?:src|research|node_modules|\.chimera|__tests__)(?:\/|$)|(?:^|\/)\.env(?:\.|$)|\.(?:pem|key)$|\.(?:test|spec)\./.test(file));
++    assert.equal(forbidden.length, 0, `${manifest.name}: forbidden package contents: ${forbidden.join(', ')}`);
++    const shipped = JSON.parse(run('tar', [...tarFlags, '-xOf', packed.filename, 'package/package.json']));
++    assert(!Object.values(shipped.dependencies ?? {}).some(version => String(version).startsWith('workspace:')), `${manifest.name}: unresolved workspace protocol`);
++    archives[manifest.name] = `file:${packed.filename.replaceAll('\\', '/')}`;
++    console.log(JSON.stringify({ package: manifest.name, files: files.length, packed: true }));
++  }
++  const consumer = join(stage, 'consumer');
++  mkdirSync(consumer);
++  writeFileSync(join(consumer, 'package.json'), JSON.stringify({ name: 'chimera-package-consumer', private: true, dependencies: { '@chimera/cli': archives['@chimera/cli'] } }, null, 2));
++  writeFileSync(join(consumer, 'pnpm-workspace.yaml'), JSON.stringify({ packages: [], overrides: archives }, null, 2));
++  const installArgs = [pnpm, '--dir', consumer, 'install', '--ignore-scripts'];
++  if (process.env.CHIMERA_PACKAGE_OFFLINE === '1') installArgs.push('--offline');
++  run(process.execPath, installArgs);
++  const req = createRequire(join(consumer, 'package.json'));
++  const entry = req.resolve('@chimera/cli');
++  assert(entry.startsWith(consumer), 'Consumer resolved back into the development workspace');
++  const env = { ...process.env, HOME: consumer, USERPROFILE: consumer };
++  for (const key of Object.keys(env)) if (/(?:API_KEY|AUTH_TOKEN|ACCESS_TOKEN|BASE_URL|OLLAMA_HOST)$/.test(key)) delete env[key];
++  const version = run(process.execPath, [entry, '--version'], consumer, env).trim();
++  assert.equal(version, manifests.get('@chimera/cli').manifest.version);
++  assert.match(run(process.execPath, [entry, 'code', '--help'], consumer, env), /--verify/);
++  assert.match(run(process.execPath, [entry, 'sessions'], consumer, env), /session/i);
++  const workflows = run(process.execPath, [entry, 'workflow', 'list'], consumer, env);
++  assert.match(workflows, /stepCount/);
++  assert.match(workflows, /standard-draft/);
++  console.log(JSON.stringify({ cleanConsumer: true, packages: ordered.length, version, cliHelp: true, sessions: true, workflowList: true, providerCalls: 0 }));
++} finally { rmSync(stage, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }

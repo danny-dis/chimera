@@ -1,0 +1,359 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-cli/src/cli-router.ts:validateStartupProviders",
+    "name": "validateStartupProviders",
+    "type": "Function",
+    "filePath": "packages/chimera-cli/src/cli-router.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 5,
+  "risk": "CRITICAL",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 3,
+    "processes_affected": 5,
+    "modules_affected": 5
+  },
+  "byDepthCounts": {
+    "1": 3,
+    "2": 1,
+    "3": 1
+  },
+  "affected_processes": [
+    {
+      "name": "constructor",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 8,
+      "total_hits": 14,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "setupCommands",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 3,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "startTui",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 4,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "startRepl",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "run",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Security",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_24",
+      "hits": 1,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_22",
+      "hits": 1,
+      "impact": "indirect"
+    },
+    {
+      "name": "Cluster_19",
+      "hits": 1,
+      "impact": "indirect"
+    },
+    {
+      "name": "Cluster_16",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.run#3",
+        "name": "run",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_157_run",
+            "label": "Run → GetConfigPath",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_58_run",
+            "label": "Run → Clamp",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_59_run",
+            "label": "Run → Tier",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_60_run",
+            "label": "Run → InvalidConfigError",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.startTui#2",
+        "name": "startTui",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_258_starttui",
+            "label": "StartTui → Register",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_16_starttui",
+            "label": "StartTui → InvalidConfigError",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_76_setupcommands",
+            "label": "SetupCommands → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_77_setupcommands",
+            "label": "SetupCommands → Subscribe",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_259_starttui",
+            "label": "StartTui → EventStream",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_109_starttui",
+            "label": "StartTui → ApplyRoleModelOverrides",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.startRepl#0",
+        "name": "startRepl",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_4_startrepl",
+            "label": "StartRepl → InvalidConfigError",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_165_constructor",
+            "label": "Constructor → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_5_startrepl",
+            "label": "StartRepl → AnthropicProvider",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_33_startrepl",
+            "label": "StartRepl → OnTrigger",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_34_startrepl",
+            "label": "StartRepl → MatchesCronField",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_109_starttui",
+            "label": "StartTui → ApplyRoleModelOverrides",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_16_starttui",
+            "label": "StartTui → InvalidConfigError",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_75_setupcommands",
+            "label": "SetupCommands → ApplyRoleModelOverrides",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_76_setupcommands",
+            "label": "SetupCommands → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.setupCommands#0",
+        "name": "setupCommands",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_165_constructor",
+            "label": "Constructor → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_161_constructor",
+            "label": "Constructor → GetMemory",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_164_constructor",
+            "label": "Constructor → LearningEngine",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_162_constructor",
+            "label": "Constructor → CheckpointStore",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_75_setupcommands",
+            "label": "SetupCommands → ApplyRoleModelOverrides",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_76_setupcommands",
+            "label": "SetupCommands → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_77_setupcommands",
+            "label": "SetupCommands → Subscribe",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_163_constructor",
+            "label": "Constructor → MemoryPersistence",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.constructor#0",
+        "name": "constructor",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_158_constructor",
+            "label": "Constructor → Subscribe",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_162_constructor",
+            "label": "Constructor → CheckpointStore",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_163_constructor",
+            "label": "Constructor → MemoryPersistence",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_159_constructor",
+            "label": "Constructor → Register",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_165_constructor",
+            "label": "Constructor → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_160_constructor",
+            "label": "Constructor → EventStream",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_161_constructor",
+            "label": "Constructor → GetMemory",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_164_constructor",
+            "label": "Constructor → LearningEngine",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      }
+    ]
+  }
+}

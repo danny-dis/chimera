@@ -1,0 +1,9 @@
+{
+  "error": "Target 'recordCost' not found",
+  "target": {
+    "name": "recordCost"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "UNKNOWN"
+}

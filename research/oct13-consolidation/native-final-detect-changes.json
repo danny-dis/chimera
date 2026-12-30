@@ -1,0 +1,16 @@
+Changes: 14 files, 11 symbols
+Affected processes: 0
+Risk level: low
+
+Changed symbols:
+  Symbol startLspConnection → packages/chimera-lsp/src/connection.ts
+  Symbol processSnapshot → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol addDescendants → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol creationTime → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol captureLspProcessTree → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol isAlive → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol ownedTrees → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol wmic → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol nativeSnapshot → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol WindowsProcess → packages/chimera-lsp/src/windows-process-tree.ts
+  Symbol OwnedTree → packages/chimera-lsp/src/windows-process-tree.ts

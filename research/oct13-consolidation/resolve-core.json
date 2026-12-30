@@ -1,0 +1,1001 @@
+{
+  "schema_version": 1,
+  "scope": "neutral frozen CORE conflict-region review; report only, no merge or source edits",
+  "input": "research/oct13-consolidation/conflicts-core.json",
+  "ancestor_context": "310845c (provided); no git inspection performed",
+  "coverage": {
+    "entry_count": 11,
+    "conflict_count": 57,
+    "all_input_keys_and_indexes_reviewed": true,
+    "decision_counts": {
+      "current": 54,
+      "combine": 2,
+      "superseded": 1
+    }
+  },
+  "constraints": {
+    "source_reads": 3,
+    "input_reads": 1,
+    "narrow_context_reads": 2,
+    "report_writes": 1,
+    "builds_or_tests_run": false,
+    "git_source_network_mutations": false
+  },
+  "protected_invariants": [
+    "Immutable admitted task cap/baseline/deadline and fail-closed legacy checkpoint handling survive retries/resume.",
+    "Late provider cost stays on captured original task and completion ledgers before cancellation rejection.",
+    "Run-owned written artifacts survive failed synthesis/cancellation; mere pre-existing file existence and closing prose are not delivery proof.",
+    "Only real registered executor command results with actual exit codes and fresh input hashes can verify completion; retain caller command/output snapshots.",
+    "Retain all pre-existing contract-hash checks outside these conflict regions unchanged; no claim that unseen contract-hash wiring was independently audited.",
+    "Use current result and completion contracts; no stale blocked result status, error-hiding casts, or fake evidence."
+  ],
+  "verification": {
+    "performed": "In-memory JSON/schema and exact key/index coverage assertions only; all 57 frozen hunks displayed and read, including the initially truncated interval recovered from already loaded input.",
+    "not_performed": "No builds, tests, merge, git operations or runtime acceptance. Decisions are not blanket PASS or proof of current WIP correctness.",
+    "context_evidence": [
+      "packages/chimera-core/src/services/verification-controller.ts:20-50,87-146",
+      "packages/chimera-core/src/session-orchestrator.ts:724-855,1459-1474,2151-2168"
+    ]
+  },
+  "entries": [
+    {
+      "key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+      "file": "packages/chimera-core/src/services/verification-controller.ts",
+      "branches": [
+        "harden/daily-core",
+        "harden/launch-luna",
+        "harden/launch-sol"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current path-boundary imports support generated-output confinement and current security imports support sanitized failed-command diagnostics. Worker removes both sets while the surviving implementation uses them.",
+          "needed_worker_patch": "Keep all current imports; rebase worker verification changes without replacing them with join-only imports.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 0,
+            "current_anchor": "import { join, relative, resolve, isAbsolute, sep } from 'node:path';",
+            "worker_anchor": "import { join } from 'node:path';"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current returns a digest plus the original input path set, validates caller-declared outputs, and refuses symlinks. Worker changes the API to string and excludes .env/credential/key files by name, permitting changed verification inputs to escape the stale check. Hashing their contents is not disclosure of their contents.",
+          "needed_worker_patch": "Retain current signature, strict output validation, original paths, and hashing of secret-named inputs. Do not add the worker name-based exclusions; diagnostics remain separately redacted.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 1,
+            "current_anchor": "function workspaceFingerprint(root: string, generatedOutputs: string[] = [], inputs?: Set<string>): { digest: string; paths: Set<string> } {",
+            "worker_anchor": "function workspaceFingerprint(root: string): string {"
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "The digest/paths result is required by before.digest and before.paths in conflicts 4 and 6; the worker string result is an obsolete contract.",
+          "needed_worker_patch": "Return { digest: hash.digest('hex'), paths }; do not reintroduce the string return.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 2,
+            "current_anchor": "return { digest: hash.digest('hex'), paths };",
+            "worker_anchor": "return hash.digest('hex');"
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Caller-declared generated outputs distinguish new output artifacts from original verification inputs; worker deletion loses the explicit declaration channel.",
+          "needed_worker_patch": "Keep generatedOutputs?: string[] and its caller-owned documentation; never infer output exemptions from names.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 3,
+            "current_anchor": "/** Caller-declared generated outputs, never inferred from directory names. */",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Copying commands and output declarations prevents later caller-array mutation from changing checks already admitted. Current also initializes the input-path-aware fingerprint; worker iterates the live request.commands and loses output tracking.",
+          "needed_worker_patch": "Keep current defensive copies and before fingerprint call, and execute every captured command through the registered shell executor. No prose/test-result substitute.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 4,
+            "current_anchor": "const commands = [...request.commands];",
+            "worker_anchor": "let reason: string | undefined;"
+          }
+        },
+        {
+          "index": 5,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Bounded failed-command diagnostics are environment-secret redacted, detector-redacted, prompt-guard checked and sanitized before reuse in repair feedback. Worker deletion loses actionable executed failure evidence rather than adding protection.",
+          "needed_worker_patch": "Preserve current redaction and untrusted-diagnostic handling; never replace this data with fabricated evidence or raw stdout/stderr.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 5,
+            "current_anchor": "let diagnostic: string | undefined;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 6,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current records the actual command result against before.digest and checks workspace freshness after each command using original inputs. Worker only checks after the whole loop, uses the obsolete string result, and drops generated-output path failure handling and diagnostics.",
+          "needed_worker_patch": "Keep current executed exit-code evidence, per-command stale checks, bounded diagnostic attachment and error allowlist including invalid generated output paths; preserve cancellation and fail-closed behavior.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "b211bc145230ae8d86102c308d7e80c27ebecba72f66b6303dfd8a57461753f6",
+            "conflict_index": 6,
+            "current_anchor": "durationMs: result.duration, fingerprint: before.digest, ...(diagnostic ? { diagnostic } : {}) },",
+            "worker_anchor": "durationMs: result.duration, fingerprint: before },"
+          }
+        }
+      ]
+    },
+    {
+      "key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "branches": [
+        "harden/daily-core"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Worker replaces the admission/outer finalization and repair wrapper with old single-run execution. This removes the single-active-task guard, copied caller contract, persisted task cap/baseline/deadline, legacy checkpoint refusal and single final_response ownership.",
+          "needed_worker_patch": "Keep the entire current execute wrapper and executeRun split. Preserve restored cap tightening, captured baseline and task-ledger ownership; apply repair-eligibility follow-up U1 without resetting admission between attempts.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 0,
+            "current_anchor": "verificationOutputs?: string[];",
+            "worker_anchor": "}): Promise<OrchestratorResult> {"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current composes internal and caller cancellation against the original deadline, carries artifact/security/verification state, and admits against task-cumulative provider spend and the captured tracker baseline. Worker selects params.signal instead of internal timeout and resets admission to attempt-local spend.",
+          "needed_worker_patch": "Keep current deadline-aware composed signal, completion fields, legacy-checkpoint refusal and original spendBaseline. Do not renew the deadline or budget on retry or restored tasks.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 1,
+            "current_anchor": "const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(Math.max(1, (taskBudget?.deadlineMs ?? this._clock() + EXECUTE_TIMEOUT_MS) - this._clock())),  ...(params.signal ? [params.signal] : [])]);",
+            "worker_anchor": "const executeSignal = params.signal ?? composeAbortSignals([ac.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS)]);"
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current preserves per-call cancellation and charges both the captured completion and captured taskBudget before throwing for cancellation. A late provider reply therefore remains charged to its original admitted task. Worker overwrites call cancellation and only charges attempt-local state.",
+          "needed_worker_patch": "Retain captured completion/taskBudget accounting before post-call abort checks and compose options.signal with executeSignal. Never attribute the late result via mutable this._completion or this._taskBudget.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 2,
+            "current_anchor": "const signal = options?.signal ? composeAbortSignals([executeSignal, options.signal]) : executeSignal;",
+            "worker_anchor": "const result = await target.complete(messages, { ...options, signal: executeSignal });"
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Saving the admission wrapper allows dynamically resolved providers to receive the same task guard; worker deletion removes that connection. Context session-orchestrator.ts:1675-1676 shows the consumer.",
+          "needed_worker_patch": "Keep completion.guardProvider = wrap and the corresponding field; dynamically adapted providers must remain behind the same admitted-run guard.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 3,
+            "current_anchor": "completion.guardProvider = wrap;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current composes tool-local cancellation, retains admitted mode, accounts pending work and tracks writes/shell delivery. Worker discards these provenance fields. Current post-call abort checks precede artifact attribution, so late successful writes need the narrow follow-up U2 rather than worker rollback.",
+          "needed_worker_patch": "Keep current signal composition, pending-work and delivery tracking. For U2, record proven successful run-owned artifact effects on the captured completion before post-execution abort checks, then still throw on cancellation; do not permit further execution or promote completion.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 4,
+            "current_anchor": "const signal = context.signal ? composeAbortSignals([executeSignal, context.signal]) : executeSignal;",
+            "worker_anchor": "const result = await originalExecutor.execute(name, args, { ...context, signal: executeSignal, mode: completion.mode });"
+          }
+        },
+        {
+          "index": 5,
+          "decision": "combine",
+          "selected_side": "current-with-required-patch",
+          "reason": "Worker attempts to preserve deliverables on aggregation failure, which is valid independently of current fail-closed verification. Its countSourceFiles > 0 treats unrelated pre-existing source as task delivery, and its inner final_response duplicates the outer wrapper. Combine only attributable preserved-artifact reporting with the current completion gate.",
+          "needed_worker_patch": "Replace worker wantsFiles/countSourceFiles heuristic with a captured run-owned artifact record proving actual writes and surviving paths. On aggregation failure with such artifacts, return needs_user through completeResult with an explicit unverified/error reason and preserved-path metadata; do not mark done, forge test evidence, expose raw safeMessage, delete artifacts, or append an inner final_response. Without attributable artifacts keep current error. Requires U2 provenance, not a workspace-wide file count.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 5,
+            "current_anchor": "(empty current region)",
+            "worker_anchor": "// If the task wanted files and at least one valid source file already"
+          }
+        },
+        {
+          "index": 6,
+          "decision": "superseded",
+          "selected_side": "current",
+          "reason": "The current outer execute wrapper is the sole final_response producer after completion verification. Worker inserts an inner final_response with blocked, which disagrees with the current error/needs_user completion flow and can publish an unverified terminal result twice.",
+          "needed_worker_patch": "Discard this inner event insertion. Retain current outer final emission after completeResult and use current result status vocabulary, not blocked or casts to conceal stale types.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 6,
+            "current_anchor": "(empty current region)",
+            "worker_anchor": "this.eventStream.append({"
+          }
+        },
+        {
+          "index": 7,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current refuses prose-to-file fallback when tools have already written a path or performed shell work. Worker removes those guards, allowing closing synthesis to be mistaken for the artifact and potentially overwrite preserved tool work.",
+          "needed_worker_patch": "Keep !writtenPaths.size and !performedShell alongside existing done/non-aborted/mode/target checks; never overwrite a tool-produced artifact with closing prose.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 7,
+            "current_anchor": "if (status === 'done' && !this._completion?.signal.aborted && !this._completion?.writtenPaths?.size && !this._completion?.performedShell && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {",
+            "worker_anchor": "if (status === 'done' && !this._completion?.signal.aborted && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {"
+          }
+        },
+        {
+          "index": 8,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current completion gate observes task-cumulative spend and tracker delta from the admitted baseline and forwards declared output paths into executed verification. Worker only checks run providerSpend and drops output declarations.",
+          "needed_worker_patch": "Preserve current maximum-of-ledgers budget gate, pending-tool and non-done rejection, generatedOutputs forwarding and mandatory registered command verification. Do not weaken any existing contract-hash binding.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 8,
+            "current_anchor": "?? (Math.max(this._taskBudget?.providerSpend ?? run?.providerSpend ?? 0, this.costTracker.getTotalCost() - this._spendBaseline) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)",
+            "worker_anchor": "?? ((run?.providerSpend ?? 0) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)"
+          }
+        },
+        {
+          "index": 9,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Worker stale state definition omits the single-active-task flag and generated-output declarations consumed by the retained execute and verification flow.",
+          "needed_worker_patch": "Keep _executing and generatedOutputs in _completion with their current types; align worker callers with the current contract.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 9,
+            "current_anchor": "private _executing = false;",
+            "worker_anchor": "private _spendBaseline = 0;"
+          }
+        },
+        {
+          "index": 10,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Written paths and performed shell protect actual artifacts, securityRejected gates extraction, and guardProvider protects dynamically selected models. Worker retains only providerSpend and breaks these current consumers.",
+          "needed_worker_patch": "Retain all current completion fields and captured run ownership; do not roll result/state types back to the worker shape.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+            "conflict_index": 10,
+            "current_anchor": "writtenPaths: Set<string>;",
+            "worker_anchor": "providerSpend: number;"
+          }
+        }
+      ]
+    },
+    {
+      "key": "e3561f01c8e2f4cfd5110e2d467fa261d5b0577a4a11ffeb8288c4f968b6ffb8",
+      "file": "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+      "branches": [
+        "harden/daily-core"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Caller signal identity is not the contract when cancellation composes caller, internal deadline and run lifetime. Current expects AbortSignal context and that caller cancellation remains unmodified. Worker pins object identity to an older implementation.",
+          "needed_worker_patch": "Keep composed-signal assertions and root/mode/command assertions; do not force production to forward the exact caller signal merely to satisfy the stale test.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "e3561f01c8e2f4cfd5110e2d467fa261d5b0577a4a11ffeb8288c4f968b6ffb8",
+            "conflict_index": 0,
+            "current_anchor": "it('executes caller check with root, mode and composed signal; no mutation is required', async () => {",
+            "worker_anchor": "it('executes caller check with root, mode and exact signal; no mutation is required', async () => {"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "A genuine failed executed verification can trigger the current single repair attempt and a second verification execution; denial/other nonrepairable cases stay at one. Worker unconditional one-call expectation contradicts retained repair flow.",
+          "needed_worker_patch": "Retain _name === 'failed' ? 2 : 1; keep actual failure versus denied/nonrepairable cases distinct and do not replace executed checks with invented success.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "e3561f01c8e2f4cfd5110e2d467fa261d5b0577a4a11ffeb8288c4f968b6ffb8",
+            "conflict_index": 1,
+            "current_anchor": "expect(execute).toHaveBeenCalledTimes(_name === 'failed' ? 2 : 1);",
+            "worker_anchor": "expect(execute).toHaveBeenCalledTimes(1);"
+          }
+        }
+      ]
+    },
+    {
+      "key": "3ba7e06e80a02de436dbdea3ad87ba78fc3fb0663f08ffc1c9e6f83053f024a9",
+      "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+      "branches": [
+        "harden/daily-core"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "The executor receives a composed cancellation signal, not necessarily controller.signal. Current checks root/mode and a live AbortSignal; worker identity comparison rejects the retained lifetime/deadline contract.",
+          "needed_worker_patch": "Keep current composed-signal expectation and live-signal assertion; cancellation propagation, not identity, is the required behavior.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "3ba7e06e80a02de436dbdea3ad87ba78fc3fb0663f08ffc1c9e6f83053f024a9",
+            "conflict_index": 0,
+            "current_anchor": "expect(context).toMatchObject({ workspaceRoot: root, mode, signal: expect.any(AbortSignal) });",
+            "worker_anchor": "expect(context).toMatchObject({ workspaceRoot: root, mode, signal: controller.signal });"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current tests both mutation of .env/credentials causing stale verification and stable secret inputs allowing verification without disclosure. Worker test explicitly accepts secret-input mutation as verified, weakening the input hash contract.",
+          "needed_worker_patch": "Keep both changed-secret stale tests and stable-secret non-disclosure test. Reject the name-based fingerprint exclusion expectation and never print secret file contents.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "3ba7e06e80a02de436dbdea3ad87ba78fc3fb0663f08ffc1c9e6f83053f024a9",
+            "conflict_index": 1,
+            "current_anchor": "it.each(['.env', 'credentials.json'])('changed %s stales verification without exposing secret contents', async file => {",
+            "worker_anchor": "it('excluded .env and credential files do not enter the fingerprint', async () => {"
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current allows composed signals while preserving the writer-spend/reviewer-refusal test. Worker exact identity expectation conflicts with signal composition and can encourage dropping the admitted timeout.",
+          "needed_worker_patch": "Keep composed live AbortSignal provider expectation and refusal after writer spend; do not replace it with controller.signal identity.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "3ba7e06e80a02de436dbdea3ad87ba78fc3fb0663f08ffc1c9e6f83053f024a9",
+            "conflict_index": 2,
+            "current_anchor": "it('forwards composed cancellation to providers and refuses reviewer after writer spend', async () => {",
+            "worker_anchor": "it('forwards the exact signal to providers and refuses reviewer after writer spend', async () => {"
+          }
+        }
+      ]
+    },
+    {
+      "key": "60af0178bbe01635422161f463e9d8b10361a4bbbe39b2c427660288bbf043dc",
+      "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "branches": [
+        "harden/daily-parallel"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current preserves caller-supplied SubTask tools and stores cancellation in this.signal. Worker old constructor initialization omits those additions and would bypass the newer cancellation-aware construction shown in the other coordinator conflict.",
+          "needed_worker_patch": "Keep tools?: SubTask['tools'] and this.signal assignment. Use the existing common/current constructor initialization; do not duplicate decomposer/spawner/aggregator assignments from the worker block.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "60af0178bbe01635422161f463e9d8b10361a4bbbe39b2c427660288bbf043dc",
+            "conflict_index": 0,
+            "current_anchor": "tools?: SubTask['tools'];",
+            "worker_anchor": "}) {"
+          }
+        }
+      ]
+    },
+    {
+      "key": "936e59604852173a9287f4e023169d438c939c3963b6c62b2264e1b2922ff549",
+      "file": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "branches": [
+        "harden/daily-parallel"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current checks cancellation before work, uses abortable stagger delay, and produces an error result when scheduling/backoff throws. Worker unabortable timer and missing catch allow canceled work to continue or leave no per-subtask result.",
+          "needed_worker_patch": "Keep throwIfAborted, node timer delay with signal and structured error result; preserve the surrounding concurrency bookkeeping, rather than replacing it with an unabortable Promise timer.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "936e59604852173a9287f4e023169d438c939c3963b6c62b2264e1b2922ff549",
+            "conflict_index": 0,
+            "current_anchor": "this.toolDeps.signal?.throwIfAborted();",
+            "worker_anchor": "if (this.config.staggerDelayMs && this.config.staggerDelayMs > 0) {"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Forwarding ac.signal into subagent execution ties task cancellation/timeout to its lifetime. Worker deletion disconnects that signal.",
+          "needed_worker_patch": "Keep signal: ac.signal on the execution request and do not substitute an unrelated fresh signal.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "936e59604852173a9287f4e023169d438c939c3963b6c62b2264e1b2922ff549",
+            "conflict_index": 1,
+            "current_anchor": "signal: ac.signal,",
+            "worker_anchor": "(worker deletion)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "29c425f5e1e07189a8e0490ed2f9ebbe2cc4569849cacfa3b7ffa8eba3cb39ab",
+      "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "branches": [
+        "harden/launch-luna"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current passes the merged config with shared-root mutation concurrency limited to one into the spawner, composes engine and call cancellation, and rejects late aborted results. Worker passes unnormalized params.config before merging and overwrites options.signal.",
+          "needed_worker_patch": "Keep config normalization before spawner construction, shared-root writer serialization, combined cancellation and post-call throwIfAborted. Do not restore unsafe parallel same-root writes or erase caller-local cancellation.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "29c425f5e1e07189a8e0490ed2f9ebbe2cc4569849cacfa3b7ffa8eba3cb39ab",
+            "conflict_index": 0,
+            "current_anchor": "this.config = { ...DEFAULT_CONFIG, ...params.config };",
+            "worker_anchor": "const provider: LLMProvider = {"
+          }
+        }
+      ]
+    },
+    {
+      "key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "branches": [
+        "harden/launch-luna"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current adds generated-output declarations and copies both caller-owned arrays at execute admission while keeping the active-task guard. Worker removes this immutable verification-contract capture.",
+          "needed_worker_patch": "Keep verificationOutputs and defensive copies of verificationCommands/verificationOutputs; do not let worker callers mutate admitted commands or output exemptions.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 0,
+            "current_anchor": "verificationOutputs?: string[];",
+            "worker_anchor": "}): Promise<OrchestratorResult> {"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current restores task identity/mode, original baseline/spend/deadline and tightens the original cap; missing-budget legacy checkpoints fail closed. Worker deletion removes persistent admission.",
+          "needed_worker_patch": "Keep the full current taskBudget restoration/new-admission block. Never reset original admitted spend or deadline on retry/resume; tighten, never expand, restored caps.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 1,
+            "current_anchor": "const restored = this._restoredTaskBudget?.task === params.task && this._restoredTaskBudget.mode === params.mode ? this._restoredTaskBudget : undefined;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current repair feedback contains sanitized executed diagnostics as untrusted data and forbids verifier/export removal. Worker supplies less context and omits those integrity constraints.",
+          "needed_worker_patch": "Keep JSON command/exit-code/sanitized-diagnostic feedback and the explicit untrusted-data and verifier-preservation instructions. Rerun the same admitted commands; apply U1 repair eligibility without changing admission.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 2,
+            "current_anchor": "const feedback = failed.map(evidence => JSON.stringify({ command: evidence.description,",
+            "worker_anchor": "const feedback = failed.map(evidence => `${evidence.description}: exit ${evidence.data.exitCode}`).join('\\n');"
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current extracts only the turn-local user/result transcript and suppresses extraction for security-rejected runs. Worker deletion removes this compatible memory wiring.",
+          "needed_worker_patch": "Retain the current guarded turn-local extraction and cursor 0; no stale writer history, failed-security content or budget-rebased provider work.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 3,
+            "current_anchor": "if (this.autoExtract && params.task && !this._completion?.securityRejected) {",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current derives cap and captured tracker baseline from the admitted taskBudget. Worker takes params.costCap/default10 and re-snapshots total cost per attempt, renewing the apparent allowance.",
+          "needed_worker_patch": "Use current taskBudget-derived cap and spendBaseline, captured locally for asynchronous calls. Do not rebase a restored task or repair attempt.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 4,
+            "current_anchor": "const { task, mode, preset, presetAliases, conversationHistory, skillModel, style } = params;",
+            "worker_anchor": "const { task, mode, preset, presetAliases, costCap = 10, conversationHistory, skillModel, style } = params;"
+          }
+        },
+        {
+          "index": 5,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current retains original deadline, copied verification declarations, provenance/security/provider guard state and cumulative-task admission. Worker resets deadline to a fresh timeout, shrinks state, and checks attempt-local spend.",
+          "needed_worker_patch": "Keep the full current completion and admit setup, original-deadline composition, legacy-checkpoint refusal and captured baseline/cumulative spend checks; never create fresh allowance on retry.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 5,
+            "current_anchor": "const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(Math.max(1, (taskBudget?.deadlineMs ?? this._clock() + EXECUTE_TIMEOUT_MS) - this._clock())),  ...(params.signal ? [params.signal] : [])]);",
+            "worker_anchor": "const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS), ...(params.signal ? [params.signal] : [])]);"
+          }
+        },
+        {
+          "index": 6,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current composes each call signal and charges captured completion plus taskBudget before post-return cancellation rejection, preserving late-call attribution. Worker discards per-call signals and only charges local attempt spend.",
+          "needed_worker_patch": "Keep composed options.signal, pre-call abort check and dual captured-ledger charge before post-call cancellation checks. No charges to a later mutable active run.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 6,
+            "current_anchor": "const signal = options?.signal ? composeAbortSignals([executeSignal, options.signal]) : executeSignal;",
+            "worker_anchor": "const result = await target.complete(messages, { ...options, signal: executeSignal });"
+          }
+        },
+        {
+          "index": 7,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current exposes the task admission wrapper to dynamically resolved providers; worker deletion bypasses that connection. Context lines 1675-1676 consume it.",
+          "needed_worker_patch": "Retain completion.guardProvider = wrap and ensure current dynamically adapted providers use it instead of stale worker state.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 7,
+            "current_anchor": "completion.guardProvider = wrap;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 8,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current composes tool-local signals and tracks pending work and delivery provenance. Worker erases signal composition and artifact tracking. The late-write attribution ordering issue is a current follow-up, not justification for rollback.",
+          "needed_worker_patch": "Keep all current tool guard semantics; apply U2 by recording proven successful effects on captured completion before post-call abort checks while still rejecting canceled results and further work.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 8,
+            "current_anchor": "const signal = context.signal ? composeAbortSignals([executeSignal, context.signal]) : executeSignal;",
+            "worker_anchor": "const result = await originalExecutor.execute(name, args, { ...context, signal: executeSignal, mode: completion.mode });"
+          }
+        },
+        {
+          "index": 9,
+          "decision": "combine",
+          "selected_side": "current-with-required-patch",
+          "reason": "Worker artifact-preservation intent can coexist with current fail-closed completion, but its countSourceFiles heuristic attributes pre-existing files to this run and its status cast conceals stale typing.",
+          "needed_worker_patch": "Use only recorded, surviving, actual run-owned writes (including U2 late-write attribution) to report preserved artifacts after aggregation failure. Return needs_user via current completeResult with unverified failure and safe preserved-path metadata; no done promotion, raw exception echo, countSourceFiles heuristic, fake evidence, stale casts or inner final_response. With no attributable artifact, keep current error.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 9,
+            "current_anchor": "(empty current region)",
+            "worker_anchor": "// If the task wanted files and at least one valid source file already"
+          }
+        },
+        {
+          "index": 10,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current blocks prose materialization when a write or shell delivery already occurred. Worker removes both checks and may overwrite or substitute closing prose for an actual preserved artifact.",
+          "needed_worker_patch": "Keep !writtenPaths.size and !performedShell together with existing done, cancellation, mode and target-change checks. Preserve tool artifacts; synthesis alone is not executed delivery.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 10,
+            "current_anchor": "if (status === 'done' && !this._completion?.signal.aborted && !this._completion?.writtenPaths?.size && !this._completion?.performedShell && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {",
+            "worker_anchor": "if (status === 'done' && !this._completion?.signal.aborted && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {"
+          }
+        },
+        {
+          "index": 11,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current completion checks task-cumulative spend and tracker delta from the admitted baseline, then passes explicit generatedOutputs to real command verification. Worker only sees attempt-local provider spend and drops declarations.",
+          "needed_worker_patch": "Keep the full current budget/pending/non-done gate and generatedOutputs forwarding; preserve real command/exit-code/freshness and all existing contract-hash checks. No prose or stale worker result type may replace verification.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 11,
+            "current_anchor": "?? (Math.max(this._taskBudget?.providerSpend ?? run?.providerSpend ?? 0, this.costTracker.getTotalCost() - this._spendBaseline) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)",
+            "worker_anchor": "?? ((run?.providerSpend ?? 0) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)"
+          }
+        },
+        {
+          "index": 12,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current generatedOutputs field is consumed by initialization and verification; worker deletion creates a stale completion contract.",
+          "needed_worker_patch": "Keep generatedOutputs: string[] with current initialization/forwarding. Rebase worker types, not the current API.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 12,
+            "current_anchor": "generatedOutputs: string[];",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 13,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current artifact provenance, security rejection and dynamic provider guard fields have surviving consumers; worker type only includes spend and would remove these defenses.",
+          "needed_worker_patch": "Retain writtenPaths, performedShell, providerSpend, securityRejected and guardProvider current types and captured ownership; do not restore the incomplete worker shape.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+            "conflict_index": 13,
+            "current_anchor": "writtenPaths: Set<string>;",
+            "worker_anchor": "providerSpend: number;"
+          }
+        }
+      ]
+    },
+    {
+      "key": "da35de2527282d89547b9819e18d7ab3aecd0794bcc8a65492f4a67f96e7600c",
+      "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+      "branches": [
+        "harden/launch-luna",
+        "harden/launch-sol"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current permits provider-independent persistence and recall, waiting for memory readiness before returning base. Worker requires a SideQueryProvider even for recall-only use and removes that safe fallback.",
+          "needed_worker_patch": "Retain optional provider, await memory.ready, shared base and no-provider early return; initialize extraction only when a real provider is supplied.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "da35de2527282d89547b9819e18d7ab3aecd0794bcc8a65492f4a67f96e7600c",
+            "conflict_index": 0,
+            "current_anchor": "export async function createRuntimeMemory(workspaceRoot: string, provider?: SideQueryProvider, memoryPersistence = new MemoryPersistence({ workspaceRoot })) {",
+            "worker_anchor": "export async function createRuntimeMemory(workspaceRoot: string, provider: SideQueryProvider, memoryPersistence = new MemoryPersistence({ workspaceRoot })) {"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Spreading the current base reuses the same initialized persistence/recall objects for the provider-backed case. Worker duplicates their construction and is tied to the now-required-provider branch.",
+          "needed_worker_patch": "Keep ...base plus provider-backed autoExtract; do not recreate RecallService or remove provider-free recall.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "da35de2527282d89547b9819e18d7ab3aecd0794bcc8a65492f4a67f96e7600c",
+            "conflict_index": 1,
+            "current_anchor": "...base,",
+            "worker_anchor": "memoryPersistence,"
+          }
+        }
+      ]
+    },
+    {
+      "key": "c25ff7b0a88eed34016048d1d31015a3b8aae788dddeecf3b0483f29f7644bc0",
+      "file": "packages/chimera-core/src/provider-adapter.ts",
+      "branches": [
+        "harden/launch-luna",
+        "harden/launch-sol"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current bounds JSON decoding to two layers, accommodating double-encoded argument objects without unbounded parsing. Worker single-decode rejects those responses. This hunk does not authorize skipping the existing post-decode argument validation.",
+          "needed_worker_patch": "Keep the two-layer loop and Invalid tool-call arguments error on parse failure; preserve downstream object/shape validation and never evaluate argument strings as code.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "c25ff7b0a88eed34016048d1d31015a3b8aae788dddeecf3b0483f29f7644bc0",
+            "conflict_index": 0,
+            "current_anchor": "for (let depth = 0; depth < 2 && typeof parsed === 'string'; depth++) {",
+            "worker_anchor": "if (typeof value === 'string') {"
+          }
+        }
+      ]
+    },
+    {
+      "key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "branches": [
+        "harden/launch-sol"
+      ],
+      "conflicts": [
+        {
+          "index": 0,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current adds generated-output declarations and copies both caller-owned arrays at execute admission while keeping the active-task guard. Worker removes this immutable verification-contract capture.",
+          "needed_worker_patch": "Keep verificationOutputs and defensive copies of verificationCommands/verificationOutputs; do not let worker callers mutate admitted commands or output exemptions.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 0,
+            "current_anchor": "verificationOutputs?: string[];",
+            "worker_anchor": "}): Promise<OrchestratorResult> {"
+          }
+        },
+        {
+          "index": 1,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current restores task identity/mode, original baseline/spend/deadline and tightens the original cap; missing-budget legacy checkpoints fail closed. Worker deletion removes persistent admission.",
+          "needed_worker_patch": "Keep the full current taskBudget restoration/new-admission block. Never reset original admitted spend or deadline on retry/resume; tighten, never expand, restored caps.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 1,
+            "current_anchor": "const restored = this._restoredTaskBudget?.task === params.task && this._restoredTaskBudget.mode === params.mode ? this._restoredTaskBudget : undefined;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 2,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current repair feedback contains sanitized executed diagnostics as untrusted data and forbids verifier/export removal. Worker supplies less context and omits those integrity constraints.",
+          "needed_worker_patch": "Keep JSON command/exit-code/sanitized-diagnostic feedback and the explicit untrusted-data and verifier-preservation instructions. Rerun the same admitted commands; apply U1 repair eligibility without changing admission.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 2,
+            "current_anchor": "const feedback = failed.map(evidence => JSON.stringify({ command: evidence.description,",
+            "worker_anchor": "const feedback = failed.map(evidence => `${evidence.description}: exit ${evidence.data.exitCode}`).join('\\n');"
+          }
+        },
+        {
+          "index": 3,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current suppresses memory extraction after security rejection; worker removes that condition and can persist rejected content.",
+          "needed_worker_patch": "Keep !this._completion?.securityRejected on the extraction gate; retain the current turn-local transcript and do not store rejected content.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 3,
+            "current_anchor": "if (this.autoExtract && params.task && !this._completion?.securityRejected) {",
+            "worker_anchor": "if (this.autoExtract && params.task) {"
+          }
+        },
+        {
+          "index": 4,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current derives cap and captured tracker baseline from the admitted taskBudget. Worker takes params.costCap/default10 and re-snapshots total cost per attempt, renewing the apparent allowance.",
+          "needed_worker_patch": "Use current taskBudget-derived cap and spendBaseline, captured locally for asynchronous calls. Do not rebase a restored task or repair attempt.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 4,
+            "current_anchor": "const { task, mode, preset, presetAliases, conversationHistory, skillModel, style } = params;",
+            "worker_anchor": "const { task, mode, preset, presetAliases, costCap = 10, conversationHistory, skillModel, style } = params;"
+          }
+        },
+        {
+          "index": 5,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current retains original deadline, copied verification declarations, provenance/security/provider guard state and cumulative-task admission. Worker resets deadline to a fresh timeout, shrinks state, and checks attempt-local spend.",
+          "needed_worker_patch": "Keep the full current completion and admit setup, original-deadline composition, legacy-checkpoint refusal and captured baseline/cumulative spend checks; never create fresh allowance on retry.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 5,
+            "current_anchor": "const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(Math.max(1, (taskBudget?.deadlineMs ?? this._clock() + EXECUTE_TIMEOUT_MS) - this._clock())),  ...(params.signal ? [params.signal] : [])]);",
+            "worker_anchor": "const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS), ...(params.signal ? [params.signal] : [])]);"
+          }
+        },
+        {
+          "index": 6,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current cost charge updates both the captured run completion and original task ledger, so late returns and retries cannot reset accumulated spend. Worker drops taskBudget.providerSpend.",
+          "needed_worker_patch": "Keep the single estimated cost applied to completion.providerSpend and captured taskBudget.providerSpend before existing abort checks; never charge a replacement task ledger.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 6,
+            "current_anchor": "const cost = this.estimateCost(result.usage, target);",
+            "worker_anchor": "completion.providerSpend += this.estimateCost(result.usage, target);"
+          }
+        },
+        {
+          "index": 7,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current exposes the task admission wrapper to dynamically resolved providers; worker deletion bypasses that connection. Context lines 1675-1676 consume it.",
+          "needed_worker_patch": "Retain completion.guardProvider = wrap and ensure current dynamically adapted providers use it instead of stale worker state.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 7,
+            "current_anchor": "completion.guardProvider = wrap;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 8,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current records successful shell work and attributable written paths so existing tool artifacts are not replaced by prose. Worker deletes the only additions in this region.",
+          "needed_worker_patch": "Retain shell/write provenance tracking. Coordinate U2 ordering with the surrounding tool wrapper so a canceled late write is preserved/reported, never accepted as verified completion.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 8,
+            "current_anchor": "if (result.success && name === 'run_shell_command') completion.performedShell = true;",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 9,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current blocks prose materialization when a write or shell delivery already occurred. Worker removes both checks and may overwrite or substitute closing prose for an actual preserved artifact.",
+          "needed_worker_patch": "Keep !writtenPaths.size and !performedShell together with existing done, cancellation, mode and target-change checks. Preserve tool artifacts; synthesis alone is not executed delivery.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 9,
+            "current_anchor": "if (status === 'done' && !this._completion?.signal.aborted && !this._completion?.writtenPaths?.size && !this._completion?.performedShell && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {",
+            "worker_anchor": "if (status === 'done' && !this._completion?.signal.aborted && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {"
+          }
+        },
+        {
+          "index": 10,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current completion checks task-cumulative spend and tracker delta from the admitted baseline, then passes explicit generatedOutputs to real command verification. Worker only sees attempt-local provider spend and drops declarations.",
+          "needed_worker_patch": "Keep the full current budget/pending/non-done gate and generatedOutputs forwarding; preserve real command/exit-code/freshness and all existing contract-hash checks. No prose or stale worker result type may replace verification.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 10,
+            "current_anchor": "?? (Math.max(this._taskBudget?.providerSpend ?? run?.providerSpend ?? 0, this.costTracker.getTotalCost() - this._spendBaseline) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)",
+            "worker_anchor": "?? ((run?.providerSpend ?? 0) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)"
+          }
+        },
+        {
+          "index": 11,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current generatedOutputs field is consumed by initialization and verification; worker deletion creates a stale completion contract.",
+          "needed_worker_patch": "Keep generatedOutputs: string[] with current initialization/forwarding. Rebase worker types, not the current API.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 11,
+            "current_anchor": "generatedOutputs: string[];",
+            "worker_anchor": "(worker deletion)"
+          }
+        },
+        {
+          "index": 12,
+          "decision": "current",
+          "selected_side": "current",
+          "reason": "Current artifact provenance, security rejection and dynamic provider guard fields have surviving consumers; worker type only includes spend and would remove these defenses.",
+          "needed_worker_patch": "Retain writtenPaths, performedShell, providerSpend, securityRejected and guardProvider current types and captured ownership; do not restore the incomplete worker shape.",
+          "evidence": {
+            "source": "research/oct13-consolidation/conflicts-core.json",
+            "entry_key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+            "conflict_index": 12,
+            "current_anchor": "writtenPaths: Set<string>;",
+            "worker_anchor": "providerSpend: number;"
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "U1",
+      "severity": "medium",
+      "kind": "required-follow-up-not-a-side-selection-tie",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "related_conflicts": [
+        {
+          "key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+          "index": 0
+        },
+        {
+          "key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+          "index": 2
+        },
+        {
+          "key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+          "index": 2
+        }
+      ],
+      "evidence": "Current execute lines 753-754 retain/tighten the restored cap; line 760 computes repair remaining from params.costCap ?? 10 rather than that admission cap. Inner admission still prevents overspend, so this is not evidence of a successful budget bypass.",
+      "reason": "A restored lower cap or previously consumed ledger can make repair eligibility claim positive remaining allowance when the admitted task is exhausted. Preserve admission and make repair eligibility use the same ledger.",
+      "needed_worker_patch": "Compute repair remaining from the immutable admitted task cap less the maximum of captured cumulative task providerSpend and tracker delta from its original baseline. Preserve original deadline and identity for repair; do not replace taskBudget or reset providerSpend/spendBaseline. Keep per-attempt reporting separate from admission accounting.",
+      "acceptance": "Later execution must cover restored tightened caps, spend consumed before the repair attempt, and no extra provider admission at exhaustion. No builds/tests were run in this review."
+    },
+    {
+      "id": "U2",
+      "severity": "high",
+      "kind": "required-follow-up-for-combined-artifact-reporting",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "related_conflicts": [
+        {
+          "key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+          "index": 4
+        },
+        {
+          "key": "5db6e60f294cd815e8647ae691eee5ea74dcc914b7471c245b8c29b14c57242f",
+          "index": 5
+        },
+        {
+          "key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+          "index": 8
+        },
+        {
+          "key": "1189d185d3c3cd148584dc7122de6dda0340044cd4bd4834e7b3590c89588841",
+          "index": 9
+        },
+        {
+          "key": "8b3f25d8701c30118669541f9cdd32cc77e5b17c806ea9f7ddc6400720c7660e",
+          "index": 8
+        }
+      ],
+      "evidence": "Current tool wrapper lines 846-854 awaits the executor, then throws for cancellation at 847-848 before recording successful artifact paths at 851-854. The worker recovery hunk uses countSourceFiles rather than task-owned write evidence.",
+      "reason": "A tool can have written a real artifact and return after cancellation, yet the current attribution set remains empty. Merely preserving current ordering is insufficient evidence for the proposed preserved-artifact recovery. Provider late cost attribution already uses captured taskBudget/completion and must survive unchanged.",
+      "needed_worker_patch": "Journal proven successful run-owned file/shell effects to captured completion before post-return cancellation rejection, preserving files and original-run ownership even after a new run starts. Still reject the canceled result and admit no subsequent work. Recovery may report only these attributable surviving artifacts as unverified needs_user; no pre-existing-file counts, done promotion or synthetic evidence. If the executor cannot provide trustworthy effect provenance, leave recovery disabled and request that narrow execution-journal contract rather than infer delivery from existence.",
+      "acceptance": "Later execution must cover pre-existing source with no run write, canceled late successful write, no late completion mutation of a replacement run, synthesis failure with preserved artifacts, and mandatory failed/unexecuted verification remaining unverified. No such execution was performed here."
+    }
+  ]
+}

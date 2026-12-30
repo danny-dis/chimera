@@ -1,0 +1,764 @@
+diff --git a/packages/chimera-cli/src/cli-router.ts b/packages/chimera-cli/src/cli-router.ts
+index e2ab286..c128fb7 100644
+--- a/packages/chimera-cli/src/cli-router.ts
++++ b/packages/chimera-cli/src/cli-router.ts
+@@ -1,9 +1,8 @@
+ import { Command } from 'commander';
+ import * as readline from 'readline';
+ import { resolve } from 'path';
+-import { readFileSync } from 'fs';
+ import { SessionOrchestrator, EventStream, LongTermMemory, MemoryPersistence, CoordinatorEngine, runWorkflow, SchedulerManager } from '@chimera/core';
+-import type { LLMProvider, OrchestratorResult, ToolExecutorInterface, ToolRegistryInterface, WorkflowDefinition } from '@chimera/core';
++import type { OrchestratorResult, ToolExecutorInterface, ToolRegistryInterface, WorkflowDefinition } from '@chimera/core';
+ import type { Mode, DeliberationMode } from '@chimera/core';
+ import { getBuiltInPreset } from '@chimera/core';
+ import { ProviderFactory, RateLimitError, ProviderUnavailableError, ProviderError, RateLimiter, SimpleModelRegistry } from '@chimera/providers';
+@@ -13,21 +12,15 @@ import { LearningEngine } from '@chimera/learning';
+ import { UserSkillModel, tierMessage, suggestNextValue, resolveActiveStyle } from '@chimera/learning';
+ import type { ObservedCapability } from '@chimera/learning';
+ import type { TieredMessage, SkillTier } from '@chimera/learning';
+-import { ToolRegistry, ToolExecutor, HookExecutor, allTools, getDiagnosticsForFile, setAutoApprove, disposeAllLspServices } from '@chimera/tools';
+-import {
+-  PermissionEngine,
+-  readOnlyProfile,
+-  editFilesProfile,
+-  fullAccessProfile,
+-  type PermissionRule,
+-} from '@chimera/tools';
++import { getDiagnosticsForFile, setAutoApprove, disposeAllLspServices } from '@chimera/tools';
++import type { ToolRegistry, ToolExecutor } from '@chimera/tools';
++import { createToolContext, buildPermissionEngine } from './tool-context.js';
++import { buildHelpProgram } from './help-program.js';
+ import { runEval, formatEvalMarkdown } from './eval-runner.js';
++import { adaptProvider } from './provider-adapter.js';
+ import { runSlashCommand } from './commands/registry.js';
+ import type { ReplContext } from './commands/registry.js';
+-import { registerSkillCommand } from './commands/skill.js';
+-import { registerWorkflowCommand } from './commands/workflow.js';
+-import { registerLearnCommand } from './commands/learn.js';
+-import { registerProjectsCommand } from './commands/projects.js';
++
+ import { autoGenerateConfig, configExists, loadConfig, getProvidersByRole, getDefaultPreset, type ResolvedProvider, type ChimeraConfig } from './config-loader.js';
+ import { cleanupStaleWorktrees, removeWorktree } from '@chimera/isolation';
+ // @chimera/tui depends on Ink, which is ESM with top-level await.
+@@ -39,103 +32,6 @@ import type { AgentRole } from '@chimera/core';
+ import { createFallbackProvider } from './fallback-provider.js';
+ import { runSetup } from './commands/setup.js';
+ 
+-/**
+- * Read the installed CLI version off our own package.json.
+- *
+- * This module is emitted as CommonJS (see the Ink note above), so `__dirname`
+- * is available and resolves to `dist/` — the package root is one level up.
+- * Never throws: a missing or unreadable manifest degrades to 'unknown' rather
+- * than taking down every `chimera` invocation.
+- */
+-function readPackageVersion(): string {
+-  try {
+-    const manifest = readFileSync(resolve(__dirname, '..', 'package.json'), 'utf-8');
+-    return (JSON.parse(manifest) as { version?: string }).version ?? 'unknown';
+-  } catch {
+-    return 'unknown';
+-  }
+-}
+-
+-function adaptProvider(provider: ModelProvider): LLMProvider {
+-  return {
+-    async complete(messages, options) {
+-      const mappedMessages = messages.map((m) => {
+-        const extra = m as unknown as Record<string, unknown>;
+-        const msg: import('@chimera/providers').Message = {
+-          role: m.role as 'system' | 'user' | 'assistant' | 'tool',
+-          content: m.content,
+-        };
+-        if (m.role === 'tool') {
+-          if (typeof extra.tool_call_id === 'string') {
+-            msg.toolResultId = extra.tool_call_id;
+-          } else {
+-            try {
+-              const parsed = JSON.parse(m.content);
+-              if (parsed.toolCallId) {
+-                msg.toolResultId = parsed.toolCallId;
+-              }
+-            } catch { /* content is not JSON — leave toolResultId undefined */ }
+-          }
+-        }
+-        if (m.role === 'assistant') {
+-          // Accept BOTH history shapes: snake_case `tool_calls` with nested
+-          // `function` (session-orchestrator.buildToolResultMessages, trio
+-          // mode) and camelCase `toolCalls` with flat name/arguments
+-          // (agent-tool-loop solo/spawner modes). Missing this mapping drops
+-          // the assistant's prior tool calls out of the request entirely, so
+-          // from turn 2 onward the upstream sees orphaned tool results,
+-          // abandons the tool protocol, and narrates pseudo-XML instead of
+-          // emitting native calls — the solo code-edit false-success class.
+-          const raw = Array.isArray(extra.tool_calls)
+-            ? extra.tool_calls
+-            : Array.isArray(extra.toolCalls)
+-              ? extra.toolCalls
+-              : undefined;
+-          if (raw) {
+-            msg.toolCalls = (raw as Array<Record<string, unknown>>)
+-              .filter((tc) => tc && typeof tc === 'object')
+-              .map((tc) => {
+-                const fn = tc.function as { name?: unknown; arguments?: unknown } | undefined;
+-                const name = typeof fn?.name === 'string' ? fn.name : typeof tc.name === 'string' ? tc.name : '';
+-                const args =
+-                  typeof fn?.arguments === 'string'
+-                    ? fn.arguments
+-                    : typeof tc.arguments === 'string'
+-                      ? tc.arguments
+-                      : JSON.stringify(tc.arguments ?? {});
+-                return { id: String(tc.id ?? ''), name, arguments: args };
+-              })
+-              .filter((tc) => tc.name.length > 0);
+-          }
+-        }
+-        return msg;
+-      });
+-
+-      const result = await provider.complete(mappedMessages, {
+-        temperature: options?.temperature,
+-        maxTokens: options?.maxTokens,
+-        responseFormat: options?.responseFormat,
+-        tools: options?.tools,
+-        cacheControl: options?.cacheControl,
+-      });
+-      return {
+-        content: result.content,
+-        toolCalls: result.toolCalls?.map((tc) => ({
+-          id: tc.id,
+-          name: tc.name,
+-          arguments: typeof tc.arguments === 'string'
+-            ? JSON.parse(tc.arguments)
+-            : tc.arguments,
+-        })),
+-        usage: {
+-          inputTokens: result.usage.inputTokens,
+-          outputTokens: result.usage.outputTokens,
+-        },
+-      };
+-    },
+-  };
+-}
+-
+ /**
+  * Format a provider error into a user-actionable message.
+  * Instead of "Rate limit exceeded: HTTP 429", the user sees which provider
+@@ -240,50 +136,6 @@ interface FileDiffLike {
+   deletions: number;
+ }
+ 
+-/**
+- * Mutating write tools gated by the interactive pre-write approval flow.
+- * In a real terminal (non --yolo) these request approval, and the executor
+- * attaches a pre-write diff to the request so the user sees it before the
+- * write lands. The rule order matters: the 'ask' rules must precede any
+- * catch-all so they win the first-match evaluation.
+- */
+-const WRITE_GATE_TOOLS: ReadonlyArray<PermissionRule> = [
+-  { toolPattern: 'write_file', decision: 'ask' },
+-  { toolPattern: 'edit_file', decision: 'ask' },
+-  { toolPattern: 'search_replace', decision: 'ask' },
+-  { toolPattern: 'apply_patch', decision: 'ask' },
+-];
+-
+-/**
+- * Build the permission engine for a one-shot run. `--yolo` gets full access
+- * (plus auto-approve elsewhere); plan/ask/review are read-only. In edit modes
+- * with an interactive terminal, the write tools above are flipped to 'ask' so
+- * the pre-write approval gate engages (--yolo / headless bypass it).
+- */
+-function buildPermissionEngine(
+-  yolo: boolean,
+-  mode: Mode,
+-  interactive: boolean,
+-): PermissionEngine {
+-  const profile = yolo
+-    ? fullAccessProfile
+-    : mode === 'plan' || mode === 'ask' || mode === 'review'
+-      ? readOnlyProfile
+-      : editFilesProfile;
+-  const engine = new PermissionEngine(profile);
+-  if (!yolo && interactive) {
+-    engine.loadProfile({
+-      name: `${profile.name}Interactive`,
+-      mode: profile.mode,
+-      rules: [
+-        ...(profile.rules ?? []).filter((r) => r.toolPattern !== '*'),
+-        ...WRITE_GATE_TOOLS,
+-      ],
+-    });
+-  }
+-  return engine;
+-}
+-
+ /**
+  * Fully-wired run context, produced by `buildRunContext()` and consumed by
+  * every entry point (one-shot run, REPL, TUI, resume, slash commands).
+@@ -305,14 +157,22 @@ export class CliRouter {
+   private program: Command;
+   private verbose = false;
+   private noLearn = false;
+-  private sessionStore: CheckpointStore;
+-  private memory: LongTermMemory;
+-  private memoryPersistence: MemoryPersistence;
+-  private learningEngine: LearningEngine;
++  private sessionStore!: CheckpointStore;
++  private memory!: LongTermMemory;
++  private memoryPersistence!: MemoryPersistence;
++  private learningEngine!: LearningEngine;
++  private _runtimeInitialized = false;
+ 
+   constructor() {
+-    this.program = new Command();
+-    this.program.option('--mode <mode>', 'launch mode: tui (default), repl, or rpc (headless JSON-RPC over stdio)');
++    this.program = buildHelpProgram();
++    this.setupCommands();
++  }
++
++  private initializeRuntime(): void {
++    if (this._runtimeInitialized) {
++      return;
++    }
++    this._runtimeInitialized = true;
+     this.sessionStore = new CheckpointStore();
+     const workspaceRoot = process.cwd();
+     this.memoryPersistence = new MemoryPersistence({ workspaceRoot });
+@@ -323,18 +183,22 @@ export class CliRouter {
+       autoApply: true,
+       minSessionsThreshold: 1,
+     });
+-    this.setupCommands();
+   }
+ 
++
++
+   /**
+    * Build a fully-wired run context: tools, resolved providers, a live
+    * `SimpleModelRegistry`, active `RateLimiter`, and a
+-   * `SessionOrchestrator` that receives all of them. Previously this method
+-   * omitted `options.registry` and the enforcers, which left `_registry` null
+-   * and silently disabled the entire DeliberationEngine
+-   * (solo/duo/trio/fusion/hive/swarm/auto).
++   * `SessionOrchestrator` that receives all of them. The `mode` parameter
++   * carries the requested/effective mode into the permission engine so that
++   * read-only modes (ask/plan/review) cannot write even when auto-approve
++   * is active.
+    */
+-  private async buildRunContext(): Promise<RunContext> {
++  private async buildRunContext(
++    mode: Mode,
++    options?: { yolo?: boolean; interactive?: boolean },
++  ): Promise<RunContext> {
+     const eventStream = new EventStream();
+ 
+     if (this.verbose) {
+@@ -343,18 +207,8 @@ export class CliRouter {
+       });
+     }
+ 
+-    // Wire up tool system (kept intact — tools must still register).
+-    const toolRegistry = new ToolRegistry();
+-    const hookExecutor = new HookExecutor();
+-    const toolExecutor = new ToolExecutor(
+-      toolRegistry,
+-      () => 'allow' as const, // Default: allow all tools
+-      undefined,
+-      hookExecutor,
+-    );
+-    for (const tool of allTools) {
+-      toolRegistry.register(tool as unknown as Parameters<typeof toolRegistry.register>[0]);
+-    }
++    // Wire up tool system with mode-based permission enforcement.
++    const { toolRegistry, toolExecutor } = createToolContext(mode, options);
+ 
+     // Resolve providers (reuse existing resolution — never duplicate it).
+     const mapped = await this.getRoleMappedProviders();
+@@ -430,8 +284,11 @@ export class CliRouter {
+   }
+ 
+   /** Thin backward-compatible accessor. Prefer `buildRunContext()`. */
+-  private async initOrchestrator(): Promise<SessionOrchestrator> {
+-    return (await this.buildRunContext()).orchestrator;
++  private async initOrchestrator(
++    mode: Mode,
++    options?: { yolo?: boolean; interactive?: boolean },
++  ): Promise<SessionOrchestrator> {
++    return (await this.buildRunContext(mode, options)).orchestrator;
+   }
+ 
+   private buildProviderFromEntry(entry: ResolvedProvider): ModelProvider | null {
+@@ -597,7 +454,17 @@ export class CliRouter {
+     // Resolve preset aliases: map preset name → role→alias mapping
+     const presetAliases = this.resolvePresetAliases(preset);
+ 
+-    const ctx = await this.buildRunContext();
++    // #1d/#1e/#3d — Mode-based permission gating.
++    // plan/ask/review become read-only (no writes); `code`/`debug` permit edits.
++    // `--yolo` opts into full-access for code/debug only (off by default).
++    // In an interactive terminal the four write tools flip to 'ask', engaging
++    // the pre-write approval gate (diff shown before the write lands).
++    // The permission engine is attached to the tool executor via
++    // buildRunContext(mode, { yolo, interactive }) — read-only modes cannot
++    // write even with yolo.
++    const yolo = process.argv.includes('--yolo') || opts.yolo === true;
++    const interactive = process.stdin.isTTY === true;
++    const ctx = await this.buildRunContext(mode, { yolo, interactive });
+     const orchestrator = ctx.orchestrator;
+     // Pass backend URL from config to orchestrator for alias resolution
+     const config = loadConfig();
+@@ -608,14 +475,6 @@ export class CliRouter {
+       orchestrator.setConfigBackend(backendUrl, config?.providers?.[0]?.api_key);
+     }
+ 
+-    // #1d/#1e/#3d — Mode-based permission gating.
+-    // plan/ask/review become read-only (no writes); `code`/`debug` permit edits.
+-    // `--yolo` opts into full-access (off by default, for CI/trusted automation).
+-    // In an interactive terminal the four write tools flip to 'ask', engaging
+-    // the pre-write approval gate (diff shown before the write lands).
+-    const yolo = process.argv.includes('--yolo') || opts.yolo === true;
+-    const permissionEngine = buildPermissionEngine(yolo, mode, process.stdin.isTTY === true);
+-    ctx.toolExecutor.setPermissionEngine(permissionEngine);
+     // When running headless (--yolo or NONINTERACTIVE=1 / --yes), auto-approve
+     // the per-tool 'ask' gate so background/CI builds can actually write to
+     // disk instead of stalling on a stdin prompt that will never arrive.
+@@ -820,13 +679,8 @@ export class CliRouter {
+ 
+   private setupCommands(): void {
+     this.program
+-      .name('chimera')
+-      .description('Chimera — sovereign AI coding agent')
+-      .version(readPackageVersion(), '-V, --version', 'output the installed chimera version')
+-      .option('-v, --verbose', 'enable verbose event logging')
+-      .option('--no-learn', 'disable automatic learning after each session')
+-      .option('--repl', 'launch line-based REPL instead of the TUI dashboard')
+       .action(async () => {
++        this.initializeRuntime();
+         const opts = this.program.opts();
+         this.verbose = opts.verbose ?? false;
+         this.noLearn = opts.learn === false;
+@@ -934,14 +788,15 @@ export class CliRouter {
+     this.program
+       .command('goal <description...>')
+       .description('Run until a goal is achieved')
+-      .action(async (descParts: string[]) => {
++      .option('--verify <command>', 'verification command (repeatable)', (value: string, previous: string[] = []) => [...previous, value], [])
++      .action(async (descParts: string[], options: { verify: string[] }) => {
+         this.verbose = this.program.opts().verbose ?? false;
+         const goal = descParts.join(' ');
+         if (!goal) {
+           console.error('\n✗ Goal description required.\n');
+           process.exit(1);
+         }
+-        await this.runGoal(goal);
++        await this.runGoal(goal, options.verify);
+       });
+ 
+     this.program
+@@ -981,7 +836,7 @@ export class CliRouter {
+           return;
+         }
+ 
+-        const orchestrator = await this.initOrchestrator();
++        const orchestrator = await this.initOrchestrator(checkpoint.mode);
+         // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         await (orchestrator as any).restoreState(checkpoint as any);
+         console.log(
+@@ -1015,13 +870,6 @@ export class CliRouter {
+         }
+       });
+ 
+-    // Subcommands from dedicated modules — see ./commands/skill.ts,
+-    // ./commands/workflow.ts, and ./commands/learn.ts.
+-    registerSkillCommand(this.program);
+-    registerWorkflowCommand(this.program);
+-    registerLearnCommand(this.program);
+-    registerProjectsCommand(this.program);
+-
+     this.program
+       .command('eval <taskRef>')
+       .description('Run evaluation on a task fixture')
+@@ -1203,7 +1051,8 @@ export class CliRouter {
+       ? adaptProvider(mapped.reviewer)
+       : (allProvidersTui.length > 1 ? createFallbackProvider(allProvidersTui) : adaptProvider(allProvidersTui[0]));
+     const challenger = mapped.challenger ? adaptProvider(mapped.challenger) : undefined;
+-    const orchestrator = await this.initOrchestrator();
++    const ctx = await this.buildRunContext(initialMode);
++    const orchestrator = ctx.orchestrator;
+     // Pass backend URL from config to orchestrator for alias resolution
+     const tuiConfig = loadConfig();
+     const tuiBackendUrl = (tuiConfig as any)?.backend === 'dmr-x' && tuiConfig?.providers?.[0]?.base_url
+@@ -1449,6 +1298,7 @@ export class CliRouter {
+       },
+       onModeChange: (mode) => {
+         currentMode = mode;
++        ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, false, true));
+         tui.update({ mode: currentMode });
+       },
+       onPresetChange: (preset) => {
+@@ -1460,6 +1310,7 @@ export class CliRouter {
+           const cp = await this.sessionStore.load(id);
+           if (cp) {
+             currentMode = cp.mode;
++            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(cp.mode, false, true));
+             // Append a system message indicating resume
+             currentMessages = [...currentMessages, {
+               id: Math.random().toString(36).slice(2),
+@@ -1783,7 +1634,8 @@ export class CliRouter {
+       getProviders: () => this.getProviders(),
+       getSessionStore: () => this.sessionStore,
+       printResult: (r) => this.printResult(r, skillModel),
+-      initOrchestrator: () => this.initOrchestrator(),
++      initOrchestrator: () => this.initOrchestrator(currentMode),
++      executeGoal: (task, verificationCommands) => this.executeGoal(task, verificationCommands),
+     };
+ 
+     rl.prompt();
+@@ -1842,7 +1694,7 @@ export class CliRouter {
+     const reviewer = adaptProvider(mapped.reviewer ?? mapped.writer ?? mapped.fallback[0]);
+     const challenger = mapped.challenger ? adaptProvider(mapped.challenger) : undefined;
+ 
+-      const orchestrator = await this.initOrchestrator();
++      const orchestrator = await this.initOrchestrator(currentMode);
+ 
+       try {
+         const taskWithContext = memoryContext ? `${input}${memoryContext}` : input;
+@@ -2000,38 +1852,65 @@ export class CliRouter {
+     }
+   }
+ 
+-  private async runGoal(goal: string): Promise<void> {
++  private async runGoal(goal: string, verificationCommands: string[] = []): Promise<void> {
+     console.log(`\n◎ Chimera goal — "${goal}"\n`);
++    try {
++      const result = await this.executeGoal(goal, verificationCommands);
++      this.printResult(result);
++      if (result.status !== 'done') process.exitCode = 1;
++      else if (!verificationCommands.length) console.log('  Note: completed without caller-supplied verification; not independently verified.');
++    } catch (err) {
++      console.error(`\n✗ Goal failed: ${err instanceof Error ? err.message : String(err)}\n`);
++      process.exitCode = 1;
++    }
++  }
+ 
++  private async executeGoal(goal: string, verificationCommands: string[] = []): Promise<OrchestratorResult> {
++    const context = await this.buildRunContext('code', { interactive: process.stdin.isTTY === true });
+     const mapped = await this.getRoleMappedProviders();
+-    const writer = adaptProvider(mapped.writer ?? mapped.fallback[0]);
+-    const reviewer = adaptProvider(mapped.reviewer ?? mapped.writer ?? mapped.fallback[0]);
+-
+-    const goalWf: WorkflowDefinition = {
+-      name: 'cli-goal',
+-      steps: [{
+-        id: 'goal',
+-        kind: 'loop',
+-        config: {
+-          prompt: `Work on this goal: ${goal}\n\nWhen the goal is fully achieved, end your response with the word COMPLETE.`,
+-          until: 'COMPLETE',
+-          max_iterations: 20,
+-          fresh_context: true,
+-          role: 'writer',
++    const writerProvider = mapped.writer ?? mapped.fallback[0];
++    const reviewerProvider = mapped.reviewer ?? writerProvider;
++    if (!writerProvider || !reviewerProvider || writerProvider.getModel().provider === 'mock' || reviewerProvider.getModel().provider === 'mock') {
++      context.orchestrator.dispose();
++      throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');
++    }
++    let providerCalls = 0;
++    const budgetError = new Error('Goal provider call limit of 20 exceeded.');
++    const boundedProvider = (provider: ModelProvider) => {
++      const adapted = adaptProvider(provider);
++      return {
++        ...adapted,
++        async complete(...args: Parameters<typeof adapted.complete>) {
++          if (++providerCalls > 20) throw budgetError;
++          return adapted.complete(...args);
+         },
+-      }],
++      };
+     };
+-
+-    const result = await runWorkflow(goalWf, {
+-      handlers: { providers: { writer, reviewer } },
+-    });
+-
+-    if (result.status === 'success') {
+-      const out = result.outputs.goal as { content: string; iterations: number };
+-      console.log(`  ✓ Goal achieved after ${out.iterations} iteration(s)\n${out.content}\n`);
+-    } else {
+-      console.error(`\n✗ Goal not achieved: ${result.error}\n`);
+-      process.exit(1);
++    const writer = boundedProvider(writerProvider);
++    const reviewer = boundedProvider(reviewerProvider);
++    const signal = AbortSignal.timeout(5 * 60_000);
++    console.log(`  Progress: bounded to 20 provider calls and 5 minutes; verification checks: ${verificationCommands.length}.`);
++    try {
++      const execute = context.orchestrator.execute as unknown as (params: {
++        task: string; mode: Mode; providers: { writer: typeof writer; reviewer: typeof reviewer };
++        preset: DeliberationMode; costCap: number;
++        verificationCommands?: string[]; signal?: AbortSignal;
++      }) => Promise<OrchestratorResult>;
++      const result = await execute.call(context.orchestrator, {
++        task: goal,
++        mode: 'code',
++        providers: { writer, reviewer },
++        preset: 'solo',
++        costCap: 10,
++        ...(verificationCommands.length ? { verificationCommands } : {}),
++        signal,
++      });
++      if (providerCalls > 20) throw budgetError;
++      return result;
++    } catch (err) {
++      throw err;
++    } finally {
++      context.orchestrator.dispose();
+     }
+   }
+ 
+@@ -2046,7 +1925,9 @@ export class CliRouter {
+     // parsing, which would already have launched the TUI/REPL).
+     const modeIdx = argv.indexOf('--mode');
+     const mode = modeIdx !== -1 ? argv[modeIdx + 1] : undefined;
+-    if (mode === 'rpc') {
++    const informational = argv.slice(2).some(arg => ['--help', '-h', '--version', '-V'].includes(arg));
++    if (mode === 'rpc' && !informational) {
++      this.initializeRuntime();
+       // Headless JSON-RPC over stdio — same protocol as the standalone
+       // daemon, but inside this process (no separate daemon to boot).
+       // Reuses ChimeraDaemon + its stdio loop; no second protocol.
+@@ -2054,6 +1935,7 @@ export class CliRouter {
+       await runStdioServer(new ChimeraDaemon());
+       return;
+     }
++    this.program.hook('preAction', () => this.initializeRuntime());
+     await this.program.parseAsync(argv);
+   }
+ }
+diff --git a/packages/chimera-cli/src/commands/registry.ts b/packages/chimera-cli/src/commands/registry.ts
+index ce6a0bd..a2c7cc2 100644
+--- a/packages/chimera-cli/src/commands/registry.ts
++++ b/packages/chimera-cli/src/commands/registry.ts
+@@ -80,6 +80,7 @@ export interface ReplContext {
+   printResult(r: OrchestratorResult): void;
+   /** Build a fresh orchestrator (used by task processing). */
+   initOrchestrator(): Promise<SessionOrchestrator>;
++  executeGoal?: (task: string, verificationCommands: string[]) => Promise<OrchestratorResult>;
+ }
+ 
+ export type ReplExitSignal = 'continue' | 'exit';
+@@ -168,13 +169,19 @@ export async function runSlashCommand(
+       return handleLoop(ctx, turns, task);
+     }
+     case 'goal': {
+-      const goal = args.join(' ');
++      const verificationCommands: string[] = [];
++      const goalParts: string[] = [];
++      for (let i = 0; i < args.length; i++) {
++        if (args[i] === '--verify' && args[i + 1]) verificationCommands.push(args[++i]!);
++        else goalParts.push(args[i]!);
++      }
++      const goal = goalParts.join(' ');
+       if (!goal) {
+         console.log('  Usage: /goal <description>');
+         console.log('  Example: /goal all tests pass and no lint errors');
+         return 'continue';
+       }
+-      return handleGoal(ctx, goal);
++      return handleGoal(ctx, goal, verificationCommands);
+     }
+     case 'schedule': {
+       return handleSchedule(ctx, args);
+@@ -299,8 +306,14 @@ async function handleLoop(
+ async function handleGoal(
+   ctx: ReplContext,
+   goal: string,
++  verificationCommands: string[] = [],
+ ): Promise<ReplExitSignal> {
+-  console.log(`\n◎ Goal: "${goal}" — running until achieved...\n`);
++  if (!ctx.executeGoal) {
++    console.error('  Goal execution is unavailable in this session.');
++    ctx.setLoopState({ kind: 'goal', task: goal, maxIterations: 20, currentIteration: 0, status: 'failed', startedAt: Date.now() });
++    return 'continue';
++  }
++  console.log(`\n◎ Goal: "${goal}" — bounded run; verification checks: ${verificationCommands.length}.\n`);
+ 
+   ctx.setLoopState({
+     kind: 'goal',
+@@ -311,38 +324,14 @@ async function handleGoal(
+     startedAt: Date.now(),
+   });
+ 
+-  const providers = await ctx.getProviders();
+-  const writer = ctx.adaptProvider(providers[0]);
+-  const reviewer = ctx.adaptProvider(providers[1] ?? providers[0]);
+-
+-  const goalWf: WorkflowDefinition = {
+-    name: 'user-goal',
+-    steps: [{
+-      id: 'goal',
+-      kind: 'loop',
+-      config: {
+-        prompt: `Work on this goal: ${goal}\n\nWhen the goal is fully achieved, end your response with the word COMPLETE.`,
+-        until: 'COMPLETE',
+-        max_iterations: 20,
+-        fresh_context: true,
+-        role: 'writer',
+-      },
+-    }],
+-  };
+-
+-  const result = await runWorkflow(goalWf, {
+-    handlers: { providers: { writer, reviewer } },
+-  });
+-
+-  if (result.status === 'success') {
+-    const out = result.outputs.goal as { content: string; iterations: number };
+-    ctx.setLoopState({ ...ctx.getLoopState()!, currentIteration: out.iterations, status: 'completed' });
+-    console.log(`  ✓ Goal achieved after ${out.iterations} iteration(s)`);
+-    ctx.printResult({ status: 'done', output: out.content, cost: 0, agentCount: 1, events: [] });
+-  } else {
+-    const state = ctx.getLoopState();
+-    ctx.setLoopState({ ...state!, status: 'failed' });
+-    console.log(`  ✗ Goal not achieved: ${result.error}`);
++  try {
++    const result = await ctx.executeGoal(goal, verificationCommands);
++    ctx.setLoopState({ ...ctx.getLoopState()!, currentIteration: 1, status: result.status === 'done' ? 'completed' : 'failed' });
++    ctx.printResult(result);
++    if (result.status === 'done' && verificationCommands.length === 0) console.log('  Note: completed without caller-supplied verification; not independently verified.');
++  } catch (error) {
++    ctx.setLoopState({ ...ctx.getLoopState()!, status: 'failed' });
++    console.error(`  ✗ Goal failed: ${error instanceof Error ? error.message : String(error)}`);
+   }
+   return 'continue';
+ }
+diff --git a/packages/chimera-cli/src/commands/workflow.ts b/packages/chimera-cli/src/commands/workflow.ts
+index 1cc96d0..759afca 100644
+--- a/packages/chimera-cli/src/commands/workflow.ts
++++ b/packages/chimera-cli/src/commands/workflow.ts
+@@ -13,7 +13,9 @@
+  * (e.g. `standard-draft`, `parallel-decompose`, `quality-gate`).
+  */
+ import { Command } from 'commander';
+-import { readFileSync, existsSync } from 'fs';
++import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'fs';
++import { join } from 'path';
++import { stringify } from 'yaml';
+ import {
+   EventStream,
+   WorkflowAutoLoader,
+@@ -127,6 +129,34 @@ export function registerWorkflowCommand(parent: Command): Command {
+       printTable(['name', 'stepCount', 'path', 'source'], rows);
+     });
+ 
++  wf.command('create <name>')
++    .description('Create a project-local workflow from a built-in template')
++    .option('--template <name>', 'built-in workflow template', 'standard-draft')
++    .action(async (name: string, options: { template: string }) => {
++      if (!/^[a-z][a-z0-9-]{0,47}$/.test(name)) {
++        console.error('✗ Workflow name must start with a lowercase letter and contain only lowercase letters, numbers, and hyphens.');
++        process.exitCode = 1;
++        return;
++      }
++      const sources = await loadWorkflowRegistry(process.cwd());
++      const template = sources.find((source) => source.source === 'builtin')?.registry.get(options.template) as WorkflowDefinition | undefined;
++      if (!template) {
++        console.error(`✗ Built-in workflow template '${options.template}' not found.`);
++        process.exitCode = 1;
++        return;
++      }
++      const directory = join(process.cwd(), '.chimera', 'workflows');
++      const file = join(directory, `${name}.yaml`);
++      if (existsSync(file)) {
++        console.error(`✗ Workflow already exists: ${file}`);
++        process.exitCode = 1;
++        return;
++      }
++      mkdirSync(directory, { recursive: true });
++      writeFileSync(file, stringify({ ...template, name, path: undefined }), { flag: 'wx' });
++      console.log(`✓ Created ${file}`);
++    });
++
+   wf.command('show <name>')
+     .description('Print the workflow definition as YAML')
+     .action(async (name: string) => {
+@@ -183,12 +213,17 @@ export function registerWorkflowCommand(parent: Command): Command {
+ 
+       const eventStream = new EventStream();
+       const providers = await getProviders();
++      if (providers.length === 0 || providers.some((provider) => provider.getModel().provider === 'mock')) {
++        console.error('\n✗ Workflow execution requires a configured real provider. Run `chimera setup` first.\n');
++        process.exitCode = 1;
++        return;
++      }
+       const llmProviders: Record<string, LLMProvider> = {
+-        writer: adaptProvider(providers[0] ?? noopProvider()),
+-        reviewer: adaptProvider(providers[1] ?? providers[0] ?? noopProvider()),
+-        challenger: adaptProvider(providers[2] ?? providers[0] ?? noopProvider()),
+-        decomposer: adaptProvider(providers[0] ?? noopProvider()),
+-        aggregator: adaptProvider(providers[1] ?? providers[0] ?? noopProvider()),
++        writer: adaptProvider(providers[0]),
++        reviewer: adaptProvider(providers[1] ?? providers[0]),
++        challenger: adaptProvider(providers[2] ?? providers[0]),
++        decomposer: adaptProvider(providers[0]),
++        aggregator: adaptProvider(providers[1] ?? providers[0]),
+       };
+ 
+       const stepLog: TieredMessage = {
+@@ -300,21 +335,6 @@ function adaptProvider(p: ModelProvider): LLMProvider {
+   };
+ }
+ 
+-function noopProvider(): ModelProvider {
+-  // Fallback used when no API keys are configured. Lets the workflow runner
+-  // exercise the DAG without making real LLM calls.
+-  return {
+-    async complete(messages: Array<{ role: string; content: string }>) {
+-      return {
+-        content: JSON.stringify({ response: messages.at(-1)?.content ?? '' }),
+-        usage: { inputTokens: 0, outputTokens: 0 },
+-      };
+-    },
+-    getModel() {
+-      return { provider: 'mock', model: 'noop' };
+-    },
+-  } as unknown as ModelProvider;
+-}
+ 
+ function printTable(headers: string[], rows: string[][]): void {
+   const widths = headers.map((h, i) => {
+diff --git a/packages/chimera-cli/src/index.ts b/packages/chimera-cli/src/index.ts
+index ee242d3..abe882f 100644
+--- a/packages/chimera-cli/src/index.ts
++++ b/packages/chimera-cli/src/index.ts
+@@ -1,7 +1,25 @@
+ #!/usr/bin/env node
+-
+ import 'dotenv/config';
+-import { CliRouter } from './cli-router.js';
++import { buildHelpProgram } from './help-program.js';
++
++async function main() {
++  const argv = process.argv.slice(2);
++
++  const isHelpOrVersion = argv.includes('--help') || argv.includes('-h') ||
++    argv.includes('--version') || argv.includes('-V') ||
++    argv.some((__, i) => argv[i - 1] === 'help' || argv[i - 1] === '--help');
++
++  if (isHelpOrVersion) {
++    const program = buildHelpProgram();
++    await program.parseAsync(process.argv);
++  } else {
++    const { CliRouter } = await import('./cli-router.js');
++    const router = new CliRouter();
++    await router.runCli(process.argv);
++  }
++}
+ 
+-const router = new CliRouter();
+-router.runCli(process.argv);
++main().catch((err) => {
++  console.error(err);
++  process.exit(1);
++});

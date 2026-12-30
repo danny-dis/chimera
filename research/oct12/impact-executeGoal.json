@@ -1,0 +1,37 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'executeGoal'. Blast radius differs per candidate (max 83 impacted at risk CRITICAL). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "executeGoal"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 83,
+  "maxRisk": "CRITICAL",
+  "candidates": [
+    {
+      "uid": "",
+      "name": "executeGoal",
+      "kind": "",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "line": 1902,
+      "score": 0.5,
+      "impactedCount": 83,
+      "risk": "CRITICAL",
+      "direct": 74
+    },
+    {
+      "uid": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.executeGoal",
+      "name": "executeGoal",
+      "kind": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "line": 1696,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

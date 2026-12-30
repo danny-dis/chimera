@@ -1,0 +1,21 @@
+{
+  "target": {
+    "id": "Const:packages/chimera-tools/src/tools/shell.ts:runShellCommandTool",
+    "name": "runShellCommandTool",
+    "type": "",
+    "filePath": "packages/chimera-tools/src/tools/shell.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {}
+}

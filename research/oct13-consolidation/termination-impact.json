@@ -1,0 +1,28 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-lsp/src/windows-process-tree.ts:terminateWindowsProcessTree",
+    "name": "terminateWindowsProcessTree",
+    "type": "Function",
+    "filePath": "packages/chimera-lsp/src/windows-process-tree.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Cluster_351",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ]
+}

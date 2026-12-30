@@ -1,0 +1,70 @@
+{
+  "passed": false,
+  "scope": {
+    "method": "Fresh static review of the six named current source files only; no builds, tests, network calls, source edits, or existing green logs used as evidence.",
+    "verdict_boundary": "The normal startLspConnection Windows launch uses a private job and bypasses ancestry discovery. The remaining HIGH finding is confined to the exported non-job process-tree fallback; it is not a demonstrated escape from the private job.",
+    "runtime_certification": false
+  },
+  "security_concerns": [
+    {
+      "severity": "HIGH",
+      "path": "packages/chimera-lsp/src/windows-process-native.ts:73-95",
+      "related_paths": [
+        "packages/chimera-lsp/src/windows-process-tree.ts:22-34",
+        "packages/chimera-lsp/src/windows-process-tree.ts:64-72"
+      ],
+      "finding": "Same-handle child metadata does not pin the generation of its numeric parent PID across the enumeration. The non-job fallback can still authorize an unrelated process after parent PID reuse.",
+      "evidence": "NtQueryInformationProcess and GetProcessTimes now correctly read each child's parent PID and birth from the same handle (81-88). However, that handle is closed at 91 before later rows are sampled. addDescendants authorizes solely by ParentProcessId membership and child birth >= stored parent birth (27-30), without a pinned parent handle or parent-generation identity.",
+      "failure_sequence": "A previously retained descendant P is sampled and matches its retained birth during the current snapshot. Its query handle is then closed. P exits and its PID is reused by unrelated U. A different PID already present in the Toolhelp snapshot is also recycled to a newly created child D of U before its row is opened. D's same-handle metadata truthfully reports the reused parent PID and a later birth. The fallback retains the earlier P row, accepts D as its descendant, and calls termination with D's exact birth. The exact-birth termination check protects against later reuse of D's PID, not against this incorrect ownership authorization.",
+      "bounded_scope": "Requires PID churn during enumeration and an owned non-job tree with a tracked ancestor whose process object is not otherwise pinned. Job-owned hosts return through the separate branch at windows-process-tree.ts:50-59 and do not use these rows.",
+      "recommendation": "Prefer refusing the non-job fallback where private-job ownership is required. If the fallback remains supported, pin ancestor process handles through the entire ancestry collection so their PIDs cannot be recycled between ancestor and descendant sampling, then retain exact-birth checks at termination. Add a regression that models parent reuse between row reads, rather than only stale Toolhelp parent metadata."
+    }
+  ],
+  "logic_errors": [],
+  "verified_controls": [
+    {
+      "path": "packages/chimera-lsp/src/windows-process-native.ts:81-88",
+      "result": "The prior per-row Toolhelp-parent/later-birth mismatch is removed: snapshot parent PID is not used for authorization; native parent PID and full 100ns creation ticks come from the same process handle, with UniqueProcessId checked against the requested PID."
+    },
+    {
+      "path": "packages/chimera-lsp/src/windows-process-native.ts:39-55",
+      "result": "Termination opens one handle, checks its exact full creation ticks against the receipt, and terminates and waits using that same handle. A reused target PID with a different birth is not killed."
+    },
+    {
+      "path": "packages/chimera-lsp/src/windows-owned-process-host.cjs:7-28",
+      "result": "The host creates an unnamed job with a non-inheritable handle, sets KILL_ON_JOB_CLOSE without breakaway flags, and assigns itself before spawning the server. Failure prevents server spawn. Ordinary descendant and detached-process creation remains bounded by the job; no post-spawn assignment window is present. This is static inspection, not an adversarial runtime certification."
+    },
+    {
+      "path": "packages/chimera-lsp/src/connection.ts:71-84",
+      "result": "Normal Windows LSP startup uses the job host, removes NODE_OPTIONS from the host environment while passing it to the requested child, and immediately drains stderr with resume()."
+    },
+    {
+      "path": "packages/chimera-lsp/src/windows-process-tree.ts:49-75",
+      "result": "No global name-based kill, taskkill /IM, or unrestricted process-wide termination appears in the reviewed production paths. Job cleanup targets the retained ChildProcess; the non-job fallback terminates individual receipt PIDs with exact-birth validation."
+    },
+    {
+      "path": "packages/chimera-lsp/src/__tests__/windows-cleanup-retry.real.test.ts:7-16",
+      "related_paths": [
+        "packages/chimera-lsp/src/__tests__/windows-cleanup-retry.real.test.ts:76-91",
+        "packages/chimera-lsp/src/connection.ts:148-153"
+      ],
+      "result": "The receipt-failure injection calls real tree cleanup before throwing; it does not replace cleanup with a no-op. The dispose retry test asserts rejection, injection execution, dead host and descendant before finally cleanup, retained exact child ownership, successful retry, and receipt removal. These assertions genuinely cover the already-reaped receipt failure scenario, not a retry that must kill a still-live descendant. Startup cleanup attaches the child when termination rejects."
+    }
+  ],
+  "suggestions": [
+    {
+      "severity": "LOW",
+      "path": "packages/chimera-lsp/src/__tests__/windows-cleanup-retry.real.test.ts:94-105",
+      "suggestion": "Strengthen the startup receipt test by capturing the rejection and asserting rejected.child === owned.child(), fault.calls > 0, and AggregateError contents including both listen failed and injected tree cleanup failed. The current expect.anything() receipt check does not establish that the intended injected cleanup failure produced the rejection. Preserve the existing pre-finally liveness assertions."
+    },
+    {
+      "severity": "LOW",
+      "path": "packages/chimera-lsp/src/windows-process-tree.ts:50-59",
+      "related_paths": [
+        "packages/chimera-lsp/src/windows-owned-process-host.cjs:14-16",
+        "packages/chimera-lsp/src/__tests__/windows-cleanup-retry.real.test.ts:26-27"
+      ],
+      "suggestion": "Exercise descendants with fully ignored stdio and a natural host exit. Cleanup returns immediately when host exitCode/signalCode is set, otherwise waits for host close; neither path explicitly waits on each descendant. Job membership and reaping initiation are evident, but synchronous completion of every descendant's exit is not independently established by this static review. A focused live test should establish the required return-time guarantee rather than infer it from host exit alone."
+    }
+  ]
+}

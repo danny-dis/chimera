@@ -1,0 +1,63 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-core/src/services/verification-controller.ts:workspaceFingerprint",
+    "name": "workspaceFingerprint",
+    "type": "Function",
+    "filePath": "packages/chimera-core/src/services/verification-controller.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 1,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [
+    {
+      "name": "runCommandChecks",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Services",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-core/src/services/verification-controller.ts:VerificationController.runCommandChecks#1",
+        "name": "runCommandChecks",
+        "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_224_runcommandchecks",
+            "label": "RunCommandChecks → Notify",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_223_runcommandchecks",
+            "label": "RunCommandChecks → GetEvidencesForRun",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+[
+  {
+    "name": "workspace-build",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+      "C:\\Users\\pc\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "exec",
+      "turbo",
+      "run",
+      "build",
+      "--concurrency=1",
+      "--force"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "durationMs": 716648,
+    "log": "research/oct13-consolidation/workspace-build.log"
+  },
+  {
+    "name": "workspace-static",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+      "C:\\Users\\pc\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "exec",
+      "turbo",
+      "run",
+      "typecheck",
+      "lint",
+      "--concurrency=1",
+      "--force"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "durationMs": 1818466,
+    "log": "research/oct13-consolidation/workspace-static.log"
+  },
+  {
+    "name": "workspace-tests",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+      "C:\\Users\\pc\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.cjs",
+      "exec",
+      "turbo",
+      "run",
+      "test",
+      "--concurrency=1",
+      "--force",
+      "--",
+      "--pool=forks",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ],
+    "exitCode": 1,
+    "signal": null,
+    "durationMs": 614072,
+    "log": "research/oct13-consolidation/workspace-tests.log"
+  },
+  {
+    "name": "clean-consumer",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+      "scripts/package-smoke.mjs"
+    ],
+    "exitCode": 1,
+    "signal": null,
+    "durationMs": 2072,
+    "log": "research/oct13-consolidation/clean-consumer.log"
+  },
+  {
+    "name": "offline-json",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+      "research/oct12/json-offline-acceptance.cjs"
+    ],
+    "exitCode": 1,
+    "signal": null,
+    "durationMs": 32562,
+    "log": "research/oct13-consolidation/offline-json.log"
+  },
+  {
+    "name": "built-live",
+    "command": [
+      "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+      "research/oct13-readiness/real-eval.cjs"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "durationMs": 76213,
+    "log": "research/oct13-consolidation/built-live.log"
+  }
+]

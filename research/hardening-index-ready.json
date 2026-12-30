@@ -1,0 +1,60 @@
+{
+  "ready": true,
+  "sourceEditsAllowed": true,
+  "indexCommit": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+  "indexRefreshExit": 0,
+  "indexFreshness": "up-to-date",
+  "installedGitNexusUnchanged": true,
+  "localStartupDeadlineSeconds": 120,
+  "requireIndividualUpstreamImpact": true,
+  "baselineBuild": "20/20 tasks passed",
+  "baselineKnownFailures": [
+    "memory session-gap/recurrence contract",
+    "real-git timeout under parallel load; isolated rerun 4/4 passed"
+  ],
+  "nousLongcatToolRoundtrip": "passed; readiness only, not coding acceptance",
+  "workerModel": "meituan/longcat-2.5-preview:free",
+  "workerProvider": "nous",
+  "impacts": [
+    {
+      "symbol": "buildRunContext",
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 85,
+        "processes_affected": 12,
+        "modules_affected": 19
+      },
+      "exit": 0
+    },
+    {
+      "symbol": "buildPermissionEngine",
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 74,
+        "modules_affected": 20
+      },
+      "exit": 0
+    },
+    {
+      "symbol": "execute",
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 92,
+        "processes_affected": 22,
+        "modules_affected": 20
+      },
+      "exit": 0
+    },
+    {
+      "symbol": "runAgentToolLoop",
+      "risk": "CRITICAL",
+      "summary": {
+        "direct": 1,
+        "processes_affected": 67,
+        "modules_affected": 20
+      },
+      "exit": 0
+    }
+  ]
+}

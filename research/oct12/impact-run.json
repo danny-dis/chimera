@@ -1,0 +1,82 @@
+{
+  "status": "ambiguous",
+  "message": "Found 10 symbols matching 'run' (showing 6 of 10). Blast radius differs per candidate (max 2 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "run"
+  },
+  "direction": "upstream",
+  "totalCandidates": 10,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 2,
+  "maxRisk": "LOW",
+  "candidatesTruncated": true,
+  "candidates": [
+    {
+      "uid": "Function:research/oct11/verify-publish.py:run",
+      "name": "run",
+      "kind": "Function",
+      "filePath": "research/oct11/verify-publish.py",
+      "line": 11,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 2
+    },
+    {
+      "uid": "Function:scripts/build-loop.mjs:run",
+      "name": "run",
+      "kind": "Function",
+      "filePath": "scripts/build-loop.mjs",
+      "line": 107,
+      "score": 0.56,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/repro-name.mjs:run",
+      "name": "run",
+      "kind": "Function",
+      "filePath": "scripts/repro-name.mjs",
+      "line": 30,
+      "score": 0.56,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/heavy-subset.mjs:run",
+      "name": "run",
+      "kind": "Function",
+      "filePath": "scripts/heavy-subset.mjs",
+      "line": 28,
+      "score": 0.56,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/probe-fusion-swarm.mjs:run",
+      "name": "run",
+      "kind": "Function",
+      "filePath": "scripts/probe-fusion-swarm.mjs",
+      "line": 23,
+      "score": 0.56,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner.run",
+      "name": "run",
+      "kind": "Function",
+      "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "line": 202,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

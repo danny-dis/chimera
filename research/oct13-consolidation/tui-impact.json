@@ -1,0 +1,37 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'TUI'. Blast radius differs per candidate (max 0 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "TUI"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 0,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Function:packages/chimera-tui/src/tui.tsx:TUI",
+      "name": "TUI",
+      "kind": "Function",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "line": 21,
+      "score": 0.96,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Const:packages/chimera-tui/src/tui.tsx:TUI",
+      "name": "TUI",
+      "kind": "",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "line": 21,
+      "score": 0.9,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

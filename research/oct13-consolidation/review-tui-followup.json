@@ -1,0 +1,157 @@
+{
+  "review": "terminal-ui-followup",
+  "verdict": "NEEDS_REVISION",
+  "verification_level": "current-source-only",
+  "scope": {
+    "repository": "C:/Users/pc/Documents/projects/chimera",
+    "focused_repository_reads": 6,
+    "files_read": [
+      "packages/chimera-tui/src/tui.tsx",
+      "packages/chimera-tui/src/components/input.tsx",
+      "packages/chimera-tui/src/components/viewport.tsx",
+      "packages/chimera-tui/src/__tests__/interactive-screen.ts",
+      "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx",
+      "packages/chimera-tui/src/hooks/use-focus.ts"
+    ],
+    "builds_run": false,
+    "tests_run": false,
+    "git_used": false,
+    "network_used": false,
+    "source_edits": false,
+    "sole_write": "research/oct13-consolidation/review-tui-followup.json"
+  },
+  "classification_semantics": "Resolved means the previously reported mechanism is addressed in inspected source; it does not certify runtime behavior, test execution, or uninspected dependencies.",
+  "prior_findings": [
+    {
+      "id": "partial-row-tall-viewport",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/components/viewport.tsx:96-105",
+        "packages/chimera-tui/src/components/viewport.tsx:148-154",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:45-54"
+      ],
+      "reason": "Paging changes a row offset rather than snapping to item boundaries. The nonshrinking inner column is shifted by item-top minus scrollOffset inside an overflow-hidden viewport, allowing a tall item's interior rows to be exposed. A regression test asserts row-4 and row-7 after successive page-down actions; not executed."
+    },
+    {
+      "id": "empty-down",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/components/viewport.tsx:113-121",
+        "packages/chimera-tui/src/components/viewport.tsx:123-135",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:56-65"
+      ],
+      "reason": "The active useInput handler returns before navigation when items is empty, and the Home/End listener is not registered for empty items. This prevents the down-arrow path at lines 85-94 from calling getHeight on an undefined item. The inspected regression covers empty navigation; not executed."
+    },
+    {
+      "id": "resize-draft-history-loss",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/tui.tsx:231-241",
+        "packages/chimera-tui/src/tui.tsx:258-261",
+        "packages/chimera-tui/src/tui.tsx:297-309",
+        "packages/chimera-tui/src/components/input.tsx:48-54",
+        "packages/chimera-tui/src/components/input.tsx:67",
+        "packages/chimera-tui/src/hooks/use-focus.ts:24-27"
+      ],
+      "reason": "The normal UI remains mounted with display none when the terminal becomes too small; Input is disabled rather than removed. Its draft, history and history cursor remain in the same component instance. No early size-warning return replaces the component tree. The focus hook also clamps its index when the focus-target count changes. Resize preservation has not been exercised in this review."
+    },
+    {
+      "id": "completion-tab-double-ownership",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/tui.tsx:196-200",
+        "packages/chimera-tui/src/tui.tsx:298-303",
+        "packages/chimera-tui/src/components/input.tsx:67",
+        "packages/chimera-tui/src/components/input.tsx:89-101"
+      ],
+      "reason": "While the enabled composer holds focus index 0, the parent does not handle Tab. Input exclusively completes slash commands or calls onTab; Shift-Tab calls reverse focus navigation. When the parent handles Tab during running, the composer is disabled and its raw listener is removed. No current steady-state double-ownership path is evident in these files."
+    },
+    {
+      "id": "arrow-paste-controls-text",
+      "status": "unresolved",
+      "resolved_subcase": "Ordinary left/right escape sequences and VT sequences embedded in a multi-character chunk are stripped before insertion; standalone up/down retain history behavior.",
+      "evidence": [
+        "packages/chimera-tui/src/components/input.tsx:21-28",
+        "packages/chimera-tui/src/components/input.tsx:103-125",
+        "packages/chimera-tui/src/components/input.tsx:124-137",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:20-31"
+      ],
+      "reason": "The old ordinary-arrow escape-text path is addressed by stripVTControlCharacters. However, the single-character fast path accepts C1 controls such as U+0085 without sanitization, and CONTROL_CHAR_RE omits both C1 controls and HT (U+0009). Thus the broader control-text finding is not fully resolved; see input-control-filter-incomplete. The inspected regression asserts the left-arrow case only."
+    },
+    {
+      "id": "manual-scroll-append-jump",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/components/viewport.tsx:48-50",
+        "packages/chimera-tui/src/components/viewport.tsx:59-72",
+        "packages/chimera-tui/src/components/viewport.tsx:113-130"
+      ],
+      "reason": "Arrow/page navigation and Home turn followingTail off. Append-driven bottom scrolling requires both autoScroll and followingTail. The separate clamp preserves an in-range offset when content grows. End explicitly resumes tail following. No append-induced jump from a manually scrolled position is evident in the inspected source; not runtime verified."
+    },
+    {
+      "id": "unicode-deletion",
+      "status": "unresolved",
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:74-76"],
+      "reason": "Backspace still uses prev.slice(0, -1), removing one UTF-16 code unit rather than a Unicode character or grapheme. See unicode-backspace-corrupts-supplementary-character."
+    },
+    {
+      "id": "busy-tab",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/tui.tsx:196-200",
+        "packages/chimera-tui/src/tui.tsx:302-303",
+        "packages/chimera-tui/src/components/input.tsx:67",
+        "packages/chimera-tui/src/hooks/use-focus.ts:25-27",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:67-77"
+      ],
+      "reason": "With isRunning true, the parent handles Tab even from input focus while Input stops consuming stdin. Forward Tab from index 0 reaches the chat viewport. The inspected regression checks that Home can then expose the first message during a running task; not executed. This classification concerns leaving the disabled composer, not a certification of every focus target while busy."
+    },
+    {
+      "id": "tests-false-pass-render-failure",
+      "status": "resolved",
+      "evidence": [
+        "packages/chimera-tui/src/__tests__/interactive-screen.ts:14-27",
+        "packages/chimera-tui/src/__tests__/interactive-screen.ts:29-38",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:4-18",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:37-42",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:58-64"
+      ],
+      "reason": "The helper records waitUntilExit rejection and stderr, rejects ERROR frames, and checks health on lastFrame and after asynchronous unmount. The regressions register screens for awaited afterEach cleanup, and negative-only sidebar/empty-navigation assertions now have positive readiness assertions first. The former unchecked-render-failure path is addressed in source. No intentional render-failure experiment or test run was performed."
+    }
+  ],
+  "remaining_concrete_defects": [
+    {
+      "id": "unicode-backspace-corrupts-supplementary-character",
+      "severity": "MED",
+      "path": "packages/chimera-tui/src/components/input.tsx",
+      "line": 75,
+      "observation": "Backspace deletes one UTF-16 code unit using prev.slice(0, -1).",
+      "trigger": "Enter a supplementary-plane character such as an emoji and press Backspace once.",
+      "impact": "The draft retains an unpaired surrogate instead of removing the character; submission can transmit corrupted text. Combining and ZWJ graphemes also are not deleted as whole user-perceived characters.",
+      "minimal_remedy": "Replace code-unit deletion with deletion at a grapheme boundary; at minimum, do not split surrogate pairs.",
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:74-76"],
+      "runtime_reproduced": false
+    },
+    {
+      "id": "input-control-filter-incomplete",
+      "severity": "MED",
+      "path": "packages/chimera-tui/src/components/input.tsx",
+      "line": 125,
+      "observation": "The printable fast path checks only str.length === 1 and str >= ' ', and the paste control regex excludes HT and the entire C1 range despite its C0/C1 comment.",
+      "trigger": "Deliver a standalone U+0085 stdin chunk, or paste text containing an embedded tab such as a\\tb.",
+      "impact": "Nonprintable control text remains in the single-line draft and can be submitted. VT escape stripping fixes ordinary arrows but does not make this filter complete.",
+      "minimal_remedy": "Apply a consistent control-character insertion policy to both single-character and pasted text; remove or normalize embedded tabs and reject C1 controls rather than treating them as printable.",
+      "evidence": [
+        "packages/chimera-tui/src/components/input.tsx:21-28",
+        "packages/chimera-tui/src/components/input.tsx:124-137"
+      ],
+      "runtime_reproduced": false
+    }
+  ],
+  "limitations": [
+    "Exactly the six named repository files were read. No prior report files, dependencies, compiled output, or other components were inspected.",
+    "No builds, tests, runtime interaction, git commands, network access, or source modifications were performed.",
+    "Existing regression assertions were reviewed as source only; no passing-test claim is made.",
+    "Resolved classifications do not imply a defect-free or production-ready terminal UI."
+  ]
+}

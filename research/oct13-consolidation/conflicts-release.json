@@ -1,0 +1,376 @@
+[
+  {
+    "key": "e84420bde14c789d1580dc5b500e2e66daffb3eab1059af6d0493c394dc1aa24",
+    "file": ".github/workflows/release.yml",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "            if (!/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-(?:(?:0|[1-9]\\d*)|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:(?:0|[1-9]\\d*)|[0-9A-Za-z-]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$/.test(version)) {\n",
+        "worker": "            if (!/^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$/.test(version)) {\n"
+      },
+      {
+        "index": 1,
+        "current": "            fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\\n`);\n",
+        "worker": ""
+      },
+      {
+        "index": 2,
+        "current": "      - name: Clean package consumer smoke\n        run: pnpm smoke:package\n        env:\n          CHIMERA_PACKAGE_OFFLINE: '1'\n\n",
+        "worker": ""
+      }
+    ]
+  },
+  {
+    "key": "731178ca8649c427c216e905bac88d62111a5a591958773a232f5a275087b467",
+    "file": "AGENTS.md",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "This project is indexed by GitNexus as **chimera** (9716 symbols, 21214 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.\n",
+        "worker": "This project is indexed by GitNexus as **chimera** (8800 symbols, 19559 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.\n"
+      }
+    ]
+  },
+  {
+    "key": "636bd7585bac4274c3d27af13e54f44545127a9bd088400cc1f7215fadd5788f",
+    "file": "CLAUDE.md",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "This project is indexed by GitNexus as **chimera** (9716 symbols, 21214 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.\n",
+        "worker": "This project is indexed by GitNexus as **chimera** (8800 symbols, 19559 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.\n"
+      }
+    ]
+  },
+  {
+    "key": "d9e811c436d35ad55da78abc84f53a51baa89b11c8e677b8ca846b52fa707980",
+    "file": "DOCS/DAILY_DRIVER_STATUS.md",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "## Harness checkpoint — 2026-10-12\n\nThis checkpoint captures the integrated harness, provider, memory, CLI, daemon,\nLSP, workflow, and packaging work after `78246a2`. It is a development checkpoint,\nnot a release or unattended-use certification. Local research logs, worktrees,\ntemporary worker files, and unfinished native Windows Job Object drafts are\nexcluded from the commit.\n\nLatest executed checks before preparing this checkpoint:\n- Provider suite: **147 passed**, including five real HTTP cancellation checks.\n- CLI suite: **82 passed**; provider and CLI project builds exited 0.\n- Focused core integrity, output-scope, security/memory, and diagnostic checks:\n  **16 passed**.\n- Built CLI verbose/offline JSON acceptance passed for ask, plan, and review.\n- Real configured-provider debug acceptance exited 0 in 60,458 ms: the target\n  changed, independent artifact verification passed, and the verifier was untouched.\n- Frozen dependency installation with scripts disabled exited 0; Koffi's Windows\n  x64 prebuild loaded and its native PID call matched the owning process.\n- Fresh uncached workspace build: **20/20 tasks passed**; build integrity checked\n  1,495 artifacts across 20 packages without corruption.\n- Staged-file ESLint exited 0 with warnings; scoped independent harness-boundary\n  and packaging/CI reviews reported no security or logic blockers.\n- Clean packed-consumer smoke passed for all 14 runtime packages: version/help,\n  sessions, and built-in workflow discovery ran without provider calls.\n- Full core suite: **1,142 passed, 1 failed**. The failing completion-seam assertion\n  expects changed secret-config inputs to bypass verification; the strengthened\n  integrity check correctly refuses that change. The test contract remains unreconciled.\n\nRemaining blockers: Windows ownership-safe cleanup exceeded the existing\n1.5-second bound under full-suite load; native Job Object integration is unfinished;\nparallel coding acceptance failed its independent artifact check; final full\nworkspace tests/static gates and whole-system acceptance remain outstanding.\n\nThe records below describe earlier integration and publication snapshots.\nThey are historical evidence, not fresh approval of this checkpoint.\n",
+        "worker": "## Current root integration — uncommitted, 2026-10-12\n\nThe worktree slices described below have since been integrated into the root\nworking tree and extended. They remain uncommitted; the published milestone is\nstill `78246a2`. The older publication section is retained as historical evidence,\nnot as an inventory of today's root source.\n"
+      }
+    ]
+  },
+  {
+    "key": "a76163065f77c5f2444fce2328a6b8f36db6ea61936cd590a2f5d213d70f8068",
+    "file": "README.md",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "The source-checkout workflow requires Node.js 22.13 or newer and pnpm 11. Install\n",
+        "worker": "The source-checkout workflow requires Node.js 22 or newer and pnpm 11. Install\n"
+      },
+      {
+        "index": 1,
+        "current": "pnpm chimera code \"fix the failing tests\" --verify \"pnpm test\"\n",
+        "worker": "pnpm chimera code \"fix the failing tests\"\n"
+      }
+    ]
+  },
+  {
+    "key": "77795d6043b166a914246b93adf5f39b9b173c97ecfe101de43fb9d772e5499b",
+    "file": "package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    \"node\": \">=22.13.0\"\n",
+        "worker": "    \"node\": \">=22.0.0\"\n"
+      }
+    ]
+  },
+  {
+    "key": "f347386d313447742b607f748af9481733c84167d94b361e14df826d94ddafb2",
+    "file": "packages/chimera-cli/README.md",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "- Node.js 22.13 or newer.\n",
+        "worker": "- Node.js 22 or newer.\n"
+      },
+      {
+        "index": 1,
+        "current": "chimera code \"fix the off-by-one in src/parser.ts\" --verify \"npm test\"\n",
+        "worker": "chimera code \"fix the off-by-one in src/parser.ts\"\n"
+      }
+    ]
+  },
+  {
+    "key": "19e38502200a95e4ebed4ebd8c5e191717a44e4b36a461681e88a5b7edf5a527",
+    "file": "packages/chimera-cli/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    \"node\": \">=22.13.0\"\n",
+        "worker": "    \"node\": \">=22.0.0\"\n"
+      },
+      {
+        "index": 1,
+        "current": "    \"!dist/**/__tests__/**\",\n    \"!dist/**/*.test.*\",\n    \"!dist/**/*.spec.*\",\n",
+        "worker": ""
+      }
+    ]
+  },
+  {
+    "key": "3a13d5d76b6d8638042c7a79bc841150e3c0a886d4cbda3ad411ea994a3b02bd",
+    "file": "packages/chimera-context/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "aaa5cc7f6ab99bdea37966c91530eb59bbfa816b3c419374cae35c56e2ff5f53",
+    "file": "packages/chimera-core/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "359a9eeb16e6c312bc169dc960632947585b68870f4bc8c882b4b296115c8ea0",
+    "file": "packages/chimera-daemon/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    \"node\": \">=22.13.0\"\n",
+        "worker": "    \"node\": \">=22.0.0\"\n"
+      },
+      {
+        "index": 1,
+        "current": "  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "c0acb5f1a63244e6ae30fd97deb0d5a527f4c0f937ee77b49d32e37f7b68e41a",
+    "file": "packages/chimera-domain/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "25a2afab5ba5308076b089b85f22f977d929ad1636a41dfeca230b0473b2126e",
+    "file": "packages/chimera-eval/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "e6c28d9f4e0f5f168f780291ae4d285efb60441e7ae3054fd36f59d0eb07f99a",
+    "file": "packages/chimera-isolation/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "3899ba05db9439c86cd65bcfa67d388234dc805328ee327e176b4db779997bd6",
+    "file": "packages/chimera-learning/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "ac2f68df0540d952e11827c92c1f455d2cdd12c028fc66af1167f5e6c6f4cdca",
+    "file": "packages/chimera-lsp/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": {\n    \"node\": \">=22.13.0\"\n  },\n  \"publishConfig\": {\n    \"access\": \"public\"\n  },\n  \"files\": [\n    \"dist\",\n    \"!dist/**/__tests__/**\",\n    \"!dist/**/*.test.*\",\n    \"!dist/**/*.spec.*\",\n    \"README.md\",\n    \"LICENSE\"\n  ],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "ad4dde6033d51bdf7198a9c8a93a11399e95569a6cbabe293e59521f7aa6e214",
+    "file": "packages/chimera-paths/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "6bbe0db0b71dfb14280e3e48e932529bb2098c2bf9642c5ec99694e55575173b",
+    "file": "packages/chimera-providers/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "15e528bc632893ef4d2738425df3b8d377e11b15dc07e0f5cf01710b976d8158",
+    "file": "packages/chimera-session/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n"
+      },
+      {
+        "index": 1,
+        "current": "  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "156d094cdbcdaa35daa76739e3ff3d9526360d0eb9d5c09373a244668c625062",
+    "file": "packages/chimera-tools/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": {\n    \"node\": \">=22.13.0\"\n  },\n  \"publishConfig\": {\n    \"access\": \"public\"\n  },\n  \"files\": [\n    \"dist\",\n    \"!dist/**/__tests__/**\",\n    \"!dist/**/*.test.*\",\n    \"!dist/**/*.spec.*\",\n    \"README.md\",\n    \"LICENSE\"\n  ],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "59462a922e69839d004f1d7c6486f9cf9fc80a3a9c9069c7cf8191dc81e7ce2c",
+    "file": "packages/chimera-tui/package.json",
+    "branches": [
+      "harden/launch-luna"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  \"engines\": { \"node\": \">=22.13.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"!dist/**/__tests__/**\", \"!dist/**/*.test.*\", \"!dist/**/*.spec.*\", \"README.md\", \"LICENSE\"],\n",
+        "worker": "  \"engines\": { \"node\": \">=22.0.0\" },\n  \"publishConfig\": { \"access\": \"public\" },\n  \"files\": [\"dist\", \"README.md\", \"LICENSE\"],\n"
+      }
+    ]
+  },
+  {
+    "key": "defa5075fa3f0269a3c60ae320fdbc383715df9a9f1ba604d1c02e2ba7a9da85",
+    "file": ".github/workflows/ci.yml",
+    "branches": [
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "",
+        "worker": "      - name: Setup pnpm\n        uses: pnpm/action-setup@v4\n\n"
+      }
+    ]
+  },
+  {
+    "key": "b1b3e443f53d49a724fc823ac15ca1a3cf1ca6d834eef6edf719c7a792dde2e0",
+    "file": ".github/workflows/e2e-smoke.yml",
+    "branches": [
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "",
+        "worker": "      - name: Setup pnpm\n        uses: pnpm/action-setup@v4\n\n"
+      }
+    ]
+  },
+  {
+    "key": "6254423de5c87d929aec903b5b7f576669041d1d64df118ad2a5b2ecedc142c8",
+    "file": ".github/workflows/release.yml",
+    "branches": [
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "",
+        "worker": "      - name: Setup pnpm\n        uses: pnpm/action-setup@v4\n\n"
+      }
+    ]
+  }
+]

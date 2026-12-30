@@ -1,0 +1,99 @@
+{
+  "passed": false,
+  "verdict": "NEEDS_REVISION_FOR_LITERAL_ALL_INSERTION_PATHS_REQUIREMENT",
+  "scope": {
+    "review_type": "Independent static review of current source; not runtime certification or a Git-baseline diff review",
+    "workspace": "C:/Users/pc/Documents/projects/chimera",
+    "files_reviewed": [
+      "packages/chimera-tui/src/components/input.tsx",
+      "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx",
+      "scripts/smoke-test.js",
+      "scripts/test-smoke-test.cjs"
+    ],
+    "path_resolution": "The supplied src/__tests__/interaction-regressions.test.tsx did not exist at repository root. The package-relative test was reviewed instead. Four files were successfully read, plus one failed root-path lookup.",
+    "execution": "No builds, tests, network calls, Git commands, or source edits performed. This JSON is the sole write.",
+    "prior_red_evidence": "Both focused regressions were reported as observed RED in the supplied task context; execution evidence was not independently inspected.",
+    "focused_bug_verdict": "The current stdin grapheme/control correction and isolated nonzero offline/mock false-pass removal are statically sound. Overall passed=false reflects the explicitly requested all-insertion-paths invariant, which autocomplete assignment does not enforce.",
+    "limitations": [
+      "The interactiveScreen helper and other callers were outside the four-file review scope.",
+      "No runtime PASS, native Intl.Segmenter availability, or unchanged baseline status semantics are certified.",
+      "Unrelated smoke-runner limitations below are not claimed fixed and do not block the isolated offline/mock fix."
+    ]
+  },
+  "checks": [
+    {
+      "requirement": "Backspace removes a complete final grapheme using the native platform feature",
+      "result": "PASS_STATIC",
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:19-20", "packages/chimera-tui/src/components/input.tsx:75-77", "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:33-40"],
+      "detail": "Intl.Segmenter uses grapheme granularity. Backspace joins all segments except the last, rather than dropping a UTF-16 code unit. Regression cases cover a supplementary emoji, combining accent, and ZWJ emoji, and assert the submitted value is ok."
+    },
+    {
+      "requirement": "Single-character and multi-character ordinary stdin insertions normalize tabs and remove C0/C1 controls",
+      "result": "PASS_STATIC",
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:24-29", "packages/chimera-tui/src/components/input.tsx:130-134", "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:43-49"],
+      "detail": "The current ASCII-escape regex syntax is valid by inspection. CRLF is replaced once; CR, LF and embedded tab become spaces before C0/C1 removal. All remaining nonempty stdin chunks share stripVTControlCharacters and sanitizePastedText. The test submits a pasted tab, standalone C1 and embedded C1 and asserts a bcd, rather than relying only on rendered text."
+    },
+    {
+      "requirement": "Tab completion and history command dispatch remain separate from pasted-text insertion",
+      "result": "PASS_STATIC_WITH_COVERAGE_GAP",
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:80-123"],
+      "detail": "Enter submits and records history; standalone Tab still completes slash commands or delegates focus; Shift-Tab delegates reverse focus; Up/Down restore submitted history. These handlers return before ordinary insertion sanitization. The reviewed tests do not directly exercise completion or history recall."
+    },
+    {
+      "requirement": "A nonzero subprocess mentioning offline, MockProvider or No API keys cannot count as success",
+      "result": "PASS_STATIC",
+      "evidence": ["scripts/smoke-test.js:169-188", "scripts/test-smoke-test.cjs:6-19"],
+      "detail": "The catch path has no passed increment or offline/mock/no-key success exception. The isolated check throws a subprocess error with status 1 for each marker and asserts both exit code 1 and 0 passed, 1 failed accounting. It exercises the runner source in a VM; it is not a real CLI/provider E2E run."
+    },
+    {
+      "requirement": "Process success is independent of task completion status",
+      "result": "PASS_STATIC",
+      "evidence": ["scripts/smoke-test.js:144-167"],
+      "detail": "Normal execSync return alone is insufficient: only status=done plus the applicable file-existence gate passes. Other statuses, absent status, and done without the expected write fail separately. A thrown subprocess does not enter this success branch, even if its output mentions a successful task."
+    }
+  ],
+  "security_concerns": [
+    {
+      "severity": "LOW",
+      "scope": "Autocomplete callback boundary; trust of callback implementations not established in this review",
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:95-97", "packages/chimera-tui/src/components/input.tsx:81-84", "packages/chimera-tui/src/components/input.tsx:108", "packages/chimera-tui/src/components/input.tsx:117"],
+      "finding": "Autocomplete text is assigned without VT/C0/C1 sanitization. If a completion callback returns control-bearing text, it enters rendering, submission, and then history. This is a conditional boundary concern, not a demonstrated exploit or evidence that existing callbacks are untrusted."
+    }
+  ],
+  "logic_errors": [
+    {
+      "severity": "MED",
+      "in_requested_scope": true,
+      "blocks_literal_requirement": true,
+      "evidence": ["packages/chimera-tui/src/components/input.tsx:95-97", "packages/chimera-tui/src/components/input.tsx:130-134"],
+      "finding": "The literal all-insertion-paths sanitizer requirement is not met: the single completion match is assigned with setValue(matches[0] + ' ') without the sanitizer used by ordinary stdin. For example, a sole match containing an embedded tab or U+0085 is not normalized before submission. History can subsequently replay that unsanitized submitted value.",
+      "suggested_change": "Apply the existing VT stripping and sanitizer to completion text before assigning it, retaining standalone Tab dispatch and the completion trailing space. Add a submission assertion for a control-bearing completion and recall of the resulting normalized history."
+    },
+    {
+      "severity": "MED",
+      "in_requested_scope": false,
+      "blocks_literal_requirement": false,
+      "evidence": ["scripts/smoke-test.js:173-175", "scripts/smoke-test.js:207"],
+      "finding": "Existing network-error classification still marks a thrown subprocess with ENOTFOUND or ECONNREFUSED in stderr as skipped. If no combinations fail, the runner exits zero, including an all-skipped run. This is a separate acceptance-policy limitation, not the removed offline/mock success branch and not a claimed fix."
+    },
+    {
+      "severity": "LOW",
+      "in_requested_scope": false,
+      "blocks_literal_requirement": false,
+      "evidence": ["scripts/smoke-test.js:114-116", "scripts/smoke-test.js:147-153"],
+      "finding": "The existing write-task gate checks only file existence, not the requested hello contents. This remains outside the isolated nonzero/offline fix; a focused pass does not certify artifact correctness."
+    }
+  ],
+  "suggestions": [
+    {
+      "severity": "LOW",
+      "evidence": ["packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:33-49", "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:86-95"],
+      "suggestion": "Retain the real onSubmit assertions. Add focused completion and Up/Down recall submission checks if claiming these behaviors are regression-tested; the disabled-composer Tab test does not cover Input completion. The test named every insertion path presently covers only ordinary stdin insertion."
+    },
+    {
+      "severity": "LOW",
+      "evidence": ["scripts/test-smoke-test.cjs:6-19", "scripts/smoke-test.js:144-167"],
+      "suggestion": "Optional follow-up: extend the isolated VM check to stderr markers, thrown output containing Status: done, and zero-exit done/needs_user/missing-status outcomes. Current regression checks are meaningful for the three stdout false-pass cases but do not directly lock down the independent status branch."
+    }
+  ]
+}

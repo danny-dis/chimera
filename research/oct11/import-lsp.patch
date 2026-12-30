@@ -1,0 +1,558 @@
+diff --git a/packages/chimera-lsp/src/connection.ts b/packages/chimera-lsp/src/connection.ts
+index cbd825e..30e6cf2 100644
+--- a/packages/chimera-lsp/src/connection.ts
++++ b/packages/chimera-lsp/src/connection.ts
+@@ -67,10 +67,44 @@ export async function startLspConnection(
+     shell: isWindows,
+   });
+ 
+-  const factory = options.connectionFactory ?? createJsonRpcConnection;
+-  const connection = await factory(child, options.config);
+-  connection.listen();
+-  return { child, connection };
++  // Establish listen/error/exit handling BEFORE initialization.
++  // Spawn failures must settle (reject) instead of hanging or
++  // surfacing as unhandled 'error' events. No request/notification
++  // is sent here — the caller sends `initialize` (protocol-required)
++  // only after `listen()` has been called.
++  let onSpawnError: ((err: Error) => void) | undefined;
++  let onEarlyExit: ((code: number | null) => void) | undefined;
++  const spawnSettled = new Promise<never>((_, reject) => {
++    onSpawnError = (err: Error) => reject(err);
++    onEarlyExit = () => reject(new Error(`LSP server exited before connection established`));
++    child.once('error', onSpawnError);
++    child.once('exit', onEarlyExit);
++  });
++  // Avoid unhandled rejection when the factory wins the race and the
++  // child later emits an unrelated error/exit.
++  spawnSettled.catch(() => {});
++
++  try {
++    const factory = options.connectionFactory ?? createJsonRpcConnection;
++    const connection = await Promise.race([factory(child, options.config), spawnSettled]);
++    if (onSpawnError) child.removeListener('error', onSpawnError);
++    if (onEarlyExit) child.removeListener('exit', onEarlyExit);
++    // Retain a no-op error listener so post-establishment child errors
++    // never surface as unhandled 'error' events; lifecycle errors are
++    // observed via initialize/shutdown requests and exit polling.
++    child.on('error', () => {});
++    connection.listen();
++    return { child, connection };
++  } catch (err) {
++    if (onSpawnError) child.removeListener('error', onSpawnError);
++    if (onEarlyExit) child.removeListener('exit', onEarlyExit);
++    try {
++      if (!child.killed) child.kill();
++    } catch {
++      // Best-effort cleanup; the original error is what matters.
++    }
++    throw err;
++  }
+ }
+ 
+ function resolveCwd(cwd: string, workspaceRoot: string): string {
+diff --git a/packages/chimera-lsp/src/index.ts b/packages/chimera-lsp/src/index.ts
+index 084f566..2e045bf 100644
+--- a/packages/chimera-lsp/src/index.ts
++++ b/packages/chimera-lsp/src/index.ts
+@@ -1,4 +1,4 @@
+-export { ChimeraLspService, formatLspOperationResult, type LspServiceOptions } from './lsp-service.js';
++export { ChimeraLspService, formatLspOperationResult, assertWorkspaceContainment, type LspServiceOptions } from './lsp-service.js';
+ export { loadLspConfig, mergeLspConfig, DEFAULT_LSP_CONFIG, LspConfigSchema, LspServerConfigSchema } from './config.js';
+ export type { LspServerStatus, LspServerConfig, LspWorkspaceConfig, LspLocation, LspDiagnostic, LspHover, LspDocumentSymbol, LspWorkspaceSymbol, LspOperationResult, LspService } from './types.js';
+ export { startLspConnection, createJsonRpcConnection, type LspConnection, type LspConnectionOptions } from './connection.js';
+diff --git a/packages/chimera-lsp/src/lsp-service.ts b/packages/chimera-lsp/src/lsp-service.ts
+index 1489b37..b6d448f 100644
+--- a/packages/chimera-lsp/src/lsp-service.ts
++++ b/packages/chimera-lsp/src/lsp-service.ts
+@@ -60,6 +60,7 @@ export class ChimeraLspService implements LspService {
+   private readonly diagnostics = new Map<string, LspDiagnostic[]>();
+   private readonly documentVersions = new Map<string, number>();
+   private readonly documentTexts = new Map<string, string>();
++  private readonly startInFlight = new Map<string, Promise<void>>();
+ 
+   constructor(workspaceRoot: string, options: LspServiceOptions = {}) {
+     this.workspaceRoot = path.resolve(workspaceRoot);
+@@ -112,9 +113,8 @@ export class ChimeraLspService implements LspService {
+ 
+   async goToDefinition(filePath: string, line: number, character: number): Promise<LspLocation[]> {
+     const server = await this.ensureFile(filePath);
+-    if (!server?.connection) return [];
+     const uri = pathToUri(filePath, this.workspaceRoot);
+-    const result = await server.connection.sendRequest<Location[] | Location | LocationLink[] | null>(
++    const result = await server.connection!.sendRequest<Location[] | Location | LocationLink[] | null>(
+       DefinitionRequest.method,
+       { textDocument: { uri }, position: toPosition(line, character) },
+     );
+@@ -128,9 +128,8 @@ export class ChimeraLspService implements LspService {
+     includeDeclaration = true,
+   ): Promise<LspLocation[]> {
+     const server = await this.ensureFile(filePath);
+-    if (!server?.connection) return [];
+     const uri = pathToUri(filePath, this.workspaceRoot);
+-    const result = await server.connection.sendRequest<Location[] | null>(
++    const result = await server.connection!.sendRequest<Location[] | null>(
+       ReferencesRequest.method,
+       { textDocument: { uri }, position: toPosition(line, character), context: { includeDeclaration } },
+     );
+@@ -139,9 +138,8 @@ export class ChimeraLspService implements LspService {
+ 
+   async hover(filePath: string, line: number, character: number): Promise<LspHover | null> {
+     const server = await this.ensureFile(filePath);
+-    if (!server?.connection) return null;
+     const uri = pathToUri(filePath, this.workspaceRoot);
+-    const result = await server.connection.sendRequest<Hover | null>(
++    const result = await server.connection!.sendRequest<Hover | null>(
+       HoverRequest.method,
+       { textDocument: { uri }, position: toPosition(line, character) },
+     );
+@@ -154,22 +152,29 @@ export class ChimeraLspService implements LspService {
+ 
+   async documentSymbols(filePath: string): Promise<LspDocumentSymbol[]> {
+     const server = await this.ensureFile(filePath);
+-    if (!server?.connection) return [];
+     const uri = pathToUri(filePath, this.workspaceRoot);
+-    const result = await server.connection.sendRequest<DocumentSymbol[] | SymbolInformation[] | null>(
++    const result = await server.connection!.sendRequest<DocumentSymbol[] | SymbolInformation[] | null>(
+       DocumentSymbolRequest.method,
+       { textDocument: { uri } },
+     );
+-    return normalizeDocumentSymbols(result ?? [], this.workspaceRoot);
++    return normalizeDocumentSymbols(result ?? [], this.workspaceRoot, uri);
+   }
+ 
+   async workspaceSymbols(query: string): Promise<LspWorkspaceSymbol[]> {
+-    if (!this.config.enabled) return [];
++    // Explicit unavailable — never silent [] for disabled or failed startup.
++    // Legitimate successful empty (ready servers, no matches) still returns [].
++    if (this.config.enabled === false) {
++      throw new Error(`LSP disabled for workspace ${this.workspaceRoot}`);
++    }
+     await this.start();
++    const ready = [...this.servers.values()].filter((s) => s.status === 'ready' && s.connection);
++    if (ready.length === 0) {
++      const detail = this.status().map((s) => `${s.name}:${s.status}${s.error ? `(${s.error})` : ''}`).join(', ') || 'no servers configured';
++      throw new Error(`LSP server unavailable for workspace ${this.workspaceRoot}: ${detail}`);
++    }
+     const results: LspWorkspaceSymbol[] = [];
+-    for (const server of this.servers.values()) {
+-      if (server.status !== 'ready' || !server.connection) continue;
+-      const result = await server.connection.sendRequest<WorkspaceSymbol[] | null>(
++    for (const server of ready) {
++      const result = await server.connection!.sendRequest<WorkspaceSymbol[] | null>(
+         WorkspaceSymbolRequest.method,
+         { query },
+       );
+@@ -180,13 +185,16 @@ export class ChimeraLspService implements LspService {
+ 
+   async updateDocument(filePath: string): Promise<void> {
+     const server = await this.ensureFile(filePath);
+-    if (!server?.connection) return;
++    if (!server.connection) return;
+     const uri = pathToUri(filePath, this.workspaceRoot);
+     if (!server.openDocuments.has(uri)) {
+       await this.openDocument(server, filePath);
+       return;
+     }
++    // ensureFile → openDocument already synced stale reads; skip a duplicate
++    // didChange when disk text already matches the cached snapshot.
+     const text = await fs.readFile(toAbsolutePath(filePath, this.workspaceRoot), 'utf-8');
++    if (this.documentTexts.get(uri) === text) return;
+     const version = (this.documentVersions.get(uri) ?? 0) + 1;
+     this.documentTexts.set(uri, text);
+     this.documentVersions.set(uri, version);
+@@ -196,16 +204,30 @@ export class ChimeraLspService implements LspService {
+     });
+   }
+ 
+-  private async ensureFile(filePath: string): Promise<ManagedServer | undefined> {
+-    if (!this.config.enabled) return undefined;
++  private async ensureFile(filePath: string): Promise<ManagedServer> {
++    // Canonical containment FIRST — before any startup or read. Covers
++    // relative traversal, absolute outside, file: URI outside, and
++    // symlink/junction escape via realpath.
++    await assertWorkspaceContainment(filePath, this.workspaceRoot);
++    // Explicit unavailable — never silent []/null for these three cases.
++    // Legitimate successful empty (ready server, query matched nothing)
++    // still returns []/null from the callers above.
++    if (this.config.enabled === false) {
++      throw new Error(`LSP disabled for workspace ${this.workspaceRoot}`);
++    }
+     const name = this.findServerName(filePath);
+-    if (!name) return undefined;
++    if (!name) {
++      throw new Error(`No LSP server configured for file ${filePath} in workspace ${this.workspaceRoot}`);
++    }
+     const server = this.servers.get(name);
+-    if (!server) return undefined;
++    if (!server) {
++      throw new Error(`No LSP server configured for file ${filePath} in workspace ${this.workspaceRoot}`);
++    }
+     await this.startServer(name);
+-    if (server.status === 'ready') {
+-      await this.openDocument(server, filePath);
++    if (server.status !== 'ready' || !server.connection) {
++      throw new Error(`LSP server '${name}' unavailable: ${server.error ?? server.status}`);
+     }
++    await this.openDocument(server, filePath);
+     return server;
+   }
+ 
+@@ -218,9 +240,23 @@ export class ChimeraLspService implements LspService {
+ 
+   private async startServer(name: string): Promise<void> {
+     const server = this.servers.get(name);
+-    if (!server || server.status === 'ready' || server.status === 'starting') return;
++    if (!server || server.status === 'ready' || server.status === 'starting') {
++      // Share one in-flight initialization per server: concurrent queries
++      // awaiting the same starting server reuse the pending promise.
++      const pending = this.startInFlight.get(name);
++      if (pending) await pending.catch(() => undefined);
++      return;
++    }
+     if (server.config.enabled === false || this.config.enabled === false) return;
+ 
++    const pending = this.doStartServer(server).finally(() => {
++      if (this.startInFlight.get(name) === pending) this.startInFlight.delete(name);
++    });
++    this.startInFlight.set(name, pending);
++    await pending.catch(() => undefined);
++  }
++
++  private async doStartServer(server: ManagedServer): Promise<void> {
+     server.status = 'starting';
+     server.error = undefined;
+     try {
+@@ -238,9 +274,13 @@ export class ChimeraLspService implements LspService {
+       connection.sendNotification(InitializedNotification.method, {});
+       server.status = 'ready';
+     } catch (err) {
+-      server.status = 'error';
+-      server.error = err instanceof Error ? err.message : String(err);
++      const message = err instanceof Error ? err.message : String(err);
+       await this.stopServer(server);
++      // stopServer() marks 'stopped' for clean dispose; a failed start
++      // must remain observable as 'error' so callers can distinguish
++      // "server unavailable" from "cleanly stopped".
++      server.status = 'error';
++      server.error = message;
+     }
+   }
+ 
+@@ -270,20 +310,34 @@ export class ChimeraLspService implements LspService {
+     if (!server.connection) return;
+     const absolute = toAbsolutePath(filePath, this.workspaceRoot);
+     const uri = pathToUri(absolute, this.workspaceRoot);
+-    if (server.openDocuments.has(uri)) return;
+     const text = await fs.readFile(absolute, 'utf-8');
+-    const version = (this.documentVersions.get(uri) ?? 0) + 1;
+-    this.documentTexts.set(uri, text);
+-    this.documentVersions.set(uri, version);
+-    server.openDocuments.add(uri);
+-    server.connection.sendNotification(DidOpenTextDocumentNotification.method, {
+-      textDocument: {
+-        uri,
+-        languageId: languageId(filePath),
+-        version,
+-        text,
+-      },
+-    });
++    if (!server.openDocuments.has(uri)) {
++      const version = (this.documentVersions.get(uri) ?? 0) + 1;
++      this.documentTexts.set(uri, text);
++      this.documentVersions.set(uri, version);
++      server.openDocuments.add(uri);
++      server.connection.sendNotification(DidOpenTextDocumentNotification.method, {
++        textDocument: {
++          uri,
++          languageId: languageIdForPath(absolute),
++          version,
++          text,
++        },
++      });
++      return;
++    }
++    // Stale-document repair: every query re-syncs via didChange so the
++    // server never reads a stale snapshot. Reuses existing version/text
++    // maps; no new sync machinery.
++    if (this.documentTexts.get(uri) !== text) {
++      const version = (this.documentVersions.get(uri) ?? 0) + 1;
++      this.documentTexts.set(uri, text);
++      this.documentVersions.set(uri, version);
++      server.connection.sendNotification(DidChangeTextDocumentNotification.method, {
++        textDocument: { uri, version },
++        contentChanges: [{ text }],
++      });
++    }
+   }
+ 
+   private handleDiagnostics(params: PublishDiagnosticsParams): void {
+@@ -353,6 +407,7 @@ function normalizeRange(range: Range, uri: string, workspaceRoot: string): LspLo
+ function normalizeDocumentSymbols(
+   symbols: DocumentSymbol[] | SymbolInformation[],
+   workspaceRoot: string,
++  documentUri: string,
+ ): LspDocumentSymbol[] {
+   return symbols.map((symbol) => {
+     if ('location' in symbol) {
+@@ -362,11 +417,14 @@ function normalizeDocumentSymbols(
+         range: normalizeRange(symbol.location.range, symbol.location.uri, workspaceRoot),
+       };
+     }
++    // Hierarchical DocumentSymbol has no per-symbol URI — it belongs to
++    // the requesting document. Thread the document URI through instead
++    // of synthesizing a placeholder.
+     return {
+       name: symbol.name,
+       kind: String(symbol.kind),
+-      range: normalizeRange(symbol.range, 'file://unused', workspaceRoot),
+-      children: symbol.children ? normalizeDocumentSymbols(symbol.children, workspaceRoot) : undefined,
++      range: normalizeRange(symbol.range, documentUri, workspaceRoot),
++      children: symbol.children ? normalizeDocumentSymbols(symbol.children, workspaceRoot, documentUri) : undefined,
+     };
+   });
+ }
+@@ -402,6 +460,81 @@ function formatMarkedString(value: MarkedString): string {
+   return value.value;
+ }
+ 
++function isAbsolutePath(p: string): boolean {
++  return p.match(/^[A-Za-z]:[\\/]/) !== null || p.startsWith('\\\\') || p.startsWith('/');
++}
++
++function isWithinRoot(resolved: string, root: string): boolean {
++  // Windows paths (and vscode-uri fsPath drive letters) are
++  // case-insensitive — normalize case before the prefix check so
++  // `c:\...` vs `C:\...` does not false-positive as an escape.
++  if (process.platform === 'win32') {
++    const r = path.normalize(resolved).toLowerCase();
++    const b = path.normalize(root).toLowerCase();
++    return r === b || r.startsWith(b + path.sep.toLowerCase());
++  }
++  return resolved === root || resolved.startsWith(root + path.sep);
++}
++
++/**
++ * Canonical workspace containment — enforced at the service boundary
++ * before any server startup or file read. Covers relative traversal,
++ * absolute paths outside the root, file: URIs outside the root, and
++ * symlink/junction escape via realpath (including symlinked ancestor
++ * dirs for not-yet-existing files). Exported so the tool seam reuses
++ * the same check without duplicating helpers.
++ */
++export async function assertWorkspaceContainment(filePath: string, workspaceRoot: string): Promise<void> {
++  const root = path.resolve(workspaceRoot);
++  const absolute = filePath.startsWith('file:') ? uriToPath(filePath) : isAbsolutePath(filePath)
++    ? path.normalize(filePath)
++    : path.resolve(root, filePath);
++  if (!isWithinRoot(path.normalize(absolute), root)) {
++    throw new Error(`path escapes workspace: ${filePath}`);
++  }
++  // Canonicalize symlinks. realpath the file when it exists; otherwise
++  // realpath the nearest existing ancestor and re-attach the remainder so
++  // a symlinked dir + new file cannot escape.
++  let canonical = absolute;
++  try {
++    canonical = await fs.realpath(absolute);
++  } catch {
++    let dir = path.dirname(absolute);
++    let suffix: string[] = [path.basename(absolute)];
++    while (dir !== path.dirname(dir)) {
++      try {
++        const realDir = await fs.realpath(dir);
++        canonical = path.join(realDir, ...suffix.reverse());
++        break;
++      } catch {
++        suffix.push(path.basename(dir));
++        dir = path.dirname(dir);
++      }
++    }
++    if (canonical === absolute) {
++      try {
++        const realRoot = await fs.realpath(root);
++        if (realRoot !== root && isWithinRoot(path.normalize(absolute), realRoot)) return;
++      } catch {
++        // Root realpath unavailable — fall through to lexical check.
++      }
++      return;
++    }
++  }
++  const realRoot = await fs.realpath(root).catch(() => root);
++  if (!isWithinRoot(path.normalize(canonical), path.normalize(realRoot))) {
++    throw new Error(`path escapes workspace via symlink: ${filePath}`);
++  }
++  if (!isWithinRoot(path.normalize(canonical), root) && !isWithinRoot(path.normalize(canonical), path.normalize(realRoot))) {
++    throw new Error(`path escapes workspace via symlink: ${filePath}`);
++  }
++}
++
++function languageIdForPath(filePath: string): string {
++  const decoded = filePath.startsWith('file:') ? uriToPath(filePath) : filePath;
++  return languageId(decoded);
++}
++
+ function languageId(filePath: string): string {
+   switch (path.extname(filePath).toLowerCase()) {
+     case '.ts': return 'typescript';
+diff --git a/packages/chimera-lsp/src/types.ts b/packages/chimera-lsp/src/types.ts
+index 38dba4e..7a27c8b 100644
+--- a/packages/chimera-lsp/src/types.ts
++++ b/packages/chimera-lsp/src/types.ts
+@@ -70,4 +70,5 @@ export interface LspService {
+   hover(filePath: string, line: number, character: number): Promise<LspHover | null>;
+   documentSymbols(filePath: string): Promise<LspDocumentSymbol[]>;
+   workspaceSymbols(query: string): Promise<LspWorkspaceSymbol[]>;
++  updateDocument(filePath: string): Promise<void>;
+ }
+diff --git a/packages/chimera-tools/src/lsp-registry.ts b/packages/chimera-tools/src/lsp-registry.ts
+index 8d3e81f..91a1df1 100644
+--- a/packages/chimera-tools/src/lsp-registry.ts
++++ b/packages/chimera-tools/src/lsp-registry.ts
+@@ -1,6 +1,7 @@
+ import path from 'path';
+-import { loadLspConfig, mergeLspConfig, type LspWorkspaceConfig } from '@chimera/lsp';
++import { DEFAULT_LSP_CONFIG, loadLspConfig, mergeLspConfig, type LspWorkspaceConfig } from '@chimera/lsp';
+ import { ChimeraLspService, type LspService } from '@chimera/lsp';
++import { isWorkspaceTrusted } from './hooks/trust.js';
+ 
+ // ── Registry ─────────────────────────────────────────────────────────────────
+ 
+@@ -20,7 +21,85 @@ function resolveTypeScriptServer(workspaceRoot: string): { command: string; args
+   return { command: 'typescript-language-server', args: ['--stdio'] };
+ }
+ 
++/**
++ * Application-installed TypeScript server only — never resolves from
++ * workspace `node_modules`. Safe for untrusted workspaces: a cloned repo
++ * must not influence which program executes under the LSP tool's `read`
++ * permission. Exported so CLI can probe without loading project config.
++ */
++export function resolveAppInstalledTypeScriptServer(): { command: string; args: string[] } {
++  const lookupPaths = [__dirname];
++  for (const id of ['typescript-language-server/bin/typescript-language-server', 'typescript-language-server/lib/cli.mjs']) {
++    try {
++      return { command: process.execPath, args: [require.resolve(id, { paths: lookupPaths }), '--stdio'] };
++    } catch {
++      // Try next candidate.
++    }
++  }
++  throw new Error('Application-installed TypeScript language server unavailable');
++}
++
++/**
++ * Safe default config — never loads workspace `.chimera/config.yaml` and
++ * never resolves servers from project packages. Used for untrusted
++ * workspaces; trusted workspaces go through `resolveDefaultLspConfig`.
++ * Exported as the CLI-safe contract (CLI itself not edited here).
++ */
++export async function resolveSafeDefaultLspConfig(): Promise<LspWorkspaceConfig> {
++  return mergeLspConfig(DEFAULT_LSP_CONFIG, {
++    servers: {
++      typescript: {
++        ...resolveAppInstalledTypeScriptServer(),
++        filePatterns: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
++        rootFiles: ['package.json', 'tsconfig.json'],
++      },
++    },
++  });
++}
++
++export interface TypeScriptServerAvailability {
++  available: boolean;
++  command: string;
++  args: string[];
++  reason?: string;
++}
++
++/**
++ * Bounded availability probe for the installed TypeScript server.
++ * No installs, no spawns, no network — only `require.resolve` against
++ * the workspace and this package. Returns `available: false` (not an
++ * empty success) when the server is absent so callers can report
++ * "unavailable" explicitly.
++ */
++export function getTypeScriptServerAvailability(workspaceRoot: string): TypeScriptServerAvailability {
++  const lookupPaths = [path.join(workspaceRoot, 'node_modules'), __dirname];
++  for (const id of ['typescript-language-server/bin/typescript-language-server', 'typescript-language-server/lib/cli.mjs']) {
++    try {
++      const resolved = require.resolve(id, { paths: lookupPaths });
++      return { available: true, command: 'node', args: [resolved, '--stdio'] };
++    } catch {
++      // Try next candidate.
++    }
++  }
++  return {
++    available: false,
++    command: 'typescript-language-server',
++    args: ['--stdio'],
++    reason: 'typescript-language-server not found under workspace node_modules or registry package; no install attempted',
++  };
++}
++
++export function isTypeScriptServerAvailable(workspaceRoot: string): boolean {
++  return getTypeScriptServerAvailability(workspaceRoot).available;
++}
++
+ export async function resolveDefaultLspConfig(workspaceRoot: string): Promise<LspWorkspaceConfig> {
++  // Trust gate (HIGH-1): untrusted workspaces must NEVER load project
++  // `.chimera/config.yaml` (arbitrary command/args/cwd/env) NOR resolve
++  // language servers from project packages. No auto-trust — fall back to
++  // the application-installed default server, which may run.
++  const trusted = await isWorkspaceTrusted(workspaceRoot).catch(() => false);
++  if (!trusted) return resolveSafeDefaultLspConfig();
+   const loaded = await loadLspConfig(workspaceRoot);
+   if (Object.keys(loaded.servers).length > 0) return loaded;
+   return mergeLspConfig(loaded, {
+@@ -38,9 +117,14 @@ export async function getOrCreateLspService(workspaceRoot: string): Promise<LspS
+   const root = path.resolve(workspaceRoot);
+   let service = services.get(root);
+   if (!service) {
++    // Trust gate continued: never pass a workspace configPath for untrusted
++    // roots — otherwise ChimeraLspService.start() would silently reload the
++    // blocked project config via loadLspConfig.
++    const trusted = await isWorkspaceTrusted(root).catch(() => false);
++    const config = trusted ? await resolveDefaultLspConfig(root) : await resolveSafeDefaultLspConfig();
+     service = new ChimeraLspService(root, {
+-      configPath: path.join(root, '.chimera', 'config.yaml'),
+-      config: await resolveDefaultLspConfig(root),
++      config,
++      ...(trusted ? { configPath: path.join(root, '.chimera', 'config.yaml') } : {}),
+     });
+     await service.start();
+     services.set(root, service);
+diff --git a/packages/chimera-tools/src/tools/lsp.ts b/packages/chimera-tools/src/tools/lsp.ts
+index be72e61..e36b406 100644
+--- a/packages/chimera-tools/src/tools/lsp.ts
++++ b/packages/chimera-tools/src/tools/lsp.ts
+@@ -2,6 +2,8 @@ import { z } from 'zod';
+ import type { ToolDefinition, ToolContext } from '../tool-schema.js';
+ import { buildTool } from '../tool-builder.js';
+ import type { LspLocation, LspHover, LspDocumentSymbol, LspWorkspaceSymbol } from '@chimera/lsp';
++import { uriToPath } from '@chimera/lsp';
++import { PathRestrictionEngine } from '../permission/path-restrictions.js';
+ import { getOrCreateLspService } from '../lsp-registry.js';
+ 
+ // ── Schemas ───────────────────────────────────────────────────────────────────
+@@ -83,6 +85,22 @@ export const lspTool: ToolDefinition<typeof LspParamsSchema, typeof LspReturnsSc
+   category: 'lsp',
+   permissionLevel: 'read',
+   execute: async (params, context: ToolContext) => {
++    // Canonical containment at the tool boundary — before any service
++    // startup or read. Reuses the existing PathRestrictionEngine (same
++    // package, no new helper, no circular dep); file: URIs are decoded
++    // first so URI-outside is contained too. The service seam re-enforces
++    // with assertWorkspaceContainment (exported from @chimera/lsp src).
++    // workspaceSymbol takes a query, not a path, so nothing to contain.
++    if (params.operation !== 'workspaceSymbol') {
++      let decoded = params.filePath.startsWith('file:') ? uriToPath(params.filePath) : params.filePath;
++      // Normalize drive-letter case on Windows (vscode-uri lowercases it)
++      // so legitimate inside URIs are not false-positive escapes.
++      if (process.platform === 'win32' && /^[a-z]:[\\/]/.test(decoded)) {
++        decoded = decoded[0].toUpperCase() + decoded.slice(1);
++      }
++      const violation = new PathRestrictionEngine(context.workspaceRoot).getViolation(decoded);
++      if (violation) throw new Error(`path escapes workspace: ${params.filePath} (${violation})`);
++    }
+     const service = await getOrCreateLspService(context.workspaceRoot);
+ 
+     switch (params.operation) {

@@ -1,0 +1,1771 @@
+diff --git a/packages/chimera-cli/src/__tests__/workflow-runtime.test.ts b/packages/chimera-cli/src/__tests__/workflow-runtime.test.ts
+index 0792acd..4563605 100644
+--- a/packages/chimera-cli/src/__tests__/workflow-runtime.test.ts
++++ b/packages/chimera-cli/src/__tests__/workflow-runtime.test.ts
+@@ -32,6 +32,21 @@ it('does not bypass read-only tool policy for a workflow', async () => {
+   await expect(access(join(root, 'proof.txt'))).rejects.toThrow();
+ });
+ 
++it.each(['done', 'needs_user'])('tool-enabled workflow uses canonical execution and honors %s', async status => {
++  const root = await mkdtemp(join(tmpdir(), 'chimera-workflow-coding-')); roots.push(root);
++  const tools = createToolContext('code', { interactive: false });
++  const eventStream = new EventStream();
++  const execute = vi.fn(async () => ({ status, output: 'canonical result' }));
++  const result = await runWorkflowInContext({ name: 'coding', steps: [{ id: 'writer', kind: 'llm', config: { role: 'writer', toolLoop: true, preset: 'hive' } }] },
++    { writer, toolExecutor: tools.toolExecutor, orchestrator: { execute } as any }, {
++      workspaceRoot: root, mode: 'code', sessionId: 'coding-test', eventStream, costTracker: new CostTracker(eventStream),
++      inputs: { task: 'Create sum.js', verificationCommands: ['node verify.cjs'], verificationOutputs: ['dist'] },
++    });
++  expect(execute).toHaveBeenCalledWith(expect.objectContaining({ task: 'Create sum.js', mode: 'code', preset: 'hive', verificationCommands: ['node verify.cjs'], verificationOutputs: ['dist'] }));
++  expect(result.status).toBe(status === 'done' ? 'success' : 'error');
++  if (status === 'done') expect((result.outputs.writer as any).usage).toBeUndefined();
++});
++
+ it('rejects offline mock providers rather than certifying a workflow run', async () => {
+   const tools = createToolContext('code', { interactive: false });
+   const eventStream = new EventStream();
+diff --git a/packages/chimera-cli/src/cli-router.ts b/packages/chimera-cli/src/cli-router.ts
+index dbd19c9..c1381f1 100644
+--- a/packages/chimera-cli/src/cli-router.ts
++++ b/packages/chimera-cli/src/cli-router.ts
+@@ -852,8 +852,7 @@ export class CliRouter {
+         console.log(`  Status: ${checkpoint.metadata.status}\n`);
+ 
+         if (checkpoint.metadata.status === 'completed') {
+-          console.log('  Session already completed. Re-running task.\n');
+-          await this.run(checkpoint.mode, checkpoint.task);
++          console.log('  Session already completed; no actions replayed.\n');
+           return;
+         }
+ 
+@@ -883,8 +882,11 @@ export class CliRouter {
+             mode: checkpoint.mode,
+             providers: { writer, reviewer, ...(challenger ? { challenger } : {}) },
+             conversationHistory: priorHistory,
++            verificationCommands: (checkpoint as any).verificationContract?.commands,
++            verificationOutputs: (checkpoint as any).verificationContract?.generatedOutputs,
+           });
+           this.printResult(result);
++          if (result.status !== 'done') process.exitCode = 1;
+         } catch (err) {
+           console.error(`\n✗ Error: ${err instanceof Error ? err.message : String(err)}\n`);
+           process.exit(1);
+@@ -1073,7 +1075,9 @@ export class CliRouter {
+       ? adaptProvider(mapped.reviewer)
+       : (allProvidersTui.length > 1 ? createFallbackProvider(allProvidersTui) : adaptProvider(allProvidersTui[0]));
+     const challenger = mapped.challenger ? adaptProvider(mapped.challenger) : undefined;
+-    const ctx = await this.buildRunContext(initialMode);
++    const yolo = this.program.opts().yolo === true || process.argv.includes('--yolo');
++    const interactive = process.stdin.isTTY === true;
++    const ctx = await this.buildRunContext(initialMode, { yolo, interactive });
+     const orchestrator = ctx.orchestrator;
+     // Pass backend URL from config to orchestrator for alias resolution
+     const tuiConfig = loadConfig();
+@@ -1083,14 +1087,14 @@ export class CliRouter {
+     if (tuiBackendUrl) {
+       orchestrator.setConfigBackend(tuiBackendUrl, tuiConfig?.providers?.[0]?.api_key);
+     }
+-    const sessionId = this.sessionStore.generateSessionId();
++    let sessionId = this.sessionStore.generateSessionId();
+ 
+     let currentMessages: Message[] = [];
+     let currentAgents: Agent[] = [];
+     let currentCostData: CostData = { currentCost: 0, budget: 10, breakdown: [] };
+     let currentEvents: EventLogEntry[] = [];
+     let currentMode: Mode = initialMode;
+-    let currentPreset: DeliberationMode = 'solo';
++    let currentPreset: DeliberationMode = getDefaultPreset() ?? 'solo';
+     let activeTool: ToolActivity | undefined;
+     let currentDiffFiles: DiffFile[] = [];
+     const conversationHistory: Array<{ role: string; content: string }> = [];
+@@ -1165,26 +1169,18 @@ export class CliRouter {
+       return files;
+     };
+ 
+-    /** Build cost data from agent token usage. */
+-    const buildLiveCostData = (): CostData => {
+-      let inputTokens = 0;
+-      let outputTokens = 0;
+-      for (const agent of currentAgents) {
+-        inputTokens += agent.tokenUsage.input;
+-        outputTokens += agent.tokenUsage.output;
+-      }
+-      return {
+-        currentCost: 0,
+-        budget: 10,
+-        breakdown: [{
+-          provider: 'default',
+-          model: 'default',
+-          inputTokens,
+-          outputTokens,
+-          cost: 0,
+-        }],
+-      };
+-    };
++    // The tracker exposes spend only; never infer tokens from spend or progress.
++    const buildLiveCostData = (): CostData => ({
++      currentCost: orchestrator.getCostTracker().getTotalCost(),
++      budget: 10,
++      breakdown: Object.entries(orchestrator.getCostTracker().getSpendByProvider()).map(([role, cost]) => ({
++        provider: role,
++        model: '',
++        inputTokens: 0,
++        outputTokens: 0,
++        cost,
++      })),
++    });
+ 
+     /** Load sessions from CheckpointStore for the SessionBrowser. */
+     const loadSessions = async () => {
+@@ -1204,394 +1200,452 @@ export class CliRouter {
+     };
+ 
+     const workspaceRoot = process.cwd();
++    const providers = { writer, reviewer, ...(challenger ? { challenger } : {}) };
++    let tui!: TUIHandle;
++    let activeController: AbortController | undefined;
++    let activeOperation: Promise<unknown> | undefined;
++    let restoringSession = false;
++    let exiting = false;
++    let unsubscribe = () => {};
++    let shutdownPromise: Promise<void> | undefined;
++    let loopState: ReturnType<ReplContext['getLoopState']> = null;
++
++    const shutdown = (): Promise<void> => shutdownPromise ??= (async () => {
++      exiting = true;
++      activeController?.abort(new Error('TUI closed'));
++      unsubscribe();
++      try {
++        await activeOperation?.catch(() => {});
++      } finally {
++        orchestrator.dispose();
++        tui?.cleanup();
++        await disposeAllLspServices();
++      }
++    })();
+ 
+-    const tui: TUIHandle = runTUI({
+-      mode: currentMode,
+-      preset: currentPreset,
+-      messages: currentMessages,
+-      agents: currentAgents,
+-      costData: currentCostData,
+-      tokenUsage: computeTokenUsage(),
+-      diffFiles: currentDiffFiles,
+-      events: currentEvents,
+-      sessions: await loadSessions(),
+-      sessionId,
+-      activeTool,
+-      workingDir: workspaceRoot,
+-      skillModel,
+-      runWorkflow: (name, args) => this.runNamedWorkflow(name, args, currentMode),
+-      runTask: async (task, options) => options.kind === 'goal'
+-        ? this.executeGoal(task, options.verificationCommands)
+-        : orchestrator.execute({ task, mode: currentMode, providers: { writer, reviewer, ...(challenger ? { challenger } : {}) }, preset: currentPreset }),
+-      onSendMessage: async (text) => {
+-        // Reset agents at the start of each new task so they don't accumulate
+-        currentAgents = [];
+-        activeTool = undefined;
+-
+-        currentMessages = [...currentMessages, {
+-          id: Math.random().toString(36).slice(2),
+-          role: 'user',
+-          content: text,
+-          timestamp: Date.now()
+-        }];
+-        tui.update({ messages: currentMessages, agents: currentAgents, tokenUsage: computeTokenUsage(), diffFiles: currentDiffFiles, activeTool: undefined });
++    const notice = (content: string) => {
++      currentMessages = [...currentMessages, {
++        id: Math.random().toString(36).slice(2), role: 'system', content, timestamp: Date.now(),
++      }];
++      if (!exiting) tui.update({ messages: currentMessages, mode: currentMode, preset: currentPreset });
++    };
+ 
++    const runOperation = <T,>(operation: (mode: Mode, preset: DeliberationMode, signal: AbortSignal) => Promise<T>): Promise<T> => {
++      if (activeController || restoringSession || exiting) return Promise.reject(new Error('Another operation is active or the TUI is closing.'));
++      const mode = currentMode;
++      const preset = currentPreset;
++      const controller = new AbortController();
++      // An optional host-owned signal is composed, never replaced or aborted.
++      const contextSignal = (ctx as RunContext & { signal?: AbortSignal }).signal;
++      const signal = AbortSignal.any([controller.signal, ...(contextSignal ? [contextSignal] : [])]);
++      activeController = controller;
++      ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, yolo, interactive));
++      tui.update({ isRunning: true });
++      activeOperation = (async () => {
+         try {
+-          // Resolve preset aliases from config for multi-agent deliberation
+-          const presetAliases = this.resolvePresetAliases(currentPreset);
+-
+-          // TODO: Phase 2 — wire up WorkflowDispatcher for background execution
+-          await orchestrator.execute({
+-            task: text,
+-            mode: currentMode,
+-            providers: { writer, reviewer, ...(challenger ? { challenger } : {}) },
+-            preset: currentPreset,
+-            presetAliases: presetAliases ?? undefined,
+-            conversationHistory,
+-            skillModel,
+-            style,
+-          });
+-
+-          // If the deliberation produced empty output (degraded provider),
+-          // surface a user-visible error instead of showing a blank response.
+-          const lastMsg = currentMessages[currentMessages.length - 1];
+-          if (lastMsg?.role === 'assistant' && (!lastMsg.content || lastMsg.content.trim().length === 0)) {
+-            const providerName = mapped.writer?.getModel()?.provider ?? 'unknown';
+-            const modelName = mapped.writer?.getModel()?.id ?? 'unknown';
+-            currentMessages = [
+-              ...currentMessages.slice(0, -1),
+-              {
+-                ...lastMsg,
+-                content: [
+-                  `The model returned an empty response.`,
+-                  `Provider: ${providerName} | Model: ${modelName}`,
+-                  ``,
+-                  `Possible causes:`,
+-                  `- Invalid or missing API key`,
+-                  `- Model not available or deprecated`,
+-                  `- Rate limit or quota exceeded`,
+-                  `- Content filter blocked the response`,
+-                  ``,
+-                  `Check your .chimera/config.yaml and environment variables.`,
+-                ].join('\n'),
+-                analysis: undefined,
+-              },
+-            ];
+-          }
+-
+-          // Assistant message already added by event-stream handlers
+-          // (deliberation_result / final_response). Just sync state.
+-          tui.update({ messages: currentMessages });
+-
+-          // Accumulate conversation history for context in subsequent turns
+-          const lastAssistantMsg = currentMessages[currentMessages.length - 1];
+-          if (lastAssistantMsg?.role === 'assistant' && lastAssistantMsg.content) {
+-            conversationHistory.push({ role: 'user', content: text });
+-            conversationHistory.push({ role: 'assistant', content: lastAssistantMsg.content.slice(0, 2000) });
+-            // Cap history at 10 turns (20 messages) to prevent context overflow
+-            if (conversationHistory.length > 20) {
+-              conversationHistory.splice(0, conversationHistory.length - 20);
+-            }
++          signal.throwIfAborted();
++          return await operation(mode, preset, signal);
++        } finally {
++          controller.abort('operation-finished');
++          try {
++            currentCostData = buildLiveCostData();
++            if (!exiting) tui.update({ costData: currentCostData, sessions: await loadSessions() });
++          } finally {
++            activeController = undefined;
++            activeOperation = undefined;
++            activeTool = undefined;
++            if (!exiting) tui.update({ isRunning: false, activeTool: undefined });
+           }
++        }
++      })();
++      return activeOperation as Promise<T>;
++    };
+ 
+-          // Refresh cost and sessions after task completes
+-          currentCostData = buildLiveCostData();
+-          tui.update({
+-            costData: currentCostData,
+-            tokenUsage: computeTokenUsage(),
+-            diffFiles: currentDiffFiles,
+-            sessions: await loadSessions(),
+-          });
+-        } catch (err) {
+-          const errorMsg = formatProviderError(err);
++    const executeTask = async (task: string, mode: Mode, preset: DeliberationMode, signal: AbortSignal, verificationCommands?: string[], costCap = 10, goal = false) => {
++      const result = goal ? await this.executeGoal(task, verificationCommands, { context: ctx, signal, mode, preset }) : await orchestrator.execute({
++        task, mode, providers, preset, signal, costCap, verificationCommands,
++        presetAliases: this.resolvePresetAliases(preset) ?? undefined,
++        conversationHistory, skillModel, style,
++      });
++      const content = `${result.status === 'done' ? '' : `Status: ${result.status}\n`}${result.output || 'The model returned no response.'}`;
++      const last = currentMessages[currentMessages.length - 1];
++      currentMessages = last?.role === 'assistant'
++        ? [...currentMessages.slice(0, -1), { ...last, content }]
++        : [...currentMessages, { id: Math.random().toString(36).slice(2), role: 'assistant', content, timestamp: Date.now() }];
++      conversationHistory.push({ role: 'user', content: task }, { role: 'assistant', content: result.output.slice(0, 2000) });
++      if (conversationHistory.length > 20) conversationHistory.splice(0, conversationHistory.length - 20);
++      if (!exiting) tui.update({ messages: currentMessages });
++      await this.sessionStore.save(orchestrator.exportState(sessionId, task, mode));
++      return result;
++    };
+ 
+-          // Show the error as an assistant message so the user sees it in chat
++    const onSendMessage = async (text: string) => {
++      try {
++        await runOperation(async (mode, preset, signal) => {
++          currentAgents = [];
++          activeTool = undefined;
+           currentMessages = [...currentMessages, {
+-            id: Math.random().toString(36).slice(2),
+-            role: 'assistant',
+-            content: `Error: ${errorMsg}`,
+-            timestamp: Date.now(),
++            id: Math.random().toString(36).slice(2), role: 'user', content: text, timestamp: Date.now(),
+           }];
++          tui.update({ messages: currentMessages, agents: currentAgents, tokenUsage: computeTokenUsage(), activeTool: undefined });
++          await executeTask(text, mode, preset, signal);
++        });
++      } catch (err) {
++        const errorMsg = formatProviderError(err);
++        currentEvents = [...currentEvents, { id: Math.random().toString(36).slice(2), timestamp: Date.now(), type: 'error', message: errorMsg }].slice(-50);
++        notice(`Error: ${errorMsg}`);
++        if (!exiting) tui.update({ events: currentEvents });
++      }
++    };
+ 
+-          currentEvents = [...currentEvents, {
+-            id: Math.random().toString(36).slice(2),
+-            timestamp: Date.now(),
+-            type: 'error',
+-            message: errorMsg,
+-          }];
+-          tui.update({ messages: currentMessages, events: currentEvents });
+-        }
+-      },
+-      onModeChange: (mode) => {
+-        currentMode = mode;
+-        ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, false, true));
+-        tui.update({ mode: currentMode });
+-      },
+-      onPresetChange: (preset) => {
+-        currentPreset = preset;
+-        tui.update({ preset: currentPreset });
+-      },
+-      onSessionSelect: async (id) => {
+-        try {
+-          const cp = await this.sessionStore.load(id);
+-          if (cp) {
+-            currentMode = cp.mode;
+-            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(cp.mode, false, true));
+-            // Append a system message indicating resume
+-            currentMessages = [...currentMessages, {
+-              id: Math.random().toString(36).slice(2),
+-              role: 'system',
+-              content: `Session ${id} loaded: ${cp.task.slice(0, 80)}`,
+-              timestamp: Date.now(),
+-            }];
+-            tui.update({ mode: cp.mode, messages: currentMessages });
+-          }
+-        } catch (err) {
+-          const msg = err instanceof Error ? err.message : String(err);
+-          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to load session: ${msg}`, timestamp: Date.now() }] });
+-        }
+-      },
+-      onSessionDelete: async (id) => {
+-        try {
+-          await this.sessionStore.delete(id);
+-          tui.update({ sessions: await loadSessions() });
+-        } catch (err) {
+-          const msg = err instanceof Error ? err.message : String(err);
+-          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to delete session: ${msg}`, timestamp: Date.now() }] });
++    const runTask: NonNullable<import('@chimera/tui').CommandContext['runTask']> = (task, options) => runOperation(async (mode, preset, signal) => {
++      const iterations = options.kind === 'loop' ? options.maxIterations ?? 1 : 1;
++      if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 100) throw new Error('Loop iterations must be between 1 and 100.');
++      if (options.kind === 'goal' && mapped.fallback.some(provider => provider.getModel().provider === 'mock')) {
++        throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');
++      }
++      const baseline = orchestrator.getCostTracker().getTotalCost();
++      loopState = { kind: options.kind, task, maxIterations: iterations, currentIteration: 0, status: 'running', startedAt: Date.now() };
++      try {
++        let result!: OrchestratorResult;
++        if (options.kind === 'goal') {
++          loopState.currentIteration = 1;
++          result = await executeTask(task, mode, preset, signal, options.verificationCommands, 10, true);
++        } else for (let i = 0; i < iterations; i++) {
++          signal.throwIfAborted();
++          const remaining = 10 - (orchestrator.getCostTracker().getTotalCost() - baseline);
++          if (remaining <= 0) throw new Error('Task spending limit exceeded ($10).');
++          loopState.currentIteration = i + 1;
++          result = await executeTask(task, mode, preset, signal, options.verificationCommands, remaining);
++          if (result.status !== 'done') break;
+         }
+-      },
+-      onExit: () => {
+-        tui.cleanup();
+-        return this.exitAfterLspShutdown();
+-      },
++        loopState.status = result.status === 'done' ? 'completed' : 'failed';
++        return { status: result.status, output: result.output, cost: orchestrator.getCostTracker().getTotalCost() - baseline };
++      } catch (err) {
++        loopState.status = 'failed';
++        throw err;
++      }
+     });
+ 
+-    // Subscribe to events and update TUI state
+-    orchestrator.getEventStream().subscribe('*', (event) => {
+-      // ── Events log ──────────────────────────────────────────────────
+-      currentEvents = [...currentEvents, {
+-        id: Math.random().toString(36).slice(2),
+-        timestamp: Date.now(),
+-        type: event.type,
+-        message: 'text' in event ? (event as any).text : event.type,
+-        data: event as unknown as Record<string, unknown>
+-      }].slice(-50);
+-
+-      // ── Agent lifecycle ─────────────────────────────────────────────
+-      if (event.type === 'agent_spawned') {
+-        currentAgents = [...currentAgents, {
+-          id: event.agentId,
+-          role: event.role as AgentRole,
+-          provider: event.provider,
+-          model: event.model,
+-          status: 'running' as const,
+-          tokenUsage: { input: 0, output: 0 }
+-        }];
+-      } else if (event.type === 'verified' || event.type === 'challenged') {
+-        currentAgents = currentAgents.map(a =>
+-          a.id === event.agentId ? { ...a, status: 'completed' as const } : a
+-        );
+-      } else if (event.type === 'patch_proposed') {
+-        // Surface proposed changes in the DiffViewer (/diff, Ctrl+D).
+-        const files = (event as any).files as string[] | undefined;
+-        currentDiffFiles = collectDiffFiles(files);
+-      }
++    const runWorkflow: NonNullable<import('@chimera/tui').CommandContext['runWorkflow']> = (name, args) => runOperation(async (mode, _preset, signal) => {
++      const found = findInSources(await loadWorkflowRegistry(workspaceRoot), name);
++      signal.throwIfAborted();
++      if (!found) return null;
++      const inputs = args.trim().startsWith('{') ? JSON.parse(args) : { args, task: args };
++      const result = await runWorkflowInContext(found.definition, ctx, {
++        inputs, mode, signal, workspaceRoot, sessionId,
++        eventStream: orchestrator.getEventStream(), costTracker: orchestrator.getCostTracker(),
++      });
++      return { status: result.status, output: result.error ?? JSON.stringify(result.outputs) };
++    });
+ 
+-      // ── Workflow dispatch lifecycle ────────────────────────────────
+-      if (event.type === 'workflow_dispatched') {
+-        const e = event as any;
+-        currentMessages = [...currentMessages, {
+-          id: Math.random().toString(36).slice(2),
+-          role: 'system',
+-          content: `Workflow "${e.workflowName}" queued (run: ${e.workflowRunId})`,
+-          timestamp: Date.now()
+-        }];
+-        tui.update({ messages: currentMessages });
+-      } else if (event.type === 'workflow_run_completed') {
+-        const e = event as any;
+-        currentMessages = [...currentMessages, {
+-          id: Math.random().toString(36).slice(2),
+-          role: 'system',
+-          content: `Workflow "${e.name}" ${e.status} (${e.durationMs}ms, ${e.stepCount} steps)`,
+-          timestamp: Date.now()
+-        }];
+-        tui.update({ messages: currentMessages });
+-      } else if (event.type === 'workflow_dispatch_failed') {
+-        const e = event as any;
+-        currentMessages = [...currentMessages, {
+-          id: Math.random().toString(36).slice(2),
+-          role: 'system',
+-          content: `Workflow "${e.workflowName}" failed: ${e.error}`,
+-          timestamp: Date.now()
+-        }];
+-        tui.update({ messages: currentMessages });
+-      }
++    const onModeChange = (mode: Mode) => {
++      if (activeController || restoringSession) { notice('Cannot change mode while an operation is active.'); return; }
++      currentMode = mode;
++      ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, yolo, interactive));
++      tui.update({ mode });
++    };
++    const onPresetChange = (preset: DeliberationMode) => {
++      if (activeController || restoringSession) { notice('Cannot change preset while an operation is active.'); return; }
++      currentPreset = preset;
++      tui.update({ preset });
++    };
++    const commandContext: Partial<import('@chimera/tui').CommandContext> = {
++      get sessionId() { return sessionId; },
++      getMode: () => currentMode, setMode: onModeChange,
++      getPreset: () => currentPreset, setPreset: onPresetChange,
++      getCostData: buildLiveCostData,
++      getAggregateCost: () => orchestrator.getCostTracker().getTotalCost(),
++      getRoleSpend: role => orchestrator.getCostTracker().getSpend(role),
++      getTokenUsage: () => Object.entries(orchestrator.getCostTracker().getSpendByProvider()).map(([role, spend]) => ({ role, spend })),
++      getLoopState: () => loopState,
++      listSessions: async () => (await this.sessionStore.list()).map(({ id, mode, status, task }) => ({ id, mode, status, task })),
++      loadSession: async id => { const checkpoint = await this.sessionStore.load(id); return checkpoint ? { task: checkpoint.task, mode: checkpoint.mode } : null; },
++      getSessionCount: async () => (await this.sessionStore.list()).length,
++      getMemoryEntries: () => this.memory.getAll(),
++      getMemorySize: () => this.memory.size(),
++      getProviders: async () => mapped.fallback.map(provider => ({ getModel: () => {
++        const { provider: name, name: modelName, id, contextWindow } = provider.getModel();
++        return { provider: name, name: modelName, id, contextWindow };
++      } })),
++      hasOrchestrator: () => !exiting,
++      getEventStream: () => ({ getAll: () => orchestrator.getEventStream().getAll().map(event => ({ ...event })) }),
++      initAgentsMd: async (cwd, options) => (await import('./commands/init.js')).initAgentsMd(cwd, options),
++      readConfig: async () => {
++        const config = loadConfig();
++        return config ? {
++          providers: config.providers.map(({ name, provider, model, role }) => ({ name, provider, model, role })),
++          defaults: { preset: config.defaults?.preset },
++        } : null;
++      },
++      skillModel, runTask, runWorkflow,
++    };
+ 
+-      // ── Tool activity (live indicator) ──────────────────────────────
+-      if (event.type === 'tool_call_requested') {
+-        const call = (event as any).call as { tool?: string; args?: Record<string, unknown> } | undefined;
+-        activeTool = {
+-          tool: call?.tool ?? 'unknown',
+-          args: call?.args ? JSON.stringify(call.args).slice(0, 40) : undefined,
+-          status: 'running',
+-          startedAt: Date.now(),
+-        };
+-        // Also push a tool-call indicator onto the current/last assistant message
+-        const lastMsg = currentMessages[currentMessages.length - 1];
+-        if (lastMsg?.role === 'assistant') {
+-          currentMessages = [
+-            ...currentMessages.slice(0, -1),
+-            {
+-              ...lastMsg,
+-              toolCalls: [
+-                ...(lastMsg.toolCalls ?? []),
+-                { name: call?.tool ?? 'unknown', status: 'running' as const, args: call?.args ? JSON.stringify(call.args).slice(0, 60) : undefined },
+-              ],
+-            },
+-          ];
+-        }
+-      } else if (event.type === 'tool_call_result') {
+-        const result = (event as any).result as { tool?: string; output?: string; exitCode?: number } | undefined;
+-        activeTool = {
+-          tool: result?.tool ?? 'unknown',
+-          status: 'completed',
+-          startedAt: Date.now(),
+-        };
+-        // Update the matching tool-call indicator on the last assistant message
+-        const lastMsg = currentMessages[currentMessages.length - 1];
+-        if (lastMsg?.role === 'assistant' && lastMsg.toolCalls) {
+-          const updatedCalls = lastMsg.toolCalls.map((tc) =>
+-            tc.name === result?.tool && tc.status === 'running'
+-              ? { ...tc, status: 'completed' as const, result: result?.exitCode !== undefined ? `exit ${result.exitCode}` : undefined }
+-              : tc
++    try {
++      currentCostData = buildLiveCostData();
++      tui = runTUI({
++        mode: currentMode, preset: currentPreset, messages: currentMessages, agents: currentAgents,
++        costData: currentCostData, tokenUsage: computeTokenUsage(), diffFiles: currentDiffFiles,
++        events: currentEvents, sessions: await loadSessions(), sessionId, activeTool,
++        workingDir: workspaceRoot, skillModel, commandContext, isRunning: false,
++        onCancel: () => { activeController?.abort(new Error('Cancelled by user')); },
++        runWorkflow, runTask, onSendMessage, onModeChange, onPresetChange,
++        onSessionSelect: async id => {
++          if (activeController || restoringSession || exiting) { notice('Cannot change session while an operation is active.'); return; }
++          restoringSession = true;
++          try {
++            const checkpoint = await this.sessionStore.load(id);
++            if (!checkpoint) throw new Error('Session not found');
++            currentMessages = [];
++            currentAgents = [];
++            currentEvents = [];
++            currentDiffFiles = [];
++            await orchestrator.restoreState(checkpoint);
++            sessionId = checkpoint.sessionId;
++            currentMode = checkpoint.mode;
++            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(currentMode, yolo, interactive));
++            currentMessages = checkpoint.messages.filter(message => message.role === 'user' || message.role === 'assistant').map((message, index) => ({
++              id: `${sessionId}-${index}`, role: message.role as 'user' | 'assistant', content: message.content, timestamp: Date.now(),
++            }));
++            conversationHistory.splice(0, conversationHistory.length, ...currentMessages.slice(-20).map(({ role, content }) => ({ role, content })));
++            currentCostData = buildLiveCostData();
++            tui.update({ sessionId, mode: currentMode, commandContext, messages: currentMessages, agents: currentAgents,
++              events: currentEvents, diffFiles: currentDiffFiles, costData: currentCostData, tokenUsage: computeTokenUsage() });
++            notice(`Session ${sessionId} loaded: ${checkpoint.task.slice(0, 80)}`);
++          } catch (err) {
++            notice(`Failed to load session: ${err instanceof Error ? err.message : String(err)}`);
++          } finally {
++            restoringSession = false;
++          }
++        },
++        onSessionDelete: async id => {
++          if (restoringSession || (activeController && id === sessionId)) { notice('Cannot delete the active session while an operation is active.'); return; }
++          try {
++            if (!await this.sessionStore.delete(id)) throw new Error('Session not found or could not be deleted');
++            tui.update({ sessions: await loadSessions() });
++          } catch (err) {
++            notice(`Failed to delete session: ${err instanceof Error ? err.message : String(err)}`);
++          }
++        },
++        onExit: async () => {
++          await shutdown();
++          return this.exitAfterLspShutdown();
++        },
++      });
++
++      // Subscribe to events and update TUI state
++      unsubscribe = orchestrator.getEventStream().subscribe('*', (event) => {
++        if (restoringSession || exiting) return;
++        // ── Events log ──────────────────────────────────────────────────
++        currentEvents = [...currentEvents, {
++          id: Math.random().toString(36).slice(2),
++          timestamp: Date.now(),
++          type: event.type,
++          message: 'text' in event ? (event as any).text : event.type,
++          data: event as unknown as Record<string, unknown>
++        }].slice(-50);
++
++        // ── Agent lifecycle ─────────────────────────────────────────────
++        if (event.type === 'agent_spawned') {
++          currentAgents = [...currentAgents, {
++            id: event.agentId,
++            role: event.role as AgentRole,
++            provider: event.provider,
++            model: event.model,
++            status: 'running' as const,
++            tokenUsage: { input: 0, output: 0 }
++          }];
++        } else if (event.type === 'verified' || event.type === 'challenged') {
++          currentAgents = currentAgents.map(a =>
++            a.id === event.agentId ? { ...a, status: 'completed' as const } : a
+           );
+-          currentMessages = [
+-            ...currentMessages.slice(0, -1),
+-            { ...lastMsg, toolCalls: updatedCalls },
+-          ];
++        } else if (event.type === 'patch_proposed') {
++          // Surface proposed changes in the DiffViewer (/diff, Ctrl+D).
++          const files = (event as any).files as string[] | undefined;
++          currentDiffFiles = collectDiffFiles(files);
+         }
+-      }
+-
+-      // ── Live cost from cost_alert events ────────────────────────────
+-      if (event.type === 'cost_alert') {
+-        // Update cost data from orchestrator
+-        currentCostData = buildLiveCostData();
+-      }
+ 
+-      // ── Deliberation result (detailed analysis) ────────────────────
+-      if (event.type === 'deliberation_result') {
+-        const lastMsg = currentMessages[currentMessages.length - 1];
+-        const output = (event as any).output ?? '';
+-        // Only attach analysis when there is actual content to display;
+-        // empty output with analysis metadata is confusing to the user.
+-        const hasContent = output.trim().length > 0;
+-        const analysis = hasContent ? (event as any).analysis : undefined;
+-
+-        if (lastMsg && lastMsg.role === 'assistant') {
+-          currentMessages = [
+-            ...currentMessages.slice(0, -1),
+-            { ...lastMsg, content: output, analysis }
+-          ];
+-        } else {
++        // ── Workflow dispatch lifecycle ────────────────────────────────
++        if (event.type === 'workflow_dispatched') {
++          const e = event as any;
++          currentMessages = [...currentMessages, {
++            id: Math.random().toString(36).slice(2),
++            role: 'system',
++            content: `Workflow "${e.workflowName}" queued (run: ${e.workflowRunId})`,
++            timestamp: Date.now()
++          }];
++          tui.update({ messages: currentMessages });
++        } else if (event.type === 'workflow_run_completed') {
++          const e = event as any;
+           currentMessages = [...currentMessages, {
+             id: Math.random().toString(36).slice(2),
+-            role: 'assistant',
+-            content: output,
+-            analysis,
++            role: 'system',
++            content: `Workflow "${e.name}" ${e.status} (${e.durationMs}ms, ${e.stepCount} steps)`,
+             timestamp: Date.now()
+           }];
++          tui.update({ messages: currentMessages });
++        } else if (event.type === 'workflow_dispatch_failed') {
++          const e = event as any;
++          currentMessages = [...currentMessages, {
++            id: Math.random().toString(36).slice(2),
++            role: 'system',
++            content: `Workflow "${e.workflowName}" failed: ${e.error}`,
++            timestamp: Date.now()
++          }];
++          tui.update({ messages: currentMessages });
+         }
+-      }
+ 
+-      // ── Final response ──────────────────────────────────────────────
+-      if (event.type === 'final_response') {
+-        const lastMsg = currentMessages[currentMessages.length - 1];
+-        const eventOutput = (event as any).output;
+-        const content = (eventOutput && eventOutput.trim().length > 0)
+-          ? eventOutput
+-          : (lastMsg?.role === 'assistant' ? lastMsg.content : 'Task completed.');
++        // ── Tool activity (live indicator) ──────────────────────────────
++        if (event.type === 'tool_call_requested') {
++          const call = (event as any).call as { tool?: string; args?: Record<string, unknown> } | undefined;
++          activeTool = {
++            tool: call?.tool ?? 'unknown',
++            args: call?.args ? JSON.stringify(call.args).slice(0, 40) : undefined,
++            status: 'running',
++            startedAt: Date.now(),
++          };
++          // Also push a tool-call indicator onto the current/last assistant message
++          const lastMsg = currentMessages[currentMessages.length - 1];
++          if (lastMsg?.role === 'assistant') {
++            currentMessages = [
++              ...currentMessages.slice(0, -1),
++              {
++                ...lastMsg,
++                toolCalls: [
++                  ...(lastMsg.toolCalls ?? []),
++                  { name: call?.tool ?? 'unknown', status: 'running' as const, args: call?.args ? JSON.stringify(call.args).slice(0, 60) : undefined },
++                ],
++              },
++            ];
++          }
++        } else if (event.type === 'tool_call_result') {
++          const result = (event as any).result as { tool?: string; output?: string; exitCode?: number } | undefined;
++          activeTool = {
++            tool: result?.tool ?? 'unknown',
++            status: 'completed',
++            startedAt: Date.now(),
++          };
++          // Update the matching tool-call indicator on the last assistant message
++          const lastMsg = currentMessages[currentMessages.length - 1];
++          if (lastMsg?.role === 'assistant' && lastMsg.toolCalls) {
++            const updatedCalls = lastMsg.toolCalls.map((tc) =>
++              tc.name === result?.tool && tc.status === 'running'
++                ? { ...tc, status: 'completed' as const, result: result?.exitCode !== undefined ? `exit ${result.exitCode}` : undefined }
++                : tc
++            );
++            currentMessages = [
++              ...currentMessages.slice(0, -1),
++              { ...lastMsg, toolCalls: updatedCalls },
++            ];
++          }
++        }
+ 
+-        // Update cost from the final_response cost field
+-        if ((event as any).cost !== undefined) {
++        // ── Live cost from the tracker ──────────────────────────────────
++        currentCostData = buildLiveCostData();
++        if (event.type === 'cost_alert') {
++          // Update cost data from orchestrator
+           currentCostData = buildLiveCostData();
+         }
+ 
+-        if (lastMsg && lastMsg.role === 'assistant') {
+-          // Preserve analysis from deliberation_result if content is the same
+-          // (avoids overwriting analysis with undefined when both events fire)
+-          const contentChanged = content !== lastMsg.content;
+-          currentMessages = [
+-            ...currentMessages.slice(0, -1),
+-            {
+-              ...lastMsg,
+-              content,
+-              // Only clear analysis if content actually changed and event has no analysis
+-              analysis: contentChanged ? (lastMsg.analysis ?? undefined) : lastMsg.analysis,
+-              timestamp: Date.now(),
+-            }
+-          ];
+-        } else {
+-          currentMessages = [...currentMessages, {
+-            id: Math.random().toString(36).slice(2),
+-            role: 'assistant',
+-            content,
+-            timestamp: Date.now()
+-          }];
++        // ── Deliberation result (detailed analysis) ────────────────────
++        if (event.type === 'deliberation_result') {
++          const lastMsg = currentMessages[currentMessages.length - 1];
++          const output = (event as any).output ?? '';
++          // Only attach analysis when there is actual content to display;
++          // empty output with analysis metadata is confusing to the user.
++          const hasContent = output.trim().length > 0;
++          const analysis = hasContent ? (event as any).analysis : undefined;
++
++          if (lastMsg && lastMsg.role === 'assistant') {
++            currentMessages = [
++              ...currentMessages.slice(0, -1),
++              { ...lastMsg, content: output, analysis }
++            ];
++          } else {
++            currentMessages = [...currentMessages, {
++              id: Math.random().toString(36).slice(2),
++              role: 'assistant',
++              content: output,
++              analysis,
++              timestamp: Date.now()
++            }];
++          }
+         }
+ 
+-        // Clear active tool when task finishes
+-        activeTool = undefined;
+-      }
++        // ── Final response ──────────────────────────────────────────────
++        if (event.type === 'final_response') {
++          const lastMsg = currentMessages[currentMessages.length - 1];
++          const eventOutput = (event as any).output;
++          const content = (eventOutput && eventOutput.trim().length > 0)
++            ? eventOutput
++            : (lastMsg?.role === 'assistant' ? lastMsg.content : `No response (status: ${(event as any).status ?? 'unknown'}).`);
++
++          // Update cost from the final_response cost field
++          if ((event as any).cost !== undefined) {
++            currentCostData = buildLiveCostData();
++          }
+ 
+-      tui.update({
+-        events: currentEvents,
+-        agents: currentAgents,
+-        messages: currentMessages,
+-        costData: currentCostData,
+-        tokenUsage: computeTokenUsage(),
+-        diffFiles: currentDiffFiles,
+-        activeTool,
+-      });
+-    });
++          if (lastMsg && lastMsg.role === 'assistant') {
++            // Preserve analysis from deliberation_result if content is the same
++            // (avoids overwriting analysis with undefined when both events fire)
++            const contentChanged = content !== lastMsg.content;
++            currentMessages = [
++              ...currentMessages.slice(0, -1),
++              {
++                ...lastMsg,
++                content,
++                // Only clear analysis if content actually changed and event has no analysis
++                analysis: contentChanged ? (lastMsg.analysis ?? undefined) : lastMsg.analysis,
++                timestamp: Date.now(),
++              }
++            ];
++          } else {
++            currentMessages = [...currentMessages, {
++              id: Math.random().toString(36).slice(2),
++              role: 'assistant',
++              content,
++              timestamp: Date.now()
++            }];
++          }
+ 
+-    if (initialTask) {
+-      // Trigger initial task
+-      currentMessages = [...currentMessages, {
+-        id: Math.random().toString(36).slice(2),
+-        role: 'user',
+-        content: initialTask,
+-        timestamp: Date.now()
+-      }];
+-      tui.update({ messages: currentMessages });
++          // Clear active tool when task finishes
++          activeTool = undefined;
++        }
+ 
+-      await orchestrator.execute({
+-        task: initialTask,
+-        mode: initialMode,
+-        providers: { writer, reviewer, ...(challenger ? { challenger } : {}) },
+-        preset: currentPreset,
++        tui.update({
++          events: currentEvents,
++          agents: currentAgents,
++          messages: currentMessages,
++          costData: currentCostData,
++          tokenUsage: computeTokenUsage(),
++          diffFiles: currentDiffFiles,
++          activeTool,
++        });
+       });
+ 
+-      // Refresh cost after initial task
+-      currentCostData = buildLiveCostData();
+-      tui.update({ costData: currentCostData, sessions: await loadSessions() });
++      if (initialTask) await onSendMessage(initialTask);
++      await tui.waitUntilExit();
++    } finally {
++      await shutdown();
+     }
+-
+-    await tui.waitUntilExit();
+   }
+ 
++
+   private async executeWorkflowDefinition(
+     definition: import('@chimera/core').WorkflowDefinition,
+     inputs: Record<string, unknown>,
+     mode: Mode,
+     eventStream?: EventStream,
+   ) {
+-    const context = await this.buildRunContext(mode);
+-    return runWorkflowInContext(definition, context, {
+-      inputs, mode, workspaceRoot: process.cwd(),
+-      sessionId: this.sessionStore.generateSessionId(),
+-      eventStream: eventStream ?? context.orchestrator.getEventStream(),
+-      costTracker: context.orchestrator.getCostTracker(),
+-    });
++    const context = await this.buildRunContext(mode, { yolo: this.program.opts().yolo === true, interactive: process.stdin.isTTY === true });
++    try {
++      return await runWorkflowInContext(definition, context, {
++        inputs, mode, workspaceRoot: process.cwd(),
++        sessionId: this.sessionStore.generateSessionId(),
++        eventStream: eventStream ?? context.orchestrator.getEventStream(),
++        costTracker: context.orchestrator.getCostTracker(),
++      });
++    } finally { context.orchestrator.dispose(); }
+   }
+ 
+   private async runNamedWorkflow(name: string, args: string, mode: Mode) {
+@@ -1901,8 +1955,10 @@ export class CliRouter {
+     }
+   }
+ 
+-  private async executeGoal(goal: string, verificationCommands: string[] = []): Promise<OrchestratorResult> {
+-    const context = await this.buildRunContext('code', {
++  private async executeGoal(goal: string, verificationCommands: string[] = [], options?: {
++    context?: RunContext; signal?: AbortSignal; mode?: Mode; preset?: DeliberationMode;
++  }): Promise<OrchestratorResult> {
++    const context = options?.context ?? await this.buildRunContext(options?.mode ?? 'code', {
+       yolo: this.program.opts().yolo === true || process.argv.includes('--yolo'),
+       interactive: process.stdin.isTTY === true,
+     });
+@@ -1910,10 +1966,10 @@ export class CliRouter {
+     const writerProvider = mapped.writer ?? mapped.fallback[0];
+     const reviewerProvider = mapped.reviewer ?? writerProvider;
+     if (!writerProvider || !reviewerProvider || writerProvider.getModel().provider === 'mock' || reviewerProvider.getModel().provider === 'mock') {
+-      context.orchestrator.dispose();
++      if (!options?.context) context.orchestrator.dispose();
+       throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');
+     }
+-    const signal = AbortSignal.timeout(5 * 60_000);
++    const signal = AbortSignal.any([AbortSignal.timeout(5 * 60_000), ...(options?.signal ? [options.signal] : [])]);
+     let providerCalls = 0;
+     const budgetError = new Error('Goal provider call limit of 20 exceeded.');
+     const boundedProvider = (provider: ModelProvider) => {
+@@ -1938,9 +1994,9 @@ export class CliRouter {
+       }) => Promise<OrchestratorResult>;
+       const result = await withAbort(() => execute.call(context.orchestrator, {
+         task: goal,
+-        mode: 'code',
++        mode: options?.mode ?? 'code',
+         providers: { writer, reviewer },
+-        preset: 'solo',
++        preset: options?.preset ?? 'solo',
+         costCap: 10,
+         ...(verificationCommands.length ? { verificationCommands } : {}),
+         signal,
+@@ -1951,7 +2007,7 @@ export class CliRouter {
+     } catch (err) {
+       throw err;
+     } finally {
+-      context.orchestrator.dispose();
++      if (!options?.context) context.orchestrator.dispose();
+     }
+   }
+ 
+diff --git a/packages/chimera-cli/src/commands/workflow.ts b/packages/chimera-cli/src/commands/workflow.ts
+index 47706df..3c2599e 100644
+--- a/packages/chimera-cli/src/commands/workflow.ts
++++ b/packages/chimera-cli/src/commands/workflow.ts
+@@ -27,34 +27,7 @@ import {
+ 
+ import { skillTierFromCli, tierMessage, type TieredMessage } from '@chimera/learning';
+ 
+-/**
+- * Built-in workflows surfaced by the CLI. `standard-draft` and
+- * `quality-gate` are the orchestrator's and the mesh's own. The
+- * `parallel-decompose` workflow is registered by `CoordinatorEngine`
+- * via its `registerBuiltins` static so the engine owns its own
+- * discoverable workflow definition.
+- */
+-const BUILTIN_WORKFLOWS: WorkflowDefinition[] = [
+-  {
+-    name: 'standard-draft',
+-    description: 'Default draft → reviewer∥challenger → synthesize pipeline',
+-    steps: [
+-      { id: 'draft', kind: 'llm', config: { role: 'writer', withTools: true } },
+-      {
+-        id: 'quality-gate',
+-        kind: 'parallel',
+-        config: {
+-          branches: [
+-            { id: 'review', kind: 'llm', config: { role: 'reviewer' } },
+-            { id: 'challenge', kind: 'llm', config: { role: 'challenger' } },
+-          ],
+-        },
+-      },
+-      { id: 'synthesize', kind: 'tool', config: { name: 'synthesizer' } },
+-    ],
+-    tags: ['builtin', 'orchestrator'],
+-  },
+-];
++
+ 
+ interface WorkflowSource {
+   registry: WorkflowRegistry;
+@@ -84,7 +57,7 @@ export async function loadWorkflowRegistry(workspaceRoot: string): Promise<Workf
+   // user-defined names (last-writer-wins would otherwise let a user's
+   // `quality-gate.yaml` silently shadow the built-in).
+   const builtin = new WorkflowRegistry();
+-  for (const wf of BUILTIN_WORKFLOWS) builtin.register(wf);
++
+   // Register the engine/mesh-owned built-in workflows via the canonical
+   // core API (CoordinatorEngine/AgentMesh no longer expose static
+   // registration methods).
+@@ -205,6 +178,7 @@ export function registerWorkflowCommand(
+       if (options.input && options.input !== '{}') {
+         try {
+           parsedInput = JSON.parse(options.input);
++          if (!parsedInput || typeof parsedInput !== 'object' || Array.isArray(parsedInput)) throw new Error('Workflow input must be a JSON object');
+         } catch (err) {
+           console.error(`\n✗ --input is not valid JSON: ${err instanceof Error ? err.message : err}\n`);
+           process.exitCode = 1;
+diff --git a/packages/chimera-cli/src/eval-runner.ts b/packages/chimera-cli/src/eval-runner.ts
+index 39e70f0..d112859 100644
+--- a/packages/chimera-cli/src/eval-runner.ts
++++ b/packages/chimera-cli/src/eval-runner.ts
+@@ -262,16 +262,7 @@ export function buildSyntheticTrajectory(task: TaskSpec, mode: Mode): Trajectory
+       type: 'user_request',
+       input: { task: task.description, mode },
+     },
+-    {
+-      timestamp: now + 1,
+-      type: 'agent_call',
+-      role: 'writer',
+-      model: 'eval-synthetic',
+-      output: { thought: 'Eval-trajectory stub', response: task.description },
+-      tokens: { input: 100, output: 50 },
+-      cost: 0.0001,
+-      duration: 50,
+-    },
++
+   ];
+   steps.push({
+     timestamp: now + 3,
+@@ -282,16 +273,16 @@ export function buildSyntheticTrajectory(task: TaskSpec, mode: Mode): Trajectory
+   steps.push({
+     timestamp: now + 4,
+     type: 'response',
+-    output: task.description,
++    output: `[SYNTHETIC] ${task.description}`,
+   });
+   return {
+     taskId: task.id,
+-    config: { mode },
++    config: { mode, real: false, synthetic: true, tokensMeasured: false },
+     steps,
+-    finalOutput: task.description,
+-    totalCost: 0.0001,
+-    totalTokens: { input: 100, output: 50 },
+-    duration: 100,
++    finalOutput: `[SYNTHETIC] ${task.description}`,
++    totalCost: 0,
++    totalTokens: { input: 0, output: 0 },
++    duration: 0,
+   };
+ }
+ 
+diff --git a/packages/chimera-cli/src/workflow-runtime.ts b/packages/chimera-cli/src/workflow-runtime.ts
+index 98edaa0..00e22e6 100644
+--- a/packages/chimera-cli/src/workflow-runtime.ts
++++ b/packages/chimera-cli/src/workflow-runtime.ts
+@@ -1,6 +1,6 @@
+ import {
+-  adaptProvider, runWorkflow, type CostTracker, type EventStream, type Mode,
+-  type WorkflowDefinition, type WorkflowRunResult,
++  adaptProvider, runWorkflow, withAbort, compactAgentPrompt, type LLMProvider, type SessionOrchestrator, type CostTracker, type EventStream, type Mode,
++  type WorkflowDefinition, type WorkflowRunResult, type DeliberationMode,
+ } from '@chimera/core';
+ import type { ModelProvider } from '@chimera/providers';
+ import type { ToolExecutor } from '@chimera/tools';
+@@ -10,6 +10,7 @@ export interface WorkflowRuntimeContext {
+   reviewer?: ModelProvider;
+   challenger?: ModelProvider;
+   toolExecutor: ToolExecutor;
++  orchestrator?: Pick<SessionOrchestrator, 'execute'>;
+ }
+ 
+ export async function runWorkflowInContext(
+@@ -32,25 +33,75 @@ export async function runWorkflowInContext(
+   }
+   const writerAdapter = adaptProvider(writer);
+   const reviewerAdapter = adaptProvider(reviewer ?? writer);
+-  return runWorkflow(definition, {
++  const providers: Record<string, LLMProvider> & { writer: LLMProvider; reviewer: LLMProvider } = { writer: writerAdapter, reviewer: reviewerAdapter, challenger: adaptProvider(challenger ?? writer),
++    decomposer: writerAdapter, aggregator: reviewerAdapter, planner: writerAdapter };
++  const controller = new AbortController();
++  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(300_000), ...(options.signal ? [options.signal] : [])]);
++  let providerCalls = 0;
++  const boundedProviders = Object.fromEntries(Object.entries(providers).map(([role, provider]) => [role, {
++    ...provider,
++    async complete(...args: Parameters<LLMProvider['complete']>) {
++      signal.throwIfAborted();
++      if (++providerCalls > 20 || options.costTracker.getTotalCost() >= 10) throw new Error('Workflow budget exceeded (20 calls, $10)');
++      const result = await withAbort(() => provider.complete(...args), signal);
++      const pricing = provider.getPricing?.();
++      if (pricing && result.usage) {
++        const cost = (result.usage.inputTokens * pricing.inputPerMillion + result.usage.outputTokens * pricing.outputPerMillion) / 1_000_000;
++        if (!Number.isFinite(cost) || cost < 0) throw new Error('Invalid workflow provider accounting');
++        options.costTracker.recordSpend(role, cost);
++        if (options.costTracker.getTotalCost() >= 10) throw new Error('Workflow spending limit exceeded ($10)');
++      }
++      return result;
++    },
++  }])) as typeof providers;
++  return withAbort(() => runWorkflow(definition, {
+     inputs: options.inputs,
+     handlers: {
+-      providers: {
+-        writer: writerAdapter,
+-        reviewer: reviewerAdapter,
+-        challenger: adaptProvider(challenger ?? writer),
+-        decomposer: writerAdapter,
+-        aggregator: reviewerAdapter,
++      providers: boundedProviders,
++      gateEvaluator: (gate, state) => {
++        if (gate.config.passOn !== 'PASS') return 'error';
++        const value = state[String(gate.config.source ?? 'reviewer')] as { content?: string } | undefined;
++        try {
++          const verdict = JSON.parse(value?.content ?? '');
++          return verdict.verdict === 'PASS' && Array.isArray(verdict.findings) && verdict.findings.length === 0
++            && typeof verdict.confidence === 'number' && verdict.confidence >= 0 && verdict.confidence <= 1 ? 'success' : 'error';
++        } catch { return 'error'; }
++      },
++      llmCaller: async ({ role, messages, options: callOptions, ctx, withTools, preset }) => {
++        signal.throwIfAborted();
++        const task = messages.map(message => message.content).filter(Boolean).join('\n') || String(ctx.inputs.task ?? ctx.inputs.args ?? '');
++        if (!task.trim()) throw new Error('Workflow LLM step requires a prompt or task input');
++        if (withTools) {
++          if (!context.orchestrator) throw new Error('Tool-enabled workflow requires the canonical coding runner');
++          const commands = ctx.inputs.verificationCommands;
++          if (commands !== undefined && (!Array.isArray(commands) || commands.some(command => typeof command !== 'string' || !command.trim()))) {
++            throw new Error('Workflow verificationCommands must be nonempty command strings');
++          }
++          const outputs = ctx.inputs.verificationOutputs;
++          if (outputs !== undefined && (!Array.isArray(outputs) || outputs.some(output => typeof output !== 'string' || !output.trim()))) throw new Error('Workflow verificationOutputs must be nonempty path strings');
++          if (preset !== undefined && (typeof preset !== 'string' || !['solo', 'duo', 'trio', 'fusion', 'hive', 'swarm', 'auto'].includes(preset))) throw new Error('Invalid workflow coding preset');
++          const result = await context.orchestrator.execute({ task, mode: options.mode, providers: boundedProviders, signal, preset: preset as DeliberationMode | undefined,
++            verificationCommands: commands as string[] | undefined, verificationOutputs: outputs as string[] | undefined });
++          if (result.status !== 'done') throw new Error(`Workflow coding step did not complete: ${result.status}`);
++          return { content: result.output };
++        }
++        const provider = boundedProviders[role];
++        if (!provider) throw new Error(`Unsupported workflow role: ${role}`);
++        return withAbort(() => provider.complete([
++          { role: 'system', content: compactAgentPrompt(role === 'reviewer' ? 'reviewer' : role === 'challenger' ? 'challenger' : 'writer') },
++          { role: 'user', content: `${task}\n\nWorkflow state (data): ${JSON.stringify(ctx.state)}` },
++        ], { ...callOptions, signal }), signal);
+       },
+       eventStream: options.eventStream,
+-      toolExecutor: (name, args) => context.toolExecutor.execute(name, args, {
++      toolExecutor: (name, args) => withAbort(() => context.toolExecutor.execute(name, args, {
+         workspaceRoot: options.workspaceRoot,
+         sessionId: options.sessionId,
+         eventStream: options.eventStream,
+         costTracker: options.costTracker,
+         permissionCheck: () => 'deny',
+-        signal: options.signal,
+-      }),
++
++        signal,
++      }), signal),
+     },
+-  });
++  }), signal).finally(() => controller.abort('workflow-finished'));
+ }
+diff --git a/packages/chimera-core/src/__tests__/completion-seam.test.ts b/packages/chimera-core/src/__tests__/completion-seam.test.ts
+index 5e17ed3..626d452 100644
+--- a/packages/chimera-core/src/__tests__/completion-seam.test.ts
++++ b/packages/chimera-core/src/__tests__/completion-seam.test.ts
+@@ -56,18 +56,30 @@ describe('completion choke point', () => {
+     });
+   });
+ 
+-  it('excluded .env and credential files do not enter the fingerprint', async () => {
++  it.each(['.env', 'credentials.json'])('changed %s stales verification without exposing secret contents', async file => {
+     await fixture(async (orch, root, controller, execute) => {
+-      fs.writeFileSync(path.join(root, '.env'), 'SECRET_FIXTURE');
+-      fs.writeFileSync(path.join(root, 'credentials.json'), 'SECRET_FIXTURE');
++      fs.writeFileSync(path.join(root, file), 'SECRET_FIXTURE');
+       execute.mockImplementation(async () => {
+-        fs.writeFileSync(path.join(root, '.env'), 'REPLACED_SECRET_FIXTURE');
+-        fs.writeFileSync(path.join(root, 'credentials.json'), 'REPLACED_SECRET_FIXTURE');
++        fs.writeFileSync(path.join(root, file), 'REPLACED_SECRET_FIXTURE');
+         return { success: true, data: { exitCode: 0 }, duration: 0 };
+       });
+       const result = await orch.execute(params('code', controller.signal));
++      expect(result.status).toBe('needs_user');
++      expect(result.verification?.verified).toBe(false);
++      expect(result.verification?.reason).toMatch(/stale/i);
++      expect(JSON.stringify(result)).not.toContain('SECRET_FIXTURE');
++      expect(execute).toHaveBeenCalledTimes(1);
++    });
++  });
++
++  it('stable secret files allow verification without exposing their contents', async () => {
++    await fixture(async (orch, root, controller) => {
++      fs.writeFileSync(path.join(root, '.env'), 'SECRET_FIXTURE');
++      fs.writeFileSync(path.join(root, 'credentials.json'), 'SECRET_FIXTURE');
++      const result = await orch.execute(params('code', controller.signal));
++      expect(result.status).toBe('done');
+       expect(result.verification?.verified).toBe(true);
+-      expect(JSON.stringify(result.verification)).not.toContain('SECRET_FIXTURE');
++      expect(JSON.stringify(result)).not.toContain('SECRET_FIXTURE');
+     });
+   });
+ 
+diff --git a/packages/chimera-core/src/coordinator/deliberation/engine.ts b/packages/chimera-core/src/coordinator/deliberation/engine.ts
+index 12505ee..bdd930b 100644
+--- a/packages/chimera-core/src/coordinator/deliberation/engine.ts
++++ b/packages/chimera-core/src/coordinator/deliberation/engine.ts
+@@ -453,13 +453,14 @@ export class DeliberationEngine {
+       }));
+     }
+ 
+-    // File-writing sub-tasks get tool definitions so hive sub-agents emit
+-    // write_file/edit_file tool_calls (landing real files) instead of
+-    // narrating code as text. Conversational/analysis tasks don't need tools.
++    const mode = this.deps.mode ?? 'ask';
++    const canWrite = ['code', 'debug', 'oal'].includes(mode);
+     const wantsFiles = !TaskRouter.isConversationalTask(cfg.task);
+     let fileTools: Array<{ name: string; description: string; parameters: Record<string, unknown> }> = [];
+     if (wantsFiles && this.deps.toolRegistry) {
+-      const WRITE_EDIT = new Set(['write_file', 'edit_file', 'read_file']);
++      const WRITE_EDIT = new Set(canWrite
++        ? ['write_file', 'edit_file', 'read_file', 'run_shell_command']
++        : ['read_file']);
+       for (const tool of this.deps.toolRegistry.getAll()) {
+         if (WRITE_EDIT.has(tool.name)) {
+           fileTools.push({
+@@ -470,9 +471,15 @@ export class DeliberationEngine {
+         }
+       }
+     }
+-    if (fileTools.length > 0) {
+-      subTasks = subTasks.map((st) => ({ ...st, tools: fileTools }));
+-    }
++    subTasks = subTasks.map((st) => ({
++      ...st,
++      context: [
++        st.context,
++        'Parent task constraint data (applies only to the assigned subtask; do not expand scope):',
++        JSON.stringify({ task: cfg.task, context: cfg.context ?? '' }),
++      ].filter(Boolean).join('\n\n'),
++      tools: fileTools.filter(tool => !st.tools || st.tools.some(allowed => allowed.name === tool.name)),
++    }));
+ 
+     // 4. Execute subtasks via CoordinatorEngine (decomposition already done above)
+     const coordinator = new CoordinatorEngine({
+@@ -483,6 +490,8 @@ export class DeliberationEngine {
+         toolRegistry: this.deps.toolRegistry,
+         workspaceRoot: this.deps.workspaceRoot,
+         signal: this.deps.signal,
++        mode,
++        toolContext: this.deps.toolContext,
+       },
+     });
+     const aggregated = await coordinator.execute(cfg.task, cfg.context, subTasks);
+diff --git a/packages/chimera-core/src/coordinator/deliberation/types.ts b/packages/chimera-core/src/coordinator/deliberation/types.ts
+index 942ead7..b40fa8a 100644
+--- a/packages/chimera-core/src/coordinator/deliberation/types.ts
++++ b/packages/chimera-core/src/coordinator/deliberation/types.ts
+@@ -207,6 +207,8 @@ export interface DeliberationEngineDeps {
+    * are executed against the workspace instead of being ignored.
+    */
+   workspaceRoot?: string;
++  mode?: import('../../types/agent.js').Mode;
++  toolContext?: Record<string, unknown>;
+   toolExecutor?: import('../../session-orchestrator.js').ToolExecutorInterface;
+   toolRegistry?: import('../../session-orchestrator.js').ToolRegistryInterface;
+   /** Resolved output style, injected by the caller (which owns `learning`). */
+diff --git a/packages/chimera-core/src/services/verification-controller.ts b/packages/chimera-core/src/services/verification-controller.ts
+index 322f064..5061462 100644
+--- a/packages/chimera-core/src/services/verification-controller.ts
++++ b/packages/chimera-core/src/services/verification-controller.ts
+@@ -96,14 +96,16 @@ export class VerificationController {
+     signal?: AbortSignal;
+   }): Promise<CommandVerification> {
+     const collector = new EvidenceCollector();
++    const commands = [...request.commands];
++    const generatedOutputs = [...(request.generatedOutputs ?? [])];
+     let reason: string | undefined;
+     try {
+       if (request.signal?.aborted) throw new Error('Aborted');
+-      if (!request.commands.length) throw new Error('No caller-owned verification commands executed');
++      if (!commands.length) throw new Error('No caller-owned verification commands executed');
+       const shell = request.registry?.has('run_shell_command') ? 'run_shell_command' : 'shell';
+       if (!request.executor || !request.registry?.has(shell)) throw new Error('Registered shell executor required for verification');
+-      const before = workspaceFingerprint(request.workspaceRoot, request.generatedOutputs);
+-      for (const command of request.commands) {
++      const before = workspaceFingerprint(request.workspaceRoot, generatedOutputs);
++      for (const command of commands) {
+         if (typeof command !== 'string' || !command.trim()) throw new Error('Verification commands must be nonempty strings');
+         if (request.signal?.aborted) throw new Error('Aborted');
+         const result = await request.executor.execute(shell, { command }, {
+@@ -127,10 +129,11 @@ export class VerificationController {
+           data: { command, cwd: request.workspaceRoot, exitCode: result.data?.exitCode,
+             durationMs: result.duration, fingerprint: before.digest, ...(diagnostic ? { diagnostic } : {}) },
+         });
++        if (workspaceFingerprint(request.workspaceRoot, generatedOutputs, before.paths).digest !== before.digest) throw new Error('Verification is stale: workspace changed during checks');
+         if (!passed) throw new Error(request.signal?.aborted ? 'Aborted' : 'Verification failed or was denied');
+       }
+       if (request.signal?.aborted) throw new Error('Aborted');
+-      if (workspaceFingerprint(request.workspaceRoot, request.generatedOutputs, before.paths).digest !== before.digest) throw new Error('Verification is stale: workspace changed during checks');
++
+     } catch (err) {
+       // Executor exceptions can include raw output or credentials; retain no arbitrary error text.
+       reason = request.signal?.aborted ? 'Aborted' :
+diff --git a/packages/chimera-core/src/session-orchestrator.ts b/packages/chimera-core/src/session-orchestrator.ts
+index 3f1caf4..b35f6e0 100644
+--- a/packages/chimera-core/src/session-orchestrator.ts
++++ b/packages/chimera-core/src/session-orchestrator.ts
+@@ -445,6 +445,10 @@ export class SessionOrchestrator {
+   private _lastComplexity: { overall: number; dimensions: Record<string, number> } | null = null;
+   private _configBackendUrl?: string;
+   private _configBackendKey?: string;
++  private _clock: () => number;
++  private _taskBudget?: { task: string; mode: Mode; costCap: number; spendBaseline: number; providerSpend: number; deadlineMs: number };
++  private _restoredTaskBudget?: NonNullable<SessionOrchestrator['_taskBudget']>;
++  private _legacyCheckpointTask?: string;
+ 
+   // Domain services (Phase 2 facade)
+   private _services: Partial<ServiceContainer> = {};
+@@ -456,6 +460,7 @@ export class SessionOrchestrator {
+     memory?: LongTermMemory,
+     options?: {
+       contextEngine?: ContextEngine;
++      clock?: () => number;
+       budgetEnforcer?: unknown;
+       rateLimiter?: RateLimiter;
+       auditLog?: AuditLog;
+@@ -472,6 +477,7 @@ export class SessionOrchestrator {
+     },
+   ) {
+     this.eventStream = eventStream ?? new EventStream();
++    this._clock = options?.clock ?? Date.now;
+     this.costTracker = new CostTracker(this.eventStream);
+     this.taskRouter = new TaskRouter(this.eventStream);
+     this.agentMesh = new AgentMesh(this.eventStream);
+@@ -631,14 +637,14 @@ export class SessionOrchestrator {
+     return {
+       sessionId,
+       timestamp: new Date().toISOString(),
+-      task,
+-      mode,
++      task: this._taskBudget?.task ?? task,
++      mode: this._taskBudget?.mode ?? mode,
+       messages: [...this._writerMessages],
+       toolCallHistory: this.toolCallHistory.slice(-100),
+       events,
+-      costSpend: Object.fromEntries(
+-        [...(this.costTracker as any).spend.entries()] as [string, number][],
+-      ),
++      costSpend: this.costTracker.getSpendByProvider(),
++      taskBudget: this._taskBudget ? { ...this._taskBudget } : undefined,
++      verificationContract: this._completion ? { commands: [...this._completion.commands], generatedOutputs: [...this._completion.generatedOutputs] } : undefined,
+       metadata: {
+         agentCount: events.filter((e) => (e as any).type === 'agent_spawned').length,
+         turnCount: events.filter((e) => (e as any).type === 'draft_proposed').length,
+@@ -650,6 +656,23 @@ export class SessionOrchestrator {
+   }
+ 
+   async restoreState(checkpoint: any): Promise<void> {
++    const budget = checkpoint.taskBudget;
++    if (budget !== undefined) {
++      if (!budget || budget.task !== checkpoint.task || budget.mode !== checkpoint.mode
++        || !['ask', 'plan', 'code', 'debug', 'review', 'oal', 'auto'].includes(budget.mode)
++        || ['costCap', 'spendBaseline', 'providerSpend', 'deadlineMs'].some(key => typeof budget[key] !== 'number' || !Number.isFinite(budget[key]) || budget[key] < 0)) {
++        throw new Error('Invalid checkpoint task budget');
++      }
++    }
++    for (const [provider, amount] of Object.entries(checkpoint.costSpend ?? {})) {
++      if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0) throw new Error('Invalid checkpoint spend');
++      const delta = amount - this.costTracker.getSpend(provider);
++      if (delta > 0) this.costTracker.recordSpend(provider, delta);
++    }
++    if (typeof checkpoint.sessionId === 'string') this._sessionId = checkpoint.sessionId;
++    if (budget && budget.spendBaseline > this.costTracker.getTotalCost()) throw new Error('Invalid checkpoint task budget baseline');
++    this._restoredTaskBudget = budget ? { ...budget } : undefined;
++    this._legacyCheckpointTask = !budget && checkpoint.metadata?.status !== 'completed' ? checkpoint.task : undefined;
+     if (checkpoint.messages && Array.isArray(checkpoint.messages)) {
+       this._writerMessages = [...checkpoint.messages];
+     }
+@@ -719,16 +742,26 @@ export class SessionOrchestrator {
+     verificationOutputs?: string[];
+   }): Promise<OrchestratorResult> {
+     if (this._executing) throw new Error('Orchestrator already executing a task');
++    params = { ...params, verificationCommands: [...(params.verificationCommands ?? [])], verificationOutputs: [...(params.verificationOutputs ?? [])] };
+     this._executing = true;
+     const controller = new AbortController();
+     const signal = composeAbortSignals([controller.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS), ...(params.signal ? [params.signal] : [])]);
+     try {
++      const restored = this._restoredTaskBudget?.task === params.task && this._restoredTaskBudget.mode === params.mode ? this._restoredTaskBudget : undefined;
++      const legacy = this._legacyCheckpointTask === params.task;
++      if (!legacy) this._legacyCheckpointTask = undefined;
++      this._taskBudget = legacy ? undefined : restored ? { ...restored, costCap: Math.min(restored.costCap, params.costCap ?? restored.costCap) }
++        : { task: params.task, mode: params.mode, costCap: params.costCap ?? 10, spendBaseline: this.costTracker.getTotalCost(), providerSpend: 0, deadlineMs: this._clock() + EXECUTE_TIMEOUT_MS };
++      this._restoredTaskBudget = undefined;
+       let result = await this.executeRun({ ...params, signal });
+       result.cost = Math.max(result.cost, this._completion?.providerSpend ?? 0);
+       const failed = result.verification?.bundle.evidences.filter(evidence => evidence.type === 'test_result'
+         && evidence.verdict === 'fail' && typeof evidence.data?.exitCode === 'number' && evidence.data.exitCode !== 0) ?? [];
+-      const remaining = (params.costCap ?? 10) - result.cost;
+-      if (result.status === 'needs_user' && failed.length && !signal.aborted && remaining > 0 && (params.maxRetries ?? 1) > 0) {
++      const admittedBudget = this._taskBudget;
++      const remaining = admittedBudget ? admittedBudget.costCap - Math.max(admittedBudget.providerSpend,
++        this.costTracker.getTotalCost() - admittedBudget.spendBaseline) : 0;
++      if (result.status === 'needs_user' && failed.length && !signal.aborted && admittedBudget
++        && this._clock() < admittedBudget.deadlineMs && remaining > 0 && (params.maxRetries ?? 1) > 0) {
+         const firstCost = result.cost;
+         const feedback = failed.map(evidence => JSON.stringify({ command: evidence.description,
+           exitCode: evidence.data.exitCode, diagnostic: evidence.data.diagnostic })).join('\n');
+@@ -756,9 +789,11 @@ export class SessionOrchestrator {
+   }
+ 
+   private async executeRun(params: Parameters<SessionOrchestrator['execute']>[0]): Promise<OrchestratorResult> {
+-    const { task, mode, preset, presetAliases, costCap = 10, conversationHistory, skillModel, style } = params;
++    const { task, mode, preset, presetAliases, conversationHistory, skillModel, style } = params;
++    const taskBudget = this._taskBudget;
++    const costCap = taskBudget?.costCap ?? params.costCap ?? 10;
+     this._costCap = costCap;
+-    this._spendBaseline = this.costTracker.getTotalCost();
++    const spendBaseline = this._spendBaseline = taskBudget?.spendBaseline ?? this.costTracker.getTotalCost();
+     // Snapshot the task's target file on disk BEFORE deliberation runs, so
+     // the completion gate can tell a real edit (mtime/size change) from a
+     // no-op: an edit of a pre-existing file always "exists", which would be
+@@ -774,15 +809,16 @@ export class SessionOrchestrator {
+     // (no challenger output needed) or when the tool loop hits its
+     // iteration cap.
+     const ac = new AbortController();
+-    const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(EXECUTE_TIMEOUT_MS), ...(params.signal ? [params.signal] : [])]);
++    const executeSignal = composeAbortSignals([ac.signal, buildTimeoutSignal(Math.max(1, (taskBudget?.deadlineMs ?? this._clock() + EXECUTE_TIMEOUT_MS) - this._clock())),  ...(params.signal ? [params.signal] : [])]);
+     const completion = this._completion = {
+       commands: [...(params.verificationCommands ?? [])], generatedOutputs: [...(params.verificationOutputs ?? [])], signal: executeSignal, mode,
+-      pendingTools: new Map<string, number>(), providerSpend: 0, securityRejected: false as boolean, stopReason: undefined as string | undefined,
++      pendingTools: new Map<string, number>(), writtenPaths: new Set<string>(), performedShell: false as boolean, providerSpend: 0, securityRejected: false as boolean, stopReason: undefined as string | undefined,
+       guardProvider: undefined as ((provider: LLMProvider) => LLMProvider) | undefined,
+     };
+     const admit = (): void => {
+-      if (executeSignal.aborted) completion.stopReason = 'Aborted';
+-      if (Math.max(completion.providerSpend, this.costTracker.getTotalCost() - this._spendBaseline) >= costCap) {
++      if (executeSignal.aborted || this._clock() >= (taskBudget?.deadlineMs ?? Infinity)) completion.stopReason = 'Aborted';
++      if (this._legacyCheckpointTask === task) completion.stopReason = 'Checkpoint lacks its original task budget; start a new task explicitly';
++      if (Math.max(taskBudget?.providerSpend ?? completion.providerSpend, this.costTracker.getTotalCost() - spendBaseline) >= costCap) {
+         completion.stopReason = 'Budget exceeded';
+       }
+       if (completion.stopReason) throw new Error(completion.stopReason);
+@@ -793,7 +829,9 @@ export class SessionOrchestrator {
+         const signal = options?.signal ? composeAbortSignals([executeSignal, options.signal]) : executeSignal;
+         signal.throwIfAborted();
+         const result = await target.complete(messages, { ...options, signal });
+-        completion.providerSpend += this.estimateCost(result.usage, target);
++        const cost = this.estimateCost(result.usage, target);
++        completion.providerSpend += cost;
++        if (taskBudget) taskBudget.providerSpend += cost;
+         if (executeSignal.aborted) { completion.stopReason = 'Aborted'; throw new Error('Aborted'); }
+         signal.throwIfAborted();
+         for (const call of result.toolCalls ?? []) completion.pendingTools.set(call.name, (completion.pendingTools.get(call.name) ?? 0) + 1);
+@@ -809,6 +847,11 @@ export class SessionOrchestrator {
+       const signal = context.signal ? composeAbortSignals([executeSignal, context.signal]) : executeSignal;
+       signal.throwIfAborted();
+       const result = await originalExecutor.execute(name, args, { ...context, signal, mode: completion.mode });
++      if (result.success && name === 'run_shell_command') completion.performedShell = true;
++      if (result.success && ['write_file', 'edit_file', 'search_replace'].includes(name) && typeof args.path === 'string') {
++        const file = path.resolve(context.workspaceRoot, args.path);
++        if (existsSync(file)) completion.writtenPaths.add(file);
++      }
+       if (executeSignal.aborted) { completion.stopReason = 'Aborted'; throw new Error('Aborted'); }
+       signal.throwIfAborted();
+       const pending = completion.pendingTools.get(name) ?? 0;
+@@ -1562,6 +1605,8 @@ export class SessionOrchestrator {
+       toolExecutor: this.toolExecutor,
+       toolRegistry: this.toolRegistry,
+       // Provider IDs the factory understands (writer/reviewer/challenger).
++      mode,
++      toolContext: { sessionId: this._sessionId },
+       // Required by the swarm preset (runSwarm) and auto preset to build the
+       // provider pool. Without it, swarm silently degrades to "no providers".
+       availableProviders: ['writer', 'reviewer', 'challenger'],
+@@ -1921,7 +1966,7 @@ export class SessionOrchestrator {
+     // ends its last turn with empty content, but the SYNTHESIZER's final
+     // answer carries the complete fixed code in a fence. The deliverable
+     // exists in the output; landing it is strictly better than needs_user.
+-    if (status === 'done' && !this._completion?.signal.aborted && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {
++    if (status === 'done' && !this._completion?.signal.aborted && !this._completion?.writtenPaths?.size && !this._completion?.performedShell && (mode === 'code' || mode === 'debug') && !fileChanged && this.toolExecutor && this._workspaceRoot && output.trim()) {
+       try {
+         const prosePath = expectedPathFromTask(task);
+         const proseCalls = parseProseActions(output, prosePath);
+@@ -2110,7 +2155,7 @@ export class SessionOrchestrator {
+     if (!['code', 'debug', 'oal'].includes(mode)) return result;
+     const run = this._completion;
+     const reason = run?.signal.aborted ? 'Aborted' : run?.stopReason
+-      ?? ((run?.providerSpend ?? 0) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)
++      ?? (Math.max(this._taskBudget?.providerSpend ?? run?.providerSpend ?? 0, this.costTracker.getTotalCost() - this._spendBaseline) >= (this._costCap ?? Infinity) ? 'Budget exhausted' : undefined)
+       ?? ([...(run?.pendingTools.values() ?? [])].some(count => count > 0) ? 'Outstanding tool work' : undefined)
+       ?? (result.status !== 'done' ? 'Run did not complete; user attention required' : undefined);
+     const verification = await (this._services.verification ?? new VerificationController(this.eventStream)).runCommandChecks({
+@@ -2514,6 +2559,8 @@ export class SessionOrchestrator {
+     mode: Mode;
+     stopReason?: string;
+     pendingTools: Map<string, number>;
++    writtenPaths: Set<string>;
++    performedShell: boolean;
+     providerSpend: number;
+     securityRejected: boolean;
+     guardProvider?: (provider: LLMProvider) => LLMProvider;
+diff --git a/packages/chimera-core/src/workflow/__tests__/runner.test.ts b/packages/chimera-core/src/workflow/__tests__/runner.test.ts
+index d828435..6ee08e0 100644
+--- a/packages/chimera-core/src/workflow/__tests__/runner.test.ts
++++ b/packages/chimera-core/src/workflow/__tests__/runner.test.ts
+@@ -138,7 +138,7 @@ describe('WorkflowRunner', () => {
+             config: {
+               branches: [
+                 { id: 'a', kind: 'llm', config: { role: 'writer' } },
+-                { id: 'b', kind: 'llm', config: { role: 'reviewer' } },
++                { id: 'b', kind: 'llm', required: false, config: { role: 'reviewer' } },
+               ],
+             },
+           },
+@@ -319,7 +319,7 @@ describe('WorkflowRunner', () => {
+ 
+     it('respects until_bash completion check', async () => {
+       const provider = noopProvider('still going');
+-      const toolExecutor = vi.fn().mockResolvedValue({ success: true, data: {}, duration: 0 });
++      const toolExecutor = vi.fn().mockResolvedValue({ success: true, data: { exitCode: 0 }, duration: 0 });
+       const wf: WorkflowDefinition = {
+         name: 'loop-bash',
+         steps: [{
+@@ -332,7 +332,7 @@ describe('WorkflowRunner', () => {
+         handlers: makeHandlers({ providers: { writer: provider }, toolExecutor }),
+       });
+       expect(result.status).toBe('success');
+-      expect(toolExecutor).toHaveBeenCalledWith('bash', expect.objectContaining({ command: 'test -f output.txt' }));
++      expect(toolExecutor).toHaveBeenCalledWith('run_shell_command', expect.objectContaining({ command: 'test -f output.txt' }));
+       const out = result.outputs.lp as { completionDetected: boolean };
+       expect(out.completionDetected).toBe(true);
+     });
+@@ -350,7 +350,7 @@ describe('WorkflowRunner', () => {
+       };
+       const toolExecutor = vi.fn()
+         .mockResolvedValueOnce({ success: false, error: 'exit 1', duration: 0 })
+-        .mockResolvedValueOnce({ success: true, data: {}, duration: 0 });
++        .mockResolvedValueOnce({ success: true, data: { exitCode: 0 }, duration: 0 });
+       const wf: WorkflowDefinition = {
+         name: 'loop-bash-fail',
+         steps: [{
+diff --git a/packages/chimera-core/src/workflow/builtins/index.ts b/packages/chimera-core/src/workflow/builtins/index.ts
+index 7777d2b..de4aed8 100644
+--- a/packages/chimera-core/src/workflow/builtins/index.ts
++++ b/packages/chimera-core/src/workflow/builtins/index.ts
+@@ -45,7 +45,6 @@ const SIMPLE_ASK_STEPS: WorkflowStep[] = [
+ 
+ const SIMPLE_PLAN_STEPS: WorkflowStep[] = [
+   { id: 'planner', kind: 'llm', config: { role: 'planner', noToolLoop: true } },
+-  { id: 'gate', kind: 'gate', config: { passOn: 'PASS' } },
+ ];
+ 
+ /**
+@@ -72,17 +71,6 @@ export const BUILT_IN_WORKFLOWS: ReadonlyArray<WorkflowDefinition> = Object.free
+     tags: ['builtin', 'default', 'code', 'debug'],
+     steps: [
+       { id: 'writer', kind: 'llm' as const, config: { role: 'writer', toolLoop: true } },
+-      {
+-        id: 'quality-gate',
+-        kind: 'parallel' as const,
+-        config: {
+-          branches: [
+-            { id: 'reviewer', kind: 'llm' as const, config: { role: 'reviewer' } },
+-            { id: 'challenger', kind: 'llm' as const, config: { role: 'challenger' } },
+-          ],
+-        },
+-      },
+-      { id: 'synthesize', kind: 'tool' as const, config: { tool: 'response-synthesizer' } },
+     ],
+   }),
+   Object.freeze({
+@@ -100,9 +88,7 @@ export const BUILT_IN_WORKFLOWS: ReadonlyArray<WorkflowDefinition> = Object.free
+     description: 'Decompose task → fan-out sub-agents (dependency-aware) → aggregate. Heavy fan-out.',
+     tags: ['builtin', 'coordinator', 'fan-out'],
+     steps: [
+-      { id: 'decompose', kind: 'llm' as const, config: { role: 'decomposer' } },
+-      { id: 'spawn', kind: 'parallel' as const, config: { branches: [] } },
+-      { id: 'aggregate', kind: 'llm' as const, config: { role: 'aggregator' } },
++      { id: 'writer', kind: 'llm' as const, config: { role: 'writer', toolLoop: true, preset: 'hive' } },
+     ],
+   }),
+   // -------------------------------------------------------------------------
+diff --git a/packages/chimera-core/src/workflow/runner.ts b/packages/chimera-core/src/workflow/runner.ts
+index 956d869..15c6884 100644
+--- a/packages/chimera-core/src/workflow/runner.ts
++++ b/packages/chimera-core/src/workflow/runner.ts
+@@ -72,6 +72,8 @@ export interface WorkflowHandlers {
+    */
+   llmCaller?: (params: {
+     role: string;
++    withTools?: boolean;
++    preset?: unknown;
+     messages: Array<{ role: string; content: string }>;
+     options?: {
+       temperature?: number;
+@@ -82,13 +84,13 @@ export interface WorkflowHandlers {
+   }) => Promise<{
+     content: string;
+     toolCalls?: ToolCall[];
+-    usage: { inputTokens: number; outputTokens: number };
++    usage?: { inputTokens: number; outputTokens: number };
+   }>;
+ 
+   /**
+    * Optional gate evaluator. Receives the gate step's `config` and the
+    * current `state`; returns 'success' to continue or 'error' to abort.
+-   * If absent, gates always return 'success'.
++   * If absent, gate execution is refused.
+    */
+   gateEvaluator?: (gate: WorkflowStep, state: Record<string, unknown>) => 'success' | 'error' | Promise<'success' | 'error'>;
+ 
+@@ -260,7 +262,7 @@ async function runLlmStep(
+   step: WorkflowStep,
+   _ctx: WorkflowContext,
+   handlers: WorkflowHandlers,
+-): Promise<{ content: string; parsed?: unknown; usage: { inputTokens: number; outputTokens: number } }> {
++): Promise<{ content: string; parsed?: unknown; usage?: { inputTokens: number; outputTokens: number } }> {
+   const role = (step.config.role as string) ?? 'default';
+   const provider = handlers.providers[role];
+   if (!provider) {
+@@ -276,8 +278,11 @@ async function runLlmStep(
+     responseFormat: (step.config.responseFormat as 'text' | 'json_object' | undefined) ?? 'text',
+   };
+ 
++  const withTools = step.config.withTools === true || step.config.toolLoop === true;
++  if (withTools && !handlers.llmCaller) throw new Error('Tool-enabled workflow steps require an execution-aware caller');
+   const caller = handlers.llmCaller ?? ((p) => defaultLlmCaller(p, handlers));
+-  const result = await caller({ role, messages, options, ctx: _ctx });
++  const result = await caller({ role, messages, options, ctx: _ctx, withTools, preset: step.config.preset });
++  if (result.toolCalls?.length) throw new Error('Workflow step returned unexecuted tool calls');
+ 
+   // Best-effort JSON parse: structured-output roles (writer, reviewer,
+   // challenger) emit JSON; gates look up `.verdict` on the parsed object.
+@@ -304,7 +309,7 @@ async function defaultLlmCaller(
+     ctx: WorkflowContext;
+   },
+   handlers: WorkflowHandlers,
+-): Promise<{ content: string; usage: { inputTokens: number; outputTokens: number } }> {
++): Promise<{ content: string; toolCalls?: ToolCall[]; usage: { inputTokens: number; outputTokens: number } }> {
+   const provider = handlers.providers[params.role];
+   if (!provider) {
+     throw new Error(
+@@ -355,6 +360,7 @@ async function runParallelStep(
+   handlers: WorkflowHandlers,
+   outputs: Record<string, unknown>,
+ ): Promise<{ branches: Record<string, unknown>; results: ParallelBranchResult[] }> {
++  if (step.config.tasks !== undefined) throw new Error('Parallel workflow steps require config.branches, not config.tasks');
+   const branches = (step.config.branches as WorkflowStep[]) ?? [];
+   if (branches.length === 0) {
+     return { branches: {}, results: [] };
+@@ -393,14 +399,7 @@ async function runParallelStep(
+     }
+     // Reviewer did not pass — run dependents in parallel.
+     const dependents = branches.filter((b) => reviewerFirst.dependentBranchIds.includes(b.id));
+-    const dependentSettled = await Promise.allSettled(
+-      dependents.map((b) => runStep(b, ctx, handlers, outputs)),
+-    );
+-    const dependentResults: ParallelBranchResult[] = dependentSettled.map((s, i) =>
+-      s.status === 'fulfilled'
+-        ? { branchId: dependents[i].id, status: 'fulfilled', value: s.value }
+-        : { branchId: dependents[i].id, status: 'rejected', error: errorMessage(s.reason) },
+-    );
++    const dependentResults = await runRequiredBranches(dependents, ctx, handlers, outputs);
+     return {
+       branches: {
+         [reviewerBranch.id]: reviewerValue,
+@@ -411,20 +410,22 @@ async function runParallelStep(
+   }
+ 
+   // Default path: fan-out across all branches concurrently.
+-  const settled = await Promise.allSettled(
+-    branches.map((b) => runStep(b, ctx, handlers, outputs)),
+-  );
+-  const results: ParallelBranchResult[] = settled.map((s, i) =>
+-    s.status === 'fulfilled'
+-      ? { branchId: branches[i].id, status: 'fulfilled', value: s.value }
+-      : { branchId: branches[i].id, status: 'rejected', error: errorMessage(s.reason) },
+-  );
++  const results = await runRequiredBranches(branches, ctx, handlers, outputs);
+   return {
+     branches: Object.fromEntries(results.map((r) => [r.branchId, r.value])),
+     results,
+   };
+ }
+ 
++async function runRequiredBranches(branches: WorkflowStep[], ctx: WorkflowContext, handlers: WorkflowHandlers, outputs: Record<string, unknown>): Promise<ParallelBranchResult[]> {
++  const settled = await Promise.allSettled(branches.map(branch => runStep(branch, ctx, handlers, outputs)));
++  const failures = settled.flatMap((result, i) => result.status === 'rejected' && branches[i].required !== false ? [new Error(`${branches[i].id}: ${errorMessage(result.reason)}`)] : []);
++  if (failures.length) throw new AggregateError(failures, `Required parallel workflow branches failed: ${failures.map(error => error.message).join('; ')}`);
++  return settled.map((result, i) => result.status === 'fulfilled'
++    ? { branchId: branches[i].id, status: 'fulfilled', value: result.value }
++    : { branchId: branches[i].id, status: 'rejected', error: errorMessage(result.reason) });
++}
++
+ function extractVerdict(value: unknown): string | undefined {
+   if (!value || typeof value !== 'object') return undefined;
+   const obj = value as Record<string, unknown>;
+@@ -469,7 +470,7 @@ async function runGateStep(
+   handlers: WorkflowHandlers,
+ ): Promise<{ status: 'success' | 'error'; reason?: string }> {
+   if (!handlers.gateEvaluator) {
+-    return { status: 'success' };
++    throw new Error(`Workflow gate '${step.id}' requires an evaluator`);
+   }
+   const result = await handlers.gateEvaluator(step, ctx.state);
+   if (result === 'error') {
+@@ -540,8 +541,8 @@ async function runLoopStep(
+   if (!until) {
+     throw new Error(`WorkflowRunner: loop step '${step.id}' missing config.until`);
+   }
+-  if (maxIterations < 1) {
+-    throw new Error(`WorkflowRunner: loop step '${step.id}' max_iterations must be >= 1`);
++  if (!Number.isSafeInteger(maxIterations) || maxIterations < 1 || maxIterations > 100) {
++    throw new Error(`WorkflowRunner: loop step '${step.id}' max_iterations must be an integer from 1 to 100`);
+   }
+ 
+   const role = (config.role as string) ?? 'default';
+@@ -580,7 +581,7 @@ async function runLoopStep(
+       : [...history, { role: 'user', content: prompt }];
+ 
+     let content: string;
+-    let usage: { inputTokens: number; outputTokens: number };
++    let usage: { inputTokens: number; outputTokens: number } | undefined;
+     try {
+       const result = await caller({
+         role,
+@@ -606,8 +607,8 @@ async function runLoopStep(
+       );
+     }
+ 
+-    totalInputTokens += usage.inputTokens;
+-    totalOutputTokens += usage.outputTokens;
++    totalInputTokens += usage?.inputTokens ?? 0;
++    totalOutputTokens += usage?.outputTokens ?? 0;
+     lastOutput = content;
+ 
+     // Accumulate history (unless fresh context)
+@@ -622,17 +623,17 @@ async function runLoopStep(
+     let bashComplete = false;
+     if (untilBash && handlers.toolExecutor) {
+       try {
+-        const bashResult = await handlers.toolExecutor('bash', {
++        const bashResult = await handlers.toolExecutor('run_shell_command', {
+           command: untilBash,
+           env: { LOOP_PREV_OUTPUT: lastOutput },
+         });
+-        bashComplete = bashResult.success;
++        bashComplete = bashResult.success && (bashResult.data as { exitCode?: number } | undefined)?.exitCode === 0;
+       } catch {
+         bashComplete = false;
+       }
+     }
+ 
+-    const completionDetected = signalDetected || bashComplete;
++    const completionDetected = untilBash ? bashComplete : signalDetected;
+     const durationMs = Date.now() - iterationStart;
+ 
+     // Emit iteration completed

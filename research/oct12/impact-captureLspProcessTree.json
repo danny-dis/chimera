@@ -1,0 +1,9 @@
+{
+  "error": "Target 'captureLspProcessTree' not found",
+  "target": {
+    "name": "captureLspProcessTree"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "UNKNOWN"
+}

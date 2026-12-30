@@ -1,0 +1,120 @@
+{
+  "phase": "safety-integrated-build-verified-other-lanes-open",
+  "repo": "C:/Users/pc/Documents/projects/chimera",
+  "baselineHead": "0624d6b",
+  "oldSupervisor": "2d4ea06a8b11: paused until revised prompt verified; no old-state supervisors",
+  "authorization": "Research then daily-driver implementation. Separate user steering authorized graceful closure of unrelated GUI apps while preserving all Hermes-profile-related work.",
+  "commitAuthorized": false,
+  "plan": "research/oct11/IMPLEMENTATION-PLAN.md",
+  "workers": [
+    {
+      "lane": "loop",
+      "worktree": ".worktrees/daily-core",
+      "provider": "openai-codex",
+      "model": "gpt-6.1-sol",
+      "process": "proc_c418176ff6e5",
+      "pid": 10332,
+      "sourceWrites": true,
+      "log": "research/oct11/continuation.log",
+      "report": "research/oct11/CONTINUATION-RESULT.md",
+      "exclude": "sub-agent-spawner.ts;coordinator-engine.ts;coordinator/types.ts;agent/worktree-isolation.ts;their tests",
+      "session": "20261011_152223_af2ee0",
+      "status": "Worker exited; controller fixed canonical shell registration and pricing admission. 31 focused tests + tsc pass. Full regression/integration pending."
+    },
+    {
+      "lane": "safety",
+      "worktree": ".worktrees/daily-tools",
+      "provider": "nous",
+      "model": "meituan/longcat-2.5-preview:free",
+      "process": "proc_79eed1698e47",
+      "pid": 13552,
+      "sourceWrites": true,
+      "log": "research/oct11/continuation.log",
+      "report": "research/oct11/CONTINUATION-RESULT.md",
+      "exclude": "tools/lsp.ts;tools/lsp-extended.ts;lsp-registry.ts;LSP tests",
+      "session": "20261011_152219_53aeba",
+      "status": "Completed and integrated into root; real build+26 root regressions+built runtime smoke passed. Full worktree suite331 pass/1skip; tsc0 after narrowing fix."
+    },
+    {
+      "lane": "features",
+      "worktree": ".worktrees/daily-cli",
+      "provider": "openai-codex",
+      "model": "gpt-6-luna",
+      "process": "proc_1dfb08a4ef93",
+      "pid": 11100,
+      "sourceWrites": true,
+      "log": "research/oct11/continuation.log",
+      "report": "research/oct11/CONTINUATION-RESULT.md",
+      "scope": "chimera-cli,chimera-tui,chimera-daemon only",
+      "session": "20261011_152203_e1f427",
+      "status": "Luna continuation ended without remaining feature fixes. Controller fixed provider adapter; 21 tests pass. Goal/TUI/workflow behavioral completion still open."
+    },
+    {
+      "lane": "lsp",
+      "worktree": ".worktrees/daily-lsp",
+      "provider": "opencode",
+      "model": "opencode/muse-spark-1.3-contributor-free",
+      "process": "proc_f0467663f003",
+      "pid": 1064,
+      "sourceWrites": true,
+      "log": "research/oct11/final-retry.log",
+      "report": "research/oct11/LSP-FINAL-RESULT.md",
+      "scope": "chimera-lsp plus tools/lsp.ts,lsp-extended.ts,lsp-registry.ts and focused tests",
+      "controllerReview": "research/oct11/LSP-CONTROLLER-REVIEW.md",
+      "status": "Worker exited. Controller fixed app-resolver executable/PATH fallback; 12 tests and local build+consumer typecheck PASS. Not integrated; CLI startup trust wiring and remaining review gates open.",
+      "session": "ses_ed4a16fe0ffejbn98bNqbM3sBu"
+    },
+    {
+      "lane": "parallel",
+      "worktree": ".worktrees/daily-parallel",
+      "owner": "controller",
+      "sourceWrites": true,
+      "scope": "sub-agent-spawner.ts;coordinator-engine.ts;coordinator/types.ts;agent/worktree-isolation.ts;their tests",
+      "status": "Three review defects fixed with regression coverage; standard real-Git suite timeout unresolved; separate deterministic real-Git roundtrip passed; no integration."
+    }
+  ],
+  "baseline": {
+    "build": "19 cached tasks green; fresh build still required",
+    "core": "995 passed,2 failed; auto-dream contract and loaded-host workflow wallclock assertion",
+    "log": "research/oct11/baseline-core-tests.log"
+  },
+  "limits": "One writer per lane. No commit/push or paid fallback. Narrow offline tests single-worker. Preserve originals and existing WIP. Exact cwd required on every command. Controller integrates/reviews and owns live acceptance. Never claim daily driver with failing mandatory gates.",
+  "controllerActive": true,
+  "lastControllerUpdateUtc": "2026-10-11T16:09:16.704120+00:00",
+  "verifiedChecks": {
+    "parallel-final": "21 tests passed in 5 files, chained tsc exit0; proc_963d8e51f729",
+    "earlier-parallel": "25 passed before limits patch across larger selection; do not add counts",
+    "core-baseline": "995 pass/2 fail",
+    "build-baseline": "19 cached tasks; not fresh acceptance",
+    "parallel-review": "3 review regressions plus real-Git allocation cancellation pass; full focused run 41 pass/1 existing real-Git timeout. Parallel tsc exit0. Separate real-Git roundtrip PASS in 26025ms. No standard-suite GREEN claim.",
+    "core-controller": "31 tests in 5 files PASS; core-final-typecheck exit0 after canonical shell lookup and provider-pricing fixes. reviewer-verdict-validation has existing expectation incompatible with evidence-required done; unmodified.",
+    "tools-controller": "Full tools suite 331 pass/1 skip. Two compiler narrowing errors fixed; subsequent tsc0 plus15 authorization regressions PASS. Root package build exit0 plus26 regressions PASS. Built public-package smoke exit0/PASS.",
+    "cli-controller": "21 focused tests and tsc exit0 (proc_a68419d243e3). No goal/TUI/workflow completion claim.",
+    "completion-real-shell": "Worktree verifier source with root built ToolRegistry/ToolExecutor/shell PASS: valid command verified; denial rejected; stale artifact rejected. Isolated core source not integrated.",
+    "root-build": "PASS: 20 successful / 20 total; zero cached; proc_1345c4ee5333 exit0; root-fresh-build.log",
+    "root-cli-boot": "Freshly built CLI --help exited0; root-cli-help.log",
+    "lsp-controller": "12 source-aliased tests PASS including 6 real TypeScript-server tests and 2 RED-to-GREEN startup boundary regressions. Own-config LSP emit then changed-tools typecheck against worktree local dist both exit0 (proc_61007f761863). Initial mixed-config source typecheck failed; corrected verification boundary, not source types."
+  },
+  "remaining": "Only safety integrated; all changes uncommitted. Parallel standard real-Git timeout; core legacy reviewer-PASS expectation; TUI goal callback missing; quoted goal verification parsing; transport cancellation; workflow acceptance; daemon/memory wiring; LSP CLI startup trust wiring; cross-lane integration/full regressions and live model coding/failure/recovery acceptance remain open.",
+  "resourceCleanup": "Store process gracefully closed and exact PID absence verified. Other ambiguous apps, all Hermes profiles and their workers/services preserved. Desktop backend timed out; no broad process kills.",
+  "integration": {
+    "lane": "safety",
+    "rootFiles": [
+      "packages/chimera-tools/src/permission/path-restrictions.ts",
+      "packages/chimera-tools/src/tool-executor.ts",
+      "packages/chimera-tools/src/tools/shell.ts"
+    ],
+    "tests": [
+      "controller-authorized-args.test.ts",
+      "controller-tools-spec-gaps.test.ts",
+      "controller-trust-boundary.test.ts",
+      "trust-boundary.test.ts"
+    ],
+    "commit": false,
+    "rootOriginalsPreserved": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "dailyDriverReady": false
+}

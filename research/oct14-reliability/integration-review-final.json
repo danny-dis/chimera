@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "issues": [],
+  "limits": {
+    "verdict_scope": "PASS denotes only scoped static integration of the reported reliability contracts. It is not test/build acceptance, release readiness, or authorization to commit or merge.",
+    "evidence_reviewed": [
+      "research/oct14-reliability/runtime-fixes-review.json:5-25",
+      "research/oct14-reliability/startup-race-review-final.json:5-13",
+      "research/oct14-reliability/workflow-accounting-review.json:5-10",
+      "packages/chimera-cli/src/workflow-runtime.ts:1-110"
+    ],
+    "integration_findings": [
+      {
+        "contract": "Canonical loop execution and single-owner workflow accounting",
+        "evidence": "runtime-fixes-review.json:9-11; workflow-accounting-review.json:6-9; packages/chimera-cli/src/workflow-runtime.ts:41-58,72-96",
+        "conclusion": "No reported contract conflict: loop iterations reuse the canonical LLM step while retaining tool intent and preset. The workflow adapter routes tool-enabled calls to the orchestrator with non-recording provider wrappers, forwards preset and signal, and requires done status; text calls use recording wrappers. Both wrapper sets share the same provider-call counter and supplied tracker. The loop completion guard and single-charge accounting have distinct responsibilities."
+      },
+      {
+        "contract": "Repair attribution and workflow spending thresholds",
+        "evidence": "runtime-fixes-review.json:19-21; workflow-accounting-review.json:7-8; packages/chimera-cli/src/workflow-runtime.ts:40-52,85-87",
+        "conclusion": "No reported contract conflict: captured admittedBudget reconciles task attribution across executeRun settlement; workflow wrappers select the owner of tracker recording rather than adding a second charge. The reported original repair cap/deadline and shared workflow call/spend guards remain compatible. Workflow dollar checks are stop thresholds, not reservations or proof that an in-flight response cannot overshoot."
+      },
+      {
+        "contract": "Shared-context ownership and LSP startup/disposal ownership",
+        "evidence": "runtime-fixes-review.json:14-16; startup-race-review-final.json:7-10",
+        "conclusion": "No reported contract conflict: shared execution waits for settlement without disposing its caller-owned orchestrator; LSP acquisition registers startup before asynchronous imports and disposal invalidates and waits for tracked startups. These protect separate ownership boundaries. The startup fix's synchronous require does not imply eager CLI-wide loading."
+      }
+    ],
+    "acceptance_boundaries": [
+      "All three supplied reviews explicitly scope passed=true to static review and disclaim execution. No unsupported release or full-suite acceptance claim was found in those reports.",
+      "This review used four repository evidence/source reads and performed no tests, builds, network operations, source/test edits, or Git mutations. Only this JSON artifact was written. Source claims outside workflow-runtime.ts rely on the independent reviews rather than a second source inspection.",
+      "Runtime-fixes-review.json:25 explicitly identifies its inspected core-contracts.log as pre-correction evidence; it cannot verify the final capture-before-await fix. Controller-reported subsequent test passes were supplied context, not independently inspected execution evidence here.",
+      "Workflow-accounting-review.json:10 acknowledges that core accounting internals were not independently inspected by that reviewer. Its single-charge regression does not cover mixed text/canonical steps, concurrency, or ceiling boundaries; this integration review does not upgrade that coverage.",
+      "packages/chimera-cli/src/workflow-runtime.ts:46,59,93-109 still uses abort races at workflow/provider boundaries. The reviewed direct shared-context settlement contract must not be generalized into a workflow-wide guarantee that every underlying operation has settled before workflow cancellation returns.",
+      "Startup-race-review-final.json:10 notes that its disposal-race regression uses a filesystem path, not a file URI. Its synchronous URI-decoding reasoning is static evidence, not an executed URI-specific regression here.",
+      "The startup and accounting reports disclose inspection-budget overruns or failed lookup attempts. Those are review-process limitations, not evidence of runtime incompatibility.",
+      "Per supplied controller context, the final full serial suite and cached root build were still running, and the full baseline had failures. This review asserts no final full-suite or root-build success. Quiet-host Windows owner passes do not establish success under the earlier busy-host deadline conditions.",
+      "The known caller-owned verifier-file gap across the entire generation/repair lifecycle remains unresolved and uncertified. Successful unchanged-verifier/hash checks in one supplied run do not prove lifecycle-wide verifier immutability.",
+      "The complete 29-mode/preset live sweep was not run. CLI startup timing improvement, offline mode gates, clean-consumer checks, and the supplied real-provider artifact run do not establish acceptance of every mode/preset or platform."
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "target": {
+    "id": "Class:packages/chimera-core/src/coordinator/sub-agent-spawner.ts:SubAgentSpawner",
+    "name": "SubAgentSpawner",
+    "type": "Class",
+    "filePath": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 4,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 4,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {
+    "1": 4
+  },
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "File:packages/chimera-core/src/coordinator/index.ts",
+        "name": "index.ts",
+        "filePath": "packages/chimera-core/src/coordinator/index.ts",
+        "relationType": "IMPORTS",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "File:packages/chimera-core/src/coordinator/coordinator-engine.ts",
+        "name": "coordinator-engine.ts",
+        "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+        "relationType": "IMPORTS",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "sifyTaskHeuristicisC",
+        "name": "constructor",
+        "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+        "relationType": "ACCESSES",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "tProviderdecomposeTaskevi",
+        "name": "execute",
+        "filePath": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+        "relationType": "ACCESSES",
+        "confidence": 1,
+        "processes": []
+      }
+    ]
+  }
+}
+(node:9960) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

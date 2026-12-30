@@ -1,0 +1,51 @@
+{
+  "started": "2026-10-12T19:47:03.250Z",
+  "runtime": "v22.23.3",
+  "revision": "826e430bf04a93795a13245662faaa189bf9682b",
+  "sourceDigest": "9a8c00152dfd4f622d50b4cd4621ec6bbe9a0d07deb4e7f68ba75dca5d0f536a",
+  "results": [
+    {
+      "name": "workspace-build-static",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\turbo\\bin\\turbo",
+        "run",
+        "build",
+        "typecheck",
+        "lint",
+        "--force",
+        "--concurrency=1",
+        "--continue"
+      ],
+      "code": 0,
+      "signal": null,
+      "elapsedMs": 627309,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct12-production\\final\\workspace-build-static.log"
+    },
+    {
+      "name": "workspace-tests",
+      "command": [
+        "C:\\Users\\pc\\AppData\\Local\\npm-cache\\_npx\\52027bd8fc0022aa\\node_modules\\node\\bin\\node.exe",
+        "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\turbo\\bin\\turbo",
+        "run",
+        "test",
+        "--force",
+        "--concurrency=1",
+        "--continue",
+        "--",
+        "--pool=forks",
+        "--maxWorkers=1",
+        "--minWorkers=1"
+      ],
+      "code": 1,
+      "signal": null,
+      "elapsedMs": 817071,
+      "log": "C:\\Users\\pc\\Documents\\projects\\chimera\\research\\oct12-production\\final\\workspace-tests.log"
+    }
+  ],
+  "completed": "2026-10-12T20:11:07.654Z",
+  "finalSourceDigest": "9a8c00152dfd4f622d50b4cd4621ec6bbe9a0d07deb4e7f68ba75dca5d0f536a",
+  "unchanged": true,
+  "complete": false,
+  "passed": false
+}

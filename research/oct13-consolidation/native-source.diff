@@ -1,0 +1,283 @@
+diff --git a/packages/chimera-lsp/package.json b/packages/chimera-lsp/package.json
+index d40d93c..1001ed0 100644
+--- a/packages/chimera-lsp/package.json
++++ b/packages/chimera-lsp/package.json
+@@ -20,13 +20,14 @@
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+   "scripts": {
+-    "build": "tsc",
++    "build": "tsc && node -e \"require('fs').cpSync('src/windows-owned-process-host.cjs','dist/windows-owned-process-host.cjs')\"",
+     "dev": "tsc --watch",
+     "test": "vitest run",
+     "lint": "eslint src/",
+     "typecheck": "tsc --noEmit"
+   },
+   "dependencies": {
++    "cross-spawn": "^7.0.6",
+     "execa": "^9.0.0",
+     "koffi": "^3.3.3",
+     "vscode-jsonrpc": "^8.2.1",
+diff --git a/packages/chimera-lsp/src/connection.ts b/packages/chimera-lsp/src/connection.ts
+index dd79745..d0efb18 100644
+--- a/packages/chimera-lsp/src/connection.ts
++++ b/packages/chimera-lsp/src/connection.ts
+@@ -3,6 +3,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
+ import { createMessageConnection, type MessageConnection, type Disposable } from 'vscode-jsonrpc/node';
+ import { StreamMessageReader, StreamMessageWriter } from 'vscode-jsonrpc/node';
+ import type { LspServerConfig } from './types.js';
++import { ownedWindowsProcess } from './windows-owned-process.js';
+ import { captureLspProcessTree, terminateWindowsProcessTree } from './windows-process-tree.js';
+ 
+ export interface LspConnection extends Disposable {
+@@ -67,13 +68,13 @@ export async function startLspConnection(
+     shell: false,
+   };
+   let child: ChildProcessWithoutNullStreams;
+-  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(options.config.command)) {
+-    const { execa } = await import('execa');
+-    const batch = execa(options.config.command, options.config.args ?? [], {
+-      ...spawnOptions, stdin: 'pipe', stdout: 'pipe', stderr: 'pipe', buffer: false, reject: false,
++  if (process.platform === 'win32') {
++    const nodeOptionsKey = Object.keys(spawnOptions.env).find(key => key.toUpperCase() === 'NODE_OPTIONS');
++    const launch = ownedWindowsProcess(options.config.command, options.config.args ?? [], false, nodeOptionsKey ? spawnOptions.env[nodeOptionsKey] : undefined);
++    child = spawn(launch.command, launch.args, {
++      ...spawnOptions, env: Object.fromEntries(Object.entries(spawnOptions.env).filter(([key]) => key.toUpperCase() !== 'NODE_OPTIONS')),
++      stdio: ['pipe','pipe','pipe'], windowsVerbatimArguments: launch.windowsVerbatimArguments,
+     });
+-    void batch.catch(() => {});
+-    child = batch as ChildProcessWithoutNullStreams;
+   } else {
+     child = spawn(options.config.command, options.config.args ?? [], {
+       ...spawnOptions, stdio: ['pipe', 'pipe', 'pipe'],
+diff --git a/packages/chimera-lsp/src/index.ts b/packages/chimera-lsp/src/index.ts
+index 2e045bf..f0dbd80 100644
+--- a/packages/chimera-lsp/src/index.ts
++++ b/packages/chimera-lsp/src/index.ts
+@@ -2,6 +2,7 @@ export { ChimeraLspService, formatLspOperationResult, assertWorkspaceContainment
+ export { loadLspConfig, mergeLspConfig, DEFAULT_LSP_CONFIG, LspConfigSchema, LspServerConfigSchema } from './config.js';
+ export type { LspServerStatus, LspServerConfig, LspWorkspaceConfig, LspLocation, LspDiagnostic, LspHover, LspDocumentSymbol, LspWorkspaceSymbol, LspOperationResult, LspService } from './types.js';
+ export { startLspConnection, createJsonRpcConnection, type LspConnection, type LspConnectionOptions } from './connection.js';
++export { ownedWindowsProcess } from './windows-owned-process.js';
+ export { pathToUri, uriToPath, toAbsolutePath, relativePath } from './uri.js';
+ export { serverMatchesFile, matchesRootFiles, matchesPattern } from './server-config.js';
+ export { normalizeDiagnostics, formatDiagnostics, toLspDiagnostic } from './diagnostics.js';
+diff --git a/packages/chimera-lsp/src/windows-process-tree.ts b/packages/chimera-lsp/src/windows-process-tree.ts
+index 8e8f6ca..37dec60 100644
+--- a/packages/chimera-lsp/src/windows-process-tree.ts
++++ b/packages/chimera-lsp/src/windows-process-tree.ts
+@@ -1,43 +1,17 @@
+-import { execFile, type ChildProcessWithoutNullStreams } from 'child_process';
+-import { existsSync } from 'node:fs';
+-import { join } from 'node:path';
++import type { ChildProcessWithoutNullStreams } from 'child_process';
++import { snapshotWindowsProcesses, terminateOwnedWindowsProcess, type NativeWindowsProcess } from './windows-process-native.js';
+ 
+-interface WindowsProcess {
+-  ProcessId: number;
+-  ParentProcessId: number;
+-  CreationDate: string;
+-}
+ interface OwnedTree {
+-  processes: Map<number, WindowsProcess>;
++  processes: Map<number, NativeWindowsProcess>;
+ }
+ const ownedTrees = new WeakMap<ChildProcessWithoutNullStreams, OwnedTree>();
+-const wmic = join(process.env.SystemRoot ?? 'C:/Windows', 'System32/wbem/WMIC.exe');
+-const nativeSnapshot = existsSync(wmic);
+ 
+-async function processSnapshot(): Promise<WindowsProcess[]> {
+-  const output = await new Promise<string>((resolve, reject) => {
+-    const command = nativeSnapshot ? wmic : 'powershell.exe';
+-    const args = nativeSnapshot ? ['path', 'Win32_Process', 'get', 'ProcessId,ParentProcessId,CreationDate', '/format:csv']
+-      : ['-NoProfile', '-NonInteractive', '-Command',
+-        'Get-CimInstance Win32_Process -ErrorAction Stop | Select-Object ProcessId,ParentProcessId,CreationDate | ConvertTo-Json -Compress'];
+-    execFile(command, args,
+-    { windowsHide: true, timeout: 5000, maxBuffer: 1024 * 1024 }, (error, stdout) => {
+-      if (error) reject(new Error('LSP process-tree discovery failed', { cause: error }));
+-      else resolve(stdout);
+-    });
+-  });
+-  const parsed = nativeSnapshot ? output.trim().split(/[\r\n]+/).slice(1).filter(Boolean).map(line => {
+-    const [, CreationDate, parent, pid] = line.split(',');
+-    return { ProcessId: Number(pid), ParentProcessId: Number(parent), CreationDate };
+-  }) : JSON.parse(output);
+-  const rows: WindowsProcess[] = Array.isArray(parsed) ? parsed : [parsed];
+-  if (rows.some(row => !row || !Number.isInteger(row.ProcessId) || !Number.isInteger(row.ParentProcessId) || typeof row.CreationDate !== 'string')) {
+-    throw new Error('Invalid LSP process-tree snapshot');
+-  }
+-  return rows;
++function creationTime(row: NativeWindowsProcess): bigint {
++  if (!row.CreationDate) throw new Error(`LSP process ${row.ProcessId} identity unavailable`);
++  return BigInt(row.CreationDate.split(':').at(-1)!);
+ }
+ 
+-function addDescendants(processes: Map<number, WindowsProcess>, snapshot: WindowsProcess[], roots: Set<number>): void {
++function addDescendants(processes: Map<number, NativeWindowsProcess>, snapshot: NativeWindowsProcess[], roots: Set<number>): void {
+   let added: boolean;
+   do {
+     added = false;
+@@ -52,57 +26,31 @@ function addDescendants(processes: Map<number, WindowsProcess>, snapshot: Window
+   } while (added);
+ }
+ 
+-function creationTime(row: WindowsProcess): number {
+-  const date = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\.(\d{3})\d{3}([+-]\d{3})$/.exec(row.CreationDate);
+-  return date ? Date.UTC(+date[1], +date[2] - 1, +date[3], +date[4], +date[5], +date[6], +date[7]) - Number(date[8]) * 60_000
+-    : Number(/-?\d+/.exec(row.CreationDate)?.[0]);
+-}
+-
+ export async function captureLspProcessTree(child: ChildProcessWithoutNullStreams): Promise<void> {
+   if (process.platform !== 'win32' || !child.spawnfile || !child.pid || ownedTrees.has(child)) return;
+-  const snapshot = await processSnapshot();
+-  const processes = new Map<number, WindowsProcess>();
++  const snapshot = snapshotWindowsProcesses();
++  const processes = new Map<number, NativeWindowsProcess>();
+   const parent = snapshot.find(row => row.ProcessId === child.pid);
++  if (parent && !parent.CreationDate) throw new Error(`LSP process ${child.pid} identity unavailable`);
+   if (parent && child.exitCode === null && child.signalCode === null) processes.set(parent.ProcessId, parent);
+   addDescendants(processes, snapshot, new Set(processes.keys()));
+   ownedTrees.set(child, { processes });
+ }
+ 
+-function isAlive(pid: number): boolean {
+-  try { process.kill(pid, 0); return true; }
+-  catch (error) {
+-    if ((error as NodeJS.ErrnoException).code === 'ESRCH') return false;
+-    throw error;
+-  }
+-}
+-
+ export async function terminateWindowsProcessTree(child: ChildProcessWithoutNullStreams): Promise<void> {
+   await captureLspProcessTree(child);
+   const tree = ownedTrees.get(child);
+   if (!tree || tree.processes.size === 0) return;
+-  {
+-    const snapshot = await processSnapshot();
+-    const current = new Map(snapshot.map(row => [row.ProcessId, row]));
+-    for (const [pid, owned] of tree.processes) {
+-      if (current.get(pid)?.CreationDate !== owned.CreationDate) tree.processes.delete(pid);
+-    }
+-    addDescendants(tree.processes, snapshot, new Set(tree.processes.keys()));
+-  }
+-
+-  for (const pid of [...tree.processes.keys()].reverse()) {
+-    if (!isAlive(pid)) continue;
+-    await new Promise<void>((resolve, reject) => {
+-      execFile('taskkill.exe', ['/PID', String(pid), '/F'], { windowsHide: true, timeout: 5000 }, error => {
+-        if (error && isAlive(pid)) reject(new Error(`LSP child ${child.pid} tree cleanup failed`, { cause: error }));
+-        else resolve();
+-      });
+-    });
++  const snapshot = snapshotWindowsProcesses();
++  const current = new Map(snapshot.map(row => [row.ProcessId, row]));
++  for (const [pid, owned] of tree.processes) {
++    if (current.has(pid) && !current.get(pid)!.CreationDate) throw new Error(`LSP process ${pid} identity unavailable`);
++    if (current.get(pid)?.CreationDate !== owned.CreationDate) tree.processes.delete(pid);
+   }
+-  const deadline = Date.now() + 1000;
+-  while ([...tree.processes.keys()].some(isAlive)) {
+-    if (Date.now() >= deadline) throw new Error(`LSP child ${child.pid} tree did not exit`);
+-    await new Promise(resolve => setTimeout(resolve, 25));
++  addDescendants(tree.processes, snapshot, new Set(tree.processes.keys()));
++  for (const owned of [...tree.processes.values()].reverse()) {
++    await terminateOwnedWindowsProcess(owned.ProcessId, owned.CreationDate);
+   }
+-  // Keep the empty ownership record: later calls must not rediscover a reused parent PID.
++  // Retain the empty record so a later call cannot rediscover a reused parent PID.
+   tree.processes.clear();
+ }
+diff --git a/packages/chimera-tools/src/tools/shell.ts b/packages/chimera-tools/src/tools/shell.ts
+index 123b558..f797210 100644
+--- a/packages/chimera-tools/src/tools/shell.ts
++++ b/packages/chimera-tools/src/tools/shell.ts
+@@ -1,6 +1,6 @@
+ import { z } from 'zod';
+ import { execa } from 'execa';
+-import { spawnSync } from 'node:child_process';
++import { ownedWindowsProcess } from '@chimera/lsp';
+ import path from 'path';
+ import type { ToolDefinition, ToolContext } from '../tool-schema.js';
+ import { MAX_OUTPUT_SIZE, DEFAULT_SHELL_TIMEOUT, MAX_SHELL_TIMEOUT } from '../tool-schema.js';
+@@ -106,18 +106,17 @@ function buildChildEnv(explicit: Record<string, string>): Record<string, string>
+ // ── run_shell_command ────────────────────────────────────────────────────────
+ 
+ /**
+- * Reap a finished/timed-out/cancelled subprocess tree by exact owned PID.
++ * Reap the owned Job Object host on Windows, or the detached POSIX process group.
+  * execa's cancelSignal/timeout only signals the direct child (cmd.exe on
+  * Windows), so grandchildren are reparented and survive. On Windows we run the
+  * child in its own process group (detached) and taskkill that group `/T`;
+  * elsewhere we kill the owned process group. Never a global name kill.
+  */
+-function ownedTreeKill(subprocess: { pid?: number }): void {
++function ownedTreeKill(subprocess: { pid?: number; kill(signal: 'SIGKILL'): boolean }): void {
+   const pid = subprocess.pid;
+   if (pid === undefined) return;
+   if (process.platform === 'win32') {
+-    try { spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }); }
+-    catch { /* best-effort reaping; the process may already be gone */ }
++    subprocess.kill('SIGKILL');
+     return;
+   }
+   try { process.kill(-pid, 'SIGKILL'); }
+@@ -174,13 +173,17 @@ export const runShellCommandTool: ToolDefinition<typeof RunShellCommandParamsSch
+     try {
+       const isWindows = process.platform === 'win32';
+       const shellBin = isWindows ? 'cmd.exe' : 'bash';
+-      const shellArgs = isWindows ? ['/c', params.command] : ['-c', params.command];
+-      subprocess = execa(shellBin, shellArgs, {
++      const shellArgs = isWindows ? ['/d', '/s', '/c', `"${params.command}"`] : ['-c', params.command];
++      const nodeOptionsKey = Object.keys(childEnv).find(key => key.toUpperCase() === 'NODE_OPTIONS');
++      const hostEnv = isWindows ? Object.fromEntries(Object.entries(childEnv).filter(([key]) => key.toUpperCase() !== 'NODE_OPTIONS')) : childEnv;
++      const owned = isWindows ? ownedWindowsProcess(shellBin, shellArgs, true, nodeOptionsKey ? childEnv[nodeOptionsKey] : undefined) : { command: shellBin, args: shellArgs, windowsVerbatimArguments: false };
++      subprocess = execa(owned.command, owned.args, {
+         cwd: workingDir,
+         maxBuffer: MAX_OUTPUT_SIZE,
+-        env: childEnv,
++        env: hostEnv,
+         reject: false,
+         windowsHide: isWindows,
++        windowsVerbatimArguments: owned.windowsVerbatimArguments,
+         extendEnv: false,
+         detached: !isWindows,
+       });
+@@ -194,14 +197,28 @@ export const runShellCommandTool: ToolDefinition<typeof RunShellCommandParamsSch
+       // single deadline owner.
+       let cancelled = context.signal?.aborted ?? false;
+       let timedOut = false;
+-      const treeKill = () => ownedTreeKill(subprocess!);
++      const closed = new Promise<void>(resolve => subprocess!.once('close', () => resolve()));
++      let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
++      let rejectCleanup!: (error: Error) => void;
++      const cleanupDeadline = new Promise<never>((_resolve, reject) => { rejectCleanup = reject; });
++      const treeKill = () => {
++        try { ownedTreeKill(subprocess!); }
++        catch { rejectCleanup(new Error('Owned process cleanup failed')); }
++        cleanupTimer ??= setTimeout(() => rejectCleanup(new Error('Owned process did not settle after cancellation')), 1000);
++        cleanupTimer.unref();
++      };
+       const onAbort = () => { cancelled = true; treeKill(); };
+       if (context.signal && !cancelled) {
+         context.signal.addEventListener('abort', onAbort, { once: true });
+       }
+       const timer = setTimeout(() => { timedOut = true; treeKill(); }, timeout + 150);
+       try {
+-        const execResult = (await subprocess) as {
++        const settled = await Promise.race([
++          subprocess.then(result => ({ result }), error => ({ error })).then(async outcome => { await closed; return outcome; }),
++          cleanupDeadline,
++        ]);
++        if ('error' in settled) throw settled.error;
++        const execResult = settled.result as {
+           stdout: string;
+           stderr: string;
+           exitCode?: number;
+@@ -231,6 +248,7 @@ export const runShellCommandTool: ToolDefinition<typeof RunShellCommandParamsSch
+         };
+       } finally {
+         clearTimeout(timer);
++        if (cleanupTimer) clearTimeout(cleanupTimer);
+         context.signal?.removeEventListener('abort', onAbort);
+       }
+     } catch (err: unknown) {

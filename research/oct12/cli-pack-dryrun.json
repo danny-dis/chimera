@@ -1,0 +1,235 @@
+{
+  "name": "@chimera/cli",
+  "version": "0.5.7",
+  "filename": "C:\\Users\\pc\\Documents\\projects\\chimera\\chimera-cli-0.5.7.tgz",
+  "files": [
+    {
+      "path": "dist/cli-router.d.ts"
+    },
+    {
+      "path": "dist/cli-router.d.ts.map"
+    },
+    {
+      "path": "dist/cli-router.js"
+    },
+    {
+      "path": "dist/cli-router.js.map"
+    },
+    {
+      "path": "dist/commands/custom-loader.d.ts"
+    },
+    {
+      "path": "dist/commands/custom-loader.d.ts.map"
+    },
+    {
+      "path": "dist/commands/custom-loader.js"
+    },
+    {
+      "path": "dist/commands/custom-loader.js.map"
+    },
+    {
+      "path": "dist/commands/init.d.ts"
+    },
+    {
+      "path": "dist/commands/init.d.ts.map"
+    },
+    {
+      "path": "dist/commands/init.js"
+    },
+    {
+      "path": "dist/commands/init.js.map"
+    },
+    {
+      "path": "dist/commands/learn.d.ts"
+    },
+    {
+      "path": "dist/commands/learn.d.ts.map"
+    },
+    {
+      "path": "dist/commands/learn.js"
+    },
+    {
+      "path": "dist/commands/learn.js.map"
+    },
+    {
+      "path": "dist/commands/projects-ui.html"
+    },
+    {
+      "path": "dist/commands/projects.d.ts"
+    },
+    {
+      "path": "dist/commands/projects.d.ts.map"
+    },
+    {
+      "path": "dist/commands/projects.js"
+    },
+    {
+      "path": "dist/commands/projects.js.map"
+    },
+    {
+      "path": "dist/commands/registry.d.ts"
+    },
+    {
+      "path": "dist/commands/registry.d.ts.map"
+    },
+    {
+      "path": "dist/commands/registry.js"
+    },
+    {
+      "path": "dist/commands/registry.js.map"
+    },
+    {
+      "path": "dist/commands/setup.d.ts"
+    },
+    {
+      "path": "dist/commands/setup.d.ts.map"
+    },
+    {
+      "path": "dist/commands/setup.js"
+    },
+    {
+      "path": "dist/commands/setup.js.map"
+    },
+    {
+      "path": "dist/commands/skill.d.ts"
+    },
+    {
+      "path": "dist/commands/skill.d.ts.map"
+    },
+    {
+      "path": "dist/commands/skill.js"
+    },
+    {
+      "path": "dist/commands/skill.js.map"
+    },
+    {
+      "path": "dist/commands/workflow.d.ts"
+    },
+    {
+      "path": "dist/commands/workflow.d.ts.map"
+    },
+    {
+      "path": "dist/commands/workflow.js"
+    },
+    {
+      "path": "dist/commands/workflow.js.map"
+    },
+    {
+      "path": "dist/config-loader.d.ts"
+    },
+    {
+      "path": "dist/config-loader.d.ts.map"
+    },
+    {
+      "path": "dist/config-loader.js"
+    },
+    {
+      "path": "dist/config-loader.js.map"
+    },
+    {
+      "path": "dist/eval-runner.d.ts"
+    },
+    {
+      "path": "dist/eval-runner.d.ts.map"
+    },
+    {
+      "path": "dist/eval-runner.js"
+    },
+    {
+      "path": "dist/eval-runner.js.map"
+    },
+    {
+      "path": "dist/fallback-provider.d.ts"
+    },
+    {
+      "path": "dist/fallback-provider.d.ts.map"
+    },
+    {
+      "path": "dist/fallback-provider.js"
+    },
+    {
+      "path": "dist/fallback-provider.js.map"
+    },
+    {
+      "path": "dist/hello.d.ts"
+    },
+    {
+      "path": "dist/hello.d.ts.map"
+    },
+    {
+      "path": "dist/hello.js"
+    },
+    {
+      "path": "dist/hello.js.map"
+    },
+    {
+      "path": "dist/help-program.d.ts"
+    },
+    {
+      "path": "dist/help-program.d.ts.map"
+    },
+    {
+      "path": "dist/help-program.js"
+    },
+    {
+      "path": "dist/help-program.js.map"
+    },
+    {
+      "path": "dist/index.d.ts"
+    },
+    {
+      "path": "dist/index.d.ts.map"
+    },
+    {
+      "path": "dist/index.js"
+    },
+    {
+      "path": "dist/index.js.map"
+    },
+    {
+      "path": "dist/provider-adapter.d.ts"
+    },
+    {
+      "path": "dist/provider-adapter.d.ts.map"
+    },
+    {
+      "path": "dist/provider-adapter.js"
+    },
+    {
+      "path": "dist/provider-adapter.js.map"
+    },
+    {
+      "path": "dist/tool-context.d.ts"
+    },
+    {
+      "path": "dist/tool-context.d.ts.map"
+    },
+    {
+      "path": "dist/tool-context.js"
+    },
+    {
+      "path": "dist/tool-context.js.map"
+    },
+    {
+      "path": "dist/workflow-runtime.d.ts"
+    },
+    {
+      "path": "dist/workflow-runtime.d.ts.map"
+    },
+    {
+      "path": "dist/workflow-runtime.js"
+    },
+    {
+      "path": "dist/workflow-runtime.js.map"
+    },
+    {
+      "path": "LICENSE"
+    },
+    {
+      "path": "package.json"
+    },
+    {
+      "path": "README.md"
+    }
+  ]
+}

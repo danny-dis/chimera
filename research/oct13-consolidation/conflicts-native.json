@@ -1,0 +1,217 @@
+[
+  {
+    "key": "05f3ccdfc3217478ee9410c9c94f0de733b349fa0335feb03ee5a5756e38d856",
+    "file": "packages/chimera-lsp/src/connection.ts",
+    "branches": [
+      "harden/daily-lsp"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  const timeoutMs = options.requestTimeoutMs ?? 10_000;\n  let failed = false;\n  let connection: LspConnection | undefined;\n  const factory = options.connectionFactory ?? createJsonRpcConnection;\n  let factorySettled = false;\n  let lateConnection: LspConnection | undefined;\n  const pending = Promise.resolve().then(() => factory(child, options.config));\n  void pending.then(acquired => {\n    factorySettled = true;\n    lateConnection = acquired;\n    if (failed) {\n      try { acquired.dispose(); lateConnection = undefined; }\n      catch { /* Retained by the startup error's cleanup callback. */ }\n    }\n  }, () => { factorySettled = true; });\n  const cleanupLateConnection = async (): Promise<void> => {\n    await withDeadline(pending.catch(() => undefined), timeoutMs, 'late connection cleanup');\n    if (lateConnection) { lateConnection.dispose(); lateConnection = undefined; }\n  };\n  try {\n    connection = await withDeadline(Promise.race([pending, spawnSettled]), 10_000, 'connection');\n    lateConnection = undefined;\n    const acquired = connection;\n    connection = {\n      listen: () => acquired.listen(),\n      sendRequest: <T>(method: string, params?: unknown) => withDeadline(acquired.sendRequest<T>(method, params), timeoutMs, method),\n      sendNotification: (method, params) => withDeadline(Promise.resolve().then(() => acquired.sendNotification(method, params)), timeoutMs, method),\n      onNotification: (method, handler) => acquired.onNotification(method, handler),\n      dispose: () => acquired.dispose(),\n    };\n    if (onSpawnError) child.removeListener('error', onSpawnError);\n    if (onEarlyExit) child.removeListener('exit', onEarlyExit);\n    connection.listen();\n    return { child, connection };\n  } catch (err) {\n    failed = true;\n    const lateCleanup = !connection && (!factorySettled || lateConnection) ? { cleanup: cleanupLateConnection } : {};\n    if (onSpawnError) child.removeListener('error', onSpawnError);\n    if (onEarlyExit) child.removeListener('exit', onEarlyExit);\n    const failures: unknown[] = [err];\n    let retainedConnection: LspConnection | undefined;\n    try { await captureLspProcessTree(child); }\n    catch (error) { failures.push(error); }\n    try { connection?.dispose(); }\n    catch (error) { failures.push(error); retainedConnection = connection; }\n    try {\n      await terminateLspProcess(child);\n    } catch (error) {\n      throw Object.assign(new AggregateError([...failures, error], 'LSP startup cleanup failed'), { ...lateCleanup, child, connection: retainedConnection });\n    }\n    if (failures.length > 1) throw Object.assign(new AggregateError(failures, 'LSP startup cleanup failed'), { ...lateCleanup, connection: retainedConnection });\n    if ('cleanup' in lateCleanup) throw Object.assign(err instanceof Error ? err : new Error(String(err)), lateCleanup);\n    throw err;\n  }\n}\n\nasync function withDeadline<T>(request: Promise<T>, timeoutMs: number, method: string): Promise<T> {\n  let timer: ReturnType<typeof setTimeout>;\n  const deadline = new Promise<never>((_, reject) => {\n    timer = setTimeout(() => reject(new Error(`LSP ${method} timed out`)), timeoutMs);\n  });\n  try { return await Promise.race([request, deadline]); }\n  finally { clearTimeout(timer!); }\n}\n\nexport async function terminateLspProcess(child: ChildProcessWithoutNullStreams): Promise<void> {\n  if (!child.pid) return;\n  if (process.platform === 'win32' && child.spawnfile) {\n    await terminateWindowsProcessTree(child);\n    return;\n  }\n  if (child.exitCode !== null || child.signalCode !== null) return;\n  const exited = (): Promise<boolean> => new Promise(resolve => {\n    const finish = (value: boolean) => { clearTimeout(timer); child.removeListener('exit', onExit); resolve(value); };\n    const onExit = () => finish(true);\n    const timer = setTimeout(() => finish(false), 500);\n    child.once('exit', onExit);\n    if (child.exitCode !== null || child.signalCode !== null) finish(true);\n  });\n  child.kill();\n  if (await exited()) return;\n  child.kill('SIGKILL');\n  if (!await exited()) throw new Error(`LSP child ${child.pid} did not exit`);\n",
+        "worker": "  // Establish listen/error/exit handling BEFORE initialization.\n  // Spawn failures must settle (reject) instead of hanging or\n  // surfacing as unhandled 'error' events. No request/notification\n  // is sent here — the caller sends `initialize` (protocol-required)\n  // only after `listen()` has been called.\n  let onSpawnError: ((err: Error) => void) | undefined;\n  let onEarlyExit: ((code: number | null) => void) | undefined;\n  const spawnSettled = new Promise<never>((_, reject) => {\n    onSpawnError = (err: Error) => reject(err);\n    onEarlyExit = () => reject(new Error(`LSP server exited before connection established`));\n    child.once('error', onSpawnError);\n    child.once('exit', onEarlyExit);\n  });\n  // Avoid unhandled rejection when the factory wins the race and the\n  // child later emits an unrelated error/exit.\n  spawnSettled.catch(() => {});\n\n  try {\n    const factory = options.connectionFactory ?? createJsonRpcConnection;\n    const connection = await Promise.race([factory(child, options.config), spawnSettled]);\n    if (onSpawnError) child.removeListener('error', onSpawnError);\n    if (onEarlyExit) child.removeListener('exit', onEarlyExit);\n    // Retain a no-op error listener so post-establishment child errors\n    // never surface as unhandled 'error' events; lifecycle errors are\n    // observed via initialize/shutdown requests and exit polling.\n    child.on('error', () => {});\n    connection.listen();\n    return { child, connection };\n  } catch (err) {\n    if (onSpawnError) child.removeListener('error', onSpawnError);\n    if (onEarlyExit) child.removeListener('exit', onEarlyExit);\n    try {\n      if (!child.killed) child.kill();\n    } catch {\n      // Best-effort cleanup; the original error is what matters.\n    }\n    throw err;\n  }\n"
+      }
+    ]
+  },
+  {
+    "key": "d3a2e98757390b35df782ea35591b3f91465e44432093ed30488aecb1265729c",
+    "file": "packages/chimera-lsp/src/lsp-service.ts",
+    "branches": [
+      "harden/daily-lsp"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  private readonly documentSyncs = new Map<string, Promise<void>>();\n  private readonly requestTimeoutMs: number;\n  private disposed = false;\n  private disposal?: Promise<void>;\n  private readonly onProcessExit = () => {\n    for (const server of this.servers.values()) server.child?.kill();\n  };\n",
+        "worker": ""
+      },
+      {
+        "index": 1,
+        "current": "    await this.ensureFile(filePath);\n",
+        "worker": "    const server = await this.ensureFile(filePath);\n    if (!server.connection) return;\n    const uri = pathToUri(filePath, this.workspaceRoot);\n    if (!server.openDocuments.has(uri)) {\n      await this.openDocument(server, filePath);\n      return;\n    }\n    // ensureFile → openDocument already synced stale reads; skip a duplicate\n    // didChange when disk text already matches the cached snapshot.\n    const text = await fs.readFile(toAbsolutePath(filePath, this.workspaceRoot), 'utf-8');\n    if (this.documentTexts.get(uri) === text) return;\n    const version = (this.documentVersions.get(uri) ?? 0) + 1;\n    this.documentTexts.set(uri, text);\n    this.documentVersions.set(uri, version);\n    server.connection.sendNotification(DidChangeTextDocumentNotification.method, {\n      textDocument: { uri, version },\n      contentChanges: [{ text }],\n    });\n"
+      },
+      {
+        "index": 2,
+        "current": "      if (err && typeof err === 'object' && 'child' in err) {\n        server.child = err.child as ChildProcessWithoutNullStreams;\n      }\n      if (err && typeof err === 'object' && 'connection' in err) {\n        server.connection = err.connection as LspConnection | undefined;\n      }\n      if (err && typeof err === 'object' && 'cleanup' in err) {\n        server.startupCleanup = err.cleanup as () => Promise<void>;\n      }\n      server.status = 'error';\n      server.error = message;\n      try { await this.stopServer(server); }\n      finally { server.status = 'error'; }\n",
+        "worker": "      await this.stopServer(server);\n      // stopServer() marks 'stopped' for clean dispose; a failed start\n      // must remain observable as 'error' so callers can distinguish\n      // \"server unavailable\" from \"cleanly stopped\".\n      server.status = 'error';\n      server.error = message;\n"
+      },
+      {
+        "index": 3,
+        "current": "      await server.connection.sendNotification(DidOpenTextDocumentNotification.method, {\n",
+        "worker": "      this.documentTexts.set(uri, text);\n      this.documentVersions.set(uri, version);\n      server.openDocuments.add(uri);\n      server.connection.sendNotification(DidOpenTextDocumentNotification.method, {\n"
+      },
+      {
+        "index": 4,
+        "current": "      this.documentTexts.set(uri, text);\n      this.documentVersions.set(uri, version);\n      server.openDocuments.add(uri);\n",
+        "worker": ""
+      },
+      {
+        "index": 5,
+        "current": "      await server.connection.sendNotification(DidChangeTextDocumentNotification.method, {\n        textDocument: { uri, version },\n        contentChanges: [{ text }],\n      });\n      this.documentTexts.set(uri, text);\n      this.documentVersions.set(uri, version);\n",
+        "worker": "      this.documentTexts.set(uri, text);\n      this.documentVersions.set(uri, version);\n      server.connection.sendNotification(DidChangeTextDocumentNotification.method, {\n        textDocument: { uri, version },\n        contentChanges: [{ text }],\n      });\n"
+      }
+    ]
+  },
+  {
+    "key": "404d11d332a3f41d60aadf0434983c43194d759b75741663ce14aa2a618a1784",
+    "file": "packages/chimera-tools/src/lsp-registry.ts",
+    "branches": [
+      "harden/daily-lsp"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "        initializationOptions: {\n          tsserver: { path: require.resolve('typescript/lib/tsserver.js', { paths: [__dirname] }) },\n          disableAutomaticTypingAcquisition: true,\n          plugins: [],\n        },\n",
+        "worker": ""
+      },
+      {
+        "index": 1,
+        "current": "  if (failedServices.has(root)) throw new Error('LSP service cleanup failed; retry registry disposal');\n  const existing = services.get(root);\n  if (existing) return existing;\n  const starting = startingServices.get(root);\n  if (starting) return starting;\n  const currentGeneration = generation;\n  const pending = (async () => {\n",
+        "worker": "  let service = services.get(root);\n  if (!service) {\n"
+      },
+      {
+        "index": 2,
+        "current": "    const service = new ChimeraLspService(root, { config });\n    try {\n      await service.start();\n      if (currentGeneration !== generation) throw new Error('LSP registry disposed during startup');\n    } catch (error) {\n      try { await service.dispose(); }\n      catch (cleanupError) { failedServices.set(root, service); throw cleanupError; }\n      throw error;\n    }\n",
+        "worker": "    service = new ChimeraLspService(root, {\n      config,\n      ...(trusted ? { configPath: path.join(root, '.chimera', 'config.yaml') } : {}),\n    });\n    await service.start();\n"
+      }
+    ]
+  },
+  {
+    "key": "b8a8884d8ea4ea5ac48d4183e41d02668f0e7d05ce5a9be6c3d6a327afa611c6",
+    "file": "packages/chimera-tools/src/tool-executor.ts",
+    "branches": [
+      "harden/daily-tools"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  return structuredClone(params);\n",
+        "worker": "  try {\n    return structuredClone(params);\n  } catch {\n    // Non-cloneable payload (class instance, function): a shallow copy is the\n    // best we can do without dropping fields.\n    // ponytail: shallow fallback only for non-cloneable params.\n    return { ...params };\n  }\n"
+      },
+      {
+        "index": 1,
+        "current": "    let execParams: Record<string, unknown>;\n    try { execParams = cloneParams(normalized.params); }\n    catch { return deniedResult(toolName); }\n",
+        "worker": "    let execParams = cloneParams(normalized.params);\n"
+      },
+      {
+        "index": 2,
+        "current": "      const pre = await runPreHooks(this.hooks, toolName, cloneParams(execParams), context);\n",
+        "worker": "      const pre = await runPreHooks(this.hooks, toolName, execParams, context);\n"
+      },
+      {
+        "index": 3,
+        "current": "          let rewrittenParams: Record<string, unknown>;\n          try { rewrittenParams = cloneParams(rewritten.params); }\n          catch { return deniedResult(toolName); }\n          const decision = this.evaluate(toolName, cloneParams(rewrittenParams));\n          if (decision === 'deny') return deniedResult(toolName);\n          if (context.signal?.aborted) return cancelledResult();\n          if (decision === 'ask') {\n            const outcome = await this.promptForApproval(tool, toolName, rewrittenParams, context);\n            if (outcome === 'aborted') return cancelledResult();\n            if (outcome === 'deny') return deniedResult(toolName);\n          }\n          execParams = rewrittenParams;\n",
+        "worker": "          const decision = this.evaluate(toolName, cloneParams(rewritten.params));\n          if (decision === 'deny') return deniedResult(toolName);\n          if (context.signal?.aborted) return cancelledResult();\n          if (decision === 'ask') {\n            const outcome = await this.promptForApproval(tool, toolName, rewritten.params, context);\n            if (outcome === 'aborted') return cancelledResult();\n            if (outcome === 'deny') return deniedResult(toolName);\n          }\n          execParams = cloneParams(rewritten.params);\n"
+      },
+      {
+        "index": 4,
+        "current": "        const diffs = await tool.previewDiff(cloneParams(params), context);\n",
+        "worker": "        const diffs = await tool.previewDiff(params, context);\n"
+      },
+      {
+        "index": 5,
+        "current": "      call: { tool: toolName, args: cloneParams(params) },\n",
+        "worker": "      call: { tool: toolName, args: params },\n"
+      }
+    ]
+  },
+  {
+    "key": "4a87f184d8b051da919c38f3a1d7a7c1814312652603308c195b7814e70c50d0",
+    "file": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts",
+    "branches": [
+      "harden/daily-tools"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "import type { ToolContext } from '../tool-schema.js';\n",
+        "worker": "import type { ToolDefinition, ToolContext } from '../tool-schema.js';\n"
+      },
+      {
+        "index": 1,
+        "current": "      await fs.writeFile(path.join(workspaceRoot, 'env.cjs'), `console.log(process.env.${sentinel} || 'NOT_FOUND');`);\n      const result = await runShellCommandTool.execute(\n        { command: 'node env.cjs', timeout: 30_000 },\n        context,\n      );\n      expect(result.exitCode, result.stderr).toBe(0);\n      expect(result.stdout.trim()).toBe('NOT_FOUND');\n",
+        "worker": "      const result = await runShellCommandTool.execute(\n        { command: `node -e \"console.log(process.env.${sentinel} || 'NOT_FOUND')\"`, timeout: 30_000 },\n        context,\n      );\n      expect(result.stdout).not.toContain('should_not_leak');\n"
+      },
+      {
+        "index": 2,
+        "current": "    await fs.writeFile(path.join(workspaceRoot, 'env.cjs'), \"console.log(process.env.PATH || process.env.Path || 'NO_PATH');\");\n    const result = await runShellCommandTool.execute(\n      { command: 'node env.cjs', timeout: 30_000 },\n      context,\n    );\n    expect(result.exitCode, result.stderr).toBe(0);\n    expect(result.stdout.trim()).not.toBe('');\n",
+        "worker": "    const result = await runShellCommandTool.execute(\n      { command: \"node -e \\\"console.log(process.env.PATH || process.env.Path || 'NO_PATH')\\\"\", timeout: 30_000 },\n      context,\n    );\n"
+      },
+      {
+        "index": 3,
+        "current": "    await fs.writeFile(path.join(workspaceRoot, 'env.cjs'), 'console.log(process.env.MY_VAR);');\n    const result = await runShellCommandTool.execute(\n      {\n        command: 'node env.cjs',\n",
+        "worker": "    const result = await runShellCommandTool.execute(\n      {\n        command: 'echo %MY_VAR%',\n"
+      },
+      {
+        "index": 4,
+        "current": "    expect(result.exitCode, result.stderr).toBe(0);\n",
+        "worker": ""
+      },
+      {
+        "index": 5,
+        "current": "    try {\n      const startDeadline = Date.now() + 5_000;\n      while (!existsSync(pidFile) && Date.now() < startDeadline) await new Promise(resolve => setTimeout(resolve, 25));\n      expect(existsSync(pidFile)).toBe(true);\n      const descendantPid = Number(await fs.readFile(pidFile, 'utf-8'));\n      expect(alive(descendantPid)).toBe(true);\n      controller.abort();\n      const result = await promise;\n      expect(result.exitCode).not.toBe(0);\n      const stopDeadline = Date.now() + 2_000;\n      while (alive(descendantPid) && Date.now() < stopDeadline) await new Promise(resolve => setTimeout(resolve, 25));\n      expect(alive(descendantPid), 'owned descendant must be reaped by exact PID').toBe(false);\n      if (process.platform === 'win32') {\n        // Fresh verification context: the cancelled one must not be reused.\n        const check = await runShellCommandTool.execute(\n          { command: 'tasklist /FI \"IMAGENAME eq node.exe\" /FO CSV /NH', timeout: 10_000 },\n          makeContext(),\n        );\n        expect(check.stdout).not.toContain('setInterval');\n      }\n    } finally {\n      controller.abort();\n      await promise;\n",
+        "worker": "    const startDeadline = Date.now() + 5_000;\n    while (!existsSync(pidFile) && Date.now() < startDeadline) await new Promise(resolve => setTimeout(resolve, 25));\n    expect(existsSync(pidFile)).toBe(true);\n    const descendantPid = Number(await fs.readFile(pidFile, 'utf-8'));\n    expect(alive(descendantPid)).toBe(true);\n    controller.abort();\n    const result = await promise;\n    expect(result.exitCode).not.toBe(0);\n    const stopDeadline = Date.now() + 2_000;\n    while (alive(descendantPid) && Date.now() < stopDeadline) await new Promise(resolve => setTimeout(resolve, 25));\n    expect(alive(descendantPid), 'owned descendant must be reaped by exact PID').toBe(false);\n    if (process.platform === 'win32') {\n      // Fresh verification context: the cancelled one must not be reused.\n      const check = await runShellCommandTool.execute(\n        { command: 'tasklist /FI \"IMAGENAME eq node.exe\" /FO CSV /NH', timeout: 10_000 },\n        makeContext(),\n      );\n      expect(check.stdout).not.toContain('setInterval');\n"
+      }
+    ]
+  },
+  {
+    "key": "3fa2ee02c94179b8b18445b07884ff4e759d9e7c95e64486d99ab0f4dcb44b9b",
+    "file": "packages/chimera-lsp/src/connection.ts",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  if (process.platform === 'win32') {\n    const nodeOptionsKey = Object.keys(spawnOptions.env).find(key => key.toUpperCase() === 'NODE_OPTIONS');\n    const launch = ownedWindowsProcess(options.config.command, options.config.args ?? [], false, nodeOptionsKey ? spawnOptions.env[nodeOptionsKey] : undefined);\n    child = spawn(launch.command, launch.args, {\n      ...spawnOptions, env: Object.fromEntries(Object.entries(spawnOptions.env).filter(([key]) => key.toUpperCase() !== 'NODE_OPTIONS')),\n      stdio: ['pipe','pipe','pipe'], windowsVerbatimArguments: launch.windowsVerbatimArguments,\n    });\n",
+        "worker": "  if (process.platform === 'win32' && /\\.(cmd|bat)$/i.test(options.config.command)) {\n    const { execa } = await import('execa');\n    const batch = execa(options.config.command, options.config.args ?? [], {\n      ...spawnOptions, stdin: 'pipe', stdout: 'pipe', stderr: 'pipe', buffer: false, reject: false,\n    });\n    void batch.catch(() => {});\n    child = batch as ChildProcessWithoutNullStreams;\n"
+      },
+      {
+        "index": 1,
+        "current": "    try { await captureLspProcessTree(child); }\n    catch (error) { failures.push(error); }\n",
+        "worker": ""
+      },
+      {
+        "index": 2,
+        "current": "  if (!child.pid) return;\n  if (process.platform === 'win32' && child.spawnfile) {\n    await terminateWindowsProcessTree(child);\n    return;\n  }\n  if (child.exitCode !== null || child.signalCode !== null) return;\n",
+        "worker": "  if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;\n"
+      }
+    ]
+  },
+  {
+    "key": "4d2063ac91e9ab926600e39c8b657bf74d5f50f7eae6a5f843a6c474eaaeb351",
+    "file": "packages/chimera-lsp/src/lsp-service.ts",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "import { captureLspProcessTree } from './windows-process-tree.js';\n",
+        "worker": ""
+      },
+      {
+        "index": 1,
+        "current": "      if (child) await captureLspProcessTree(child);\n",
+        "worker": ""
+      }
+    ]
+  },
+  {
+    "key": "9654c42adef29bf9863057eefc6e670184d1fa46cab1a08ce258c5e4ee1e4eb8",
+    "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    await fs.writeFile(join(root, 'parent.cjs'), `const child=require('node:child_process').spawn(process.execPath,[${JSON.stringify(join(root, 'descendant.cjs'))}],{stdio:'ignore',detached:true}); child.unref(); console.log(child.pid); setInterval(()=>{},1000);`);\n",
+        "worker": "    await fs.writeFile(join(root, 'parent.cjs'), `const child=require('node:child_process').spawn(process.execPath,[${JSON.stringify(join(root, 'descendant.cjs'))}],{stdio:'ignore'}); console.log(child.pid); setInterval(()=>{},1000);`);\n"
+      }
+    ]
+  }
+]

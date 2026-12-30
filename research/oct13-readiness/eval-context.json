@@ -1,0 +1,84 @@
+{
+  "status": "found",
+  "symbol": {
+    "uid": "Class:packages/chimera-eval/src/eval-harness.ts:EvalHarness",
+    "name": "EvalHarness",
+    "kind": "Class",
+    "filePath": "packages/chimera-eval/src/eval-harness.ts",
+    "startLine": 86,
+    "endLine": 282
+  },
+  "epistemic": "exact",
+  "incoming": {
+    "calls": [
+      {
+        "uid": "Function:packages/chimera-cli/src/eval-runner.ts:runEval",
+        "name": "runEval",
+        "filePath": "packages/chimera-cli/src/eval-runner.ts"
+      }
+    ],
+    "imports": [
+      {
+        "uid": "File:packages/chimera-eval/src/index.ts",
+        "name": "index.ts",
+        "filePath": "packages/chimera-eval/src/index.ts"
+      },
+      {
+        "uid": "File:packages/chimera-eval/src/judge-llm.ts",
+        "name": "judge-llm.ts",
+        "filePath": "packages/chimera-eval/src/judge-llm.ts"
+      }
+    ]
+  },
+  "outgoing": {
+    "has_property": [
+      {
+        "uid": "Property:packages/chimera-eval/src/eval-harness.ts:EvalHarness.trajectories",
+        "name": "trajectories",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "uid": "Property:packages/chimera-eval/src/eval-harness.ts:EvalHarness.tasks",
+        "name": "tasks",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      }
+    ],
+    "has_method": [
+      {
+        "name": "registerTask",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "recordTrajectory",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "scoreTask",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "generateReport",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "replayTrajectory",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "compareRuns",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "evaluateSuccess",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      },
+      {
+        "name": "evaluateQuality",
+        "filePath": "packages/chimera-eval/src/eval-harness.ts"
+      }
+    ]
+  },
+  "processes": []
+}
+(node:2908) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

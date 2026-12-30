@@ -1,0 +1,57 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tui/src/index.ts:runTUI",
+    "name": "runTUI",
+    "type": "Function",
+    "filePath": "packages/chimera-tui/src/index.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": []
+}
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'TUIBridge'. Blast radius differs per candidate (max 0 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "TUIBridge"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 0,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Function:packages/chimera-tui/src/index.ts:TUIBridge",
+      "name": "TUIBridge",
+      "kind": "Function",
+      "filePath": "packages/chimera-tui/src/index.ts",
+      "line": 15,
+      "score": 0.96,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Const:packages/chimera-tui/src/index.ts:TUIBridge",
+      "name": "TUIBridge",
+      "kind": "",
+      "filePath": "packages/chimera-tui/src/index.ts",
+      "line": 15,
+      "score": 0.9,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "target": {
+    "id": "Method:packages/chimera-tools/src/tool-registry.ts:ToolRegistry.coerceParams#2",
+    "name": "coerceParams",
+    "type": "Method",
+    "filePath": "packages/chimera-tools/src/tool-registry.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 3,
+  "risk": "HIGH",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 1,
+    "modules_affected": 3
+  },
+  "byDepthCounts": {
+    "1": 1,
+    "2": 1,
+    "3": 1
+  },
+  "affected_processes": [
+    {
+      "name": "main",
+      "type": "Function",
+      "filePath": "scripts/check-hook-gate.ts",
+      "affected_process_count": 7,
+      "total_hits": 16,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Cluster_433",
+      "hits": 1,
+      "impact": "indirect"
+    },
+    {
+      "name": "Hooks",
+      "hits": 1,
+      "impact": "indirect"
+    },
+    {
+      "name": "Cluster_434",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-tools/src/tool-executor.ts:ToolExecutor.normalize#2",
+        "name": "normalize",
+        "filePath": "packages/chimera-tools/src/tool-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_54_main",
+            "label": "Main → CoerceScalar",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_53_main",
+            "label": "Main → Get",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-tools/src/tool-executor.ts:ToolExecutor.execute#3",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/tool-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_55_main",
+            "label": "Main → MatchesPattern",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_156_main",
+            "label": "Main → CloneParams",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_53_main",
+            "label": "Main → Get",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_56_main",
+            "label": "Main → EvaluateConditions",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_155_main",
+            "label": "Main → PermissionCheck",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_54_main",
+            "label": "Main → CoerceScalar",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_57_main",
+            "label": "Main → IsAutoApproveEnabled",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "depth": 3,
+        "id": "Function:scripts/check-hook-gate.ts:main",
+        "name": "main",
+        "filePath": "scripts/check-hook-gate.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_54_main",
+            "label": "Main → CoerceScalar",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_57_main",
+            "label": "Main → IsAutoApproveEnabled",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_53_main",
+            "label": "Main → Get",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_56_main",
+            "label": "Main → EvaluateConditions",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_155_main",
+            "label": "Main → PermissionCheck",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_55_main",
+            "label": "Main → MatchesPattern",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_156_main",
+            "label": "Main → CloneParams",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      }
+    ]
+  }
+}

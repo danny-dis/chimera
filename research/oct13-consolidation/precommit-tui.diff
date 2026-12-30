@@ -1,0 +1,601 @@
+diff --git a/packages/chimera-tui/src/__tests__/render.test.tsx b/packages/chimera-tui/src/__tests__/render.test.tsx
+index 97d3942..c6cf16c 100644
+--- a/packages/chimera-tui/src/__tests__/render.test.tsx
++++ b/packages/chimera-tui/src/__tests__/render.test.tsx
+@@ -1,6 +1,13 @@
+ import React from 'react';
+-import { describe, it, expect, vi } from 'vitest';
+-import { render } from 'ink-testing-library';
++import { describe, it, expect, vi, afterEach } from 'vitest';
++import { interactiveScreen } from './interactive-screen';
++const screens: ReturnType<typeof interactiveScreen>[] = [];
++const render = (element: React.ReactElement, columns = 100) => {
++  const screen = interactiveScreen(element, columns);
++  screens.push(screen);
++  return screen;
++};
++afterEach(() => { for (const screen of screens.splice(0)) screen.unmount(); });
+ import { Chat } from '../components/chat.js';
+ import { Footer, selectFooterHints } from '../components/footer.js';
+ import { EmptyState } from '../components/empty-state.js';
+@@ -67,7 +74,7 @@ describe('Footer — responsive hints', () => {
+   // the frame regardless of what it selected. Needs a width-configurable
+   // stdout stub. The hint-selection logic itself is covered by the 80-column
+   // test above, which passes.
+-  it.skip('shows the full hint set at 120 columns, including the ones dropped at 80', () => {
++  it('shows the full hint set at 120 columns, including the ones dropped at 80', () => {
+     const narrow = selectFooterHints(80);
+     const wide = selectFooterHints(120);
+ 
+@@ -79,7 +86,7 @@ describe('Footer — responsive hints', () => {
+     // is wide enough that not everything fits in 80 columns).
+     expect(wide.length).toBeGreaterThan(narrow.length);
+ 
+-    const { lastFrame } = render(<Footer width={120} sessionId="sess-wide" />);
++    const { lastFrame } = render(<Footer width={120} sessionId="sess-wide" />, 120);
+     const frame = lastFrame() ?? '';
+     for (const hint of wide) {
+       expect(frame).toContain(hint.combo);
+@@ -119,28 +126,29 @@ describe('EmptyState', () => {
+ // take an injectable input source, or the assertion to move off the frame.
+ // UNVERIFIED BY TEST — the paste behavior has not been confirmed end-to-end.
+ describe('Input — paste handling (bug fix)', () => {
+-  it.skip('appends a multi-character stdin chunk instead of silently dropping it', async () => {
++  it('appends a multi-character stdin chunk instead of silently dropping it', async () => {
+     const onSubmit = vi.fn();
+-    const { lastFrame, unmount } = render(<Input onSubmit={onSubmit} focused />);
++    const { lastFrame, unmount, stdin } = render(<Input onSubmit={onSubmit} focused />);
+ 
+     // Simulate a terminal delivering a pasted file path as one 'data' event —
+     // Input listens on the real global process.stdin (not Ink's injected
+     // stdin), so we drive it the same way a terminal would.
+-    process.stdin.emit('data', Buffer.from('/Users/dev/project/file.ts'));
++    stdin.write('/Users/dev/project/file.ts');
+     // Flush the state update.
+     await new Promise((resolve) => setImmediate(resolve));
+ 
+-    expect(lastFrame() ?? '').toContain('/Users/dev/project/file.ts');
++    await vi.waitFor(() => expect(lastFrame() ?? '').toContain('/Users/dev/project/file.ts'));
+     unmount();
+   });
+ 
+-  it.skip('strips control bytes and collapses embedded newlines in a pasted chunk', async () => {
++  it('strips control bytes and collapses embedded newlines in a pasted chunk', async () => {
+     const onSubmit = vi.fn();
+-    const { lastFrame, unmount } = render(<Input onSubmit={onSubmit} focused />);
++    const { lastFrame, unmount, stdin } = render(<Input onSubmit={onSubmit} focused />);
+ 
+-    process.stdin.emit('data', Buffer.from('foo\nbar\x07baz'));
++    stdin.write('foo\nbar\x07baz');
+     await new Promise((resolve) => setImmediate(resolve));
+ 
++    await vi.waitFor(() => expect(lastFrame() ?? '').toContain('foo bar'));
+     const frame = lastFrame() ?? '';
+     expect(frame).toContain('foo bar');
+     expect(frame).toContain('baz');
+diff --git a/packages/chimera-tui/src/components/input.tsx b/packages/chimera-tui/src/components/input.tsx
+index 3c50b68..85efa52 100644
+--- a/packages/chimera-tui/src/components/input.tsx
++++ b/packages/chimera-tui/src/components/input.tsx
+@@ -1,5 +1,6 @@
+ import React, { useState, useEffect, useRef } from 'react';
+-import { Box, Text } from 'ink';
++import { Box, Text, useStdin } from 'ink';
++import { stripVTControlCharacters } from 'node:util';
+ import { zen, hierarchy, tiered, panelBorderColor, PANEL_BORDER } from '../theme.js';
+ import type { SkillModelView } from '../types.js';
+ 
+@@ -11,6 +12,7 @@ interface InputProps {
+   /** Whether this component holds logical focus (drives border color and,
+    * critically, whether it captures stdin at all — see the effect below). */
+   focused?: boolean;
++  onTab?: (reverse: boolean) => void;
+   skillModel?: SkillModelView;
+ }
+ 
+@@ -38,9 +40,11 @@ export const Input: React.FC<InputProps> = ({
+   placeholder,
+   disabled = false,
+   focused = true,
++  onTab,
+   skillModel,
+ }) => {
+   const effectivePlaceholder = placeholder ?? tiered(DEFAULT_PLACEHOLDERS, skillModel);
++  const { stdin, setRawMode } = useStdin();
+   const [value, setValue] = useState('');
+   const [history, setHistory] = useState<string[]>([]);
+   const valueRef = useRef(value);
+@@ -52,6 +56,8 @@ export const Input: React.FC<InputProps> = ({
+   onSubmitRef.current = onSubmit;
+   const autocompleteRef = useRef(autocomplete);
+   autocompleteRef.current = autocomplete;
++  const onTabRef = useRef(onTab);
++  onTabRef.current = onTab;
+ 
+   useEffect(() => {
+     // Only capture stdin while this component holds logical focus. This is
+@@ -60,10 +66,7 @@ export const Input: React.FC<InputProps> = ({
+     // never a keypress both handlers react to.
+     if (disabled || !focused) return;
+ 
+-    const wasRaw = process.stdin.isRaw;
+-    if (typeof process.stdin.setRawMode === 'function') {
+-      process.stdin.setRawMode(true);
+-    }
++    setRawMode(true);
+ 
+     const onData = (data: Buffer) => {
+       const str = data.toString('utf-8');
+@@ -84,7 +87,10 @@ export const Input: React.FC<InputProps> = ({
+       }
+ 
+       if (str === '\t') {
+-        if (!autocompleteRef.current || !valueRef.current.startsWith('/')) return;
++        if (!autocompleteRef.current || !valueRef.current.startsWith('/')) {
++          onTabRef.current?.(false);
++          return;
++        }
+         const matches = autocompleteRef.current(valueRef.current);
+         if (matches.length === 1) {
+           setValue(matches[0] + ' ');
+@@ -92,6 +98,8 @@ export const Input: React.FC<InputProps> = ({
+         return;
+       }
+ 
++      if (str === '\x1b[Z') { onTabRef.current?.(true); return; }
++
+       if (str === '\x1b[A') {
+         const next = historyIndexRef.current + 1;
+         if (next < historyRef.current.length) {
+@@ -124,22 +132,20 @@ export const Input: React.FC<InputProps> = ({
+       // Previously anything longer than one character was silently dropped;
+       // now we sanitize control/escape bytes and append the rest in one go.
+       if (str.length > 1) {
+-        const cleaned = sanitizePastedText(str);
++        const cleaned = sanitizePastedText(stripVTControlCharacters(str));
+         if (cleaned) {
+           setValue((prev) => prev + cleaned);
+         }
+       }
+     };
+ 
+-    process.stdin.on('data', onData);
++    stdin.on('data', onData);
+ 
+     return () => {
+-      process.stdin.removeListener('data', onData);
+-      if (typeof process.stdin.setRawMode === 'function') {
+-        process.stdin.setRawMode(wasRaw ?? false);
+-      }
++      stdin.removeListener('data', onData);
++      setRawMode(false);
+     };
+-  }, [disabled, focused]);
++  }, [disabled, focused, stdin, setRawMode]);
+ 
+   const isCommand = value.startsWith('/');
+   const active = focused && !disabled;
+diff --git a/packages/chimera-tui/src/components/sidebar.tsx b/packages/chimera-tui/src/components/sidebar.tsx
+index 0d0353f..a8abe11 100644
+--- a/packages/chimera-tui/src/components/sidebar.tsx
++++ b/packages/chimera-tui/src/components/sidebar.tsx
+@@ -15,6 +15,7 @@ interface SidebarProps {
+   tokenUsage?: { input: number; output: number; total: number };
+   instructions?: string[];
+   contentWidth?: number;
++  activeFocus?: number;
+   onModeChange?: (mode: import('@chimera/core').Mode) => void;
+   onPresetChange?: (preset: import('@chimera/core').DeliberationMode) => void;
+   skillModel?: SkillModelView;
+@@ -38,6 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
+   tokenUsage,
+   instructions,
+   contentWidth,
++  activeFocus = -1,
+   onModeChange,
+   onPresetChange,
+   skillModel,
+@@ -69,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
+         <ModeSelector
+           mode={mode}
+           compact
+-          focused
++          focused={activeFocus === 2}
+           onSelect={onModeChange}
+           skillModel={skillModel}
+         />
+@@ -80,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
+         <PresetSelector
+           preset={preset}
+           compact
+-          focused
++          focused={activeFocus === 3}
+           onSelect={onPresetChange}
+           skillModel={skillModel}
+         />
+diff --git a/packages/chimera-tui/src/components/viewport.tsx b/packages/chimera-tui/src/components/viewport.tsx
+index 02daaf6..108122c 100644
+--- a/packages/chimera-tui/src/components/viewport.tsx
++++ b/packages/chimera-tui/src/components/viewport.tsx
+@@ -47,6 +47,7 @@ export function Viewport<T>({
+ }: ViewportProps<T>) {
+   const [scrollOffset, setScrollOffset] = useState(0);
+   const [selectedIndex, setSelectedIndex] = useState(0);
++  const [followingTail, setFollowingTail] = useState(autoScroll);
+ 
+   const getHeight = getItemHeight ?? (() => 3);
+ 
+@@ -56,16 +57,18 @@ export function Viewport<T>({
+ 
+   // Auto-scroll to bottom when items change.
+   useEffect(() => {
+-    if (autoScroll && items.length > 0) {
++    if (autoScroll && followingTail && items.length > 0) {
+       const lastIndex = items.length - 1;
+       setSelectedIndex(lastIndex);
+       // Scroll so the last item is visible at the bottom.
+-      const lastItemTop = prefixSum[lastIndex];
+-      if (lastItemTop < scrollOffset || lastItemTop >= scrollOffset + height) {
+-        setScrollOffset(Math.max(0, lastItemTop - height + getHeight(items[lastIndex])));
+-      }
++      setScrollOffset(Math.max(0, totalHeight - height));
+     }
+-  }, [items.length, autoScroll, height]); // eslint-disable-line react-hooks/exhaustive-deps
++  }, [items.length, autoScroll, followingTail, totalHeight, height]);
++
++  useEffect(() => {
++    setSelectedIndex(previous => Math.max(0, Math.min(previous, items.length - 1)));
++    setScrollOffset(previous => Math.max(0, Math.min(previous, totalHeight - height)));
++  }, [items.length, totalHeight, height]);
+ 
+   const scrollUp = useCallback(() => {
+     setSelectedIndex((prev) => {
+@@ -90,22 +93,16 @@ export function Viewport<T>({
+   }, [prefixSum, items, getHeight, scrollOffset, height]);
+ 
+   const pageUp = useCallback(() => {
+-    setSelectedIndex((prev) => {
+-      const targetRow = Math.max(0, prefixSum[prev] - height);
+-      const next = findItemAtRow(prefixSum, targetRow);
+-      setScrollOffset(Math.max(0, targetRow));
+-      return next;
+-    });
+-  }, [prefixSum, height]);
++    const targetRow = Math.max(0, scrollOffset - height);
++    setSelectedIndex(findItemAtRow(prefixSum, targetRow));
++    setScrollOffset(targetRow);
++  }, [prefixSum, height, scrollOffset]);
+ 
+   const pageDown = useCallback(() => {
+-    setSelectedIndex((prev) => {
+-      const targetRow = Math.min(totalHeight - height, prefixSum[prev] + height);
+-      const next = findItemAtRow(prefixSum, targetRow);
+-      setScrollOffset(Math.max(0, targetRow));
+-      return next;
+-    });
+-  }, [prefixSum, totalHeight, height]);
++    const targetRow = Math.min(Math.max(0, totalHeight - height), scrollOffset + height);
++    setSelectedIndex(findItemAtRow(prefixSum, targetRow));
++    setScrollOffset(targetRow);
++  }, [prefixSum, totalHeight, height, scrollOffset]);
+ 
+   // `isActive` must gate the hook itself, not just the handler body. Ink
+   // ref()s stdin and enables raw mode on mount for every registered useInput,
+@@ -113,6 +110,8 @@ export function Viewport<T>({
+   // — which double-consumes keystrokes alongside the m/l detail toggle, and
+   // crashes outright under a test stdin that has no ref().
+   useInput((_input, key) => {
++    if (items.length === 0) return;
++    if (key.upArrow || key.downArrow || key.pageUp || key.pageDown || (key as any).home) setFollowingTail(false);
+     if (key.upArrow) scrollUp();
+     if (key.downArrow) scrollDown();
+     if (key.pageUp) pageUp();
+@@ -124,10 +123,10 @@ export function Viewport<T>({
+       setScrollOffset(0);
+     }
+     if (k.end) {
++      setFollowingTail(true);
+       const lastIndex = items.length - 1;
+       setSelectedIndex(lastIndex);
+-      const lastItemTop = prefixSum[lastIndex];
+-      setScrollOffset(Math.max(0, lastItemTop - height + getHeight(items[lastIndex])));
++      setScrollOffset(Math.max(0, totalHeight - height));
+     }
+   }, { isActive: focused });
+ 
+@@ -144,15 +143,13 @@ export function Viewport<T>({
+ 
+   return (
+     <Box flexDirection="column" height={height} overflow="hidden" width="100%">
+-      {/* Top padding: skip rows above the first visible item. */}
+-      {visibleStart > 0 && (
+-        <Box flexShrink={0} marginTop={Math.max(0, prefixSum[visibleStart] - scrollOffset)} />
+-      )}
++      <Box flexDirection="column" flexShrink={0} marginTop={(prefixSum[visibleStart] ?? 0) - scrollOffset}>
+       {visibleItems.map(({ item, actualIndex }) => (
+-        <Box key={actualIndex} width="100%">
++        <Box key={actualIndex} width="100%" flexShrink={0}>
+           {renderItem(item, actualIndex, actualIndex === selectedIndex)}
+         </Box>
+       ))}
++      </Box>
+     </Box>
+   );
+ }
+diff --git a/packages/chimera-tui/src/hooks/use-focus.ts b/packages/chimera-tui/src/hooks/use-focus.ts
+index 4f0def5..8e65f4a 100644
+--- a/packages/chimera-tui/src/hooks/use-focus.ts
++++ b/packages/chimera-tui/src/hooks/use-focus.ts
+@@ -1,5 +1,4 @@
+-import { useState, useCallback } from 'react';
+-import { useInput } from 'ink';
++import { useState, useCallback, useEffect } from 'react';
+ 
+ export interface FocusManager {
+   /** Currently focused index. 0 = input, 1 = chat/viewport. */
+@@ -9,31 +8,29 @@ export interface FocusManager {
+   focusInput: () => void;
+   /** Focus the chat viewport. */
+   focusChat: () => void;
++  moveFocus: (direction?: number) => void;
+ }
+ 
+ /**
+  * Binary focus manager for chat-primary layout.
+  * 0 = input (default), 1 = chat viewport.
+  */
+-export function useFocus(): FocusManager {
++export function useFocus(count = 4): FocusManager {
+   const [focusIndex, setFocusIndex] = useState(0);
+ 
+   const focusInput = useCallback(() => setFocusIndex(0), []);
+   const focusChat = useCallback(() => setFocusIndex(1), []);
+ 
+-  useInput((_input, key) => {
+-    if (key.tab && !key.shift) {
+-      setFocusIndex((prev) => (prev + 1) % 2);
+-    }
+-    if (key.tab && key.shift) {
+-      setFocusIndex((prev) => (prev - 1 + 2) % 2);
+-    }
+-  });
++  useEffect(() => setFocusIndex(previous => Math.min(previous, count - 1)), [count]);
++  const moveFocus = useCallback((direction = 1) => {
++    setFocusIndex(previous => (previous + direction + count) % count);
++  }, [count]);
+ 
+   return {
+     focusIndex,
+     isFocused: (index: number) => focusIndex === index,
+     focusInput,
+     focusChat,
++    moveFocus,
+   };
+ }
+diff --git a/packages/chimera-tui/src/index.ts b/packages/chimera-tui/src/index.ts
+index f934354..90d8f44 100644
+--- a/packages/chimera-tui/src/index.ts
++++ b/packages/chimera-tui/src/index.ts
+@@ -15,12 +15,10 @@ export type TUIHandle = {
+ 
+ const TUIBridge: React.FC<{
+   initial: TUIProps;
+-  latestRef: React.MutableRefObject<TUIProps>;
+   onReady: (set: React.Dispatch<React.SetStateAction<TUIProps>>) => void;
+-}> = ({ initial, latestRef, onReady }) => {
++}> = ({ initial, onReady }) => {
+   const [props, setProps] = useState<TUIProps>(initial);
+ 
+-  latestRef.current = props;
+ 
+   React.useEffect(() => {
+     onReady(setProps);
+@@ -33,23 +31,22 @@ export function runTUI(props: TUIProps): TUIHandle {
+   const setterRef = { current: null as React.Dispatch<React.SetStateAction<TUIProps>> | null };
+   const latestRef = { current: props };
+ 
+-  const { waitUntilExit, cleanup } = render(
++  const app = render(
+     React.createElement(TUIBridge, {
+       initial: props,
+-      latestRef,
+-      onReady: (set) => { setterRef.current = set; },
++      onReady: (set) => { setterRef.current = set; set(latestRef.current); },
+     }),
+     { exitOnCtrlC: false },
+   );
+ 
+   return {
+     update: (newProps: Partial<TUIProps>) => {
+-      const merged = { ...latestRef.current, ...newProps };
++      latestRef.current = { ...latestRef.current, ...newProps };
+       if (setterRef.current) {
+-        setterRef.current(merged);
++        setterRef.current(previous => ({ ...previous, ...newProps }));
+       }
+     },
+-    waitUntilExit,
+-    cleanup,
++    waitUntilExit: app.waitUntilExit,
++    cleanup: () => { app.unmount(); app.cleanup(); setterRef.current = null; },
+   };
+ }
+diff --git a/packages/chimera-tui/src/tui.tsx b/packages/chimera-tui/src/tui.tsx
+index 9b0cb6d..15979b1 100644
+--- a/packages/chimera-tui/src/tui.tsx
++++ b/packages/chimera-tui/src/tui.tsx
+@@ -18,20 +18,27 @@ import type { CommandContext } from './commands/commands.js';
+ import type { Message, Agent, CostData, EventLogEntry, TUIProps } from './types.js';
+ 
+ type Overlay = 'sessions' | 'diff' | 'agents' | 'events' | null;
++const EMPTY_MESSAGES: Message[] = [];
++const EMPTY_AGENTS: Agent[] = [];
++const EMPTY_EVENTS: EventLogEntry[] = [];
++const EMPTY_COST: CostData = { currentCost: 0, budget: 10, breakdown: [] };
+ 
+ export const TUI: React.FC<TUIProps> = ({
+   mode: initialMode = 'code',
+   preset: initialPreset = 'solo',
+   sessionId = 'active',
+-  messages: initialMessages = [],
+-  agents: initialAgents = [],
+-  costData: initialCostData = { currentCost: 0, budget: 10, breakdown: [] },
++  messages: initialMessages = EMPTY_MESSAGES,
++  agents: initialAgents = EMPTY_AGENTS,
++  costData: initialCostData = EMPTY_COST,
+   sessions = [],
+   diffFiles = [],
+-  events: initialEvents = [],
++  events: initialEvents = EMPTY_EVENTS,
+   activeTool,
+   instructions,
+   tokenUsage,
++  isRunning = false,
++  onCancel,
++  commandContext,
+   onSendMessage,
+   runTask,
+   runWorkflow,
+@@ -57,7 +64,7 @@ export const TUI: React.FC<TUIProps> = ({
+   const bumpExplain = useCallback(() => setExplainVersion((v) => v + 1), []);
+ 
+   const layout = useLayout(sidebarVisible);
+-  const focus = useFocus();
++  const focus = useFocus(sidebarVisible ? 4 : 2);
+ 
+   useEffect(() => {
+     setMessages(initialMessages);
+@@ -84,6 +91,7 @@ export const TUI: React.FC<TUIProps> = ({
+   }, [initialPreset]);
+ 
+   const buildCommandContext = useCallback((): CommandContext => ({
++    ...commandContext,
+     getMode: () => mode,
+     setMode: (m) => {
+       setMode(m);
+@@ -100,7 +108,7 @@ export const TUI: React.FC<TUIProps> = ({
+     skillModel,
+     runTask,
+     runWorkflow,
+-  }), [mode, preset, costData, commandHistory, sessionId, onModeChange, onPresetChange, skillModel, runTask, runWorkflow]);
++  }), [mode, preset, costData, commandHistory, sessionId, onModeChange, onPresetChange, skillModel, runTask, runWorkflow, commandContext]);
+ 
+   const requestExit = useCallback(async () => {
+     if (onExit) await onExit();
+@@ -133,12 +141,16 @@ export const TUI: React.FC<TUIProps> = ({
+     setCommandHistory((prev) => [...prev, text]);
+   }, [buildCommandContext, requestExit]);
+ 
+-  const handleSendMessage = useCallback((text: string) => {
+-    if (text.startsWith('/')) {
+-      handleSlashCommand(text);
+-      return;
++  const handleSendMessage = useCallback(async (text: string) => {
++    try {
++      if (text.startsWith('/')) await handleSlashCommand(text);
++      else await onSendMessage?.(text);
++    } catch (error) {
++      setMessages(previous => [...previous, {
++        id: `error-${Date.now()}`, role: 'system', timestamp: Date.now(),
++        content: `Failed: ${error instanceof Error ? error.message : String(error)}`,
++      }]);
+     }
+-    onSendMessage?.(text);
+   }, [handleSlashCommand, onSendMessage]);
+ 
+   const handleModeChange = useCallback((newMode: Mode) => {
+@@ -177,7 +189,14 @@ export const TUI: React.FC<TUIProps> = ({
+       }
+     }
+     if (key.ctrl && input === 'c') {
+-      void requestExit().catch(error => console.error('Shutdown failed:', error));
++      const action = isRunning && onCancel ? onCancel : requestExit;
++      void Promise.resolve().then(action).catch(error => console.error('Cancel/shutdown failed:', error));
++      return;
++    }
++    if (activeOverlay || !layout.isMinSize) return;
++    if (key.tab && !focus.isFocused(0)) {
++      focus.moveFocus(key.shift ? -1 : 1);
++      return;
+     }
+     // Adaptive-onboarding: reversible explain depth toggle (more ↔ less ↔ default).
+     //
+@@ -209,8 +228,7 @@ export const TUI: React.FC<TUIProps> = ({
+     }
+   });
+ 
+-  if (!layout.isMinSize) {
+-    return (
++  const sizeWarning = !layout.isMinSize ? (
+       <Box flexDirection="column" alignItems="center" justifyContent="center" height={layout.height}>
+         <Text bold color={zen.accent}>CHIMERA</Text>
+         <Box marginTop={1}>
+@@ -220,8 +238,7 @@ export const TUI: React.FC<TUIProps> = ({
+           <Text dimColor>Current: {layout.width}x{layout.height}</Text>
+         </Box>
+       </Box>
+-    );
+-  }
++    ) : null;
+ 
+   // Height budget: every row is accounted for so the fixed-height chat/event
+   // viewport matches what yoga actually allocates (a previous version of this
+@@ -234,12 +251,14 @@ export const TUI: React.FC<TUIProps> = ({
+   const statusBarHeight = 1;
+   const footerHeight = 2;
+   const inputHeight = 3;
+-  const chatHeight = layout.height - statusBarHeight - footerHeight - inputHeight;
++  const chatHeight = Math.max(4, layout.height - statusBarHeight - footerHeight - inputHeight);
+   const chatFocused = focus.isFocused(1);
+   const inputFocused = focus.isFocused(0);
+ 
+   return (
+     <Box flexDirection="column" height={layout.height}>
++      {sizeWarning}
++      <Box flexDirection="column" height={layout.height} display={layout.isMinSize ? 'flex' : 'none'}>
+       <Box height={statusBarHeight} paddingX={1}>
+         <StatusBar
+           mode={mode}
+@@ -278,8 +297,9 @@ export const TUI: React.FC<TUIProps> = ({
+           <Box height={inputHeight}>
+             <Input
+               onSubmit={handleSendMessage}
++              onTab={reverse => focus.moveFocus(reverse ? -1 : 1)}
+               autocomplete={autocompleteCommand}
+-              disabled={activeOverlay !== null}
++              disabled={activeOverlay !== null || isRunning || !layout.isMinSize}
+               focused={inputFocused}
+               placeholder={tiered({
+                 beginner: 'e.g. "Refactor utils.ts to use async/await"',
+@@ -302,6 +322,7 @@ export const TUI: React.FC<TUIProps> = ({
+               tokenUsage={derivedTokenUsage}
+               instructions={instructions}
+               contentWidth={layout.sidebarContentWidth}
++              activeFocus={!activeOverlay && !isRunning && layout.isMinSize ? focus.focusIndex : -1}
+               onModeChange={handleModeChange}
+               onPresetChange={handlePresetChange}
+               skillModel={skillModel}
+@@ -311,6 +332,7 @@ export const TUI: React.FC<TUIProps> = ({
+       </Box>
+ 
+       <Footer width={layout.width} sessionId={sessionId} skillModel={skillModel} />
++      </Box>
+     </Box>
+   );
+ };
+diff --git a/packages/chimera-tui/src/types.ts b/packages/chimera-tui/src/types.ts
+index b07fbd7..716c2a8 100644
+--- a/packages/chimera-tui/src/types.ts
++++ b/packages/chimera-tui/src/types.ts
+@@ -132,7 +132,10 @@ export interface TUIProps {
+   workingDir?: string;
+   instructions?: string[];
+   tokenUsage?: { input: number; output: number; total: number };
+-  onSendMessage?: (text: string) => void;
++  onSendMessage?: (text: string) => void | Promise<void>;
++  isRunning?: boolean;
++  onCancel?: () => void | Promise<void>;
++  commandContext?: Partial<import('./commands/commands.js').CommandContext>;
+   runTask?: import('./commands/commands.js').CommandContext['runTask'];
+   runWorkflow?: import('./commands/commands.js').CommandContext['runWorkflow'];
+   onModeChange?: (mode: Mode) => void;

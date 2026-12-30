@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "issues": [],
+  "limits": [
+    "Scoped static review only; no tests, builds, mutations, network calls, or Git changes performed. Only this report was written.",
+    "workflow-runtime.ts:41-58,85: text wrappers record spend; canonical wrappers do not. recordSpend is an immutable closure parameter, not a mutable global flag. Canonical ownership relies on the orchestrator recording its provider usage, as described in the supplied reproduction.",
+    "workflow-runtime.ts:40-58,87: both wrapper sets share the same 20-call counter and cost tracker. The $10 checks remain before provider calls, after priced responses, and after canonical execution. These are stop thresholds, not reservations preventing an in-flight response from overshooting.",
+    "cli-router.ts:1336-1338,1643-1647: both reviewed entry points pass the canonical orchestrator's cost tracker.",
+    "workflow-accounting-owner.test.ts:6-26: the regression uses a real SessionOrchestrator and its own cost tracker, asserting successful canonical ASK execution and total spend of 1. This review did not execute the test; it does not cover mixed text/canonical steps, concurrency, or ceiling boundaries.",
+    "Read budget exhausted: three successful source reads/commands and one failed scoped core-accounting lookup (search tool rejected the regular expression). Core accounting internals were not independently inspected; no concrete blocker was observed in the reviewed billing fix."
+  ]
+}

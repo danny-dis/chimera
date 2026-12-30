@@ -1,0 +1,122 @@
+{
+  "target": {
+    "id": "Class:packages/chimera-lsp/src/lsp-service.ts:ChimeraLspService",
+    "name": "ChimeraLspService",
+    "type": "Class",
+    "filePath": "packages/chimera-lsp/src/lsp-service.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 4,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 2,
+    "processes_affected": 1,
+    "modules_affected": 2
+  },
+  "byDepthCounts": {
+    "1": 2,
+    "2": 2
+  },
+  "affected_processes": [
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+      "affected_process_count": 6,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Cluster_343",
+      "hits": 2,
+      "impact": "direct"
+    },
+    {
+      "name": "Tools",
+      "hits": 1,
+      "impact": "indirect"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Function:packages/chimera-tools/src/lsp-registry.ts:getOrCreateLspService",
+        "name": "getOrCreateLspService",
+        "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "File:packages/chimera-lsp/src/index.ts",
+        "name": "index.ts",
+        "filePath": "packages/chimera-lsp/src/index.ts",
+        "relationType": "IMPORTS",
+        "confidence": 1,
+        "processes": []
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/lsp-diagnostics.ts:getDiagnosticsForFile",
+        "name": "getDiagnosticsForFile",
+        "filePath": "packages/chimera-tools/src/lsp-diagnostics.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/tools/lsp.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_6_execute",
+            "label": "Execute → UriToPath",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_195_execute",
+            "label": "Execute → ToPosition",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_3_execute",
+            "label": "Execute → MatchesRootFiles",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_4_execute",
+            "label": "Execute → Dispose",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_5_execute",
+            "label": "Execute → ResolveCwd",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_31_execute",
+            "label": "Execute → LanguageId",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      }
+    ]
+  }
+}

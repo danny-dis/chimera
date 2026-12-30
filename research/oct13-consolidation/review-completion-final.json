@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "scope": {
+    "subject": "Final source-only followup of the previously reported autocomplete sanitizer gap and completion-test placeholder false positive",
+    "files_reviewed": [
+      "packages/chimera-tui/src/components/input.tsx",
+      "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx"
+    ],
+    "source_reads": 2,
+    "execution_verified": false,
+    "limitations": "No source edits, builds, tests, Git operations, or network access. This verdict covers only the stated sanitizer gap and test-readiness correction; it is not broad UI or security certification."
+  },
+  "security_concerns": [],
+  "logic_errors": [],
+  "suggestions": [],
+  "resolved": [
+    {
+      "issue": "Autocomplete bypassed insertion sanitization",
+      "evidence": [
+        "packages/chimera-tui/src/components/input.tsx:24-30 defines a shared sanitizer that strips VT sequences, normalizes tabs and CR/LF, and removes remaining C0/C1 controls.",
+        "packages/chimera-tui/src/components/input.tsx:95-98 sanitizes the unique autocomplete match before storing it in composer state.",
+        "packages/chimera-tui/src/components/input.tsx:130-134 routes ordinary raw insertion through the same sanitizer.",
+        "packages/chimera-tui/src/components/input.tsx:80-86 submits and stores the resulting trimmed draft; lines 104-109 recall the stored history entry.",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:52-65 supplies a completion containing a tab and C1 control and asserts the normalized submission and identical history recall. These assertions were inspected, not executed."
+      ]
+    },
+    {
+      "issue": "Completion readiness could mistake the default /help placeholder for the typed draft",
+      "evidence": [
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:55-58 uses the unique composer-ready placeholder, waits for that frame, then writes and waits for /he.",
+        "packages/chimera-tui/src/__tests__/interaction-regressions.test.tsx:59-63 asserts autocomplete was called with exactly /he before asserting completion and normalized submission."
+      ]
+    }
+  ]
+}

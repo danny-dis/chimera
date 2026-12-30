@@ -1,0 +1,43 @@
+{
+  "passed": false,
+  "security_concerns": [
+    {
+      "severity": "HIGH",
+      "title": "Snapshot ancestry and birth identity can belong to different incarnations of a descendant PID",
+      "evidence": [
+        "packages/chimera-lsp/src/windows-process-native.ts:57-83: Toolhelp snapshot supplies ProcessId/ParentProcessId; a later OpenProcess call supplies CreationDate, without validating that the opened process is the snapshot incarnation or a member of the private job.",
+        "packages/chimera-lsp/src/windows-process-tree.ts:18-22: ownership is granted from the snapshot ParentProcessId and a creation-time ordering comparison.",
+        "packages/chimera-lsp/src/windows-process-native.ts:34-46: termination validates the recorded birth against the opened handle, but that birth may already have been attributed to the wrong ancestry."
+      ],
+      "observed_behavior": "The source combines ancestry from one observation with identity from another. If an owned descendant exits after the snapshot and its PID is reused by an unrelated process before OpenProcess, the row retains the owned parent's PID but records the unrelated process's newer birth. addDescendants accepts that row, and the later same-handle birth check authorizes termination of the unrelated process. Birth validation at termination protects against reuse after capture, not misattribution during capture. This is a source-level race finding, not a reproduced runtime failure.",
+      "required_change": "For launches owned by this private Job Object host, terminate the original owned host through its retained process handle and let the job reap descendants, rather than authorizing individual descendant kills from Toolhelp ancestry. If individual descendant termination remains necessary, require independently verified job membership or ancestry tied to the same opened process incarnation before recording ownership."
+    }
+  ],
+  "logic_errors": [
+    {
+      "severity": "MED",
+      "title": "The LSP stderr pipe has no consumer",
+      "evidence": [
+        "packages/chimera-lsp/src/connection.ts:74-83: Windows host is spawned with piped stderr, but no stderr reader is attached.",
+        "packages/chimera-lsp/src/connection.ts:51-58: the default connection consumes stdout and writes stdin only.",
+        "packages/chimera-lsp/src/windows-owned-process-host.cjs:24-28: the server inherits the host's stderr handle.",
+        "packages/chimera-lsp/src/lsp-service.ts:278-293: service startup does not attach a stderr consumer before initialization; the inspected service has no stderr consumption."
+      ],
+      "observed_behavior": "Server stderr reaches an unread parent pipe. Once that pipe fills, further stderr writes can block or backpressure the server, preventing initialization or later protocol responses. The new private host does not remove this problem. The direct-spawn path already had the same omission; this is an unresolved acceptance issue in the actual reviewed lifecycle, not a claim that every part of the omission was newly introduced.",
+      "required_change": "Attach a stderr consumer immediately after spawn, before awaiting the connection factory. Either drain intentionally or retain a bounded diagnostic tail without mixing stderr into JSON-RPC stdout. Add a lifecycle case whose server emits more than pipe capacity before replying to initialize."
+    }
+  ],
+  "suggestions": [
+    {
+      "severity": "LOW",
+      "evidence": "packages/chimera-lsp/package.json:23-24",
+      "suggestion": "Keep the development watch workflow consistent with the production build: build copies the CJS host into dist, but dev only runs tsc --watch. A clean dist-only development launch needs that asset copied or a documented initial build prerequisite."
+    },
+    {
+      "severity": "LOW",
+      "evidence": "packages/chimera-tools/src/tools/shell.ts:108-113,190-197",
+      "suggestion": "Update the remaining taskkill/detached-Windows commentary to describe the private Job Object host; the Windows implementation now kills the owned host rather than invoking taskkill /T."
+    }
+  ],
+  "summary": "FAIL within a bounded static ownership/security review. Inspected the supplied tracked native diff, the three new production files, their actual LSP/shell callers, LSP service cleanup, package/build settings, lockfile importer, and installed cross-spawn parsing/escaping. No tests, builds, system commands, network calls, or production edits were performed. The reported nine green real lifecycle checks were supplied context, not independently executed or certified here. No unsupported FFI/layout defect is alleged. Positive observations: the host creates an unnamed job, configures kill-on-job-close and assigns itself before spawning; target NODE_OPTIONS is removed from the host environment and restored only for the launched target; native termination checks full FILETIME birth identity using the same opened handle it terminates; ownership receipts are retained when cleanup throws; reviewed production paths contain no global image-name kill; shell cancellation/timeout has a bounded close-settlement deadline; batch arguments are transported as JSON and passed through cross-spawn's argument escaping rather than manually concatenated; build copies the CJS host into published dist, cross-spawn is an explicit runtime dependency resolving to 7.0.6 in the inspected lockfile importer, koffi remains 3.3.3, and tools already declares its lsp workspace dependency. These observations do not cure the capture-time ancestry/identity race or unread LSP stderr. Unused experimental Windows job-host/native alternatives, whole-repository security, dependency advisory/provenance audits, packed installation, and uninspected lifecycle cases are outside this verdict."
+}

@@ -1,0 +1,35 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "scope": "Current core WIP: checkpoint verification contract and budget retention, repair admission, late ownership and artifact attribution",
+  "findings": [
+    {
+      "id": "CORE-FINAL-01",
+      "severity": "HIGH",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 768,
+      "endLine": 774,
+      "title": "Resumed execution discards saved verification commands and generated-output allowances",
+      "reachableScenario": "Restore a checkpoint for a code task whose verificationContract.commands is ['node verify.cjs'], then execute the same task and mode with verificationCommands ['node -e \"process.exit(0)\"']. If generation completes normally, verification runs the replacement no-op rather than the checkpoint's original command. Declared verifier files may remain byte-identical, so the restored input hashes do not prevent this bypass. Omitting commands instead silently removes the saved commands and makes the resumed task unverified. Saved generatedOutputs are similarly replaced rather than retained.",
+      "evidence": [
+        "session-orchestrator.ts:688-689 restores inputs, commands, and generatedOutputs together.",
+        "session-orchestrator.ts:762-763 converts omitted command/output lists into empty arrays before resolving the pending contract.",
+        "session-orchestrator.ts:768-774 consumes only priorInputs.inputs and clears the entire pending verification contract without preserving or comparing its commands/generatedOutputs.",
+        "session-orchestrator.ts:782 forwards the caller's replacement lists to executeRun.",
+        "session-orchestrator.ts:839-840 initializes completion.commands/generatedOutputs from those replacement lists.",
+        "session-orchestrator.ts:2187-2195 uses completion.commands to verify and retain done status when replacement checks pass."
+      ],
+      "smallestFix": "When restored task and mode match, retain the saved commands and generatedOutputs alongside inputs. Before defaulting optional lists to [], reject explicitly supplied lists that differ from the saved contract, then pass the saved lists to executeRun. Starting a different task may establish a new contract.",
+      "verification": "Statically traced from restoreState through execute, executeRun, and completeResult. A lightweight execution probe was attempted but blocked by an approval timeout; it was not retried and no runtime result is claimed."
+    }
+  ],
+  "reviewNotes": [
+    "Reviewed provider/tool closures capturing their original completion and taskBudget, writes being attributed before cancellation rejection, and the prose-fallback guard against replacing tool-written artifacts; no additional confirmed reachable bug reported in those paths.",
+    "Reviewed retained task cap/baseline/deadline and repair admission using the retained task budget; no additional confirmed reachable bug reported in those paths.",
+    "Excluded hard-dollar admission and crash-safe recovery as instructed."
+  ],
+  "verificationLimits": [
+    "Read-only source review; no source or test edits, no heavy commands, and no test-suite execution.",
+    "Execution probe blocked by approval timeout; review evidence is static, not an executed end-to-end reproduction."
+  ],
+  "createdFiles": ["research/consolidation/final-core-review.json"]
+}

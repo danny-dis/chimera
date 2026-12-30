@@ -1,0 +1,37 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'resolveProviders'. Blast radius differs per candidate (max 11 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "resolveProviders"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 11,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Function:packages/chimera-cli/src/config-loader.ts:resolveProviders",
+      "name": "resolveProviders",
+      "kind": "Function",
+      "filePath": "packages/chimera-cli/src/config-loader.ts",
+      "line": 185,
+      "score": 0.56,
+      "impactedCount": 11,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:packages/chimera-daemon/src/config-loader.ts:resolveProviders",
+      "name": "resolveProviders",
+      "kind": "Function",
+      "filePath": "packages/chimera-daemon/src/config-loader.ts",
+      "line": 125,
+      "score": 0.56,
+      "impactedCount": 4,
+      "risk": "LOW",
+      "direct": 1
+    }
+  ]
+}

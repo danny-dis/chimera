@@ -1,0 +1,41 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tools/src/tools/search.ts:findRgPath",
+    "name": "findRgPath",
+    "type": "Function",
+    "filePath": "packages/chimera-tools/src/tools/search.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Tools",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Function:packages/chimera-tools/src/tools/search.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/tools/search.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

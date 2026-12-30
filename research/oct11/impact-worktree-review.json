@@ -1,0 +1,23 @@
+{
+  "target": {
+    "id": "File:research/gitnexus-startup.mjs",
+    "name": "createIsolatedWorktree",
+    "type": "",
+    "filePath": "packages/chimera-core/src/agent/worktree-isolation.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {}
+}
+(node:13992) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

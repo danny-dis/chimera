@@ -1,0 +1,43 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tools/src/lsp-registry.ts:resolveDefaultLspConfig",
+    "name": "resolveDefaultLspConfig",
+    "type": "Function",
+    "filePath": "packages/chimera-tools/src/lsp-registry.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Cluster_343",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Function:packages/chimera-tools/src/lsp-registry.ts:getOrCreateLspService",
+        "name": "getOrCreateLspService",
+        "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}
+(node:5660) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

@@ -1,0 +1,61 @@
+{
+  "review": "runtime-restoration-followup",
+  "verdict": "PASS_FOR_PREVIOUSLY_REPORTED_FAILURE_PATHS",
+  "method": "Fresh static assessment of current working-tree source; no stale reports consulted.",
+  "source_reads": 5,
+  "tests_executed": false,
+  "builds_executed": false,
+  "findings": [
+    {
+      "id": "previous-session-spend-contamination",
+      "status": "resolved",
+      "scope": "Restoring a checkpoint with a different string sessionId no longer retains the prior session's provider spend or uses that spend for restored-task admission.",
+      "evidence": [
+        {
+          "location": "packages/chimera-core/src/session-orchestrator.ts:668-670",
+          "observation": "Computes differentSession against the current session identity and passes it as restoreSpend's replace flag before assigning the restored identity."
+        },
+        {
+          "location": "packages/chimera-core/src/cost-tracker.ts:34-44",
+          "observation": "Replacement starts from an empty staged map. Same-session restoration uses per-provider max rather than addition, avoiding repeated-restore double counting. The map is committed only after entry and total/baseline validation."
+        },
+        {
+          "location": "packages/chimera-core/src/session-orchestrator.ts:747-752,793,815-825",
+          "observation": "Matching restored task/mode uses the restored budget and baseline; admission compares the restored providerSpend with current tracker total minus that baseline. Since switching sessions replaces the tracker map, the prior session's spend is absent from this calculation."
+        }
+      ],
+      "concrete_static_trace": "Restoring A with writer:9 followed by B with reviewer:9 and baseline:0 leaves only reviewer:9. B's admission sees its own spend rather than the combined A/B spend.",
+      "regression_test_source": [
+        "packages/chimera-core/src/__tests__/restore-atomicity.test.ts:4-10 asserts cross-session provider-map replacement.",
+        "packages/chimera-core/src/__tests__/checkpoint-spend-restore.test.ts:4-11 asserts repeat-restore total and exported spending."
+      ]
+    },
+    {
+      "id": "failed-restore-partial-session-tui-mutation",
+      "status": "resolved",
+      "scope": "The previously reported malformed-spend and invalid-task-budget/baseline rejection paths preserve existing accounting/session state and do not switch the TUI to the rejected checkpoint.",
+      "evidence": [
+        {
+          "location": "packages/chimera-core/src/session-orchestrator.ts:658-671",
+          "observation": "Executing-task guard and budget validation precede any restoration mutation. restoreSpend completes before sessionId or restored-budget fields are assigned."
+        },
+        {
+          "location": "packages/chimera-core/src/cost-tracker.ts:35-44",
+          "observation": "All provider entries and the minimumTotal/baseline are validated on a local staged map; errors occur before this.spend is assigned. An earlier valid provider entry cannot partially update live accounting when a later entry is invalid."
+        },
+        {
+          "location": "packages/chimera-cli/src/cli-router.ts:1393-1419,1437-1438",
+          "observation": "Session selection sets restoringSession, loads the checkpoint, and awaits restoreState before clearing or replacing displayed messages/agents/events/diffs/sessionId/mode. The event subscription ignores restoration-time emissions. Rejection emits a failure notice and finally clears the operation flag."
+        }
+      ],
+      "concrete_static_trace": "Starting at session A with writer:2, restoring B with writer:4/reviewer:-1 rejects while only modifying a staged map. A and writer:2 remain live. A B checkpoint with baseline:20 and writer:1 likewise rejects before accounting/session assignment; the TUI callback never reaches its session replacement statements.",
+      "regression_test_source": [
+        "packages/chimera-core/src/__tests__/restore-atomicity.test.ts:12-21 asserts unchanged accounting and session identity for invalid later spend entry and excessive baseline.",
+        "packages/chimera-core/src/__tests__/checkpoint-spend-restore.test.ts:14-17 asserts rejection of negative, infinite, and string spending."
+      ],
+      "qualification": "Resolved for the reported validation-failure paths, not a proof of universal transactionality: restoreState still applies messages/history/events sequentially after spending commits (session-orchestrator.ts:673-692), and the CLI performs permission/message/UI work after restore succeeds (cli-router.ts:1400-1414). Rollback for arbitrary later exceptions is not established by this bounded inspection. The inspected tests do not exercise TUI behavior or admission directly."
+    }
+  ],
+  "issues_encountered": [],
+  "verification_limits": "Static source inspection only. Regression tests were read, not run; no tests, builds, network requests, or git mutations were performed. No source files were modified."
+}

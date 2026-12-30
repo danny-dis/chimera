@@ -1,0 +1,99 @@
+{
+  "target": {
+    "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.setupCommands#0",
+    "name": "setupCommands",
+    "type": "Method",
+    "filePath": "packages/chimera-cli/src/cli-router.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 1,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [
+    {
+      "name": "constructor",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 8,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Cluster_19",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-cli/src/cli-router.ts:CliRouter.constructor#0",
+        "name": "constructor",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_163_constructor",
+            "label": "Constructor → MemoryPersistence",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_159_constructor",
+            "label": "Constructor → Register",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_165_constructor",
+            "label": "Constructor → GenerateSessionId",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_160_constructor",
+            "label": "Constructor → EventStream",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_161_constructor",
+            "label": "Constructor → GetMemory",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_164_constructor",
+            "label": "Constructor → LearningEngine",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_158_constructor",
+            "label": "Constructor → Subscribe",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_162_constructor",
+            "label": "Constructor → CheckpointStore",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      }
+    ]
+  }
+}

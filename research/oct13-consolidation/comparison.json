@@ -1,0 +1,2955 @@
+{
+  "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089",
+  "worktrees": [
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera",
+      "branch": "feat/chimera-next-generation-coding-agent",
+      "head": "310845c6f25d31540798772fd0282a3b2a9cb0d6",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\0",
+      "entries": [
+        {
+          "file": "AGENTS.md",
+          "classification": "root-wip",
+          "workerHash": "be34df78d4e0371b92daf5003f0c70eea237ba71720697f45199ed833a9fb5ab",
+          "rootHash": "be34df78d4e0371b92daf5003f0c70eea237ba71720697f45199ed833a9fb5ab",
+          "headHash": "b70742f568b4644f2e9610dd3b229142a89f7f84f97ee270a2a4a10d45723460",
+          "deleted": false
+        },
+        {
+          "file": "CLAUDE.md",
+          "classification": "root-wip",
+          "workerHash": "59c905a59961725b75e6a4671b34f6d440c2a891e4d723454f7ec6626f8a91c6",
+          "rootHash": "59c905a59961725b75e6a4671b34f6d440c2a891e4d723454f7ec6626f8a91c6",
+          "headHash": "a6e5036f813b5ce2d3502ae4eb320779080a5a167508f77398ce507af8631e89",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts",
+          "classification": "root-wip",
+          "workerHash": "9c4061c8a03725927ed1dcf6e7af46a3f022d4b311b44db7f6386a7fab0df53a",
+          "rootHash": "9c4061c8a03725927ed1dcf6e7af46a3f022d4b311b44db7f6386a7fab0df53a",
+          "headHash": "e1f1cacf14e13fbcca4d89e81b597b276f31add5fff780b18c7d88656dc585c6",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/cli-router.ts",
+          "classification": "root-wip",
+          "workerHash": "d88526fd952d6eed6182c89d744b65dfe890b9ada203ae280ee1e784c1125f13",
+          "rootHash": "d88526fd952d6eed6182c89d744b65dfe890b9ada203ae280ee1e784c1125f13",
+          "headHash": "b02e2f6d8fe24396d89cfc462f2f3b121fd5fc9f2c108a8bb7a22dea113d96df",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/workflow.ts",
+          "classification": "root-wip",
+          "workerHash": "ed58108a7d0890564366be0ea438d74ca23694cb9af9bee2dc3afb2014925828",
+          "rootHash": "ed58108a7d0890564366be0ea438d74ca23694cb9af9bee2dc3afb2014925828",
+          "headHash": "1924e1914fb543f9013b6be0a82190a52cda406944c46f36cc9c5c21ab88fcfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/workflow-runtime.ts",
+          "classification": "root-wip",
+          "workerHash": "1b70ead2d9097a71ded2a252cd0454c224eee6421d3571fa54d5e0591a265605",
+          "rootHash": "1b70ead2d9097a71ded2a252cd0454c224eee6421d3571fa54d5e0591a265605",
+          "headHash": "6fb19b5329aa79d8824b7d58c4394285386336a4664c3d43b9f5f53482fcf3ee",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+          "classification": "root-wip",
+          "workerHash": "7f1e604e140bb7a5bcfbf0de197308e77aa420eb33115d7c37e237236b996c26",
+          "rootHash": "7f1e604e140bb7a5bcfbf0de197308e77aa420eb33115d7c37e237236b996c26",
+          "headHash": "2f1f02e25ff06df4d0d6402b47d7251e7f28d6f547d7c3841bf3df8c5c402d0c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+          "classification": "root-wip",
+          "workerHash": "079784f5d2c1f50015eaaaed4bf6239913bc1ec56c59d04338d7e0e6f77b4b1d",
+          "rootHash": "079784f5d2c1f50015eaaaed4bf6239913bc1ec56c59d04338d7e0e6f77b4b1d",
+          "headHash": "2ea108a66bf8c7a7d4dc5152f590369dc56b19bf42b0ffc2eb3eddbb82810a69",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/types.ts",
+          "classification": "root-wip",
+          "workerHash": "53091e455f8e8a7ffd932a75e6891dae22c8041ac30e14af1f16186c7d171885",
+          "rootHash": "53091e455f8e8a7ffd932a75e6891dae22c8041ac30e14af1f16186c7d171885",
+          "headHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/services/verification-controller.ts",
+          "classification": "root-wip",
+          "workerHash": "7436d4dca90bde5f92e07a2b70d002329df9318523a4c477b5c0adbd8a02461a",
+          "rootHash": "7436d4dca90bde5f92e07a2b70d002329df9318523a4c477b5c0adbd8a02461a",
+          "headHash": "faa92429466be9e9cdea3d5b17991134d2daa639c8354ef1e5bc6e522a3f091f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/session-orchestrator.ts",
+          "classification": "root-wip",
+          "workerHash": "d18068a07302707e326bad10d17d88fb373f4cff68f3ed7c19b783dcae29d9af",
+          "rootHash": "d18068a07302707e326bad10d17d88fb373f4cff68f3ed7c19b783dcae29d9af",
+          "headHash": "0ac6fb1825b1d31fa73c02722c8818f504eb036236ed859910082d2c27265046",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/__tests__/runner.test.ts",
+          "classification": "root-wip",
+          "workerHash": "b8bf47c355a5d36542b8a053679b176c9b45b87ed68b0b0e35482c31db8fa6f9",
+          "rootHash": "b8bf47c355a5d36542b8a053679b176c9b45b87ed68b0b0e35482c31db8fa6f9",
+          "headHash": "f2df078d4f7e6304adfd9ad65f064af273cf83c4aa12b8e8637708d73caf6489",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/builtins/index.ts",
+          "classification": "root-wip",
+          "workerHash": "5aa42ce2c7590dc02bb0bcaf7613cbcd168db1662afb6d5b40051f51264ee5c3",
+          "rootHash": "5aa42ce2c7590dc02bb0bcaf7613cbcd168db1662afb6d5b40051f51264ee5c3",
+          "headHash": "6eeb77fd55b2aa44e8c9f699ee6ed358e97687b01e16a73bfe72ae6ee50ffa19",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/runner.ts",
+          "classification": "root-wip",
+          "workerHash": "69875643ce0a4888f3108478f1a8fcf0062c69d35cd0e8753ce90f2375f9a6be",
+          "rootHash": "69875643ce0a4888f3108478f1a8fcf0062c69d35cd0e8753ce90f2375f9a6be",
+          "headHash": "72d06850aa1b3b55a4f2a35dbd3f69de0d89030d6b0ac1ffd0f21faf5f5dfe89",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/package.json",
+          "classification": "root-wip",
+          "workerHash": "ba699fd7fb6cfc5f63fc2f77c147e523bc0aff4a2d149b4676a4790c09348cc2",
+          "rootHash": "ba699fd7fb6cfc5f63fc2f77c147e523bc0aff4a2d149b4676a4790c09348cc2",
+          "headHash": "5a23e2f86c445f2d8828b8504fc52033ccee23fde5900b3e0b03c2bbd991395d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/windows-cleanup-retry.real.test.ts",
+          "classification": "root-wip",
+          "workerHash": "31c0d8b8818574993f29c33d9d38c13a7ac8bb7ead453ff1334b7fb16741592f",
+          "rootHash": "31c0d8b8818574993f29c33d9d38c13a7ac8bb7ead453ff1334b7fb16741592f",
+          "headHash": "7596a95ffe626b6c9b5d1cd52d6f6b6d34d019823da7e0a0dbe4dca20a7dcdd7",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/windows-pid-ownership.test.ts",
+          "classification": "root-wip",
+          "workerHash": "982758d5a89b5eefdb1c880c954d3958cb50118b3a543117d7ea6e6b32bb1406",
+          "rootHash": "982758d5a89b5eefdb1c880c954d3958cb50118b3a543117d7ea6e6b32bb1406",
+          "headHash": "84ced469d2394dcc7ba2e4bd7f7519144c31d6832cec02162f86fae90489ec05",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/connection.ts",
+          "classification": "root-wip",
+          "workerHash": "95a079d354e6bf1a4cfffdca2c884d112e0c5593ecddcd48982a2d3fd4f178b0",
+          "rootHash": "95a079d354e6bf1a4cfffdca2c884d112e0c5593ecddcd48982a2d3fd4f178b0",
+          "headHash": "0ce05da596ae76707882ee69af9f1a808e05b8fff1e15bd557630b354436a305",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/index.ts",
+          "classification": "root-wip",
+          "workerHash": "5f1d39ca3f7c6657e0020532ae6111d26e5c0f6feac00e8747e71394274ccff4",
+          "rootHash": "5f1d39ca3f7c6657e0020532ae6111d26e5c0f6feac00e8747e71394274ccff4",
+          "headHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/windows-process-tree.ts",
+          "classification": "root-wip",
+          "workerHash": "3161dbc83317a7a134fe342f380d8c1d67aea28b6d38ea38e12e63ac8becac23",
+          "rootHash": "3161dbc83317a7a134fe342f380d8c1d67aea28b6d38ea38e12e63ac8becac23",
+          "headHash": "bdd842c3a072d6ea6dd8e87e9c06ed129b1fb70caec01ae3eb8b4823fc4dbe24",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/tools/shell.ts",
+          "classification": "root-wip",
+          "workerHash": "5c0a0f91c747949cc305bb1e8637f3baf27dfb2c3afd74986af70a1d933f57bf",
+          "rootHash": "5c0a0f91c747949cc305bb1e8637f3baf27dfb2c3afd74986af70a1d933f57bf",
+          "headHash": "8a15420a93b1b964d825f3eef0612beee3851f94ec991c4f3b23d39022e72f48",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/resume-active-contract.test.ts",
+          "classification": "root-wip",
+          "workerHash": "5a6c46f25da2639c787005ad8825dd085498b32dad7822cc7ba919943e927b95",
+          "rootHash": "5a6c46f25da2639c787005ad8825dd085498b32dad7822cc7ba919943e927b95",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/resume-no-replay.test.ts",
+          "classification": "root-wip",
+          "workerHash": "68fe267c9d2bf8e7942079b8a776a86621da4d7ea00f49f3198f1aa1ffd7a733",
+          "rootHash": "68fe267c9d2bf8e7942079b8a776a86621da4d7ea00f49f3198f1aa1ffd7a733",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/workflow-input-boundary.test.ts",
+          "classification": "root-wip",
+          "workerHash": "566dbc853d3949bffb1949fc229f225b814cff429b10e03327a1bfac1aef4597",
+          "rootHash": "566dbc853d3949bffb1949fc229f225b814cff429b10e03327a1bfac1aef4597",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/workflow-operation-bounds.test.ts",
+          "classification": "root-wip",
+          "workerHash": "32a4a68105a3ba7d6f12befed301de7bfc4e958d1023528172d46bfadcaf1c79",
+          "rootHash": "32a4a68105a3ba7d6f12befed301de7bfc4e958d1023528172d46bfadcaf1c79",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/checkpoint-budget-retention.test.ts",
+          "classification": "root-wip",
+          "workerHash": "c9e8c3f19676ab83749aaae275751deb12e3d0d45888af8d262fc13a28eacd1b",
+          "rootHash": "c9e8c3f19676ab83749aaae275751deb12e3d0d45888af8d262fc13a28eacd1b",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/checkpoint-spend-restore.test.ts",
+          "classification": "root-wip",
+          "workerHash": "1c85e6d0772a7931601214ffa09cf94fb44233d75fcdbc4a0e3760983b952d51",
+          "rootHash": "1c85e6d0772a7931601214ffa09cf94fb44233d75fcdbc4a0e3760983b952d51",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/final-artifact-preservation.test.ts",
+          "classification": "root-wip",
+          "workerHash": "09d09aa18bb8b5c8d8590c301c40843289528aa47423684edfa90f6e1ba692f3",
+          "rootHash": "09d09aa18bb8b5c8d8590c301c40843289528aa47423684edfa90f6e1ba692f3",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/task-contract-isolation.test.ts",
+          "classification": "root-wip",
+          "workerHash": "a30579c2572238cd5b446eaec07bdd8050eb4f452608c6ec4acf5d2e32f43f2a",
+          "rootHash": "a30579c2572238cd5b446eaec07bdd8050eb4f452608c6ec4acf5d2e32f43f2a",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/verification-integrity.test.ts",
+          "classification": "root-wip",
+          "workerHash": "56a90d6d12765bfeccd9a40438e0016f699cad1034ffb0decc9a88f44b7c2e35",
+          "rootHash": "56a90d6d12765bfeccd9a40438e0016f699cad1034ffb0decc9a88f44b7c2e35",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/hive-runtime-contract.test.ts",
+          "classification": "root-wip",
+          "workerHash": "360d3fee9e6ad0ca384f24caa7ca06bf4c6d1ac783f06bb6ee1aada21a1755fc",
+          "rootHash": "360d3fee9e6ad0ca384f24caa7ca06bf4c6d1ac783f06bb6ee1aada21a1755fc",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/__tests__/runtime-safety.test.ts",
+          "classification": "root-wip",
+          "workerHash": "dd83c69f5e29965ecdbfcb10a7da95e93f64e9794936bdb68a5c9cc1073dd6e1",
+          "rootHash": "dd83c69f5e29965ecdbfcb10a7da95e93f64e9794936bdb68a5c9cc1073dd6e1",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/windows-inaccessible-ownership.test.ts",
+          "classification": "root-wip",
+          "workerHash": "b7142cdbbddf6538d68c7a0284192ef250b921aa7146992729ed932c55dfa9c1",
+          "rootHash": "b7142cdbbddf6538d68c7a0284192ef250b921aa7146992729ed932c55dfa9c1",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/windows-process-native.real.test.ts",
+          "classification": "root-wip",
+          "workerHash": "5194143fa0f9058554d19b89ef951207facba24e3edddfec5c0600627a634095",
+          "rootHash": "5194143fa0f9058554d19b89ef951207facba24e3edddfec5c0600627a634095",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/windows-job-host.cjs",
+          "classification": "root-wip",
+          "workerHash": "5a1fb739772179de27fca7c5589f33c36a88d145ea237a9a0afe89da827a6dba",
+          "rootHash": "5a1fb739772179de27fca7c5589f33c36a88d145ea237a9a0afe89da827a6dba",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/windows-job-native.cjs",
+          "classification": "root-wip",
+          "workerHash": "16ddd51c162d4271ad672bafdf87462d25be182bcfbfa3a2e3294c7a22ba6aee",
+          "rootHash": "16ddd51c162d4271ad672bafdf87462d25be182bcfbfa3a2e3294c7a22ba6aee",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/windows-owned-process-host.cjs",
+          "classification": "root-wip",
+          "workerHash": "4a2f91351348793ab645ea72968b35ec9b8808094e181b3ddf0bbedab5c35806",
+          "rootHash": "4a2f91351348793ab645ea72968b35ec9b8808094e181b3ddf0bbedab5c35806",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/windows-owned-process.ts",
+          "classification": "root-wip",
+          "workerHash": "de21775ffc664084514f32746a0dcc15ed6a0299cca0c81c783c1f41acddf0a5",
+          "rootHash": "de21775ffc664084514f32746a0dcc15ed6a0299cca0c81c783c1f41acddf0a5",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/windows-process-native.ts",
+          "classification": "root-wip",
+          "workerHash": "d14f541cd0af271f332260b2980e9cfb08bc1855ba1104f71799ea4eab317c63",
+          "rootHash": "d14f541cd0af271f332260b2980e9cfb08bc1855ba1104f71799ea4eab317c63",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/shell-orphan-ownership.real.test.ts",
+          "classification": "root-wip",
+          "workerHash": "9156106f86d870bb941da8e9c1a2c6748aa2b8f3251999a4b6e16fcc39206631",
+          "rootHash": "9156106f86d870bb941da8e9c1a2c6748aa2b8f3251999a4b6e16fcc39206631",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/shell-quoting.real.test.ts",
+          "classification": "root-wip",
+          "workerHash": "bbce41f3f701d9d4726374cb4f9e5469c40988e15060613768762eac54115a45",
+          "rootHash": "bbce41f3f701d9d4726374cb4f9e5469c40988e15060613768762eac54115a45",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/.chimera-worktrees/oct13-core",
+      "branch": "agent/readiness-core-oct13",
+      "head": "b459df4206e925d263703d430edd738be0474495",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\1",
+      "entries": []
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/.chimera-worktrees/oct13-eval",
+      "branch": "agent/readiness-eval-oct13",
+      "head": "b459df4206e925d263703d430edd738be0474495",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\2",
+      "entries": []
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\3",
+      "entries": [
+        {
+          "file": "packages/chimera-cli/src/cli-router.ts",
+          "classification": "divergent-review",
+          "workerHash": "d61d001d174650894ae380b9ea32e5f0d7d1729a1d4d145684a6c37209fb8b2f",
+          "rootHash": "d88526fd952d6eed6182c89d744b65dfe890b9ada203ae280ee1e784c1125f13",
+          "headHash": "b02e2f6d8fe24396d89cfc462f2f3b121fd5fc9f2c108a8bb7a22dea113d96df",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/registry.ts",
+          "classification": "divergent-review",
+          "workerHash": "fc6f83d22bc9c86dfe0f94a5652d661b5ee9070e49a942c9c80bec8f72862b7a",
+          "rootHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "headHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/workflow.ts",
+          "classification": "divergent-review",
+          "workerHash": "8212ce57514c4f00eeb3e5fc41785cc2f0dff35763df1da66e168327435dc078",
+          "rootHash": "ed58108a7d0890564366be0ea438d74ca23694cb9af9bee2dc3afb2014925828",
+          "headHash": "1924e1914fb543f9013b6be0a82190a52cda406944c46f36cc9c5c21ab88fcfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/eval-runner.ts",
+          "classification": "divergent-review",
+          "workerHash": "2b0fb419eb10555717fddb3ba6d9030a5615e7fdb1ee13f0125b6f417f61f453",
+          "rootHash": "db0e0a6478a0a1e7e2e00511d8209935a8d3cf0cad9c508a39b32b8f8a97ab42",
+          "headHash": "db0e0a6478a0a1e7e2e00511d8209935a8d3cf0cad9c508a39b32b8f8a97ab42",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/index.ts",
+          "classification": "divergent-review",
+          "workerHash": "f6e5e488cf9dad9604f75291c19d4b5733a3d97ea3a0c318656b47f54de48d67",
+          "rootHash": "04485f699db474693ed4f9d1d6862d317da7a46f3e66104177a36032ef9fa970",
+          "headHash": "04485f699db474693ed4f9d1d6862d317da7a46f3e66104177a36032ef9fa970",
+          "deleted": false
+        },
+        {
+          "file": "scripts/smoke-test.js",
+          "classification": "worker-only",
+          "workerHash": "e041e0dd49e7e7c88f6936770d35a008fa7023cb04d1d96a91c9619a1b8ab2a5",
+          "rootHash": "74ecb0e3b10343f0877ca5101420d76860aaaee247f4999aa245d36cb1b21bf2",
+          "headHash": "74ecb0e3b10343f0877ca5101420d76860aaaee247f4999aa245d36cb1b21bf2",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/controller-cli-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "rootHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "headHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/eval-runner.test.ts",
+          "classification": "worker-only",
+          "workerHash": "977276dac84ecf2680027ce38f37f19e98bddd2c8268be93876337df1de42114",
+          "rootHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/provider-adapter-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "rootHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "headHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "b5fec1824583877d3dab5e523f91b2b49b5a23a8c9f4bbdd47cddf368e4cf1e5",
+          "rootHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "headHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/tool-context.test.ts",
+          "classification": "identical-current",
+          "workerHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "rootHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "headHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/help-program.ts",
+          "classification": "divergent-review",
+          "workerHash": "8e9c220966c7ddf97939e3edaca5b8c3080541bc39ec96d105517f4b451f91d6",
+          "rootHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "headHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/provider-adapter.ts",
+          "classification": "divergent-review",
+          "workerHash": "87fb4564b914a5cabf8e24886af0366a44edb19667fe26f9aa5565fff6a3ef08",
+          "rootHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "headHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/tool-context.ts",
+          "classification": "divergent-review",
+          "workerHash": "d125d5d3fdfbefaa469945a55cf7dcd5071fad1e9d9856285c6e4f5208bddcb1",
+          "rootHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "headHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\4",
+      "entries": [
+        {
+          "file": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+          "classification": "identical-current",
+          "workerHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "rootHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "headHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+          "classification": "divergent-review",
+          "workerHash": "5d9ff05c565a563489abe3f08d2237c9124d4b52a01c3c34fa6190586743a1e2",
+          "rootHash": "079784f5d2c1f50015eaaaed4bf6239913bc1ec56c59d04338d7e0e6f77b4b1d",
+          "headHash": "2ea108a66bf8c7a7d4dc5152f590369dc56b19bf42b0ffc2eb3eddbb82810a69",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/types.ts",
+          "classification": "identical-committed",
+          "workerHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "rootHash": "53091e455f8e8a7ffd932a75e6891dae22c8041ac30e14af1f16186c7d171885",
+          "headHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/duo-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "rootHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "headHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "rootHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "headHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/path-from-task.ts",
+          "classification": "identical-current",
+          "workerHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "rootHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "headHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/solo-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "rootHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "headHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+          "classification": "divergent-review",
+          "workerHash": "3cb98ff73e25909f0180d744fdd6e450bbbac96d9418f8c0e1da4583af666e34",
+          "rootHash": "75e2910a2dc30198908ed5981d2ebf66a0f3f89f805c055c7171c57ccb908400",
+          "headHash": "75e2910a2dc30198908ed5981d2ebf66a0f3f89f805c055c7171c57ccb908400",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/trio-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "rootHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "headHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/trio-types.ts",
+          "classification": "identical-current",
+          "workerHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "rootHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "headHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "839ac9e7980512f30a3a8d1350f82b391a0f5081feddc23a0adc1cbbe02f5ed6",
+          "rootHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "headHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/auto-dream.ts",
+          "classification": "divergent-review",
+          "workerHash": "ede453ec4a4f900ac2be33932bb462e8e9f6a4514410193a08ffc224e3601349",
+          "rootHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "headHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/services/verification-controller.ts",
+          "classification": "divergent-review",
+          "workerHash": "9f8db23ddaf3c930f76bec421d2fb3508b40da3bbfcce0cc478d4e186ed20c32",
+          "rootHash": "7436d4dca90bde5f92e07a2b70d002329df9318523a4c477b5c0adbd8a02461a",
+          "headHash": "faa92429466be9e9cdea3d5b17991134d2daa639c8354ef1e5bc6e522a3f091f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/session-orchestrator.ts",
+          "classification": "divergent-review",
+          "workerHash": "9f9531c53cb44eae8c6b411f8446f26fa2adb6063349b54a8509ba6d68a8c3af",
+          "rootHash": "d18068a07302707e326bad10d17d88fb373f4cff68f3ed7c19b783dcae29d9af",
+          "headHash": "0ac6fb1825b1d31fa73c02722c8818f504eb036236ed859910082d2c27265046",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "625f623f64e5ac85323ea6bccba11852642f5adf117ff14b3149286e914f723b",
+          "rootHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "headHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "b0f5dc4bc16aeb839d36fa191d1fe79cb3f2c9637d68d84757bebd20b0ce320c",
+          "rootHash": "7f1e604e140bb7a5bcfbf0de197308e77aa420eb33115d7c37e237236b996c26",
+          "headHash": "2f1f02e25ff06df4d0d6402b47d7251e7f28d6f547d7c3841bf3df8c5c402d0c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/controller-core-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "rootHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "headHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/controller-core-fresh-spec.test.ts",
+          "classification": "identical-current",
+          "workerHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "rootHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "headHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/reviewer-verdict-validation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "rootHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "headHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/verification-tool-registration.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "rootHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "headHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/agent-tool-loop-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "rootHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "headHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/path-from-task-content.test.ts",
+          "classification": "identical-current",
+          "workerHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "rootHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "headHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/review-verdict.ts",
+          "classification": "identical-current",
+          "workerHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "rootHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "headHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/auto-dream-recurrence.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "rootHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "headHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-lsp",
+      "branch": "harden/daily-lsp",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\5",
+      "entries": [
+        {
+          "file": "packages/chimera-lsp/src/connection.ts",
+          "classification": "divergent-review",
+          "workerHash": "d9a124421dfb2be45f40dcc032cfa3c95f9a5b60b6593b6edb460b47dd4e222b",
+          "rootHash": "95a079d354e6bf1a4cfffdca2c884d112e0c5593ecddcd48982a2d3fd4f178b0",
+          "headHash": "0ce05da596ae76707882ee69af9f1a808e05b8fff1e15bd557630b354436a305",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/index.ts",
+          "classification": "identical-committed",
+          "workerHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "rootHash": "5f1d39ca3f7c6657e0020532ae6111d26e5c0f6feac00e8747e71394274ccff4",
+          "headHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/lsp-service.ts",
+          "classification": "divergent-review",
+          "workerHash": "8bdcfa3f3557cac24b40dce1af206ffebf6ff11b7f522a0f8ffb2e1a13b6852d",
+          "rootHash": "5eb3243011e85a85956f82e2fc69e94f365cbd07aa870825524aeff671cc2ecf",
+          "headHash": "5eb3243011e85a85956f82e2fc69e94f365cbd07aa870825524aeff671cc2ecf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/types.ts",
+          "classification": "divergent-review",
+          "workerHash": "74c92806edcc0c3e050bd4cbf102589bc47f7df7be200ed7e4100bb533227381",
+          "rootHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "headHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/lsp-registry.ts",
+          "classification": "divergent-review",
+          "workerHash": "c32bb3b6deac9693627588e680507e3a67b8a32d8cb1a10be7951cbd581198b5",
+          "rootHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "headHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/tools/lsp.ts",
+          "classification": "identical-current",
+          "workerHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "rootHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "headHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/scripts/live-acceptance.mjs",
+          "classification": "worker-only",
+          "workerHash": "b63ba911536f283d1c099a79a22f7c26c65622054ed216ca56b04eba7ef427e2",
+          "rootHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "headHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-contract.test.ts",
+          "classification": "identical-current",
+          "workerHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "rootHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "headHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-high-fixes.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "rootHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "headHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-availability.test.ts",
+          "classification": "identical-current",
+          "workerHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "rootHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "headHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-startup-boundary.test.ts",
+          "classification": "identical-current",
+          "workerHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "rootHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "headHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-trust.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "rootHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "headHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-parallel",
+      "branch": "harden/daily-parallel",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\6",
+      "entries": [
+        {
+          "file": "packages/chimera-core/src/agent/worktree-isolation.ts",
+          "classification": "divergent-review",
+          "workerHash": "e831349e2ba4c9f80be2e5520eeff265c8255e8b1dcf35abcbbc50571be5914b",
+          "rootHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "headHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+          "classification": "divergent-review",
+          "workerHash": "8fed3b6cc27e277bce36ae43ac2d091a26539c01552dc0d74406b92645ee3335",
+          "rootHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "headHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+          "classification": "divergent-review",
+          "workerHash": "f271b052a8c56a34e389e392270a23e25832e30ca3622f7465668cda5ae1a5f8",
+          "rootHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "headHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/types.ts",
+          "classification": "identical-current",
+          "workerHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "rootHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "headHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/__tests__/worktree-cancellation.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "rootHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "headHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "rootHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "headHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-execution-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "rootHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "headHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-limits.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "rootHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "headHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-review.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "rootHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "headHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-tools",
+      "branch": "harden/daily-tools",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\7",
+      "entries": [
+        {
+          "file": "packages/chimera-tools/src/permission/path-restrictions.ts",
+          "classification": "identical-current",
+          "workerHash": "61e2f5c1205770eb786190d47f61ae04d5a73afc8fe82ea07b8f0a48c0b6f43a",
+          "rootHash": "61e2f5c1205770eb786190d47f61ae04d5a73afc8fe82ea07b8f0a48c0b6f43a",
+          "headHash": "61e2f5c1205770eb786190d47f61ae04d5a73afc8fe82ea07b8f0a48c0b6f43a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/tool-executor.ts",
+          "classification": "divergent-review",
+          "workerHash": "fcbc80747c41123799d6d4d8ca657830a061497dd1111e34784fe8a237356a50",
+          "rootHash": "62d8b5c361ef767fea4fc8a2f7e9bed6c710f56865f57b813b5065c1f40aaa50",
+          "headHash": "62d8b5c361ef767fea4fc8a2f7e9bed6c710f56865f57b813b5065c1f40aaa50",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/tools/shell.ts",
+          "classification": "identical-committed",
+          "workerHash": "8a15420a93b1b964d825f3eef0612beee3851f94ec991c4f3b23d39022e72f48",
+          "rootHash": "5c0a0f91c747949cc305bb1e8637f3baf27dfb2c3afd74986af70a1d933f57bf",
+          "headHash": "8a15420a93b1b964d825f3eef0612beee3851f94ec991c4f3b23d39022e72f48",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/controller-authorized-args.test.ts",
+          "classification": "identical-current",
+          "workerHash": "2d1aa9a7faa3548091fe5fd1d816b24c24729ab8d62a9773d9c741660204841b",
+          "rootHash": "2d1aa9a7faa3548091fe5fd1d816b24c24729ab8d62a9773d9c741660204841b",
+          "headHash": "2d1aa9a7faa3548091fe5fd1d816b24c24729ab8d62a9773d9c741660204841b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/controller-tools-spec-gaps.test.ts",
+          "classification": "identical-current",
+          "workerHash": "2944f50611013811b657395b78417edcb6772d595f8736c25b0270b1891256b2",
+          "rootHash": "2944f50611013811b657395b78417edcb6772d595f8736c25b0270b1891256b2",
+          "headHash": "2944f50611013811b657395b78417edcb6772d595f8736c25b0270b1891256b2",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/controller-trust-boundary.test.ts",
+          "classification": "identical-current",
+          "workerHash": "86218a746205be31d07260db15fca3a5618c85c30b5e7ca045ad94e2267f5b35",
+          "rootHash": "86218a746205be31d07260db15fca3a5618c85c30b5e7ca045ad94e2267f5b35",
+          "headHash": "86218a746205be31d07260db15fca3a5618c85c30b5e7ca045ad94e2267f5b35",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "8490ee0a046058caf8bfde0f37b67f30829bd73d670490add8e3bb88eff87d41",
+          "rootHash": "a655a71ccce82da359e3c03b0a02140c7dbb25315f91cd46f36d386249060863",
+          "headHash": "a655a71ccce82da359e3c03b0a02140c7dbb25315f91cd46f36d386249060863",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "head": "78246a2fcc88016e3704f56f90f566a7dd122255",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\8",
+      "entries": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "classification": "divergent-review",
+          "workerHash": "e923e0f423d0feff280f2c7022d4e00826599e942dd2a597638b56acfd13b349",
+          "rootHash": "f56064862dc61edb91a3355bbef4c097dcb08b181b6baf197a49b71d2f9504b9",
+          "headHash": "f56064862dc61edb91a3355bbef4c097dcb08b181b6baf197a49b71d2f9504b9",
+          "deleted": false
+        },
+        {
+          "file": ".github/workflows/e2e-smoke.yml",
+          "classification": "identical-current",
+          "workerHash": "a93b1a277ec57b52fd9ed3fc97e8d97930dd03f76da56fae3fec8b8051fd7190",
+          "rootHash": "a93b1a277ec57b52fd9ed3fc97e8d97930dd03f76da56fae3fec8b8051fd7190",
+          "headHash": "a93b1a277ec57b52fd9ed3fc97e8d97930dd03f76da56fae3fec8b8051fd7190",
+          "deleted": false
+        },
+        {
+          "file": ".github/workflows/release.yml",
+          "classification": "divergent-review",
+          "workerHash": "f5ca300eb8214e560d87b691cde13dcf42941035a1e93a77adbba76feb456d60",
+          "rootHash": "a290d3376c6371f363255cf25e3bd22cf5cc140c620e64a9466023ebfb9f0378",
+          "headHash": "a290d3376c6371f363255cf25e3bd22cf5cc140c620e64a9466023ebfb9f0378",
+          "deleted": false
+        },
+        {
+          "file": "AGENTS.md",
+          "classification": "divergent-review",
+          "workerHash": "659e79ce9ddd7b8711aff4ae014c6a7c81f5d71c1148e67c3f4d0845839bd41a",
+          "rootHash": "be34df78d4e0371b92daf5003f0c70eea237ba71720697f45199ed833a9fb5ab",
+          "headHash": "b70742f568b4644f2e9610dd3b229142a89f7f84f97ee270a2a4a10d45723460",
+          "deleted": false
+        },
+        {
+          "file": "CLAUDE.md",
+          "classification": "divergent-review",
+          "workerHash": "73cd5c8f69e536a0b477c27036a2d3707170e1e857e797ca42134a84ae2f1cee",
+          "rootHash": "59c905a59961725b75e6a4671b34f6d440c2a891e4d723454f7ec6626f8a91c6",
+          "headHash": "a6e5036f813b5ce2d3502ae4eb320779080a5a167508f77398ce507af8631e89",
+          "deleted": false
+        },
+        {
+          "file": "DOCS/DAILY_DRIVER_STATUS.md",
+          "classification": "divergent-review",
+          "workerHash": "da2e162dfa43732d76f3acc70a6c5186ef1830899d74771518746142c225d81b",
+          "rootHash": "96b1914d87975de8bff9ac0cb9e4631c9919f48c486cdb7bb5d204cf60db6b6e",
+          "headHash": "96b1914d87975de8bff9ac0cb9e4631c9919f48c486cdb7bb5d204cf60db6b6e",
+          "deleted": false
+        },
+        {
+          "file": "README.md",
+          "classification": "divergent-review",
+          "workerHash": "40ac899776e72f74d506c2c001d9291e627a8ff54b5e971d3caffe528c918f88",
+          "rootHash": "e1560483023a37d1510169ed9664e9840177f15f6e323d7cf1f5dc73196a4a36",
+          "headHash": "e1560483023a37d1510169ed9664e9840177f15f6e323d7cf1f5dc73196a4a36",
+          "deleted": false
+        },
+        {
+          "file": "package.json",
+          "classification": "divergent-review",
+          "workerHash": "3ebc4febd7a983e42b4fc241bd348c69573d427fa04671bebb25a3e6cb2de43f",
+          "rootHash": "f948001892dee8293fb878bb77c3aa6bdd4cbe5a0b7bcd962a4bf116e376b348",
+          "headHash": "f948001892dee8293fb878bb77c3aa6bdd4cbe5a0b7bcd962a4bf116e376b348",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/README.md",
+          "classification": "divergent-review",
+          "workerHash": "5fab796e8f9d1a3ee9606ed6ab59e427d2dc6c8220d131e70da2fac06a4825be",
+          "rootHash": "e1cb0a60a5deb90d9765ea5a879f4470aeeeff539b0e87358b9de356ff7284eb",
+          "headHash": "e1cb0a60a5deb90d9765ea5a879f4470aeeeff539b0e87358b9de356ff7284eb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/package.json",
+          "classification": "divergent-review",
+          "workerHash": "f7c91ad53c17b2ba169c8ba1fb8125eb7d7f70eccefc567b15581f09bb6f2b29",
+          "rootHash": "bca7f7a0d0e0d082dc253483bb7564922eaf53b8fe39a86043631902846d3435",
+          "headHash": "bca7f7a0d0e0d082dc253483bb7564922eaf53b8fe39a86043631902846d3435",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/cli-router.ts",
+          "classification": "divergent-review",
+          "workerHash": "e073947b46a916c7ebf1a4db3711ed4f697b665ff52eec0cde27398720b3840d",
+          "rootHash": "d88526fd952d6eed6182c89d744b65dfe890b9ada203ae280ee1e784c1125f13",
+          "headHash": "b02e2f6d8fe24396d89cfc462f2f3b121fd5fc9f2c108a8bb7a22dea113d96df",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/registry.ts",
+          "classification": "identical-current",
+          "workerHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "rootHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "headHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/workflow.ts",
+          "classification": "identical-committed",
+          "workerHash": "1924e1914fb543f9013b6be0a82190a52cda406944c46f36cc9c5c21ab88fcfd",
+          "rootHash": "ed58108a7d0890564366be0ea438d74ca23694cb9af9bee2dc3afb2014925828",
+          "headHash": "1924e1914fb543f9013b6be0a82190a52cda406944c46f36cc9c5c21ab88fcfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/config-loader.ts",
+          "classification": "identical-current",
+          "workerHash": "41848dc657602a3f2ecbb700ffe84a271dd112631a417e6e6144549b0b4c3da3",
+          "rootHash": "41848dc657602a3f2ecbb700ffe84a271dd112631a417e6e6144549b0b4c3da3",
+          "headHash": "41848dc657602a3f2ecbb700ffe84a271dd112631a417e6e6144549b0b4c3da3",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/eval-runner.ts",
+          "classification": "divergent-review",
+          "workerHash": "6c4f7cb72bde60067dcdfdfb517b819878c790aa59dafdf39ff4a532f5a8ff0d",
+          "rootHash": "db0e0a6478a0a1e7e2e00511d8209935a8d3cf0cad9c508a39b32b8f8a97ab42",
+          "headHash": "db0e0a6478a0a1e7e2e00511d8209935a8d3cf0cad9c508a39b32b8f8a97ab42",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/index.ts",
+          "classification": "divergent-review",
+          "workerHash": "f6e5e488cf9dad9604f75291c19d4b5733a3d97ea3a0c318656b47f54de48d67",
+          "rootHash": "04485f699db474693ed4f9d1d6862d317da7a46f3e66104177a36032ef9fa970",
+          "headHash": "04485f699db474693ed4f9d1d6862d317da7a46f3e66104177a36032ef9fa970",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-context/package.json",
+          "classification": "divergent-review",
+          "workerHash": "c137193ac4ad645782a9cbfd581c0569f30f89c504e2807cb7efc0d3cd78c70d",
+          "rootHash": "6976b48a2526530efbc368ace36030e82195700fb381ed2ef30f218dfea9bad8",
+          "headHash": "6976b48a2526530efbc368ace36030e82195700fb381ed2ef30f218dfea9bad8",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/package.json",
+          "classification": "divergent-review",
+          "workerHash": "e94efa628aa714ceaa71609c040d9dd2099facc5096151790f41078d754b04dc",
+          "rootHash": "09b2380a7cb1e4fe5eba591ae69f01e5283b6497a066a3e17055f1d0742c0302",
+          "headHash": "09b2380a7cb1e4fe5eba591ae69f01e5283b6497a066a3e17055f1d0742c0302",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/session-orchestrator.test.ts",
+          "classification": "identical-current",
+          "workerHash": "1f3831b40e09de58dc7fcdd047aa8db99a56ba038762f519b17a02e6fe09ab4a",
+          "rootHash": "1f3831b40e09de58dc7fcdd047aa8db99a56ba038762f519b17a02e6fe09ab4a",
+          "headHash": "1f3831b40e09de58dc7fcdd047aa8db99a56ba038762f519b17a02e6fe09ab4a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/worktree-isolation.ts",
+          "classification": "identical-current",
+          "workerHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "rootHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "headHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/result-aggregator.test.ts",
+          "classification": "identical-current",
+          "workerHash": "3ecba728124888d6df20bd826c8c92855dce58c0d76f6a85e54c9f9fdb423684",
+          "rootHash": "3ecba728124888d6df20bd826c8c92855dce58c0d76f6a85e54c9f9fdb423684",
+          "headHash": "3ecba728124888d6df20bd826c8c92855dce58c0d76f6a85e54c9f9fdb423684",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+          "classification": "identical-current",
+          "workerHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "rootHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "headHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+          "classification": "divergent-review",
+          "workerHash": "39be1cf99732372f469f013ba630e4e40bfd998af963d77aa6bb128ac457d27f",
+          "rootHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "headHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+          "classification": "divergent-review",
+          "workerHash": "4de6809cb6e8184908967349222a0262ad8060bbe6de192802ff4c7621e937d7",
+          "rootHash": "079784f5d2c1f50015eaaaed4bf6239913bc1ec56c59d04338d7e0e6f77b4b1d",
+          "headHash": "2ea108a66bf8c7a7d4dc5152f590369dc56b19bf42b0ffc2eb3eddbb82810a69",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/types.ts",
+          "classification": "identical-committed",
+          "workerHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "rootHash": "53091e455f8e8a7ffd932a75e6891dae22c8041ac30e14af1f16186c7d171885",
+          "headHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/duo-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "rootHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "headHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "rootHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "headHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/path-from-task.ts",
+          "classification": "identical-current",
+          "workerHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "rootHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "headHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/result-aggregator.ts",
+          "classification": "identical-current",
+          "workerHash": "7d896637c741c1cce19eda6776c40710f2d4efd3aabcb43d96b1932e70e28cbc",
+          "rootHash": "7d896637c741c1cce19eda6776c40710f2d4efd3aabcb43d96b1932e70e28cbc",
+          "headHash": "7d896637c741c1cce19eda6776c40710f2d4efd3aabcb43d96b1932e70e28cbc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/solo-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "rootHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "headHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+          "classification": "identical-current",
+          "workerHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "rootHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "headHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+          "classification": "divergent-review",
+          "workerHash": "3cb98ff73e25909f0180d744fdd6e450bbbac96d9418f8c0e1da4583af666e34",
+          "rootHash": "75e2910a2dc30198908ed5981d2ebf66a0f3f89f805c055c7171c57ccb908400",
+          "headHash": "75e2910a2dc30198908ed5981d2ebf66a0f3f89f805c055c7171c57ccb908400",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/trio-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "rootHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "headHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/trio-types.ts",
+          "classification": "identical-current",
+          "workerHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "rootHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "headHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/types.ts",
+          "classification": "identical-current",
+          "workerHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "rootHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "headHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/cost-tracker.ts",
+          "classification": "identical-current",
+          "workerHash": "985baf81c0a8c31a6be31ea65728c7f4542f65b07cdb4f55286a98ce73c7f1c7",
+          "rootHash": "985baf81c0a8c31a6be31ea65728c7f4542f65b07cdb4f55286a98ce73c7f1c7",
+          "headHash": "985baf81c0a8c31a6be31ea65728c7f4542f65b07cdb4f55286a98ce73c7f1c7",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/index.ts",
+          "classification": "identical-current",
+          "workerHash": "06ec38405ac429bf9908847c04cf26baae6feb4d0419549549022940edd798d1",
+          "rootHash": "06ec38405ac429bf9908847c04cf26baae6feb4d0419549549022940edd798d1",
+          "headHash": "06ec38405ac429bf9908847c04cf26baae6feb4d0419549549022940edd798d1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+          "classification": "identical-current",
+          "workerHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "rootHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "headHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/auto-dream.ts",
+          "classification": "identical-current",
+          "workerHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "rootHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "headHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/auto-extract.ts",
+          "classification": "identical-current",
+          "workerHash": "13c4df3bc3762558475a737d6beb9f919bd9353c09ce51ce2e4a62a5a8161645",
+          "rootHash": "13c4df3bc3762558475a737d6beb9f919bd9353c09ce51ce2e4a62a5a8161645",
+          "headHash": "13c4df3bc3762558475a737d6beb9f919bd9353c09ce51ce2e4a62a5a8161645",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/index.ts",
+          "classification": "identical-current",
+          "workerHash": "e8283b8e57427055335fd35b00648264c3e7a38b78f449fbb273cae3aca873fb",
+          "rootHash": "e8283b8e57427055335fd35b00648264c3e7a38b78f449fbb273cae3aca873fb",
+          "headHash": "e8283b8e57427055335fd35b00648264c3e7a38b78f449fbb273cae3aca873fb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/long-term-memory.ts",
+          "classification": "identical-current",
+          "workerHash": "28e110bca1a5aee85c3dff93d1d99c12f231ee3281fba068a7cd578d1ae6cc7d",
+          "rootHash": "28e110bca1a5aee85c3dff93d1d99c12f231ee3281fba068a7cd578d1ae6cc7d",
+          "headHash": "28e110bca1a5aee85c3dff93d1d99c12f231ee3281fba068a7cd578d1ae6cc7d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/services/verification-controller.ts",
+          "classification": "divergent-review",
+          "workerHash": "9f8db23ddaf3c930f76bec421d2fb3508b40da3bbfcce0cc478d4e186ed20c32",
+          "rootHash": "7436d4dca90bde5f92e07a2b70d002329df9318523a4c477b5c0adbd8a02461a",
+          "headHash": "faa92429466be9e9cdea3d5b17991134d2daa639c8354ef1e5bc6e522a3f091f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/session-orchestrator.ts",
+          "classification": "divergent-review",
+          "workerHash": "c3c7dcc74dfa3629619d61f909c41bf208ff15b01158ab6923f2815e7f7de16a",
+          "rootHash": "d18068a07302707e326bad10d17d88fb373f4cff68f3ed7c19b783dcae29d9af",
+          "headHash": "0ac6fb1825b1d31fa73c02722c8818f504eb036236ed859910082d2c27265046",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/side-query.ts",
+          "classification": "identical-current",
+          "workerHash": "835f34dc680cb244131159dbb510d42e514848d3d72b1a2bd3f6905c878cf16e",
+          "rootHash": "835f34dc680cb244131159dbb510d42e514848d3d72b1a2bd3f6905c878cf16e",
+          "headHash": "835f34dc680cb244131159dbb510d42e514848d3d72b1a2bd3f6905c878cf16e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/package.json",
+          "classification": "divergent-review",
+          "workerHash": "e9cf76e6adb125595dd28465efc57de54b74a1b69a9ad70c337a39e75eb9af6a",
+          "rootHash": "dc075a51e4c7a23002782e98e6a6203f6bbe0d1ad82fe591ee53ead2c75b4a4f",
+          "headHash": "dc075a51e4c7a23002782e98e6a6203f6bbe0d1ad82fe591ee53ead2c75b4a4f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/config-loader.ts",
+          "classification": "identical-current",
+          "workerHash": "aa536146957b1fd9fefde3200ac1226dd5b4cdc0f262f20e1f9759a45bdcf9a2",
+          "rootHash": "aa536146957b1fd9fefde3200ac1226dd5b4cdc0f262f20e1f9759a45bdcf9a2",
+          "headHash": "aa536146957b1fd9fefde3200ac1226dd5b4cdc0f262f20e1f9759a45bdcf9a2",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/server.ts",
+          "classification": "identical-current",
+          "workerHash": "1f6b18b0db3775d4d2f17efbb3f5ccbf4a7ce6826a34fd423576a22c46365a9b",
+          "rootHash": "1f6b18b0db3775d4d2f17efbb3f5ccbf4a7ce6826a34fd423576a22c46365a9b",
+          "headHash": "1f6b18b0db3775d4d2f17efbb3f5ccbf4a7ce6826a34fd423576a22c46365a9b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/types.ts",
+          "classification": "identical-current",
+          "workerHash": "5649803fce87c8d648634502313d293c4924fa69fb61171ec8edff46a315a1bc",
+          "rootHash": "5649803fce87c8d648634502313d293c4924fa69fb61171ec8edff46a315a1bc",
+          "headHash": "5649803fce87c8d648634502313d293c4924fa69fb61171ec8edff46a315a1bc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-domain/package.json",
+          "classification": "divergent-review",
+          "workerHash": "f57ea1e0f09d83b9b41be8d386da8033940fbf735b3d4e002c5f664f1a90a867",
+          "rootHash": "9490101065d94e4cafe1a8d5788b0d649f9e977d5a771a5f3cc250e2837852f9",
+          "headHash": "9490101065d94e4cafe1a8d5788b0d649f9e977d5a771a5f3cc250e2837852f9",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-eval/package.json",
+          "classification": "divergent-review",
+          "workerHash": "c023e7dd476d04c8c197185636664a3b3457294d8960c5af82d9a4b9de277533",
+          "rootHash": "dffaaab30a352b16dbd123a1038a1110d4da7c793c405327ddfd133e9c8632b5",
+          "headHash": "dffaaab30a352b16dbd123a1038a1110d4da7c793c405327ddfd133e9c8632b5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-isolation/package.json",
+          "classification": "divergent-review",
+          "workerHash": "cad63e955bf05d94d2d78ef5c4d7c1a2ce4d4bbe753787a1a192f96f4eef40ca",
+          "rootHash": "b0cbda8051ff55288532922f2068a64c8f358fbbb3c725dd54d27528f70712a1",
+          "headHash": "b0cbda8051ff55288532922f2068a64c8f358fbbb3c725dd54d27528f70712a1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-learning/package.json",
+          "classification": "divergent-review",
+          "workerHash": "41cc976104a83b13593589b7523661206f0dd9c6c2dae51c124148fd6d84a126",
+          "rootHash": "c0777cc5d632383d5ff1c8cb190f9b7930158f141feb6eb1f52f00eee49c8ec1",
+          "headHash": "c0777cc5d632383d5ff1c8cb190f9b7930158f141feb6eb1f52f00eee49c8ec1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/package.json",
+          "classification": "divergent-review",
+          "workerHash": "7a042cda773715173638c043a21ae28654c21876743b32ce1a5c32f7ab1c8e2f",
+          "rootHash": "ba699fd7fb6cfc5f63fc2f77c147e523bc0aff4a2d149b4676a4790c09348cc2",
+          "headHash": "5a23e2f86c445f2d8828b8504fc52033ccee23fde5900b3e0b03c2bbd991395d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/config.ts",
+          "classification": "identical-current",
+          "workerHash": "e214f991663dbde60775febdbe3f0060169fa800eb8e830479460f886a260b37",
+          "rootHash": "e214f991663dbde60775febdbe3f0060169fa800eb8e830479460f886a260b37",
+          "headHash": "e214f991663dbde60775febdbe3f0060169fa800eb8e830479460f886a260b37",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/connection.ts",
+          "classification": "divergent-review",
+          "workerHash": "ab88be4f512a7edea279b91f0608a4059658cd0387a6d3305f378cc1fa5a76d3",
+          "rootHash": "95a079d354e6bf1a4cfffdca2c884d112e0c5593ecddcd48982a2d3fd4f178b0",
+          "headHash": "0ce05da596ae76707882ee69af9f1a808e05b8fff1e15bd557630b354436a305",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/index.ts",
+          "classification": "identical-committed",
+          "workerHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "rootHash": "5f1d39ca3f7c6657e0020532ae6111d26e5c0f6feac00e8747e71394274ccff4",
+          "headHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/lsp-service.ts",
+          "classification": "divergent-review",
+          "workerHash": "d56a0155b76d74ebae852bed878a21c85c19cc03fa16981d7dab833c9418d2a7",
+          "rootHash": "5eb3243011e85a85956f82e2fc69e94f365cbd07aa870825524aeff671cc2ecf",
+          "headHash": "5eb3243011e85a85956f82e2fc69e94f365cbd07aa870825524aeff671cc2ecf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/types.ts",
+          "classification": "identical-current",
+          "workerHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "rootHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "headHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-paths/package.json",
+          "classification": "divergent-review",
+          "workerHash": "2aeeb8c0493b0eb307ab43c4a58943420668097f3f101bb3c6741545eabaca2b",
+          "rootHash": "1053634caf1891399a0eab165a1ae415c5638f464baf06b3e012d9b206b4ebc9",
+          "headHash": "1053634caf1891399a0eab165a1ae415c5638f464baf06b3e012d9b206b4ebc9",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-providers/package.json",
+          "classification": "divergent-review",
+          "workerHash": "179ae55498ec29dccc7618af287c28304e758bd622c0dcb7360398c2c6301e31",
+          "rootHash": "22362936a016d68f69f103f34a97e857163e1837c16dd96cfb6a00ea56d0a3e3",
+          "headHash": "22362936a016d68f69f103f34a97e857163e1837c16dd96cfb6a00ea56d0a3e3",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-session/package.json",
+          "classification": "divergent-review",
+          "workerHash": "123fde368b1258d51e9c61d78826806fb019a8b50c2d56aa58e50720ca3fe186",
+          "rootHash": "577f26ac25f6b5dee15f5dfeb24c561aed64b8dfb75f76b5467fd9ad9dfa271f",
+          "headHash": "577f26ac25f6b5dee15f5dfeb24c561aed64b8dfb75f76b5467fd9ad9dfa271f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/package.json",
+          "classification": "divergent-review",
+          "workerHash": "db9e1d3a3212adf0e68ec07e3d582c91f466812e8313b223f28e77bc0132afc3",
+          "rootHash": "47b7f0d2f26d7b0ca86acf86b4a6c2dfc5bcae7f305cfab453da772b3ec1ae86",
+          "headHash": "47b7f0d2f26d7b0ca86acf86b4a6c2dfc5bcae7f305cfab453da772b3ec1ae86",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/lsp-registry.ts",
+          "classification": "identical-current",
+          "workerHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "rootHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "headHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/tools/lsp.ts",
+          "classification": "identical-current",
+          "workerHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "rootHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "headHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/package.json",
+          "classification": "divergent-review",
+          "workerHash": "8f2ff7fc2132b601d9d1323186305835e0f7365f9390ab3c0fac1bf63fa401fe",
+          "rootHash": "a63ea0ea8d47a90aa6e7f0d9594dbcff5d40acdfd3b15fe06024552594c332fa",
+          "headHash": "a63ea0ea8d47a90aa6e7f0d9594dbcff5d40acdfd3b15fe06024552594c332fa",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/commands/commands.ts",
+          "classification": "identical-current",
+          "workerHash": "c2c161c732565d31b4447071791450eecc676ebbbf86cd614b00501ee6876a05",
+          "rootHash": "c2c161c732565d31b4447071791450eecc676ebbbf86cd614b00501ee6876a05",
+          "headHash": "c2c161c732565d31b4447071791450eecc676ebbbf86cd614b00501ee6876a05",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/tui.tsx",
+          "classification": "identical-current",
+          "workerHash": "95566cf6a2c860dee943050f8b5636e698727c3912fb58b2acc8da4f6efc3fa4",
+          "rootHash": "95566cf6a2c860dee943050f8b5636e698727c3912fb58b2acc8da4f6efc3fa4",
+          "headHash": "95566cf6a2c860dee943050f8b5636e698727c3912fb58b2acc8da4f6efc3fa4",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/types.ts",
+          "classification": "identical-current",
+          "workerHash": "be500ba3f2527a89367ec13dd6c5ea5dc5a3233d2416d38cb89e304fa8249f37",
+          "rootHash": "be500ba3f2527a89367ec13dd6c5ea5dc5a3233d2416d38cb89e304fa8249f37",
+          "headHash": "be500ba3f2527a89367ec13dd6c5ea5dc5a3233d2416d38cb89e304fa8249f37",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/configured-endpoint.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "rootHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "headHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/controller-cli-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "rootHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "headHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/goal-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "a3ece8c28270b049719fbf781b33d56362140929488f1d7cc102fcb806e63f41",
+          "rootHash": "a3ece8c28270b049719fbf781b33d56362140929488f1d7cc102fcb806e63f41",
+          "headHash": "a3ece8c28270b049719fbf781b33d56362140929488f1d7cc102fcb806e63f41",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/goal-verification-forwarding.test.ts",
+          "classification": "identical-current",
+          "workerHash": "6cb364132739c0d74c1eda8007eea012b663dd499b2359f25033b3a60af53aaf",
+          "rootHash": "6cb364132739c0d74c1eda8007eea012b663dd499b2359f25033b3a60af53aaf",
+          "headHash": "6cb364132739c0d74c1eda8007eea012b663dd499b2359f25033b3a60af53aaf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/lsp-exit.test.ts",
+          "classification": "identical-current",
+          "workerHash": "2f31e19b18aafa531236a5d44ec810cf8b15cae5386504f7c38d6666802f505e",
+          "rootHash": "2f31e19b18aafa531236a5d44ec810cf8b15cae5386504f7c38d6666802f505e",
+          "headHash": "2f31e19b18aafa531236a5d44ec810cf8b15cae5386504f7c38d6666802f505e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/provider-adapter-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "rootHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "headHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+          "classification": "identical-current",
+          "workerHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "rootHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "headHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/tool-context-mode-boundary.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c61fbd4fa2c70176fe618153e5b344fa9f1ed8bc7eec14d05f1a279557da6367",
+          "rootHash": "c61fbd4fa2c70176fe618153e5b344fa9f1ed8bc7eec14d05f1a279557da6367",
+          "headHash": "c61fbd4fa2c70176fe618153e5b344fa9f1ed8bc7eec14d05f1a279557da6367",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/tool-context.test.ts",
+          "classification": "identical-current",
+          "workerHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "rootHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "headHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts",
+          "classification": "identical-committed",
+          "workerHash": "e1f1cacf14e13fbcca4d89e81b597b276f31add5fff780b18c7d88656dc585c6",
+          "rootHash": "9c4061c8a03725927ed1dcf6e7af46a3f022d4b311b44db7f6386a7fab0df53a",
+          "headHash": "e1f1cacf14e13fbcca4d89e81b597b276f31add5fff780b18c7d88656dc585c6",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/help-program.ts",
+          "classification": "identical-current",
+          "workerHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "rootHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "headHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/provider-adapter.ts",
+          "classification": "identical-current",
+          "workerHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "rootHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "headHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/tool-context.ts",
+          "classification": "identical-current",
+          "workerHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "rootHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "headHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/workflow-runtime.ts",
+          "classification": "identical-committed",
+          "workerHash": "6fb19b5329aa79d8824b7d58c4394285386336a4664c3d43b9f5f53482fcf3ee",
+          "rootHash": "1b70ead2d9097a71ded2a252cd0454c224eee6421d3571fa54d5e0591a265605",
+          "headHash": "6fb19b5329aa79d8824b7d58c4394285386336a4664c3d43b9f5f53482fcf3ee",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/bounded-repair.test.ts",
+          "classification": "identical-current",
+          "workerHash": "38d20898870c50b944e2f85ff37aeb6ed2e82817ce9eaef8fd5bd0e10b462f3f",
+          "rootHash": "38d20898870c50b944e2f85ff37aeb6ed2e82817ce9eaef8fd5bd0e10b462f3f",
+          "headHash": "38d20898870c50b944e2f85ff37aeb6ed2e82817ce9eaef8fd5bd0e10b462f3f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "rootHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "headHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+          "classification": "identical-committed",
+          "workerHash": "2f1f02e25ff06df4d0d6402b47d7251e7f28d6f547d7c3841bf3df8c5c402d0c",
+          "rootHash": "7f1e604e140bb7a5bcfbf0de197308e77aa420eb33115d7c37e237236b996c26",
+          "headHash": "2f1f02e25ff06df4d0d6402b47d7251e7f28d6f547d7c3841bf3df8c5c402d0c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/controller-core-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "rootHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "headHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/controller-core-fresh-spec.test.ts",
+          "classification": "identical-current",
+          "workerHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "rootHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "headHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/cost-spend-snapshot.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5a376559b93f0fa9d88bb21cebb7cb913154754365ccfca39ae7631ab322eecb",
+          "rootHash": "5a376559b93f0fa9d88bb21cebb7cb913154754365ccfca39ae7631ab322eecb",
+          "headHash": "5a376559b93f0fa9d88bb21cebb7cb913154754365ccfca39ae7631ab322eecb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/delegation-caller.test.ts",
+          "classification": "identical-current",
+          "workerHash": "1689a1478f08df87c4a9e6400e421b7ef4f6fb500da99262acc48b55b3ab18ba",
+          "rootHash": "1689a1478f08df87c4a9e6400e421b7ef4f6fb500da99262acc48b55b3ab18ba",
+          "headHash": "1689a1478f08df87c4a9e6400e421b7ef4f6fb500da99262acc48b55b3ab18ba",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/provider-adapter.test.ts",
+          "classification": "identical-current",
+          "workerHash": "008009af080771e4fed2592df4148d1a86a96b2ed8be6d4632efd17ec256677c",
+          "rootHash": "008009af080771e4fed2592df4148d1a86a96b2ed8be6d4632efd17ec256677c",
+          "headHash": "008009af080771e4fed2592df4148d1a86a96b2ed8be6d4632efd17ec256677c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/reviewer-verdict-validation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "rootHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "headHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/side-query-deadline.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ad479b6b0e1fd9446f295276589314bee5c6f04d3c9316e10368e8bf13f17ef0",
+          "rootHash": "ad479b6b0e1fd9446f295276589314bee5c6f04d3c9316e10368e8bf13f17ef0",
+          "headHash": "ad479b6b0e1fd9446f295276589314bee5c6f04d3c9316e10368e8bf13f17ef0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/side-query-lock-error.test.ts",
+          "classification": "identical-current",
+          "workerHash": "f0ea9fec1ad050d39ed92727febdc04b07f7bae7a6411cf83ce4e824da3d0acc",
+          "rootHash": "f0ea9fec1ad050d39ed92727febdc04b07f7bae7a6411cf83ce4e824da3d0acc",
+          "headHash": "f0ea9fec1ad050d39ed92727febdc04b07f7bae7a6411cf83ce4e824da3d0acc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/side-query-model.test.ts",
+          "classification": "identical-current",
+          "workerHash": "1ac6cb7aa2867ac70aa43e061beed83c210e6f206ce288ce4cd79cc8b2d644b1",
+          "rootHash": "1ac6cb7aa2867ac70aa43e061beed83c210e6f206ce288ce4cd79cc8b2d644b1",
+          "headHash": "1ac6cb7aa2867ac70aa43e061beed83c210e6f206ce288ce4cd79cc8b2d644b1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/verification-tool-registration.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "rootHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "headHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/__tests__/worktree-cancellation.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "rootHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "headHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/__tests__/worktree-dirty.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5e78660206e16b8e87b3b75b3d0d4e49f314d640b9be6b79f720370285cfdb9e",
+          "rootHash": "5e78660206e16b8e87b3b75b3d0d4e49f314d640b9be6b79f720370285cfdb9e",
+          "headHash": "5e78660206e16b8e87b3b75b3d0d4e49f314d640b9be6b79f720370285cfdb9e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/agent-tool-loop-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "rootHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "headHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/aggregate-failure.test.ts",
+          "classification": "identical-current",
+          "workerHash": "90a8041c298cdd0c7010d793bf8af9be73af1eab410eb7e7d807758a1c565859",
+          "rootHash": "90a8041c298cdd0c7010d793bf8af9be73af1eab410eb7e7d807758a1c565859",
+          "headHash": "90a8041c298cdd0c7010d793bf8af9be73af1eab410eb7e7d807758a1c565859",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/aggregation-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "09e76d8c4c3e51f8e5ff39704464c568d88f30b83c7a24a455743b26ac5f33eb",
+          "rootHash": "09e76d8c4c3e51f8e5ff39704464c568d88f30b83c7a24a455743b26ac5f33eb",
+          "headHash": "09e76d8c4c3e51f8e5ff39704464c568d88f30b83c7a24a455743b26ac5f33eb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/coordinator-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "e9794bb651e745166e9661f9c0dd00028de186838a2ce8b7e4dcb5110850a803",
+          "rootHash": "e9794bb651e745166e9661f9c0dd00028de186838a2ce8b7e4dcb5110850a803",
+          "headHash": "e9794bb651e745166e9661f9c0dd00028de186838a2ce8b7e4dcb5110850a803",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/merge-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "da954757fbbeb3e0279f7f0540abef6d170cf54e39a063e38262ad2e1a0e51b3",
+          "rootHash": "da954757fbbeb3e0279f7f0540abef6d170cf54e39a063e38262ad2e1a0e51b3",
+          "headHash": "da954757fbbeb3e0279f7f0540abef6d170cf54e39a063e38262ad2e1a0e51b3",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/path-from-task-content.test.ts",
+          "classification": "identical-current",
+          "workerHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "rootHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "headHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/stagger-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "7ab10fea41ca5463f84e355f35f305f986e4929a8244a5dcc9ebbf6531141b2a",
+          "rootHash": "7ab10fea41ca5463f84e355f35f305f986e4929a8244a5dcc9ebbf6531141b2a",
+          "headHash": "7ab10fea41ca5463f84e355f35f305f986e4929a8244a5dcc9ebbf6531141b2a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "rootHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "headHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-execution-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "rootHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "headHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-limits.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "rootHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "headHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-review.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "rootHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "headHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/review-verdict.ts",
+          "classification": "identical-current",
+          "workerHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "rootHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "headHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/auto-dream-recurrence.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "rootHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "headHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/runtime-memory.test.ts",
+          "classification": "identical-current",
+          "workerHash": "373f5d68d667384618f8ec23d966e6b2646e9481c9ad31085ba055ae004dcf3d",
+          "rootHash": "373f5d68d667384618f8ec23d966e6b2646e9481c9ad31085ba055ae004dcf3d",
+          "headHash": "373f5d68d667384618f8ec23d966e6b2646e9481c9ad31085ba055ae004dcf3d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+          "classification": "divergent-review",
+          "workerHash": "e348ced4a344d12338d00850bf7c0c207809aff9fb1164846f1586fc829f0a1b",
+          "rootHash": "40dc2a324579af6176cb104c7af772315783e91b5894dde3af26cb7a420aa751",
+          "headHash": "40dc2a324579af6176cb104c7af772315783e91b5894dde3af26cb7a420aa751",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/provider-adapter.ts",
+          "classification": "divergent-review",
+          "workerHash": "0bdd73d5a60607d6529faef7e08729161afff2c8add475a186178d0f5030f955",
+          "rootHash": "a872e325d8d7aed6ccd3573a4d06dd69323097183367535888c1d4bf466841a6",
+          "headHash": "a872e325d8d7aed6ccd3573a4d06dd69323097183367535888c1d4bf466841a6",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/utils/abort.ts",
+          "classification": "identical-current",
+          "workerHash": "60cad5243099edd03104f680880c96e2b8485cef8b4f719a8050022441ef0076",
+          "rootHash": "60cad5243099edd03104f680880c96e2b8485cef8b4f719a8050022441ef0076",
+          "headHash": "60cad5243099edd03104f680880c96e2b8485cef8b4f719a8050022441ef0076",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/__tests__/goal-input.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9ec8651d4771af306ca6b94bf2b4e721e0e5691bd8165ff98856686fae964a2b",
+          "rootHash": "9ec8651d4771af306ca6b94bf2b4e721e0e5691bd8165ff98856686fae964a2b",
+          "headHash": "9ec8651d4771af306ca6b94bf2b4e721e0e5691bd8165ff98856686fae964a2b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/goal-input.ts",
+          "classification": "identical-current",
+          "workerHash": "8f5580ac5f30eb34da4eef65ef9cd14a8a4b8c59ca13425fe64189801b0e9715",
+          "rootHash": "8f5580ac5f30eb34da4eef65ef9cd14a8a4b8c59ca13425fe64189801b0e9715",
+          "headHash": "8f5580ac5f30eb34da4eef65ef9cd14a8a4b8c59ca13425fe64189801b0e9715",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/__tests__/accounting-and-subscriptions.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c9df04fa7a59a3113e8bc34e50c33f808b92291a908d1aeb13337ca6ea84f062",
+          "rootHash": "c9df04fa7a59a3113e8bc34e50c33f808b92291a908d1aeb13337ca6ea84f062",
+          "headHash": "c9df04fa7a59a3113e8bc34e50c33f808b92291a908d1aeb13337ca6ea84f062",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/__tests__/configured-endpoint.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "rootHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "headHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/__tests__/provider-execution.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c6b34b33e4870e5886ddab953a63577b558bbcbb7ad3d3a8bc8697ae76f93a7b",
+          "rootHash": "c6b34b33e4870e5886ddab953a63577b558bbcbb7ad3d3a8bc8697ae76f93a7b",
+          "headHash": "c6b34b33e4870e5886ddab953a63577b558bbcbb7ad3d3a8bc8697ae76f93a7b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-cleanup-ownership.test.ts",
+          "classification": "identical-current",
+          "workerHash": "31473a003acbc9d2d2e0e6ab9e5de9edbaa26d52e755808b630a02ec9c3b6f03",
+          "rootHash": "31473a003acbc9d2d2e0e6ab9e5de9edbaa26d52e755808b630a02ec9c3b6f03",
+          "headHash": "31473a003acbc9d2d2e0e6ab9e5de9edbaa26d52e755808b630a02ec9c3b6f03",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-contract.test.ts",
+          "classification": "identical-current",
+          "workerHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "rootHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "headHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-high-fixes.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "rootHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "headHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-lifecycle.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "fa45671e4478a35a5b2c5dd9b56dace56b4f30121cc615becca93aa8477a0a9c",
+          "rootHash": "fa45671e4478a35a5b2c5dd9b56dace56b4f30121cc615becca93aa8477a0a9c",
+          "headHash": "fa45671e4478a35a5b2c5dd9b56dace56b4f30121cc615becca93aa8477a0a9c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-quality-cleanup.test.ts",
+          "classification": "identical-current",
+          "workerHash": "8423bbf5c280fafd1023564e84a80a66e3fdbac5c235abf9d8cfd2fc0578ab74",
+          "rootHash": "8423bbf5c280fafd1023564e84a80a66e3fdbac5c235abf9d8cfd2fc0578ab74",
+          "headHash": "8423bbf5c280fafd1023564e84a80a66e3fdbac5c235abf9d8cfd2fc0578ab74",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "fe698876b6c13c2511c7eade3f1d8cacf0943d4b59cebc9c46c9a835a6339d97",
+          "rootHash": "c6204cbabf9afccf3a586e7301685ae5eef94fe0906c620eb32d94b7a53f2040",
+          "headHash": "c6204cbabf9afccf3a586e7301685ae5eef94fe0906c620eb32d94b7a53f2040",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-availability.test.ts",
+          "classification": "identical-current",
+          "workerHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "rootHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "headHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-registry-concurrency.test.ts",
+          "classification": "identical-current",
+          "workerHash": "24611ff05711598a0276a2009d6da38c08bee3166351baf6d14ee1578f46882f",
+          "rootHash": "24611ff05711598a0276a2009d6da38c08bee3166351baf6d14ee1578f46882f",
+          "headHash": "24611ff05711598a0276a2009d6da38c08bee3166351baf6d14ee1578f46882f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-startup-boundary.test.ts",
+          "classification": "identical-current",
+          "workerHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "rootHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "headHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-trust.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "rootHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "headHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-typescript.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "30a749c7b9804994c7c0e00f280c788ade7159b4e7a32967759d159dd0ff0ede",
+          "rootHash": "30a749c7b9804994c7c0e00f280c788ade7159b4e7a32967759d159dd0ff0ede",
+          "headHash": "30a749c7b9804994c7c0e00f280c788ade7159b4e7a32967759d159dd0ff0ede",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/__tests__/goal-verification-forwarding.test.ts",
+          "classification": "identical-current",
+          "workerHash": "faf21817819b728585714ae806170c50c9172e58d427ddb695c8d37f5049704a",
+          "rootHash": "faf21817819b728585714ae806170c50c9172e58d427ddb695c8d37f5049704a",
+          "headHash": "faf21817819b728585714ae806170c50c9172e58d427ddb695c8d37f5049704a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/__tests__/workflow-forwarding.test.ts",
+          "classification": "identical-current",
+          "workerHash": "6b9291858c457c9c0bc9c833a48f33a9fc0ab5e3ea7e98ce819f3523873f24aa",
+          "rootHash": "6b9291858c457c9c0bc9c833a48f33a9fc0ab5e3ea7e98ce819f3523873f24aa",
+          "headHash": "6b9291858c457c9c0bc9c833a48f33a9fc0ab5e3ea7e98ce819f3523873f24aa",
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "head": "78246a2fcc88016e3704f56f90f566a7dd122255",
+      "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\9",
+      "entries": [
+        {
+          "file": ".github/workflows/ci.yml",
+          "classification": "divergent-review",
+          "workerHash": "79493291ac927aa5a9c5c346923ab2b39ff2bf9b33d02d79e9e2fe76bcbc6f1f",
+          "rootHash": "f56064862dc61edb91a3355bbef4c097dcb08b181b6baf197a49b71d2f9504b9",
+          "headHash": "f56064862dc61edb91a3355bbef4c097dcb08b181b6baf197a49b71d2f9504b9",
+          "deleted": false
+        },
+        {
+          "file": ".github/workflows/e2e-smoke.yml",
+          "classification": "divergent-review",
+          "workerHash": "2a597f03775067169327cfffb96d29d9c609201109838fedeeb4025f1dea3a2e",
+          "rootHash": "a93b1a277ec57b52fd9ed3fc97e8d97930dd03f76da56fae3fec8b8051fd7190",
+          "headHash": "a93b1a277ec57b52fd9ed3fc97e8d97930dd03f76da56fae3fec8b8051fd7190",
+          "deleted": false
+        },
+        {
+          "file": ".github/workflows/release.yml",
+          "classification": "divergent-review",
+          "workerHash": "d124e9dddc3ecd8be8e7dc16485fc00b49804e448936237246114476ccf5428e",
+          "rootHash": "a290d3376c6371f363255cf25e3bd22cf5cc140c620e64a9466023ebfb9f0378",
+          "headHash": "a290d3376c6371f363255cf25e3bd22cf5cc140c620e64a9466023ebfb9f0378",
+          "deleted": false
+        },
+        {
+          "file": "AGENTS.md",
+          "classification": "divergent-review",
+          "workerHash": "659e79ce9ddd7b8711aff4ae014c6a7c81f5d71c1148e67c3f4d0845839bd41a",
+          "rootHash": "be34df78d4e0371b92daf5003f0c70eea237ba71720697f45199ed833a9fb5ab",
+          "headHash": "b70742f568b4644f2e9610dd3b229142a89f7f84f97ee270a2a4a10d45723460",
+          "deleted": false
+        },
+        {
+          "file": "CLAUDE.md",
+          "classification": "divergent-review",
+          "workerHash": "73cd5c8f69e536a0b477c27036a2d3707170e1e857e797ca42134a84ae2f1cee",
+          "rootHash": "59c905a59961725b75e6a4671b34f6d440c2a891e4d723454f7ec6626f8a91c6",
+          "headHash": "a6e5036f813b5ce2d3502ae4eb320779080a5a167508f77398ce507af8631e89",
+          "deleted": false
+        },
+        {
+          "file": "DOCS/DAILY_DRIVER_STATUS.md",
+          "classification": "divergent-review",
+          "workerHash": "da2e162dfa43732d76f3acc70a6c5186ef1830899d74771518746142c225d81b",
+          "rootHash": "96b1914d87975de8bff9ac0cb9e4631c9919f48c486cdb7bb5d204cf60db6b6e",
+          "headHash": "96b1914d87975de8bff9ac0cb9e4631c9919f48c486cdb7bb5d204cf60db6b6e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/cli-router.ts",
+          "classification": "divergent-review",
+          "workerHash": "e073947b46a916c7ebf1a4db3711ed4f697b665ff52eec0cde27398720b3840d",
+          "rootHash": "d88526fd952d6eed6182c89d744b65dfe890b9ada203ae280ee1e784c1125f13",
+          "headHash": "b02e2f6d8fe24396d89cfc462f2f3b121fd5fc9f2c108a8bb7a22dea113d96df",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/registry.ts",
+          "classification": "identical-current",
+          "workerHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "rootHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "headHash": "eac3be0ecd5e5c10debd1d58bbd9b6a0d16f5025bf8bed16f6d18a683d37e9d0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/commands/workflow.ts",
+          "classification": "identical-committed",
+          "workerHash": "1924e1914fb543f9013b6be0a82190a52cda406944c46f36cc9c5c21ab88fcfd",
+          "rootHash": "ed58108a7d0890564366be0ea438d74ca23694cb9af9bee2dc3afb2014925828",
+          "headHash": "1924e1914fb543f9013b6be0a82190a52cda406944c46f36cc9c5c21ab88fcfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/config-loader.ts",
+          "classification": "identical-current",
+          "workerHash": "41848dc657602a3f2ecbb700ffe84a271dd112631a417e6e6144549b0b4c3da3",
+          "rootHash": "41848dc657602a3f2ecbb700ffe84a271dd112631a417e6e6144549b0b4c3da3",
+          "headHash": "41848dc657602a3f2ecbb700ffe84a271dd112631a417e6e6144549b0b4c3da3",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/eval-runner.ts",
+          "classification": "divergent-review",
+          "workerHash": "6c4f7cb72bde60067dcdfdfb517b819878c790aa59dafdf39ff4a532f5a8ff0d",
+          "rootHash": "db0e0a6478a0a1e7e2e00511d8209935a8d3cf0cad9c508a39b32b8f8a97ab42",
+          "headHash": "db0e0a6478a0a1e7e2e00511d8209935a8d3cf0cad9c508a39b32b8f8a97ab42",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/index.ts",
+          "classification": "divergent-review",
+          "workerHash": "f6e5e488cf9dad9604f75291c19d4b5733a3d97ea3a0c318656b47f54de48d67",
+          "rootHash": "04485f699db474693ed4f9d1d6862d317da7a46f3e66104177a36032ef9fa970",
+          "headHash": "04485f699db474693ed4f9d1d6862d317da7a46f3e66104177a36032ef9fa970",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/session-orchestrator.test.ts",
+          "classification": "identical-current",
+          "workerHash": "1f3831b40e09de58dc7fcdd047aa8db99a56ba038762f519b17a02e6fe09ab4a",
+          "rootHash": "1f3831b40e09de58dc7fcdd047aa8db99a56ba038762f519b17a02e6fe09ab4a",
+          "headHash": "1f3831b40e09de58dc7fcdd047aa8db99a56ba038762f519b17a02e6fe09ab4a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/worktree-isolation.ts",
+          "classification": "identical-current",
+          "workerHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "rootHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "headHash": "1196db5844a65836fcfc27339df40e019a094706bdec897004875f912c5caebd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/result-aggregator.test.ts",
+          "classification": "identical-current",
+          "workerHash": "3ecba728124888d6df20bd826c8c92855dce58c0d76f6a85e54c9f9fdb423684",
+          "rootHash": "3ecba728124888d6df20bd826c8c92855dce58c0d76f6a85e54c9f9fdb423684",
+          "headHash": "3ecba728124888d6df20bd826c8c92855dce58c0d76f6a85e54c9f9fdb423684",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+          "classification": "identical-current",
+          "workerHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "rootHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "headHash": "579420a07d89ce5da94a08e43bbc4e1a843b152cc2a2a3bbb2faf87d0bee4a8a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+          "classification": "identical-current",
+          "workerHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "rootHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "headHash": "943bbbb7395476fd1c46be65927616b71307567c89a9523db4e55eaf97748b28",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+          "classification": "identical-committed",
+          "workerHash": "2ea108a66bf8c7a7d4dc5152f590369dc56b19bf42b0ffc2eb3eddbb82810a69",
+          "rootHash": "079784f5d2c1f50015eaaaed4bf6239913bc1ec56c59d04338d7e0e6f77b4b1d",
+          "headHash": "2ea108a66bf8c7a7d4dc5152f590369dc56b19bf42b0ffc2eb3eddbb82810a69",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/deliberation/types.ts",
+          "classification": "identical-committed",
+          "workerHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "rootHash": "53091e455f8e8a7ffd932a75e6891dae22c8041ac30e14af1f16186c7d171885",
+          "headHash": "78819714f37da66a2ce081fb0ddd60992285e61ac6334caa4437f2c9057fbcec",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/duo-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "rootHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "headHash": "0fa98d33eb10f7f367fded6ae0c0890d69cb74d22722891b3192384d1e75671f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "rootHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "headHash": "e69753060746e336bffc8a0f5991777341b4f340906c3aa4d49af7c3cdf40ec9",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/path-from-task.ts",
+          "classification": "identical-current",
+          "workerHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "rootHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "headHash": "7587d87dc8da18e072d6fac3fc508527ce91b740628c38a2d2eb9cb62d3c0e10",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/result-aggregator.ts",
+          "classification": "identical-current",
+          "workerHash": "7d896637c741c1cce19eda6776c40710f2d4efd3aabcb43d96b1932e70e28cbc",
+          "rootHash": "7d896637c741c1cce19eda6776c40710f2d4efd3aabcb43d96b1932e70e28cbc",
+          "headHash": "7d896637c741c1cce19eda6776c40710f2d4efd3aabcb43d96b1932e70e28cbc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/solo-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "rootHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "headHash": "5adcfad5748293c10b90e8fd0b2789c5b8cdfc8e4d8b4abfce9fdb864bf8fabc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+          "classification": "identical-current",
+          "workerHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "rootHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "headHash": "06aef8fb746f10617d4e0eecaa22ea8d19c5909ec8186f68888c27f370f8a841",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+          "classification": "divergent-review",
+          "workerHash": "3cb98ff73e25909f0180d744fdd6e450bbbac96d9418f8c0e1da4583af666e34",
+          "rootHash": "75e2910a2dc30198908ed5981d2ebf66a0f3f89f805c055c7171c57ccb908400",
+          "headHash": "75e2910a2dc30198908ed5981d2ebf66a0f3f89f805c055c7171c57ccb908400",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/trio-executor.ts",
+          "classification": "identical-current",
+          "workerHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "rootHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "headHash": "7cdb65a55abae63af552c1217dddbcb69f683d509a63b4507decb7ee4378cbde",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/trio-types.ts",
+          "classification": "identical-current",
+          "workerHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "rootHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "headHash": "eb58c69351a73fa8982c2b3fd7f224f530a0a39fd4b079ca2d4035cddebd4e68",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/types.ts",
+          "classification": "identical-current",
+          "workerHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "rootHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "headHash": "640eec61ef098357abda3634e4710add7bf51890d6b6e451b783f53333aa7968",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/cost-tracker.ts",
+          "classification": "identical-current",
+          "workerHash": "985baf81c0a8c31a6be31ea65728c7f4542f65b07cdb4f55286a98ce73c7f1c7",
+          "rootHash": "985baf81c0a8c31a6be31ea65728c7f4542f65b07cdb4f55286a98ce73c7f1c7",
+          "headHash": "985baf81c0a8c31a6be31ea65728c7f4542f65b07cdb4f55286a98ce73c7f1c7",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/index.ts",
+          "classification": "identical-current",
+          "workerHash": "06ec38405ac429bf9908847c04cf26baae6feb4d0419549549022940edd798d1",
+          "rootHash": "06ec38405ac429bf9908847c04cf26baae6feb4d0419549549022940edd798d1",
+          "headHash": "06ec38405ac429bf9908847c04cf26baae6feb4d0419549549022940edd798d1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+          "classification": "identical-current",
+          "workerHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "rootHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "headHash": "e6a8f7550c96a6e68b1813629129eee09fff1feddc779fac272c393a4cec6a2a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/auto-dream.ts",
+          "classification": "identical-current",
+          "workerHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "rootHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "headHash": "c7bad2c965984d3f7173225d96a15a230efcf55dd3ff99ee69a71bdc46d5e499",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/auto-extract.ts",
+          "classification": "identical-current",
+          "workerHash": "13c4df3bc3762558475a737d6beb9f919bd9353c09ce51ce2e4a62a5a8161645",
+          "rootHash": "13c4df3bc3762558475a737d6beb9f919bd9353c09ce51ce2e4a62a5a8161645",
+          "headHash": "13c4df3bc3762558475a737d6beb9f919bd9353c09ce51ce2e4a62a5a8161645",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/index.ts",
+          "classification": "identical-current",
+          "workerHash": "e8283b8e57427055335fd35b00648264c3e7a38b78f449fbb273cae3aca873fb",
+          "rootHash": "e8283b8e57427055335fd35b00648264c3e7a38b78f449fbb273cae3aca873fb",
+          "headHash": "e8283b8e57427055335fd35b00648264c3e7a38b78f449fbb273cae3aca873fb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/long-term-memory.ts",
+          "classification": "identical-current",
+          "workerHash": "28e110bca1a5aee85c3dff93d1d99c12f231ee3281fba068a7cd578d1ae6cc7d",
+          "rootHash": "28e110bca1a5aee85c3dff93d1d99c12f231ee3281fba068a7cd578d1ae6cc7d",
+          "headHash": "28e110bca1a5aee85c3dff93d1d99c12f231ee3281fba068a7cd578d1ae6cc7d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/services/verification-controller.ts",
+          "classification": "divergent-review",
+          "workerHash": "9f8db23ddaf3c930f76bec421d2fb3508b40da3bbfcce0cc478d4e186ed20c32",
+          "rootHash": "7436d4dca90bde5f92e07a2b70d002329df9318523a4c477b5c0adbd8a02461a",
+          "headHash": "faa92429466be9e9cdea3d5b17991134d2daa639c8354ef1e5bc6e522a3f091f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/session-orchestrator.ts",
+          "classification": "divergent-review",
+          "workerHash": "7055ed6eccf257d2466f0ff2ed17db1620c73e30fed203cf025a4e55270fa94f",
+          "rootHash": "d18068a07302707e326bad10d17d88fb373f4cff68f3ed7c19b783dcae29d9af",
+          "headHash": "0ac6fb1825b1d31fa73c02722c8818f504eb036236ed859910082d2c27265046",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/side-query.ts",
+          "classification": "identical-current",
+          "workerHash": "835f34dc680cb244131159dbb510d42e514848d3d72b1a2bd3f6905c878cf16e",
+          "rootHash": "835f34dc680cb244131159dbb510d42e514848d3d72b1a2bd3f6905c878cf16e",
+          "headHash": "835f34dc680cb244131159dbb510d42e514848d3d72b1a2bd3f6905c878cf16e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/config-loader.ts",
+          "classification": "identical-current",
+          "workerHash": "aa536146957b1fd9fefde3200ac1226dd5b4cdc0f262f20e1f9759a45bdcf9a2",
+          "rootHash": "aa536146957b1fd9fefde3200ac1226dd5b4cdc0f262f20e1f9759a45bdcf9a2",
+          "headHash": "aa536146957b1fd9fefde3200ac1226dd5b4cdc0f262f20e1f9759a45bdcf9a2",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/server.ts",
+          "classification": "identical-current",
+          "workerHash": "1f6b18b0db3775d4d2f17efbb3f5ccbf4a7ce6826a34fd423576a22c46365a9b",
+          "rootHash": "1f6b18b0db3775d4d2f17efbb3f5ccbf4a7ce6826a34fd423576a22c46365a9b",
+          "headHash": "1f6b18b0db3775d4d2f17efbb3f5ccbf4a7ce6826a34fd423576a22c46365a9b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/types.ts",
+          "classification": "identical-current",
+          "workerHash": "5649803fce87c8d648634502313d293c4924fa69fb61171ec8edff46a315a1bc",
+          "rootHash": "5649803fce87c8d648634502313d293c4924fa69fb61171ec8edff46a315a1bc",
+          "headHash": "5649803fce87c8d648634502313d293c4924fa69fb61171ec8edff46a315a1bc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/config.ts",
+          "classification": "identical-current",
+          "workerHash": "e214f991663dbde60775febdbe3f0060169fa800eb8e830479460f886a260b37",
+          "rootHash": "e214f991663dbde60775febdbe3f0060169fa800eb8e830479460f886a260b37",
+          "headHash": "e214f991663dbde60775febdbe3f0060169fa800eb8e830479460f886a260b37",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/connection.ts",
+          "classification": "divergent-review",
+          "workerHash": "ab88be4f512a7edea279b91f0608a4059658cd0387a6d3305f378cc1fa5a76d3",
+          "rootHash": "95a079d354e6bf1a4cfffdca2c884d112e0c5593ecddcd48982a2d3fd4f178b0",
+          "headHash": "0ce05da596ae76707882ee69af9f1a808e05b8fff1e15bd557630b354436a305",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/index.ts",
+          "classification": "identical-committed",
+          "workerHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "rootHash": "5f1d39ca3f7c6657e0020532ae6111d26e5c0f6feac00e8747e71394274ccff4",
+          "headHash": "e42a9d036ab75ab2a6961800a0d5eb4697e561637e4758c865dbd52027dfddfd",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/lsp-service.ts",
+          "classification": "divergent-review",
+          "workerHash": "d56a0155b76d74ebae852bed878a21c85c19cc03fa16981d7dab833c9418d2a7",
+          "rootHash": "5eb3243011e85a85956f82e2fc69e94f365cbd07aa870825524aeff671cc2ecf",
+          "headHash": "5eb3243011e85a85956f82e2fc69e94f365cbd07aa870825524aeff671cc2ecf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/types.ts",
+          "classification": "identical-current",
+          "workerHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "rootHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "headHash": "3dc09fe22d5771f52874821074c112b089c21f4d8c28dda7c0f1e4de7b61f3f4",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/lsp-registry.ts",
+          "classification": "identical-current",
+          "workerHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "rootHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "headHash": "834ecfc18b78137e66ba30c09e1a924556b6e9c8c67be8b3ec266cb6636daff5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/tools/lsp.ts",
+          "classification": "identical-current",
+          "workerHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "rootHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "headHash": "b9d49bd51085dbb2cb78698c305c496a6d32a555fc01138c69110e2601f068d5",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/commands/commands.ts",
+          "classification": "identical-current",
+          "workerHash": "c2c161c732565d31b4447071791450eecc676ebbbf86cd614b00501ee6876a05",
+          "rootHash": "c2c161c732565d31b4447071791450eecc676ebbbf86cd614b00501ee6876a05",
+          "headHash": "c2c161c732565d31b4447071791450eecc676ebbbf86cd614b00501ee6876a05",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/tui.tsx",
+          "classification": "identical-current",
+          "workerHash": "95566cf6a2c860dee943050f8b5636e698727c3912fb58b2acc8da4f6efc3fa4",
+          "rootHash": "95566cf6a2c860dee943050f8b5636e698727c3912fb58b2acc8da4f6efc3fa4",
+          "headHash": "95566cf6a2c860dee943050f8b5636e698727c3912fb58b2acc8da4f6efc3fa4",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/types.ts",
+          "classification": "identical-current",
+          "workerHash": "be500ba3f2527a89367ec13dd6c5ea5dc5a3233d2416d38cb89e304fa8249f37",
+          "rootHash": "be500ba3f2527a89367ec13dd6c5ea5dc5a3233d2416d38cb89e304fa8249f37",
+          "headHash": "be500ba3f2527a89367ec13dd6c5ea5dc5a3233d2416d38cb89e304fa8249f37",
+          "deleted": false
+        },
+        {
+          "file": "pnpm-lock.yaml",
+          "classification": "divergent-review",
+          "workerHash": "51330c66908486066495999b46e2f38590a9655768bba0daa1700bb87f9554e7",
+          "rootHash": "d21d8c8fe6d4390320ab9732e5b826a00724fa2eaca8ef73527bb653c831dac1",
+          "headHash": "d21d8c8fe6d4390320ab9732e5b826a00724fa2eaca8ef73527bb653c831dac1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/configured-endpoint.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "rootHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "headHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/controller-cli-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "rootHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "headHash": "81b39349228876e31807e2fad32935b5b2dac264b8480669cc77d26f9c099c46",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/goal-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "a3ece8c28270b049719fbf781b33d56362140929488f1d7cc102fcb806e63f41",
+          "rootHash": "a3ece8c28270b049719fbf781b33d56362140929488f1d7cc102fcb806e63f41",
+          "headHash": "a3ece8c28270b049719fbf781b33d56362140929488f1d7cc102fcb806e63f41",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/goal-verification-forwarding.test.ts",
+          "classification": "identical-current",
+          "workerHash": "6cb364132739c0d74c1eda8007eea012b663dd499b2359f25033b3a60af53aaf",
+          "rootHash": "6cb364132739c0d74c1eda8007eea012b663dd499b2359f25033b3a60af53aaf",
+          "headHash": "6cb364132739c0d74c1eda8007eea012b663dd499b2359f25033b3a60af53aaf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/lsp-exit.test.ts",
+          "classification": "identical-current",
+          "workerHash": "2f31e19b18aafa531236a5d44ec810cf8b15cae5386504f7c38d6666802f505e",
+          "rootHash": "2f31e19b18aafa531236a5d44ec810cf8b15cae5386504f7c38d6666802f505e",
+          "headHash": "2f31e19b18aafa531236a5d44ec810cf8b15cae5386504f7c38d6666802f505e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/provider-adapter-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "rootHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "headHash": "601e6cfae8a3094eef988d59cc0a95d505ed653cf19909f747b3d794c8cf7c1a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+          "classification": "identical-current",
+          "workerHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "rootHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "headHash": "eeeecf9c6777f5ee5a67bc2cd11c88b212fa58c6df4827b650b7d9d97990505d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/tool-context-mode-boundary.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c61fbd4fa2c70176fe618153e5b344fa9f1ed8bc7eec14d05f1a279557da6367",
+          "rootHash": "c61fbd4fa2c70176fe618153e5b344fa9f1ed8bc7eec14d05f1a279557da6367",
+          "headHash": "c61fbd4fa2c70176fe618153e5b344fa9f1ed8bc7eec14d05f1a279557da6367",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/tool-context.test.ts",
+          "classification": "identical-current",
+          "workerHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "rootHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "headHash": "99ee82583bff81526a5873a372ddac94b4a509acd8062fc9b4037cf2f1aef3d8",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts",
+          "classification": "identical-committed",
+          "workerHash": "e1f1cacf14e13fbcca4d89e81b597b276f31add5fff780b18c7d88656dc585c6",
+          "rootHash": "9c4061c8a03725927ed1dcf6e7af46a3f022d4b311b44db7f6386a7fab0df53a",
+          "headHash": "e1f1cacf14e13fbcca4d89e81b597b276f31add5fff780b18c7d88656dc585c6",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/help-program.ts",
+          "classification": "identical-current",
+          "workerHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "rootHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "headHash": "035d118122739d9fc5bf0933465c17faca710d45ba93d79dcd64ba609ba0cc48",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/provider-adapter.ts",
+          "classification": "identical-current",
+          "workerHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "rootHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "headHash": "8665a68c58a1c87cba30e068ce01fa7f3b20c3ad62402e19ae1282c2785c485d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/tool-context.ts",
+          "classification": "identical-current",
+          "workerHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "rootHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "headHash": "f0b80e8288cd96ed2d3e634be0087d0088b9e9d6f502802b7bf220fd0d24d5c1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-cli/src/workflow-runtime.ts",
+          "classification": "identical-committed",
+          "workerHash": "6fb19b5329aa79d8824b7d58c4394285386336a4664c3d43b9f5f53482fcf3ee",
+          "rootHash": "1b70ead2d9097a71ded2a252cd0454c224eee6421d3571fa54d5e0591a265605",
+          "headHash": "6fb19b5329aa79d8824b7d58c4394285386336a4664c3d43b9f5f53482fcf3ee",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/bounded-repair.test.ts",
+          "classification": "identical-current",
+          "workerHash": "38d20898870c50b944e2f85ff37aeb6ed2e82817ce9eaef8fd5bd0e10b462f3f",
+          "rootHash": "38d20898870c50b944e2f85ff37aeb6ed2e82817ce9eaef8fd5bd0e10b462f3f",
+          "headHash": "38d20898870c50b944e2f85ff37aeb6ed2e82817ce9eaef8fd5bd0e10b462f3f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "rootHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "headHash": "0ab47505e948d3afba85ad1e203f6e63fc18c23556527d429550410d856aa0bb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+          "classification": "identical-committed",
+          "workerHash": "2f1f02e25ff06df4d0d6402b47d7251e7f28d6f547d7c3841bf3df8c5c402d0c",
+          "rootHash": "7f1e604e140bb7a5bcfbf0de197308e77aa420eb33115d7c37e237236b996c26",
+          "headHash": "2f1f02e25ff06df4d0d6402b47d7251e7f28d6f547d7c3841bf3df8c5c402d0c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/controller-core-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "rootHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "headHash": "51224138d3df05ffc1e81f7e0e79908ef4457c0bac183d7c433336595e79a941",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/controller-core-fresh-spec.test.ts",
+          "classification": "identical-current",
+          "workerHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "rootHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "headHash": "94c9f737d7347d8e6c17bbcfef108cd117097cc66256f27cb4cb94c1fe9710bf",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/cost-spend-snapshot.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5a376559b93f0fa9d88bb21cebb7cb913154754365ccfca39ae7631ab322eecb",
+          "rootHash": "5a376559b93f0fa9d88bb21cebb7cb913154754365ccfca39ae7631ab322eecb",
+          "headHash": "5a376559b93f0fa9d88bb21cebb7cb913154754365ccfca39ae7631ab322eecb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/delegation-caller.test.ts",
+          "classification": "identical-current",
+          "workerHash": "1689a1478f08df87c4a9e6400e421b7ef4f6fb500da99262acc48b55b3ab18ba",
+          "rootHash": "1689a1478f08df87c4a9e6400e421b7ef4f6fb500da99262acc48b55b3ab18ba",
+          "headHash": "1689a1478f08df87c4a9e6400e421b7ef4f6fb500da99262acc48b55b3ab18ba",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/provider-adapter.test.ts",
+          "classification": "identical-current",
+          "workerHash": "008009af080771e4fed2592df4148d1a86a96b2ed8be6d4632efd17ec256677c",
+          "rootHash": "008009af080771e4fed2592df4148d1a86a96b2ed8be6d4632efd17ec256677c",
+          "headHash": "008009af080771e4fed2592df4148d1a86a96b2ed8be6d4632efd17ec256677c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/reviewer-verdict-validation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "rootHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "headHash": "0e677e8cbf4ff7881f96b26ed6459f4e66627f778c88797da82d79b4005a2960",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/side-query-deadline.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ad479b6b0e1fd9446f295276589314bee5c6f04d3c9316e10368e8bf13f17ef0",
+          "rootHash": "ad479b6b0e1fd9446f295276589314bee5c6f04d3c9316e10368e8bf13f17ef0",
+          "headHash": "ad479b6b0e1fd9446f295276589314bee5c6f04d3c9316e10368e8bf13f17ef0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/side-query-lock-error.test.ts",
+          "classification": "identical-current",
+          "workerHash": "f0ea9fec1ad050d39ed92727febdc04b07f7bae7a6411cf83ce4e824da3d0acc",
+          "rootHash": "f0ea9fec1ad050d39ed92727febdc04b07f7bae7a6411cf83ce4e824da3d0acc",
+          "headHash": "f0ea9fec1ad050d39ed92727febdc04b07f7bae7a6411cf83ce4e824da3d0acc",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/side-query-model.test.ts",
+          "classification": "identical-current",
+          "workerHash": "1ac6cb7aa2867ac70aa43e061beed83c210e6f206ce288ce4cd79cc8b2d644b1",
+          "rootHash": "1ac6cb7aa2867ac70aa43e061beed83c210e6f206ce288ce4cd79cc8b2d644b1",
+          "headHash": "1ac6cb7aa2867ac70aa43e061beed83c210e6f206ce288ce4cd79cc8b2d644b1",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/sol-launch-regressions.test.ts",
+          "classification": "identical-current",
+          "workerHash": "cd78246c1a29da625321e227611a1320a26e3278c0aa03946abdaf79222a5341",
+          "rootHash": "cd78246c1a29da625321e227611a1320a26e3278c0aa03946abdaf79222a5341",
+          "headHash": "cd78246c1a29da625321e227611a1320a26e3278c0aa03946abdaf79222a5341",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/__tests__/verification-tool-registration.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "rootHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "headHash": "5a6ba9b3e33ac41fe760e838fb576c16e9b11bc3b98fd26524b4a5faa244f331",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/__tests__/worktree-cancellation.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "rootHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "headHash": "7a9a4bd27a846fc8091f5051b9790c9ac11575d251b99f40b599be29fc7d30ad",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/agent/__tests__/worktree-dirty.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "5e78660206e16b8e87b3b75b3d0d4e49f314d640b9be6b79f720370285cfdb9e",
+          "rootHash": "5e78660206e16b8e87b3b75b3d0d4e49f314d640b9be6b79f720370285cfdb9e",
+          "headHash": "5e78660206e16b8e87b3b75b3d0d4e49f314d640b9be6b79f720370285cfdb9e",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/agent-tool-loop-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "rootHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "headHash": "bad0e79901aa245db30d1fb9648ea6dc5202cf0c254c41eddd4797d006c5448a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/aggregate-failure.test.ts",
+          "classification": "identical-current",
+          "workerHash": "90a8041c298cdd0c7010d793bf8af9be73af1eab410eb7e7d807758a1c565859",
+          "rootHash": "90a8041c298cdd0c7010d793bf8af9be73af1eab410eb7e7d807758a1c565859",
+          "headHash": "90a8041c298cdd0c7010d793bf8af9be73af1eab410eb7e7d807758a1c565859",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/aggregation-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "09e76d8c4c3e51f8e5ff39704464c568d88f30b83c7a24a455743b26ac5f33eb",
+          "rootHash": "09e76d8c4c3e51f8e5ff39704464c568d88f30b83c7a24a455743b26ac5f33eb",
+          "headHash": "09e76d8c4c3e51f8e5ff39704464c568d88f30b83c7a24a455743b26ac5f33eb",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/coordinator-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "e9794bb651e745166e9661f9c0dd00028de186838a2ce8b7e4dcb5110850a803",
+          "rootHash": "e9794bb651e745166e9661f9c0dd00028de186838a2ce8b7e4dcb5110850a803",
+          "headHash": "e9794bb651e745166e9661f9c0dd00028de186838a2ce8b7e4dcb5110850a803",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/merge-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "da954757fbbeb3e0279f7f0540abef6d170cf54e39a063e38262ad2e1a0e51b3",
+          "rootHash": "da954757fbbeb3e0279f7f0540abef6d170cf54e39a063e38262ad2e1a0e51b3",
+          "headHash": "da954757fbbeb3e0279f7f0540abef6d170cf54e39a063e38262ad2e1a0e51b3",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/path-from-task-content.test.ts",
+          "classification": "identical-current",
+          "workerHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "rootHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "headHash": "f22724813df40ccc445294da5ee213e7c6e542dd93d47d36730d67afbbd24616",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sol-coordinator-regressions.test.ts",
+          "classification": "identical-current",
+          "workerHash": "a43db4db55134b07e99abed9899eff0955853867e2b50dc1880d77389ef7d356",
+          "rootHash": "a43db4db55134b07e99abed9899eff0955853867e2b50dc1880d77389ef7d356",
+          "headHash": "a43db4db55134b07e99abed9899eff0955853867e2b50dc1880d77389ef7d356",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/stagger-cancellation.test.ts",
+          "classification": "identical-current",
+          "workerHash": "7ab10fea41ca5463f84e355f35f305f986e4929a8244a5dcc9ebbf6531141b2a",
+          "rootHash": "7ab10fea41ca5463f84e355f35f305f986e4929a8244a5dcc9ebbf6531141b2a",
+          "headHash": "7ab10fea41ca5463f84e355f35f305f986e4929a8244a5dcc9ebbf6531141b2a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "rootHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "headHash": "0b8aad77150a323c3dd0c0bb9204c8132fd4a2fac08979b74975136f120e451c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-execution-boundaries.test.ts",
+          "classification": "identical-current",
+          "workerHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "rootHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "headHash": "dd1e3d279970c653a7ba2e4d16c78d91cb9bec59121914b801e57ccad4e62598",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-limits.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "rootHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "headHash": "9eb9f5aac0a6284b9826e9c7c3d98d05ab8e0ae7b0cb3b47db94aef2a4cf9ff0",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/__tests__/sub-agent-review.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "rootHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "headHash": "9bffd9eb1227db05587984fd508926f79b502140710c7f6a1169117c419e2172",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/coordinator/review-verdict.ts",
+          "classification": "identical-current",
+          "workerHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "rootHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "headHash": "4f24073b2610135c50b2db105501901d34bd8f889d5bf4e4b3b82aad5bb2850a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/auto-dream-recurrence.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "rootHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "headHash": "c9520838c86f190ab854c357ea70ea1aa579c02482867419852d75a2363cad5b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/__tests__/runtime-memory.test.ts",
+          "classification": "identical-current",
+          "workerHash": "373f5d68d667384618f8ec23d966e6b2646e9481c9ad31085ba055ae004dcf3d",
+          "rootHash": "373f5d68d667384618f8ec23d966e6b2646e9481c9ad31085ba055ae004dcf3d",
+          "headHash": "373f5d68d667384618f8ec23d966e6b2646e9481c9ad31085ba055ae004dcf3d",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+          "classification": "divergent-review",
+          "workerHash": "e348ced4a344d12338d00850bf7c0c207809aff9fb1164846f1586fc829f0a1b",
+          "rootHash": "40dc2a324579af6176cb104c7af772315783e91b5894dde3af26cb7a420aa751",
+          "headHash": "40dc2a324579af6176cb104c7af772315783e91b5894dde3af26cb7a420aa751",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/provider-adapter.ts",
+          "classification": "divergent-review",
+          "workerHash": "0bdd73d5a60607d6529faef7e08729161afff2c8add475a186178d0f5030f955",
+          "rootHash": "a872e325d8d7aed6ccd3573a4d06dd69323097183367535888c1d4bf466841a6",
+          "headHash": "a872e325d8d7aed6ccd3573a4d06dd69323097183367535888c1d4bf466841a6",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/utils/abort.ts",
+          "classification": "identical-current",
+          "workerHash": "60cad5243099edd03104f680880c96e2b8485cef8b4f719a8050022441ef0076",
+          "rootHash": "60cad5243099edd03104f680880c96e2b8485cef8b4f719a8050022441ef0076",
+          "headHash": "60cad5243099edd03104f680880c96e2b8485cef8b4f719a8050022441ef0076",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/__tests__/goal-input.test.ts",
+          "classification": "identical-current",
+          "workerHash": "9ec8651d4771af306ca6b94bf2b4e721e0e5691bd8165ff98856686fae964a2b",
+          "rootHash": "9ec8651d4771af306ca6b94bf2b4e721e0e5691bd8165ff98856686fae964a2b",
+          "headHash": "9ec8651d4771af306ca6b94bf2b4e721e0e5691bd8165ff98856686fae964a2b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-core/src/workflow/goal-input.ts",
+          "classification": "identical-current",
+          "workerHash": "8f5580ac5f30eb34da4eef65ef9cd14a8a4b8c59ca13425fe64189801b0e9715",
+          "rootHash": "8f5580ac5f30eb34da4eef65ef9cd14a8a4b8c59ca13425fe64189801b0e9715",
+          "headHash": "8f5580ac5f30eb34da4eef65ef9cd14a8a4b8c59ca13425fe64189801b0e9715",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/__tests__/accounting-and-subscriptions.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c9df04fa7a59a3113e8bc34e50c33f808b92291a908d1aeb13337ca6ea84f062",
+          "rootHash": "c9df04fa7a59a3113e8bc34e50c33f808b92291a908d1aeb13337ca6ea84f062",
+          "headHash": "c9df04fa7a59a3113e8bc34e50c33f808b92291a908d1aeb13337ca6ea84f062",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/__tests__/configured-endpoint.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "rootHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "headHash": "ef613e9b415f45e4b37612b92e2cb6ffd05d67a0a6e687eaad779207b5bc076b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-daemon/src/__tests__/provider-execution.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c6b34b33e4870e5886ddab953a63577b558bbcbb7ad3d3a8bc8697ae76f93a7b",
+          "rootHash": "c6b34b33e4870e5886ddab953a63577b558bbcbb7ad3d3a8bc8697ae76f93a7b",
+          "headHash": "c6b34b33e4870e5886ddab953a63577b558bbcbb7ad3d3a8bc8697ae76f93a7b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-cleanup-ownership.test.ts",
+          "classification": "identical-current",
+          "workerHash": "31473a003acbc9d2d2e0e6ab9e5de9edbaa26d52e755808b630a02ec9c3b6f03",
+          "rootHash": "31473a003acbc9d2d2e0e6ab9e5de9edbaa26d52e755808b630a02ec9c3b6f03",
+          "headHash": "31473a003acbc9d2d2e0e6ab9e5de9edbaa26d52e755808b630a02ec9c3b6f03",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-contract.test.ts",
+          "classification": "identical-current",
+          "workerHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "rootHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "headHash": "8514cb2f42e229e55a0348fc2b00b0016b4c04aa69523001721e43ba76ef5b6c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-high-fixes.test.ts",
+          "classification": "identical-current",
+          "workerHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "rootHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "headHash": "c5b8be0414ab7ce4d82fde3228d88f3d36765eb93010b53e33b456ec6760448b",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-lifecycle.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "fa45671e4478a35a5b2c5dd9b56dace56b4f30121cc615becca93aa8477a0a9c",
+          "rootHash": "fa45671e4478a35a5b2c5dd9b56dace56b4f30121cc615becca93aa8477a0a9c",
+          "headHash": "fa45671e4478a35a5b2c5dd9b56dace56b4f30121cc615becca93aa8477a0a9c",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/lsp-quality-cleanup.test.ts",
+          "classification": "identical-current",
+          "workerHash": "8423bbf5c280fafd1023564e84a80a66e3fdbac5c235abf9d8cfd2fc0578ab74",
+          "rootHash": "8423bbf5c280fafd1023564e84a80a66e3fdbac5c235abf9d8cfd2fc0578ab74",
+          "headHash": "8423bbf5c280fafd1023564e84a80a66e3fdbac5c235abf9d8cfd2fc0578ab74",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+          "classification": "divergent-review",
+          "workerHash": "fe698876b6c13c2511c7eade3f1d8cacf0943d4b59cebc9c46c9a835a6339d97",
+          "rootHash": "c6204cbabf9afccf3a586e7301685ae5eef94fe0906c620eb32d94b7a53f2040",
+          "headHash": "c6204cbabf9afccf3a586e7301685ae5eef94fe0906c620eb32d94b7a53f2040",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-availability.test.ts",
+          "classification": "identical-current",
+          "workerHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "rootHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "headHash": "61394771fe6c86cda4cd7c435ee2d517cbdf6a659ecb34a3866153d20ff1abee",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-registry-concurrency.test.ts",
+          "classification": "identical-current",
+          "workerHash": "24611ff05711598a0276a2009d6da38c08bee3166351baf6d14ee1578f46882f",
+          "rootHash": "24611ff05711598a0276a2009d6da38c08bee3166351baf6d14ee1578f46882f",
+          "headHash": "24611ff05711598a0276a2009d6da38c08bee3166351baf6d14ee1578f46882f",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-startup-boundary.test.ts",
+          "classification": "identical-current",
+          "workerHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "rootHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "headHash": "b8f4012432faacd5c32766d3ffdd6154c90f96c7b1ba853455038f988814f43a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-trust.test.ts",
+          "classification": "identical-current",
+          "workerHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "rootHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "headHash": "ac6cecb00fb11676fcd9e355047fe28ed35d474ba8f970890178bdbeab092185",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tools/src/__tests__/lsp-typescript.real.test.ts",
+          "classification": "identical-current",
+          "workerHash": "30a749c7b9804994c7c0e00f280c788ade7159b4e7a32967759d159dd0ff0ede",
+          "rootHash": "30a749c7b9804994c7c0e00f280c788ade7159b4e7a32967759d159dd0ff0ede",
+          "headHash": "30a749c7b9804994c7c0e00f280c788ade7159b4e7a32967759d159dd0ff0ede",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/__tests__/goal-verification-forwarding.test.ts",
+          "classification": "identical-current",
+          "workerHash": "faf21817819b728585714ae806170c50c9172e58d427ddb695c8d37f5049704a",
+          "rootHash": "faf21817819b728585714ae806170c50c9172e58d427ddb695c8d37f5049704a",
+          "headHash": "faf21817819b728585714ae806170c50c9172e58d427ddb695c8d37f5049704a",
+          "deleted": false
+        },
+        {
+          "file": "packages/chimera-tui/src/__tests__/workflow-forwarding.test.ts",
+          "classification": "identical-current",
+          "workerHash": "6b9291858c457c9c0bc9c833a48f33a9fc0ab5e3ea7e98ce819f3523873f24aa",
+          "rootHash": "6b9291858c457c9c0bc9c833a48f33a9fc0ab5e3ea7e98ce819f3523873f24aa",
+          "headHash": "6b9291858c457c9c0bc9c833a48f33a9fc0ab5e3ea7e98ce819f3523873f24aa",
+          "deleted": false
+        }
+      ]
+    }
+  ]
+}

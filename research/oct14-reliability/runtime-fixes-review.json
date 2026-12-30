@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "issues": [],
+  "limits": {
+    "verdict_scope": "Static, narrowly scoped review of the three requested runtime fixes; not a test/build acceptance verdict or broad audit.",
+    "specification": "Reviewed the supplied contracts first, then the relevant regression-test definitions: bounded repair budgets and original absolute deadline, rejection of pending tool calls before loop completion, and caller-owned shared-context cancellation settlement.",
+    "reviewed_contracts": [
+      {
+        "path": "packages/chimera-core/src/workflow/runner.ts",
+        "lines": "261-301,525-657",
+        "conclusion": "runLoopStep reuses runLlmStep with the existing step/config spread and iteration messages. The canonical caller receives tool intent and preset; tool-enabled execution without an execution-aware caller and responses containing unexecuted tool calls fail before completion detection. The existing 1-100 iteration bound remains intact."
+      },
+      {
+        "path": "packages/chimera-cli/src/cli-router.ts",
+        "lines": "1959-2013",
+        "conclusion": "Shared contexts await the execution promise directly and check cancellation after settlement without disposing the caller-owned orchestrator. Nonshared contexts retain the abort race and owned-context disposal. Existing shared provider-call and timeout guards remain in place."
+      },
+      {
+        "path": "packages/chimera-core/src/session-orchestrator.ts",
+        "lines": "741-785,789-857",
+        "conclusion": "Final source captures admittedBudget at line 753 before awaiting executeRun at line 754. Reconciliation at lines 758-759 updates that captured budget using the maximum of existing cumulative provider spend, reported result cost, and tracker spend since the original baseline. Repair admission retains the original budget cap/deadline, requires failed command evidence and positive remaining budget, and allows at most one repair. Provider wrappers separately retain their admitted task-budget object for late cost attribution."
+      }
+    ],
+    "quality_security": "No concrete new correctness, security, coupling, or unnecessary-abstraction blocker found within the reviewed fixes. Reusing the canonical LLM path avoids duplicating tool-completion policy; repair diagnostics remain explicitly labeled untrusted data.",
+    "verification": "No tests, builds, network operations, source edits, or Git mutations performed. Regression tests were read, not executed. The inspected core-contracts.log still reports the pre-correction task-contract-isolation failure; it does not verify the final capture-before-await correction and is not reported as an unresolved finding against final source.",
+    "inspection_budget": "Five repository read/command operations; required review-skill loading was separate from repository inspection.",
+    "artifact": "research/oct14-reliability/runtime-fixes-review.json is the only file written by this review."
+  }
+}

@@ -1,0 +1,2 @@
+import { LocalBackend } from 'file:///C:/Users/pc/AppData/Roaming/npm/node_modules/gitnexus/dist/mcp/local/local-backend.js';
+const b=new LocalBackend();try {await b.init(); console.log(JSON.stringify(await b.callTool('impact',{ target_uid:'Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.execute#1', direction:'upstream', repo:'chimera'})));}finally{await b.dispose();}process.exit(0);

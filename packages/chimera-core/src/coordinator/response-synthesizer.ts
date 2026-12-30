@@ -14,6 +14,7 @@ export interface Conflict {
   type: 'contradiction' | 'incomplete' | 'preference';
   description: string;
   involvedAgents: string[];
+  involvedRoles?: SynthesisInput['role'][];
   resolution: string;
   resolvedBy: 'role_authority' | 'confidence' | 'user_escalation';
 }
@@ -58,9 +59,6 @@ function hasOppositeSentiment(a: string, b: string): boolean {
   return aNeg !== bNeg && jaccard(tokenize(a), tokenize(b)) > 0.2;
 }
 
-function roleAuthority(roleId: string): number {
-  return ROLE_AUTHORITY[roleId.split('-')[0]] ?? 0;
-}
 
 /**
  * ResponseSynthesizer — merges outputs from multiple agents into a unified response.
@@ -119,6 +117,7 @@ export class ResponseSynthesizer {
             type: 'contradiction',
             description: `${a.agentId} and ${b.agentId} make opposing claims`,
             involvedAgents: [a.agentId, b.agentId],
+            involvedRoles: [a.role, b.role],
             resolution: '',
             resolvedBy: 'role_authority',
           });
@@ -152,7 +151,7 @@ export class ResponseSynthesizer {
 
       if (conflict.type === 'contradiction') {
         const sorted = conflict.involvedAgents
-          .map((id) => ({ id, auth: roleAuthority(id) }))
+          .map((id, index) => ({ id, auth: ROLE_AUTHORITY[conflict.involvedRoles?.[index] ?? ''] ?? 0 }))
           .sort((a, b) => b.auth - a.auth);
         if (sorted[0].auth > sorted[1].auth) {
           return { ...conflict, resolution: `Role authority: ${sorted[0].id} overrides ${sorted[1].id}`, resolvedBy: 'role_authority' };

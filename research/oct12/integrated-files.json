@@ -1,0 +1,31 @@
+{
+  "sol": [
+    "packages/chimera-core/src/session-orchestrator.ts",
+    "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+    "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+    "packages/chimera-core/src/__tests__/sol-launch-regressions.test.ts",
+    "packages/chimera-core/src/coordinator/__tests__/sol-coordinator-regressions.test.ts"
+  ],
+  "luna": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/e2e-smoke.yml",
+    ".github/workflows/release.yml",
+    "README.md",
+    "package.json",
+    "packages/chimera-cli/README.md",
+    "packages/chimera-cli/package.json",
+    "packages/chimera-context/package.json",
+    "packages/chimera-core/package.json",
+    "packages/chimera-daemon/package.json",
+    "packages/chimera-domain/package.json",
+    "packages/chimera-eval/package.json",
+    "packages/chimera-isolation/package.json",
+    "packages/chimera-learning/package.json",
+    "packages/chimera-lsp/package.json",
+    "packages/chimera-paths/package.json",
+    "packages/chimera-providers/package.json",
+    "packages/chimera-session/package.json",
+    "packages/chimera-tools/package.json",
+    "packages/chimera-tui/package.json"
+  ]
+}
