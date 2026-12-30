@@ -1,0 +1,41 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-core/src/provider-adapter.ts:parseArguments",
+    "name": "parseArguments",
+    "type": "Function",
+    "filePath": "packages/chimera-core/src/provider-adapter.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Cluster_157",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-core/src/provider-adapter.ts:complete#2",
+        "name": "complete",
+        "filePath": "packages/chimera-core/src/provider-adapter.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

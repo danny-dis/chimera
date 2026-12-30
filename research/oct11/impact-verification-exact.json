@@ -1,0 +1,46 @@
+{
+  "target": {
+    "id": "Class:packages/chimera-core/src/services/verification-controller.ts:VerificationController",
+    "name": "VerificationController",
+    "type": "Class",
+    "filePath": "packages/chimera-core/src/services/verification-controller.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 2,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 2,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {
+    "1": 2
+  },
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "File:packages/chimera-core/src/session-orchestrator.ts",
+        "name": "session-orchestrator.ts",
+        "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+        "relationType": "IMPORTS",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "File:packages/chimera-core/src/services/service-container.ts",
+        "name": "service-container.ts",
+        "filePath": "packages/chimera-core/src/services/service-container.ts",
+        "relationType": "IMPORTS",
+        "confidence": 1,
+        "processes": []
+      }
+    ]
+  }
+}
+(node:8544) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

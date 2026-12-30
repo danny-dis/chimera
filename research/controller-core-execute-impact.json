@@ -1,0 +1,37 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'execute'. Blast radius differs per candidate (max 179 impacted at risk CRITICAL). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "execute"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 179,
+  "maxRisk": "CRITICAL",
+  "candidates": [
+    {
+      "uid": "",
+      "name": "execute",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 126,
+      "score": 0.9,
+      "impactedCount": 179,
+      "risk": "CRITICAL",
+      "direct": 122
+    },
+    {
+      "uid": "",
+      "name": "execute",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 428,
+      "score": 0.9,
+      "impactedCount": 121,
+      "risk": "CRITICAL",
+      "direct": 48
+    }
+  ]
+}

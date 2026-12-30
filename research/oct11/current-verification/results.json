@@ -1,0 +1,27 @@
+[
+  {
+    "package": "core",
+    "exit_code": 0,
+    "seconds": 559.58
+  },
+  {
+    "package": "tools",
+    "exit_code": 1,
+    "seconds": 418.31
+  },
+  {
+    "package": "cli",
+    "exit_code": 0,
+    "seconds": 107.42
+  },
+  {
+    "package": "tui",
+    "exit_code": 0,
+    "seconds": 89.12
+  },
+  {
+    "package": "workflows",
+    "exit_code": 0,
+    "seconds": 14.59
+  }
+]

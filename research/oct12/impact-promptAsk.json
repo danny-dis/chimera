@@ -1,0 +1,229 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tools/src/tool-executor.ts:promptAsk",
+    "name": "promptAsk",
+    "type": "Function",
+    "filePath": "packages/chimera-tools/src/tool-executor.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 22,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {
+    "1": 1,
+    "2": 20,
+    "3": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "name": "promptForApproval",
+        "filePath": "packages/chimera-tools/src/tool-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.runTask",
+        "name": "runTask",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.executeGoal",
+        "name": "executeGoal",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:runSlashCommand",
+        "name": "runSlashCommand",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleLoop",
+        "name": "handleLoop",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleGoal",
+        "name": "handleGoal",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleSchedule",
+        "name": "handleSchedule",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleCost",
+        "name": "handleCost",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleCompact",
+        "name": "handleCompact",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleModel",
+        "name": "handleModel",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleStatus",
+        "name": "handleStatus",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleResume",
+        "name": "handleResume",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleSessions",
+        "name": "handleSessions",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleExport",
+        "name": "handleExport",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleDoctor",
+        "name": "handleDoctor",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleRewind",
+        "name": "handleRewind",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/eval-runner.ts:runEval",
+        "name": "runEval",
+        "filePath": "packages/chimera-cli/src/eval-runner.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/index.ts:main",
+        "name": "main",
+        "filePath": "packages/chimera-cli/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/agent/harness-registry.ts:createDefaultHarnessRegistry",
+        "name": "createDefaultHarnessRegistry",
+        "filePath": "packages/chimera-core/src/agent/harness-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/tools/lsp.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "3": [
+      {
+        "depth": 3,
+        "id": "File:packages/chimera-cli/src/index.ts",
+        "name": "index.ts",
+        "filePath": "packages/chimera-cli/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

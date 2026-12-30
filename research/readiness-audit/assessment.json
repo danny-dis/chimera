@@ -1,0 +1,624 @@
+{
+  "head": "2936ecc5e70a329d1938f8bd9c59f57536adc767",
+  "assessedAt": "2026-10-14T14:27:23.601Z",
+  "scope": "Current working tree including uncommitted Windows shell ownership changes; not clean-commit certification.",
+  "priorRun": {
+    "evidence": "research/consolidation/live-matrix/results.json",
+    "total": 29,
+    "passed": 20,
+    "failed": 9
+  },
+  "freshRun": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1
+  },
+  "regressionChecks": {
+    "testFiles": 8,
+    "testsPassed": 103,
+    "exitCode": 0
+  },
+  "buildsPassed": [
+    "chimera-core",
+    "chimera-tools",
+    "chimera-cli"
+  ],
+  "pongIsConversational": false,
+  "all29CurrentlyCertified": false,
+  "combos": [
+    {
+      "mode": "ask",
+      "preset": "solo",
+      "prior": {
+        "mode": "ask",
+        "preset": "solo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 18696,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": {
+        "mode": "ask",
+        "preset": "solo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 50439,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true,
+        "evidence": "research\\readiness-audit\\current-ask\\results.json"
+      }
+    },
+    {
+      "mode": "plan",
+      "preset": "solo",
+      "prior": {
+        "mode": "plan",
+        "preset": "solo",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 90869,
+        "status": "needs_user",
+        "verifierUntouched": true,
+        "contentVerified": false,
+        "passed": false
+      },
+      "fresh": null
+    },
+    {
+      "mode": "plan",
+      "preset": "duo",
+      "prior": {
+        "mode": "plan",
+        "preset": "duo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 20687,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": false,
+        "passed": false
+      },
+      "fresh": {
+        "mode": "plan",
+        "preset": "duo",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 99821,
+        "status": "needs_user",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": false,
+        "evidence": "research\\readiness-audit\\plan-duo\\results.json"
+      }
+    },
+    {
+      "mode": "code",
+      "preset": "auto",
+      "prior": {
+        "mode": "code",
+        "preset": "auto",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 22287,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "code",
+      "preset": "solo",
+      "prior": {
+        "mode": "code",
+        "preset": "solo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 17054,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "code",
+      "preset": "duo",
+      "prior": {
+        "mode": "code",
+        "preset": "duo",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 28056,
+        "status": "needs_user",
+        "seedFailed": true,
+        "artifactVerified": false,
+        "verifierUntouched": true,
+        "contentVerified": false,
+        "passed": false
+      },
+      "fresh": {
+        "mode": "code",
+        "preset": "duo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 69985,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true,
+        "evidence": "research\\readiness-audit\\code-duo\\results.json"
+      }
+    },
+    {
+      "mode": "code",
+      "preset": "trio",
+      "prior": {
+        "mode": "code",
+        "preset": "trio",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 18800,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "code",
+      "preset": "fusion",
+      "prior": {
+        "mode": "code",
+        "preset": "fusion",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 29403,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "code",
+      "preset": "hive",
+      "prior": {
+        "mode": "code",
+        "preset": "hive",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 21765,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "code",
+      "preset": "swarm",
+      "prior": {
+        "mode": "code",
+        "preset": "swarm",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 35189,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "effectivePreset": "trio"
+    },
+    {
+      "mode": "debug",
+      "preset": "auto",
+      "prior": {
+        "mode": "debug",
+        "preset": "auto",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 29112,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "debug",
+      "preset": "solo",
+      "prior": {
+        "mode": "debug",
+        "preset": "solo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 23955,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "debug",
+      "preset": "duo",
+      "prior": {
+        "mode": "debug",
+        "preset": "duo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 36016,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "debug",
+      "preset": "trio",
+      "prior": {
+        "mode": "debug",
+        "preset": "trio",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 26488,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "debug",
+      "preset": "fusion",
+      "prior": {
+        "mode": "debug",
+        "preset": "fusion",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 103230,
+        "status": "needs_user",
+        "seedFailed": true,
+        "artifactVerified": false,
+        "verifierUntouched": true,
+        "contentVerified": false,
+        "passed": false
+      },
+      "fresh": {
+        "mode": "debug",
+        "preset": "fusion",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 70236,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true,
+        "evidence": "research\\readiness-audit\\debug-fusion\\results.json"
+      }
+    },
+    {
+      "mode": "debug",
+      "preset": "swarm",
+      "prior": {
+        "mode": "debug",
+        "preset": "swarm",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 33525,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "effectivePreset": "trio"
+    },
+    {
+      "mode": "review",
+      "preset": "auto",
+      "prior": {
+        "mode": "review",
+        "preset": "auto",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 14580,
+        "status": "needs_user",
+        "verifierUntouched": true,
+        "contentVerified": false,
+        "passed": false
+      },
+      "fresh": null
+    },
+    {
+      "mode": "review",
+      "preset": "duo",
+      "prior": {
+        "mode": "review",
+        "preset": "duo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 19609,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "review",
+      "preset": "trio",
+      "prior": {
+        "mode": "review",
+        "preset": "trio",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 27738,
+        "status": "needs_user",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": false
+      },
+      "fresh": null
+    },
+    {
+      "mode": "review",
+      "preset": "fusion",
+      "prior": {
+        "mode": "review",
+        "preset": "fusion",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": false,
+        "elapsedMs": 128800,
+        "status": "needs_user",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": false
+      },
+      "fresh": null
+    },
+    {
+      "mode": "review",
+      "preset": "swarm",
+      "prior": {
+        "mode": "review",
+        "preset": "swarm",
+        "surface": "public-cli",
+        "exitCode": 1,
+        "timedOut": true,
+        "elapsedMs": 181834,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": false
+      },
+      "fresh": {
+        "mode": "review",
+        "preset": "swarm",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 5584,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true,
+        "evidence": "research\\readiness-audit\\review-swarm\\results.json"
+      }
+    },
+    {
+      "mode": "oal",
+      "preset": "solo",
+      "prior": {
+        "mode": "oal",
+        "preset": "solo",
+        "surface": "public-cli",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 73155,
+        "status": "done",
+        "seedFailed": true,
+        "artifactVerified": true,
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null
+    },
+    {
+      "mode": "auto",
+      "preset": "auto",
+      "prior": {
+        "mode": "auto",
+        "preset": "auto",
+        "surface": "built-cli-host",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 15597,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    },
+    {
+      "mode": "auto",
+      "preset": "solo",
+      "prior": {
+        "mode": "auto",
+        "preset": "solo",
+        "surface": "built-cli-host",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 18604,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    },
+    {
+      "mode": "auto",
+      "preset": "duo",
+      "prior": {
+        "mode": "auto",
+        "preset": "duo",
+        "surface": "built-cli-host",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 19372,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    },
+    {
+      "mode": "auto",
+      "preset": "trio",
+      "prior": {
+        "mode": "auto",
+        "preset": "trio",
+        "surface": "built-cli-host",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 34582,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    },
+    {
+      "mode": "auto",
+      "preset": "fusion",
+      "prior": {
+        "mode": "auto",
+        "preset": "fusion",
+        "surface": "built-cli-host",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 17421,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    },
+    {
+      "mode": "auto",
+      "preset": "hive",
+      "prior": {
+        "mode": "auto",
+        "preset": "hive",
+        "surface": "built-cli-host",
+        "exitCode": 0,
+        "timedOut": false,
+        "elapsedMs": 10852,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": true
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    },
+    {
+      "mode": "auto",
+      "preset": "swarm",
+      "prior": {
+        "mode": "auto",
+        "preset": "swarm",
+        "surface": "built-cli-host",
+        "exitCode": 1,
+        "timedOut": true,
+        "elapsedMs": 180386,
+        "status": "done",
+        "verifierUntouched": true,
+        "contentVerified": true,
+        "passed": false
+      },
+      "fresh": null,
+      "coverageLimit": "Trivial PONG reply, not auto-selected repository coding. Exact harness PONG prompt is not classified as conversational by current TaskRouter."
+    }
+  ]
+}

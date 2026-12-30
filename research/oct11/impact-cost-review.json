@@ -1,0 +1,83 @@
+{
+  "status": "ambiguous",
+  "message": "Found 6 symbols matching 'estimateCost'. Blast radius differs per candidate (max 243 impacted at risk CRITICAL). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "estimateCost"
+  },
+  "direction": "upstream",
+  "totalCandidates": 6,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 243,
+  "maxRisk": "CRITICAL",
+  "candidates": [
+    {
+      "uid": "",
+      "name": "estimateCost",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/task-router.ts",
+      "line": 127,
+      "score": 0.5,
+      "impactedCount": 243,
+      "risk": "CRITICAL",
+      "direct": 243
+    },
+    {
+      "uid": "",
+      "name": "estimateCost",
+      "kind": "",
+      "filePath": "packages/chimera-domain/src/interfaces.ts",
+      "line": 98,
+      "score": 0.5,
+      "impactedCount": 122,
+      "risk": "CRITICAL",
+      "direct": 122
+    },
+    {
+      "uid": "",
+      "name": "estimateCost",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 2765,
+      "score": 0.5,
+      "impactedCount": 79,
+      "risk": "CRITICAL",
+      "direct": 79
+    },
+    {
+      "uid": "File:packages/chimera-core/src/coordinator/task-decomposer.ts",
+      "name": "estimateCost",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/services/budget-controller.ts",
+      "line": 30,
+      "score": 0.5,
+      "impactedCount": 3,
+      "risk": "LOW",
+      "direct": 3
+    },
+    {
+      "uid": "File:research/impact-tool-loop.json",
+      "name": "estimateCost",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/agent/swarm-orchestrator.ts",
+      "line": 351,
+      "score": 0.5,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "File:packages/chimera-core/src/services/coding-loop.test.ts",
+      "name": "estimateCost",
+      "kind": "",
+      "filePath": "packages/chimera-core/src/services/adaptive-strategy.ts",
+      "line": 185,
+      "score": 0.5,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}
+(node:9320) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

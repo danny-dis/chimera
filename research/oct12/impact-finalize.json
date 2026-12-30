@@ -1,0 +1,48 @@
+{
+  "status": "ambiguous",
+  "message": "Found 3 symbols matching 'finalize'. Blast radius differs per candidate (max 2 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "finalize"
+  },
+  "direction": "upstream",
+  "totalCandidates": 3,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 2,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.finalize#5",
+      "name": "finalize",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 2038,
+      "score": 0.54,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Method:packages/chimera-domain/src/interfaces.ts:VerificationController.finalize#2",
+      "name": "finalize",
+      "kind": "Method",
+      "filePath": "packages/chimera-domain/src/interfaces.ts",
+      "line": 240,
+      "score": 0.54,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/services/verification-controller.ts:VerificationController.finalize#3",
+      "name": "finalize",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "line": 204,
+      "score": 0.54,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

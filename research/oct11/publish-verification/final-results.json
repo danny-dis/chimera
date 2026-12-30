@@ -1,0 +1,70 @@
+[
+  {
+    "name": "final-tools-build",
+    "exit_code": 0,
+    "seconds": 99.42,
+    "command": [
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "packages/chimera-tools/tsconfig.json"
+    ]
+  },
+  {
+    "name": "final-safety-tests",
+    "exit_code": 1,
+    "seconds": 176.8,
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--root",
+      "packages/chimera-tools",
+      "src/__tests__/approval-snapshot.test.ts",
+      "src/__tests__/controller-authorized-args.test.ts",
+      "src/__tests__/controller-tools-spec-gaps.test.ts",
+      "src/__tests__/controller-trust-boundary.test.ts",
+      "src/__tests__/trust-boundary.test.ts",
+      "src/__tests__/tool-executor.test.ts",
+      "--pool=forks",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ]
+  },
+  {
+    "name": "final-tools-lint",
+    "exit_code": 0,
+    "seconds": 105.34,
+    "command": [
+      "node",
+      "node_modules/eslint/bin/eslint.js",
+      "packages/chimera-tools/src/tool-executor.ts",
+      "packages/chimera-tools/src/permission/path-restrictions.ts",
+      "packages/chimera-tools/src/tools/shell.ts",
+      "packages/chimera-tools/src/__tests__/approval-snapshot.test.ts",
+      "packages/chimera-tools/src/__tests__/controller-authorized-args.test.ts",
+      "packages/chimera-tools/src/__tests__/controller-tools-spec-gaps.test.ts",
+      "packages/chimera-tools/src/__tests__/controller-trust-boundary.test.ts",
+      "packages/chimera-tools/src/__tests__/trust-boundary.test.ts"
+    ]
+  },
+  {
+    "name": "final-built-smoke",
+    "exit_code": 0,
+    "seconds": 12.08,
+    "command": [
+      "node",
+      "research/oct11/built-tools-smoke.cjs"
+    ]
+  },
+  {
+    "name": "final-cli-help",
+    "exit_code": 0,
+    "seconds": 9.41,
+    "command": [
+      "node",
+      "packages/chimera-cli/dist/index.js",
+      "--help"
+    ]
+  }
+]

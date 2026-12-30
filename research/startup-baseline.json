@@ -1,0 +1,45 @@
+[
+  {
+    "flag": "--help",
+    "ms": 45243,
+    "exit": null,
+    "configCreated": false,
+    "output": "",
+    "error": "spawnSync C:\\Users\\pc\\bin\\node.exe ETIMEDOUT"
+  },
+  {
+    "flag": "--help",
+    "ms": 31624,
+    "exit": 0,
+    "configCreated": true,
+    "output": "Usage: chimera [options] [command]\n\nChimera — sovereign AI coding agent\n\nOptions:\n  --mode <mode>             launch mode: tui (default), repl, or rpc (headless\n                            JSON-RPC ov"
+  },
+  {
+    "flag": "--help",
+    "ms": 5301,
+    "exit": 0,
+    "configCreated": true,
+    "output": "Usage: chimera [options] [command]\n\nChimera — sovereign AI coding agent\n\nOptions:\n  --mode <mode>             launch mode: tui (default), repl, or rpc (headless\n                            JSON-RPC ov"
+  },
+  {
+    "flag": "--version",
+    "ms": 6076,
+    "exit": 0,
+    "configCreated": true,
+    "output": "0.5.7\n"
+  },
+  {
+    "flag": "--version",
+    "ms": 4930,
+    "exit": 0,
+    "configCreated": true,
+    "output": "0.5.7\n"
+  },
+  {
+    "flag": "--version",
+    "ms": 4793,
+    "exit": 0,
+    "configCreated": true,
+    "output": "0.5.7\n"
+  }
+]

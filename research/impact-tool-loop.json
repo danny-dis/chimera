@@ -1,0 +1,506 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:runAgentToolLoop",
+    "name": "runAgentToolLoop",
+    "type": "Function",
+    "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 16,
+  "risk": "CRITICAL",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 4,
+    "processes_affected": 6,
+    "modules_affected": 2
+  },
+  "byDepthCounts": {
+    "1": 4,
+    "2": 8,
+    "3": 4
+  },
+  "affected_processes": [
+    {
+      "name": "executeWithDeliberation",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "affected_process_count": 8,
+      "total_hits": 16,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "executeQualityGate",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/agent-mesh.ts",
+      "affected_process_count": 4,
+      "total_hits": 10,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeWithAnalysis",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+      "affected_process_count": 3,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "run",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "affected_process_count": 2,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeWithAnalysis",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeWithAnalysis",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Coordinator",
+      "hits": 13,
+      "impact": "direct"
+    },
+    {
+      "name": "Deliberation",
+      "hits": 3,
+      "impact": "indirect"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor.callPeer#6",
+        "name": "callPeer",
+        "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_201_executewithanalysis",
+            "label": "ExecuteWithAnalysis → Complete",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_78_executewithanalysis",
+            "label": "ExecuteWithAnalysis → IsConversationalTask",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_202_executewithanalysis",
+            "label": "ExecuteWithAnalysis → GetAll",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-core/src/coordinator/fusion-executor.ts:FusionExecutor.executeWithAnalysis#4",
+        "name": "executeWithAnalysis",
+        "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_77_executewithanalysis",
+            "label": "ExecuteWithAnalysis → Notify",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutor.executeWithAnalysis#4",
+        "name": "executeWithAnalysis",
+        "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_28_executewithanalysis",
+            "label": "ExecuteWithAnalysis → Notify",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_196_executewithanalysis",
+            "label": "ExecuteWithAnalysis → BuildThinkPrompt",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_76_executewithanalysis",
+            "label": "ExecuteWithAnalysis → IsConversationalTask",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_197_executewithanalysis",
+            "label": "ExecuteWithAnalysis → LookupModel",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.executeWithAnalysis#4",
+        "name": "executeWithAnalysis",
+        "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_16_executequalitygate",
+            "label": "ExecuteQualityGate → Notify",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_122_executequalitygate",
+            "label": "ExecuteQualityGate → Degraded",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_133_run",
+            "label": "Run → Degraded",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/agent-mesh.ts:AgentMesh.executeQualityGateViaTrio#1",
+        "name": "executeQualityGateViaTrio",
+        "filePath": "packages/chimera-core/src/agent-mesh.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_122_executequalitygate",
+            "label": "ExecuteQualityGate → Degraded",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_259_executequalitygate",
+            "label": "ExecuteQualityGate → StageVerdict",
+            "processType": "intra_community",
+            "step": 2
+          },
+          {
+            "id": "proc_16_executequalitygate",
+            "label": "ExecuteQualityGate → Notify",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_258_executequalitygate",
+            "label": "ExecuteQualityGate → TrioExecutor",
+            "processType": "intra_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runSolo#1",
+        "name": "runSolo",
+        "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_173_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → IsConversationalTask",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_175_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → SoloExecutor",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_174_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → NormalizeSolo",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runTrio#1",
+        "name": "runTrio",
+        "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_133_run",
+            "label": "Run → Degraded",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_179_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → TrioExecutor",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_178_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → NormalizeTrio",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runFusion#1",
+        "name": "runFusion",
+        "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_180_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → FusionExecutor",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor.executeWithAnalysis#4",
+        "name": "executeWithAnalysis",
+        "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_201_executewithanalysis",
+            "label": "ExecuteWithAnalysis → Complete",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_132_run",
+            "label": "Run → Degraded",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_78_executewithanalysis",
+            "label": "ExecuteWithAnalysis → IsConversationalTask",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_202_executewithanalysis",
+            "label": "ExecuteWithAnalysis → GetAll",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/fusion-executor.ts:FusionExecutor.execute#4",
+        "name": "execute",
+        "filePath": "packages/chimera-core/src/coordinator/fusion-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/solo-executor.ts:SoloExecutor.execute#4",
+        "name": "execute",
+        "filePath": "packages/chimera-core/src/coordinator/solo-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Method:packages/chimera-core/src/coordinator/trio-executor.ts:TrioExecutor.execute#4",
+        "name": "execute",
+        "filePath": "packages/chimera-core/src/coordinator/trio-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "3": [
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-core/src/agent-mesh.ts:AgentMesh.executeQualityGate#1",
+        "name": "executeQualityGate",
+        "filePath": "packages/chimera-core/src/agent-mesh.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_16_executequalitygate",
+            "label": "ExecuteQualityGate → Notify",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_258_executequalitygate",
+            "label": "ExecuteQualityGate → TrioExecutor",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_122_executequalitygate",
+            "label": "ExecuteQualityGate → Degraded",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_259_executequalitygate",
+            "label": "ExecuteQualityGate → StageVerdict",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.run#1",
+        "name": "run",
+        "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_133_run",
+            "label": "Run → Degraded",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_173_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → IsConversationalTask",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_175_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → SoloExecutor",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_176_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → NormalizeDuo",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_132_run",
+            "label": "Run → Degraded",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_178_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → NormalizeTrio",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_180_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → FusionExecutor",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_174_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → NormalizeSolo",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_177_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → DuoExecutor",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_179_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → TrioExecutor",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-core/src/coordinator/deliberation/engine.ts:DeliberationEngine.runDuo#1",
+        "name": "runDuo",
+        "filePath": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_132_run",
+            "label": "Run → Degraded",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_177_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → DuoExecutor",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_176_executewithdeliberat",
+            "label": "ExecuteWithDeliberation → NormalizeDuo",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Method:packages/chimera-core/src/coordinator/duo-executor.ts:DuoExecutor.execute#4",
+        "name": "execute",
+        "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

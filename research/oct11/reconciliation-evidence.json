@@ -1,0 +1,70 @@
+{
+  "core": {
+    "log": "reconcile-core-full.log",
+    "test_footer": "Tests  1099 passed (1099)",
+    "files_footer": "Test Files  108 passed (108)"
+  },
+  "cli": {
+    "log": "reconcile-final-cli.log",
+    "test_footer": "Tests  67 passed (67)",
+    "files_footer": "Test Files  17 passed (17)"
+  },
+  "daemon": {
+    "log": "reconcile-daemon-final-green.log",
+    "test_footer": "Tests  74 passed (74)",
+    "files_footer": "Test Files  7 passed (7)"
+  },
+  "lsp": {
+    "log": "reconcile-sync-chokepoint-green.log",
+    "test_footer": "Tests  91 passed (91)",
+    "files_footer": "Test Files  9 passed (9)"
+  },
+  "tui": {
+    "log": "reconcile-latest-tui.log",
+    "test_footer": "Tests  142 passed | 3 skipped (145)",
+    "files_footer": "Test Files  10 passed (10)"
+  },
+  "tools_full": {
+    "log": "reconcile-latest-tools.log",
+    "test_footer": "Tests  4 failed | 344 passed | 1 skipped (349)",
+    "files_footer": "Test Files  2 failed | 34 passed (36)"
+  },
+  "tools_latest_subset": {
+    "log": "reconcile-registry-last.log",
+    "test_footer": "Tests  1 failed | 7 passed (8)",
+    "files_footer": "Test Files  1 failed | 2 passed (3)"
+  },
+  "reconcile-last-offline.log": {
+    "offlineOnly": true,
+    "results": {
+      "positiveShell": true,
+      "ownedShellCancellation": true,
+      "denial": true,
+      "failedCheck": true,
+      "preAborted": true,
+      "recovery": true
+    }
+  },
+  "reconcile-last-live.log": {
+    "exitCode": 0,
+    "timedOut": false,
+    "elapsedMs": 65963,
+    "statuses": [
+      "done"
+    ],
+    "artifactVerified": true,
+    "verifierUntouched": true,
+    "driver": "built-cli"
+  },
+  "latest_built_cli": {
+    "exitCode": 0,
+    "timedOut": false,
+    "elapsedMs": 37355,
+    "statuses": [
+      "done"
+    ],
+    "artifactVerified": true,
+    "verifierUntouched": true,
+    "driver": "built-cli"
+  }
+}

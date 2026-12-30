@@ -1,0 +1,28 @@
+{
+  "target": {
+    "id": "Class:packages/chimera-cli/src/cli-router.ts:CliRouter",
+    "name": "CliRouter",
+    "type": "Class",
+    "filePath": "packages/chimera-cli/src/cli-router.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 2,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 2,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 2
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Cluster_17",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ]
+}

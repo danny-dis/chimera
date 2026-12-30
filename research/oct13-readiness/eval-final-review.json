@@ -1,0 +1,89 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "reviewStatus": "BLOCKED",
+  "reviewType": "QUALITY_SECURITY_SOURCE_ONLY",
+  "summary": "Final evaluator approval could not be established: the eval-harness.ts source request failed in the pre-tool callback. The three-source-request budget was exhausted, so no additional source request was made. No introduced blocker was established in the successfully inspected test and recorder ranges; this is not a PASS for evaluator correctness.",
+  "issues": [],
+  "reviewBlockers": [
+    {
+      "category": "VERIFICATION_ACCESS",
+      "severity": "HIGH",
+      "path": "packages/chimera-eval/src/eval-harness.ts",
+      "line": null,
+      "observedBehavior": "The requested source read returned: pre_tool_call plugin callback timed out or is still running. No evaluator source content was returned.",
+      "impact": "Cannot verify the corrected token-component checks, evidence-entry validation order, command matching, acceptance criteria gating, cost savings, or heuristic labeling in their actual implementation.",
+      "requiredAction": "Obtain one authorized replacement source read of eval-harness.ts and complete the final evaluator review before approving. This is a review-access blocker, not an identified code defect."
+    }
+  ],
+  "inspectedSources": [
+    {
+      "path": "packages/chimera-eval/src/__tests__/execution-evidence.test.ts",
+      "lines": "1-49",
+      "status": "READ"
+    },
+    {
+      "path": "packages/chimera-eval/src/eval-harness.ts",
+      "lines": null,
+      "status": "READ_REQUEST_FAILED"
+    },
+    {
+      "path": "packages/chimera-cli/src/eval-runner.ts",
+      "lines": "20-112",
+      "status": "READ"
+    }
+  ],
+  "sourceObservations": [
+    {
+      "topic": "Token regression intent",
+      "evidence": "packages/chimera-eval/src/__tests__/execution-evidence.test.ts:37-45",
+      "observation": "Tests require failure above maxTokens and for negative input, NaN input, missing output, and Infinity input. These assertions demonstrate regression intent, not successful execution or implementation correctness."
+    },
+    {
+      "topic": "Malformed evidence regression intent",
+      "evidence": "packages/chimera-eval/src/__tests__/execution-evidence.test.ts:46-49",
+      "observation": "A bundle containing null alongside a valid passing evidence entry must return unsuccessful rather than throw or ignore the malformed entry. The evaluator implementation was not available to inspect."
+    },
+    {
+      "topic": "Execution and acceptance regression intent",
+      "evidence": "packages/chimera-eval/src/__tests__/execution-evidence.test.ts:16-35",
+      "observation": "Tests reject response-only execution, narrated pass, missing declared file evidence, unverifiable natural-language criteria, and an explicitly failed check. A verified zero-exit test result is the positive control. Missing comparison baseline must yield null savings."
+    },
+    {
+      "topic": "Recorder task fields",
+      "evidence": "packages/chimera-cli/src/eval-runner.ts:33-37,53-63",
+      "observation": "Recorder validates provided expectedFiles, verificationCommands, and verificationOutputs as arrays of nonempty strings before creating execution context; forwards verificationCommands, verificationOutputs, and maxCost to the orchestrator. These commands are caller-provided verifier instructions, not model-generated commands in this inspected range."
+    },
+    {
+      "topic": "Actual expected-file observation and confinement",
+      "evidence": "packages/chimera-cli/src/eval-runner.ts:83-89",
+      "observation": "Recorder resolves each declared expected path, compares realpaths against the real workspace root, rejects parent-relative and absolute relative results, and includes only actual regular files. Read/stat failures omit the file. This provides inspected source evidence for confinement and existence checks, not proof of file-content correctness or runtime race immunity."
+    },
+    {
+      "topic": "Recorded check and production accounting fields",
+      "evidence": "packages/chimera-cli/src/eval-runner.ts:90-103",
+      "observation": "Recorder appends a check with pass determined by result.status === 'done', result.verification, and observed files, plus an error for non-done status. Trajectory includes result.output, result.cost, calculated totalTokens, duration, and config { mode, real: true, tokensMeasured: false }. The measurement flag explicitly disclaims authoritative token accounting. Whether evaluator honors it remains unverified."
+    }
+  ],
+  "verification": {
+    "method": "Static inspection of the successfully returned frozen source ranges only",
+    "sourceRequests": 3,
+    "successfulSourceReads": 2,
+    "testsRun": false,
+    "buildsRun": false,
+    "apiCallsRun": false,
+    "sourceModified": false,
+    "commitsMade": false,
+    "runtimeApproval": false,
+    "workspaceReadinessClaim": false,
+    "limitations": [
+      "Core evaluator implementation unavailable because of a tool callback failure.",
+      "Regression tests inspected but not executed, as explicitly required by task scope.",
+      "No diff or historical evaluator implementation inspected; introduced-defect attribution cannot be independently established.",
+      "Legacy judge quality, delayed-provider behavior, and cross-compilation are outside this review scope.",
+      "Whole-workspace verification reported as running in supplied context was not observed independently."
+    ]
+  },
+  "filesCreatedOrModified": [
+    "research/oct13-readiness/eval-final-review.json"
+  ]
+}

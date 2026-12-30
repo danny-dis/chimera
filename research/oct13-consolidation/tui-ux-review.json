@@ -1,0 +1,180 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "scope": {
+    "repository": "C:/Users/pc/Documents/projects/chimera",
+    "files_read": [
+      "packages/chimera-tui/src/tui.tsx",
+      "packages/chimera-tui/src/components/input.tsx",
+      "packages/chimera-tui/src/components/viewport.tsx",
+      "packages/chimera-tui/src/hooks/use-focus.ts",
+      "packages/chimera-tui/src/hooks/use-layout.ts"
+    ],
+    "focused_repository_reads": 5,
+    "method": "Bounded static interaction/control-flow review. No builds, tests, network, commits, or implementation edits.",
+    "only_write": "research/oct13-consolidation/tui-ux-review.json",
+    "runtime_reproduced": false,
+    "confidence_note": "Confirmed means the defect follows from the inspected source, not that a terminal reproduction was executed. Reproductions below are minimal cases for controller verification. Source line numbers reflect the files as read; concurrent controller edits may move them."
+  },
+  "findings": [
+    {
+      "id": "TUI-UX-01",
+      "priority": "P1",
+      "severity": "HIGH",
+      "status": "confirmed_in_source",
+      "title": "Partial-item scrolling changes the offset but never moves the rendered rows",
+      "locations": [
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "101-106" },
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "134-155" }
+      ],
+      "evidence": "PageDown advances scrollOffset into an item. Rendering finds that item but renders it in full at the top. The margin uses Math.max(0, prefixSum[visibleStart] - scrollOffset), which removes the negative displacement required when an item starts above the window; it is omitted entirely for visibleStart zero. No slicing or other row translation applies the intra-item offset.",
+      "smallest_reproduction": [
+        "Render a focused Viewport with height 3, one item rendering six nonwrapping text rows, and getItemHeight returning 6.",
+        "Press PageDown.",
+        "The offset advances inside the item, but the renderer still emits the same first rows at the top; the bottom rows remain inaccessible."
+      ],
+      "impact": "Long messages or other multirow entries cannot be read through row-based paging. Scroll calculations and actual displayed content disagree.",
+      "minimal_fix": "Apply the intra-item row offset to the rendered content, either by clipping/slicing rendered rows or a supported translated content wrapper. Do not clamp the required upward displacement to zero. Keep the existing prefix-sum mapping.",
+      "verification_needed": "Exercise a single item taller than the viewport and a window starting midway through a later item; verify the visible text, not merely selectedIndex or scrollOffset."
+    },
+    {
+      "id": "TUI-UX-02",
+      "priority": "P1",
+      "severity": "HIGH",
+      "status": "confirmed_in_source",
+      "title": "Resizing below the minimum discards the draft and input history",
+      "locations": [
+        { "path": "packages/chimera-tui/src/tui.tsx", "lines": "212-224" },
+        { "path": "packages/chimera-tui/src/tui.tsx", "lines": "278-289" },
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "44-50" }
+      ],
+      "evidence": "The undersize branch replaces the normal tree, unmounting Input. Draft and recall history live only in Input's useState and are initialized empty when the normal tree returns.",
+      "smallest_reproduction": [
+        "At a supported terminal size, type an unsent draft.",
+        "Shrink below the displayed 80x24 minimum, then restore the supported size.",
+        "The draft is empty. Previously submitted input recall history is also lost."
+      ],
+      "impact": "Routine terminal resizing loses unsent user work.",
+      "minimal_fix": "Preserve the composer state across the minimum-size presentation, either by retaining its mounted instance or lifting draft/history state to TUI. Do not replace user state with empty defaults on resize.",
+      "verification_needed": "Resize down and back with a draft and submitted history; verify both survive."
+    },
+    {
+      "id": "TUI-UX-03",
+      "priority": "P1",
+      "severity": "HIGH",
+      "status": "confirmed_in_source_conditional_on_height_callback",
+      "title": "Empty-list navigation passes undefined to a callback that requires an item",
+      "locations": [
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "8-8" },
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "81-89" },
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "115-118" }
+      ],
+      "evidence": "For items=[], scrollDown computes next=-1 and calls getHeight(items[-1]). The advertised getItemHeight callback accepts T, not T | undefined. A valid callback that reads an item field therefore throws. The default constant-height callback avoids this particular throw but still permits selectedIndex=-1.",
+      "smallest_reproduction": [
+        "Render a focused Viewport with items=[] and getItemHeight={item => item.height}.",
+        "Press Down.",
+        "The callback receives undefined and throws while attempting to read height."
+      ],
+      "impact": "An ordinary navigation key can break an empty viewport using the documented callback contract. Which TUI consumers use a field-reading callback was not inspected.",
+      "minimal_fix": "Ignore navigation when items.length is zero before calculating indices or invoking getHeight. Clamp selection and offset when the list shrinks so stale indices cannot produce the same invalid access through paging.",
+      "verification_needed": "Press every supported navigation key on an empty viewport with a field-reading height callback, then shrink a populated list while selected near the end."
+    },
+    {
+      "id": "TUI-UX-04",
+      "priority": "P2",
+      "severity": "MED",
+      "status": "confirmed_in_source",
+      "title": "Tab autocomplete also moves focus away from the composer",
+      "locations": [
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "86-93" },
+        { "path": "packages/chimera-tui/src/hooks/use-focus.ts", "lines": "24-31" },
+        { "path": "packages/chimera-tui/src/tui.tsx", "lines": "279-283" }
+      ],
+      "evidence": "Input's raw stdin listener reserves Tab for slash autocomplete, while the independent focus hook unconditionally changes focus on that same Tab. There is no consumed-event contract or command-completion guard between the two handlers. Once input focus is lost, Input stops capturing characters.",
+      "smallest_reproduction": [
+        "Focus Input and enter a slash prefix for which autocomplete returns exactly one match.",
+        "Press Tab, then type an argument.",
+        "Tab moves focus to the viewport; argument typing no longer reaches the composer. Whether completion itself lands before focus cleanup depends on event delivery, but the unwanted focus transition is unconditional."
+      ],
+      "impact": "The normal complete-then-type workflow requires an extra focus round trip and may silently lose the user's subsequent keystrokes.",
+      "minimal_fix": "Give a completion Tab one owner: suppress focus cycling when the focused composer consumes Tab for completion. Keep focus cycling for noncompletion Tab and an explicit reverse-focus key.",
+      "verification_needed": "Type a uniquely completable slash prefix, press Tab once, then type an argument and submit without another focus key."
+    },
+    {
+      "id": "TUI-UX-05",
+      "priority": "P2",
+      "severity": "MED",
+      "status": "confirmed_in_source_for_specified_stdin_chunks",
+      "title": "Unhandled keyboard escape sequences are inserted into the draft as text",
+      "locations": [
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "21-26" },
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "95-114" },
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "126-130" }
+      ],
+      "evidence": "Only the exact Up and Down escape chunks have dedicated handling. Other multicharacter chunks go through paste sanitization, which deletes ESC but leaves the sequence payload. For example, ESC[D becomes [D rather than cursor movement or a no-op. Bracketed paste markers similarly remain as [200~ and [201~.",
+      "smallest_reproduction": [
+        "Focus Input and type abc.",
+        "Press Left in a terminal emitting the single chunk ESC[D.",
+        "The draft becomes abc[D. The analogous Right sequence inserts [C; a bracketed paste chunk containing ESC[200~helloESC[201~ inserts marker text around hello."
+      ],
+      "impact": "Ordinary editing keys corrupt commands and task text, and some terminal paste protocols contaminate pasted content.",
+      "minimal_fix": "Distinguish recognized terminal control sequences from text before the generic paste branch. Ignore unsupported editing sequences rather than insert them; remove bracketed-paste delimiters while preserving their payload. No new cursor-editing feature is required to prevent corruption.",
+      "verification_needed": "Check Left/Right/Home/Delete/Shift-Tab sequence chunks and bracketed paste payloads. Fragmented escape sequences and UTF-8 chunks need separate verification."
+    },
+    {
+      "id": "TUI-UX-06",
+      "priority": "P2",
+      "severity": "MED",
+      "status": "confirmed_in_source_when_autoScroll_is_true",
+      "title": "Appending an item overrides a user's history-reading position",
+      "locations": [
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "45-46" },
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "58-68" },
+        { "path": "packages/chimera-tui/src/components/viewport.tsx", "lines": "70-79" }
+      ],
+      "evidence": "autoScroll defaults true. Any length change selects the last item and scrolls to it when its top is outside the current window. Manual navigation never pauses tail-following, so the next append overrides the user's scroll position.",
+      "smallest_reproduction": [
+        "Render a focused Viewport containing more rows than fit, leaving autoScroll at its default.",
+        "Press PageUp to read older entries.",
+        "Append one new item; the viewport selects the new last item and jumps away from the older content."
+      ],
+      "impact": "Live message/event arrival interrupts reading historical content. Whether a particular TUI consumer opts out of autoScroll was not inspected.",
+      "minimal_fix": "Only follow appends while the viewport was already at the tail; pause following on manual upward navigation and resume when the user returns to the tail. Retain existing scrolling calculations.",
+      "verification_needed": "Append while reading history and while at the tail; only the latter should follow."
+    },
+    {
+      "id": "TUI-UX-07",
+      "priority": "P2",
+      "severity": "MED",
+      "status": "confirmed_in_source",
+      "title": "Backspace can leave half a Unicode character in the draft",
+      "locations": [
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "68-72" },
+        { "path": "packages/chimera-tui/src/components/input.tsx", "lines": "126-130" }
+      ],
+      "evidence": "Input accepts multicharacter Unicode strings, but Backspace removes one UTF-16 code unit with slice(0, -1). Supplementary characters occupy a surrogate pair, so deleting the final unit leaves an unpaired surrogate in value.",
+      "smallest_reproduction": [
+        "Paste a single supplementary Unicode character into the focused composer.",
+        "Press Backspace once.",
+        "The value retains an unpaired surrogate rather than becoming empty; pressing Enter can submit that malformed remainder."
+      ],
+      "impact": "Unicode input becomes visibly corrupted and can be submitted as replacement-character text instead of being deleted.",
+      "minimal_fix": "Delete the final grapheme rather than a UTF-16 unit, using the runtime's standard grapheme segmentation when available. At minimum, remove an entire code point so surrogate pairs cannot be split.",
+      "verification_needed": "Backspace a supplementary character and a combining-character sequence, checking both rendered text and submitted value."
+    }
+  ],
+  "states_and_limitations": {
+    "keyboard": "Reviewed submission, history recall, autocomplete, focus cycling, escape-sequence insertion, and Unicode deletion statically.",
+    "overlays_and_focus": "Reviewed TUI overlay routing, Escape dismissal, Ctrl-D switching, composer disabling, and the binary focus hook. Child overlay implementations were outside the five-read scope; their navigation, selection/delete confirmation, key propagation, and focus behavior were not verified. No overlay-specific behavioral defect is asserted without those implementations.",
+    "scrolling": "Reviewed Viewport navigation, rendering offsets, empty-list callback safety, and tail-following. Actual Chat/EventLog item-height estimators and their autoScroll configuration were not inspected.",
+    "narrow_resizing": "Confirmed composer unmount/state loss below the minimum. use-layout.ts:22 subtracts only sidebar width from columns whereas tui.tsx:252,274,295 also allocate horizontal padding, borders, and a gap. This is a geometry concern, not a confirmed rendering finding: Chat's use of its width prop, theme constants, and actual narrow-terminal rendering were outside scope.",
+    "busy_and_error_states": "tui.tsx:110-112 awaits runCommand inside handleSlashCommand, but tui.tsx:136-142 discards that promise; Input is disabled only for an active overlay at tui.tsx:282. No local pending/catch boundary is visible here. The runCommand implementation and host task lifecycle were outside scope, so whether rejections escape, concurrent requests are rejected, or busy/error feedback exists elsewhere is not determined and is not reported as a confirmed defect. Asynchronous commands, backend failure display, cancellation, and shutdown races were not executed.",
+    "other_omissions": [
+      "No integration or ink-testing-library execution, by request.",
+      "No raw-mode reference-count interaction with Ink was executed or inferred from source comments.",
+      "No terminal-specific fragmented escape/UTF-8 delivery, rapid-event stale-ref behavior, or long-composer clipping was verified.",
+      "No backend completion/status correctness claim is made."
+    ]
+  },
+  "implementation_changes": [],
+  "issues_encountered": "No read failures. Runtime verification was deliberately excluded by the assigned scope."
+}

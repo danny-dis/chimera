@@ -1,0 +1,25 @@
+{
+  "verdict": "PASS",
+  "scope": "Final evaluator source-access review; introduced token, evidence, cost and verifier defects only.",
+  "source": {
+    "path": "packages/chimera-eval/src/eval-harness.ts",
+    "lines": "227-249",
+    "sha256": "0a3505e6f0f19070fa2089733f358528af7e7b6d06f1ca0794b99d85b6c6b459",
+    "basis": "Supplied frozen, tool-observed excerpt and supplied recorder/contract context; no independent source reads."
+  },
+  "checks": {
+    "tokens": "Both counters must be nonnegative safe integers; missing, NaN, infinite, fractional and negative values fail. Short-circuit guards avoid dereferencing missing counters. Declared token limits reject explicitly unmeasured totals and invalid or exceeded limits.",
+    "evidence": "Requires an evidence array; null, non-object, array-shaped entries and missing/non-string type or verdict fail before filtering. Requires test_result evidence, with every test_result passing and exitCode exactly zero.",
+    "cost": "Total cost must be finite and nonnegative; declared maxCost must be finite, nonnegative and not exceeded.",
+    "verification": "Check errors fail. Last check must have pass and verification.verified exactly true. Each caller-declared command must match passing test evidence; expected files must be present. Acceptance criteria require declared commands, and a response step is required.",
+    "supplied_context": "Typed programmatic contracts and CLI nonempty-string array validation bound input shape. Recorder uses actual confined files and executed root verification evidence; placeholder token totals are explicitly unmeasured. Judge quality remains heuristic; savings without a baseline are null/rendered unavailable. Task text does not control verifier policy."
+  },
+  "issues": [],
+  "remaining_blockers": [],
+  "review_access_blocker": "Closed for the supplied SHA-bound evaluator excerpt only.",
+  "limitations": [
+    "Static review only; no independent runtime tests, builds, network access or hash recomputation.",
+    "Controller-reported Final23eval PASS is supplied context, not independently reproduced evidence.",
+    "No certification of runtime behavior, whole-product readiness, exact concurrent billing or performance."
+  ]
+}

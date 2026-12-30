@@ -1,0 +1,34 @@
+Changes: 19 files, 38 symbols
+Affected processes: 180
+Risk level: critical
+
+Changed symbols:
+  Symbol GitNexus — Code Intelligence → AGENTS.md
+  Symbol GitNexus — Code Intelligence → CLAUDE.md
+  Symbol CliRouter → packages/chimera-cli/src/cli-router.ts
+  Symbol setupCommands → packages/chimera-cli/src/cli-router.ts
+  Symbol executeWorkflowDefinition → packages/chimera-cli/src/cli-router.ts
+  Symbol runNamedWorkflow → packages/chimera-cli/src/cli-router.ts
+  Symbol registerWorkflowCommand → packages/chimera-cli/src/commands/workflow.ts
+  Symbol runWorkflowInContext → packages/chimera-cli/src/workflow-runtime.ts
+  Symbol toolExecutor → packages/chimera-cli/src/workflow-runtime.ts
+  Symbol permissionCheck → packages/chimera-cli/src/workflow-runtime.ts
+  Symbol DeliberationEngine → packages/chimera-core/src/coordinator/deliberation/engine.ts
+  Symbol runHive → packages/chimera-core/src/coordinator/deliberation/engine.ts
+  Symbol DeliberationEngineDeps → packages/chimera-core/src/coordinator/deliberation/types.ts
+  Symbol VerificationController → packages/chimera-core/src/services/verification-controller.ts
+  Symbol runCommandChecks → packages/chimera-core/src/services/verification-controller.ts
+... and 23 more
+
+Affected execution flows:
+  • ExecuteToolCall → Notify (7 steps) — changed: runHive, runHive, runHive, runHive, runHive
+  • HandleMessage → EscapeHtml (7 steps) — changed: runHive, runHive, runHive, runHive, runHive, runHive, runHive
+  • ExecuteQualityGateParallel → Notify (6 steps) — changed: runHive, runHive
+  • StartRepl → InvalidConfigError (6 steps) — changed: runHive, runHive, runHive
+  • StartRepl → AnthropicProvider (6 steps) — changed: runHive, runHive, runHive
+  • RunReviewer → Notify (6 steps) — changed: runHive, runHive
+  • RunChallenger → Notify (6 steps) — changed: runHive, runHive
+  • ResolvePresetProviders → GetEnv (6 steps) — changed: runHive
+  • ResolvePresetProviders → InvalidConfigError (6 steps) — changed: runHive
+  • StartTui → InvalidConfigError (6 steps) — changed: runHive, runHive, runHive, runHive
+... and 170 more

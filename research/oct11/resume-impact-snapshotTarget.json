@@ -1,0 +1,2271 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-core/src/coordinator/path-from-task.ts:snapshotTarget",
+    "name": "snapshotTarget",
+    "type": "Function",
+    "filePath": "packages/chimera-core/src/coordinator/path-from-task.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 116,
+  "risk": "CRITICAL",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 3,
+    "processes_affected": 69,
+    "modules_affected": 20
+  },
+  "byDepthCounts": {
+    "1": 3,
+    "2": 92,
+    "3": 21
+  },
+  "affected_processes": [
+    {
+      "name": "registerLearnCommand",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/commands/learn.ts",
+      "affected_process_count": 11,
+      "total_hits": 22,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "runEval",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "affected_process_count": 9,
+      "total_hits": 15,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "testProviderConnection",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/commands/setup.ts",
+      "affected_process_count": 7,
+      "total_hits": 14,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "DetectAndSynthesize → ExtractQuality",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 12,
+      "total_hits": 12,
+      "earliest_broken_step": null
+    },
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+      "affected_process_count": 6,
+      "total_hits": 12,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "activate",
+      "type": "Function",
+      "filePath": "packages/chimera-vscode/src/extension.ts",
+      "affected_process_count": 5,
+      "total_hits": 11,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "registerWorkflowCommand",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+      "affected_process_count": 5,
+      "total_hits": 11,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Constructor → GetEnv",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 10,
+      "total_hits": 10,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "main",
+      "type": "Function",
+      "filePath": "scripts/check-hook-gate.ts",
+      "affected_process_count": 5,
+      "total_hits": 10,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Learn → InferContextSpecialization",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 9,
+      "total_hits": 9,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteWithDeliberation → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 9,
+      "total_hits": 9,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "runSetup",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/commands/setup.ts",
+      "affected_process_count": 4,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "RunParallel → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 8,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "initializeMcpTools",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/mcp-tools.ts",
+      "affected_process_count": 4,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "TriggerHandoff → CheckDataCompleteness",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 8,
+      "total_hits": 8,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Dream → TryAcquireLockfile",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Complete → ProviderUnavailableError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 7,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Create → Slugify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 7,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Complete → MapTools",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 7,
+      "total_hits": 7,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "execute",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/tools/web.ts",
+      "affected_process_count": 3,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Complete → MapMessages",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 6,
+      "total_hits": 6,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "RunReviewer → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "UpdateDocument → UriToPath",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "HandleRequest → GetConfigPath",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "StartTui → Subscribe",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Stream → SanitizeGoogleSchema",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 5,
+      "total_hits": 5,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "StartRepl → AnthropicProvider",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ResolvePresetProviders → InvalidConfigError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "skillTierFromCli",
+      "type": "Function",
+      "filePath": "packages/chimera-learning/src/user-skill-model.ts",
+      "affected_process_count": 2,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "AddServer → StopHealthCheck",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "RunChallenger → BuildAgentConfig",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "LearnFromSession → InferContextSpecialization",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 4,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "CostTracker",
+      "type": "Function",
+      "filePath": "packages/chimera-tui/src/components/cost-tracker.tsx",
+      "affected_process_count": 3,
+      "total_hits": 4,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "BuildRunContext → AnthropicProvider",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "onSendMessage",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 2,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Constructor → SetConfigBackend",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteToolCalls → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Get → DirectoryExists",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Run → Tier",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Adopt → Git",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "ExecuteQualityGateParallel → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Sidebar",
+      "type": "Function",
+      "filePath": "packages/chimera-tui/src/components/sidebar.tsx",
+      "affected_process_count": 2,
+      "total_hits": 3,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "loadSkillsForMode",
+      "type": "Function",
+      "filePath": "packages/chimera-core/src/skills/skill-loader.ts",
+      "affected_process_count": 3,
+      "total_hits": 3,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Execute → ExecuteProcessTier",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "onSessionDelete",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 1,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "sideQuery",
+      "type": "Function",
+      "filePath": "packages/chimera-eval/src/side-query.ts",
+      "affected_process_count": 1,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "CreateSingle → GetEnv",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Constructor → GetCostTracker",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "HandleMessage → GetCssVariable",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "CreateWorktree → DirectoryExists",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 2
+    },
+    {
+      "name": "createPolicyStackFromConfig",
+      "type": "Function",
+      "filePath": "packages/chimera-tools/src/permission/policy-stack.ts",
+      "affected_process_count": 1,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Run → Complete",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteQualityGateViaTrio → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "executeWorkflow",
+      "type": "Function",
+      "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+      "affected_process_count": 1,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteToolCall → FatalError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteWithAnalysis → IsConversationalTask",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Stream → ProviderUnavailableError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Stream → ProviderUnavailableError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Execute → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Stream → ProviderUnavailableError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "RestoreState → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Stream → ProviderUnavailableError",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteAll → Get",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteConversational → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "RunHive → Complete",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "ExecuteWithAnalysis → IsConversationalTask",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "DeliberationToOrchestratorResult → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "Constructor → Notify",
+      "type": "Function",
+      "filePath": "",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    },
+    {
+      "name": "TUI",
+      "type": "Function",
+      "filePath": "packages/chimera-tui/src/tui.tsx",
+      "affected_process_count": 1,
+      "total_hits": 1,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Commands",
+      "hits": 22,
+      "impact": "direct"
+    },
+    {
+      "name": "Components",
+      "hits": 10,
+      "impact": "direct"
+    },
+    {
+      "name": "Executor",
+      "hits": 8,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_499",
+      "hits": 7,
+      "impact": "indirect"
+    },
+    {
+      "name": "Providers",
+      "hits": 7,
+      "impact": "direct"
+    },
+    {
+      "name": "Coordinator",
+      "hits": 6,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_381",
+      "hits": 6,
+      "impact": "indirect"
+    },
+    {
+      "name": "Cluster_18",
+      "hits": 5,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_332",
+      "hits": 4,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_452",
+      "hits": 4,
+      "impact": "direct"
+    },
+    {
+      "name": "Agent",
+      "hits": 4,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_500",
+      "hits": 4,
+      "impact": "direct"
+    },
+    {
+      "name": "Workflow",
+      "hits": 4,
+      "impact": "direct"
+    },
+    {
+      "name": "Permission",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_456",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_343",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_59",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Services",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Cluster_27",
+      "hits": 3,
+      "impact": "direct"
+    },
+    {
+      "name": "Hooks",
+      "hits": 3,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "name": "executeWithAnalysis",
+        "filePath": "packages/chimera-core/src/coordinator/duo-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:runAgentToolLoop",
+        "name": "runAgentToolLoop",
+        "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 1,
+        "id": "Function:packages/chimera-core/src/coordinator/path-from-task.ts:targetChanged",
+        "name": "targetChanged",
+        "filePath": "packages/chimera-core/src/coordinator/path-from-task.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "2": [
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-core/src/errors/index.ts:LspError",
+        "name": "LspError",
+        "filePath": "packages/chimera-core/src/errors/index.ts",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-core/src/errors/index.ts:FatalError",
+        "name": "FatalError",
+        "filePath": "packages/chimera-core/src/errors/index.ts",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": [
+          {
+            "id": "proc_53_executetoolcall",
+            "label": "ExecuteToolCall → FatalError",
+            "processType": "intra_community",
+            "step": 5
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:KillSwitchGate",
+        "name": "KillSwitchGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:PermissionGate",
+        "name": "PermissionGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:FiniteInputGate",
+        "name": "FiniteInputGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:RateLimitGate",
+        "name": "RateLimitGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:BudgetGate",
+        "name": "BudgetGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:ThresholdGate",
+        "name": "ThresholdGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/lando__gates.py:PredicateGate",
+        "name": "PredicateGate",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "METHOD_OVERRIDES",
+        "confidence": 0.9,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-vscode/src/chat-panel.ts:ChatPanel",
+        "name": "constructor",
+        "filePath": "packages/chimera-core/src/agent/event-loop-monitor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_192_activate",
+            "label": "Activate → ChatPanel",
+            "processType": "intra_community",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-vscode/src/config-panel.ts:ConfigPanel",
+        "name": "monitor",
+        "filePath": "packages/chimera-core/src/agent/event-loop-monitor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-providers/src/providers/openai-compatible.ts:OpenAICompatibleProvider",
+        "name": "redactSecrets",
+        "filePath": "packages/chimera-core/src/security/secret-detector.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-context/src/context-budget.ts:ContextBudget",
+        "name": "sendNotification",
+        "filePath": "packages/chimera-lsp/src/connection.ts",
+        "relationType": "METHOD_IMPLEMENTS",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-context/src/output-ref.ts:OutputRefError",
+        "name": "start",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "METHOD_IMPLEMENTS",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:packages/chimera-context/src/vector-store.ts:VectorStore",
+        "name": "getDiagnostics",
+        "filePath": "packages/chimera-lsp/src/lsp-service.ts",
+        "relationType": "METHOD_IMPLEMENTS",
+        "confidence": 1,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/becomussy__revisions.py:RevisionService",
+        "name": "exportToFile",
+        "filePath": "packages/chimera-session/src/session-export.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/becomussy__schemas_self_model.py:SelfModelVersionCreate",
+        "name": "constructor",
+        "filePath": "packages/chimera-session/src/session-export.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/becomussy__schemas_self_model.py:SelfModelVersionRead",
+        "name": "validate",
+        "filePath": "packages/chimera-session/src/session-export.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/becomussy__schemas_self_model.py:SelfModelDiffRequest",
+        "name": "importFromFile",
+        "filePath": "packages/chimera-session/src/session-export.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Class:research/oss-prior-art/src/becomussy__schemas_self_model.py:DiffCategoryEnum",
+        "name": "importFromJson",
+        "filePath": "packages/chimera-session/src/session-export.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Method:research/oss-prior-art/src/lando__gates.py:BudgetGate.check#2",
+        "name": "check",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Method:research/oss-prior-art/src/lando__gates.py:ThresholdGate.check#2",
+        "name": "check",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Method:research/oss-prior-art/src/lando__gates.py:PredicateGate.check#2",
+        "name": "check",
+        "filePath": "research/oss-prior-art/src/lando__gates.py",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-vscode/src/extension.ts:activate",
+        "name": "activate",
+        "filePath": "packages/chimera-vscode/src/extension.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_76_activate",
+            "label": "Activate → Log",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_79_activate",
+            "label": "Activate → Call",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_192_activate",
+            "label": "Activate → ChatPanel",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_77_activate",
+            "label": "Activate → ResolveReady",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_78_activate",
+            "label": "Activate → OnEvent",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-vscode/src/extension.ts:dispose",
+        "name": "dispose",
+        "filePath": "packages/chimera-vscode/src/extension.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-vscode/src/extension.ts:deactivate",
+        "name": "deactivate",
+        "filePath": "packages/chimera-vscode/src/extension.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-vscode/src/extension.ts:ensureDaemon",
+        "name": "ensureDaemon",
+        "filePath": "packages/chimera-vscode/src/extension.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-daemon/src/index.ts:runStdioServer",
+        "name": "runStdioServer",
+        "filePath": "packages/chimera-daemon/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-isolation/src/sandbox-registry.ts:createDefaultSandboxRegistry",
+        "name": "createDefaultSandboxRegistry",
+        "filePath": "packages/chimera-isolation/src/sandbox-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-learning/src/guidance.ts:suggestNextValue",
+        "name": "suggestNextValue",
+        "filePath": "packages/chimera-learning/src/guidance.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-learning/src/guidance.ts:synthesizeStyle",
+        "name": "synthesizeStyle",
+        "filePath": "packages/chimera-learning/src/guidance.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-session/src/session-migrator.ts:createDefaultMigrator",
+        "name": "createDefaultMigrator",
+        "filePath": "packages/chimera-session/src/session-migrator.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tui/src/commands/commands.ts:runCommand",
+        "name": "runCommand",
+        "filePath": "packages/chimera-tui/src/commands/commands.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tui/src/theme.ts:tiered",
+        "name": "tiered",
+        "filePath": "packages/chimera-tui/src/theme.ts",
+        "relationType": "CALLS",
+        "confidence": 0.65,
+        "processes": [
+          {
+            "id": "proc_189_sidebar",
+            "label": "Sidebar → Tier",
+            "processType": "intra_community",
+            "step": 3
+          },
+          {
+            "id": "proc_271_costtracker",
+            "label": "CostTracker → Tier",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-agent-pc/src/cli.ts:main",
+        "name": "main",
+        "filePath": "packages/chimera-agent-pc/src/cli.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:validateStartupProviders",
+        "name": "validateStartupProviders",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:buildPermissionEngine",
+        "name": "buildPermissionEngine",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.onSendMessage",
+        "name": "onSendMessage",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_84_onsendmessage",
+            "label": "OnSendMessage → EnsureDir",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_83_onsendmessage",
+            "label": "OnSendMessage → GetConfigPath",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.onSessionSelect",
+        "name": "onSessionSelect",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/cli-router.ts:CliRouter.onSessionDelete",
+        "name": "onSessionDelete",
+        "filePath": "packages/chimera-cli/src/cli-router.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_168_onsessiondelete",
+            "label": "OnSessionDelete → EnsureDir",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/learn.ts:registerLearnCommand",
+        "name": "registerLearnCommand",
+        "filePath": "packages/chimera-cli/src/commands/learn.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_118_registerlearncommand",
+            "label": "RegisterLearnCommand → GenerateSkillDescription",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_121_registerlearncommand",
+            "label": "RegisterLearnCommand → CountOccurrences",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_113_registerlearncommand",
+            "label": "RegisterLearnCommand → DetectDomain",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_114_registerlearncommand",
+            "label": "RegisterLearnCommand → ExtractToolPattern",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_119_registerlearncommand",
+            "label": "RegisterLearnCommand → Notify",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_115_registerlearncommand",
+            "label": "RegisterLearnCommand → ExtractQuality",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_117_registerlearncommand",
+            "label": "RegisterLearnCommand → GenerateSkillName",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_122_registerlearncommand",
+            "label": "RegisterLearnCommand → TopN",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_116_registerlearncommand",
+            "label": "RegisterLearnCommand → ExtractCost",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_120_registerlearncommand",
+            "label": "RegisterLearnCommand → EnsureDir",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_244_registerlearncommand",
+            "label": "RegisterLearnCommand → Load",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:runSlashCommand",
+        "name": "runSlashCommand",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleLoop",
+        "name": "handleLoop",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleGoal",
+        "name": "handleGoal",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleSchedule",
+        "name": "handleSchedule",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleCost",
+        "name": "handleCost",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleCompact",
+        "name": "handleCompact",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleModel",
+        "name": "handleModel",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleStatus",
+        "name": "handleStatus",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleResume",
+        "name": "handleResume",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleSessions",
+        "name": "handleSessions",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleExport",
+        "name": "handleExport",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleDoctor",
+        "name": "handleDoctor",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:handleRewind",
+        "name": "handleRewind",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/registry.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-cli/src/commands/registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/setup.ts:testProviderConnection",
+        "name": "testProviderConnection",
+        "filePath": "packages/chimera-cli/src/commands/setup.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_283_testproviderconnecti",
+            "label": "TestProviderConnection → MapMessages",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_285_testproviderconnecti",
+            "label": "TestProviderConnection → MapToolChoice",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_288_testproviderconnecti",
+            "label": "TestProviderConnection → ParseCompletionResult",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_284_testproviderconnecti",
+            "label": "TestProviderConnection → MapTools",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_286_testproviderconnecti",
+            "label": "TestProviderConnection → MapMessages",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_287_testproviderconnecti",
+            "label": "TestProviderConnection → ProviderError",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_155_testproviderconnecti",
+            "label": "TestProviderConnection → ProviderUnavailableError",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/setup.ts:runSetup",
+        "name": "runSetup",
+        "filePath": "packages/chimera-cli/src/commands/setup.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_131_runsetup",
+            "label": "RunSetup → GoogleProvider",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_56_runsetup",
+            "label": "RunSetup → GetEnv",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_57_runsetup",
+            "label": "RunSetup → InvalidConfigError",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_130_runsetup",
+            "label": "RunSetup → AnthropicProvider",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/workflow.ts:loadWorkflowRegistry",
+        "name": "loadWorkflowRegistry",
+        "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_245_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → WorkflowAutoLoader",
+            "processType": "intra_community",
+            "step": 2
+          },
+          {
+            "id": "proc_246_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → DirnameOf",
+            "processType": "intra_community",
+            "step": 2
+          },
+          {
+            "id": "proc_124_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → WarnLegacy",
+            "processType": "cross_community",
+            "step": 2
+          },
+          {
+            "id": "proc_123_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → DirExists",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/workflow.ts:registerWorkflowCommand",
+        "name": "registerWorkflowCommand",
+        "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_245_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → WorkflowAutoLoader",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_246_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → DirnameOf",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_124_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → WarnLegacy",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_123_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → DirExists",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_247_registerworkflowcomm",
+            "label": "RegisterWorkflowCommand → Fmt",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/commands/workflow.ts:getProviders",
+        "name": "getProviders",
+        "filePath": "packages/chimera-cli/src/commands/workflow.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/eval-runner.ts:runEval",
+        "name": "runEval",
+        "filePath": "packages/chimera-cli/src/eval-runner.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_248_runeval",
+            "label": "RunEval → Subscribe",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_250_runeval",
+            "label": "RunEval → EvaluateSuccess",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_251_runeval",
+            "label": "RunEval → EvaluateQuality",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_252_runeval",
+            "label": "RunEval → EvaluateCost",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_126_runeval",
+            "label": "RunEval → CalculateTokens",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_127_runeval",
+            "label": "RunEval → AttemptTrail",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_125_runeval",
+            "label": "RunEval → EventToStep",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_249_runeval",
+            "label": "RunEval → EventStream",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_253_runeval",
+            "label": "RunEval → EvaluateLatency",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-cli/src/fallback-provider.ts:createFallbackProvider",
+        "name": "createFallbackProvider",
+        "filePath": "packages/chimera-cli/src/fallback-provider.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/agent/harness-registry.ts:createDefaultHarnessRegistry",
+        "name": "createDefaultHarnessRegistry",
+        "filePath": "packages/chimera-core/src/agent/harness-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/coordinator/agent-tool-loop.ts:completeWithRetry",
+        "name": "completeWithRetry",
+        "filePath": "packages/chimera-core/src/coordinator/agent-tool-loop.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/escalation-ladder.ts:formatEscalationFailure",
+        "name": "formatEscalationFailure",
+        "filePath": "packages/chimera-core/src/escalation-ladder.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/escalation-ladder.ts:detectWorkflowCandidate",
+        "name": "detectWorkflowCandidate",
+        "filePath": "packages/chimera-core/src/escalation-ladder.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/services/tool-controller.ts:ToolController.permissionCheck",
+        "name": "permissionCheck",
+        "filePath": "packages/chimera-core/src/services/tool-controller.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/side-query.ts:sideQuery",
+        "name": "sideQuery",
+        "filePath": "packages/chimera-core/src/side-query.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_40_dream",
+            "label": "Dream → TryAcquireLockfile",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_38_dream",
+            "label": "Dream → BuildDefaultSystemPrompt",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_41_dream",
+            "label": "Dream → CreateInProcessLock",
+            "processType": "cross_community",
+            "step": 3
+          },
+          {
+            "id": "proc_39_dream",
+            "label": "Dream → AcquireInProcess",
+            "processType": "cross_community",
+            "step": 3
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/skills/skill-loader.ts:emitSkillLoaded",
+        "name": "emitSkillLoaded",
+        "filePath": "packages/chimera-core/src/skills/skill-loader.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_181_loadskillsformode",
+            "label": "LoadSkillsForMode → Notify",
+            "processType": "cross_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-core/src/workflow/builtins/index.ts:registerBuiltInWorkflows",
+        "name": "registerBuiltInWorkflows",
+        "filePath": "packages/chimera-core/src/workflow/builtins/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-eval/src/judge-llm.ts:judgeTrajectory",
+        "name": "judgeTrajectory",
+        "filePath": "packages/chimera-eval/src/judge-llm.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-eval/src/side-query.ts:sideQuery",
+        "name": "sideQuery",
+        "filePath": "packages/chimera-eval/src/side-query.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_161_sidequery",
+            "label": "SideQuery → ProviderUnavailableError",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-learning/src/user-skill-model.ts:skillTierFromCli",
+        "name": "skillTierFromCli",
+        "filePath": "packages/chimera-learning/src/user-skill-model.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_74_skilltierfromcli",
+            "label": "SkillTierFromCli → Clamp",
+            "processType": "intra_community",
+            "step": 1
+          },
+          {
+            "id": "proc_29_skilltierfromcli",
+            "label": "SkillTierFromCli → Tier",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-providers/src/model-entry.ts:recommendFromProviders",
+        "name": "recommendFromProviders",
+        "filePath": "packages/chimera-providers/src/model-entry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/lsp-diagnostics.ts:getDiagnosticsForFile",
+        "name": "getDiagnosticsForFile",
+        "filePath": "packages/chimera-tools/src/lsp-diagnostics.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/lsp-registry.ts:getOrCreateLspService",
+        "name": "getOrCreateLspService",
+        "filePath": "packages/chimera-tools/src/lsp-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/mcp-client.ts:McpClient.execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/mcp-client.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/mcp-tools.ts:initializeMcpTools",
+        "name": "initializeMcpTools",
+        "filePath": "packages/chimera-tools/src/mcp-tools.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_186_initializemcptools",
+            "label": "InitializeMcpTools → SetStatus",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_188_initializemcptools",
+            "label": "InitializeMcpTools → BuildZodSchema",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_75_initializemcptools",
+            "label": "InitializeMcpTools → SendMessage",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_187_initializemcptools",
+            "label": "InitializeMcpTools → HandleMessage",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/permission/policy-stack.ts:createPolicyStackFromConfig",
+        "name": "createPolicyStackFromConfig",
+        "filePath": "packages/chimera-tools/src/permission/policy-stack.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_267_createpolicystackfro",
+            "label": "CreatePolicyStackFromConfig → PermissionEngine",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/tool-executor.ts:runPreHooks",
+        "name": "runPreHooks",
+        "filePath": "packages/chimera-tools/src/tool-executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/tools/lsp.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_6_execute",
+            "label": "Execute → UriToPath",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_195_execute",
+            "label": "Execute → ToPosition",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_3_execute",
+            "label": "Execute → MatchesRootFiles",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_4_execute",
+            "label": "Execute → Dispose",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_5_execute",
+            "label": "Execute → ResolveCwd",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_31_execute",
+            "label": "Execute → LanguageId",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-tools/src/tools/web.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tools/src/tools/web.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_268_execute",
+            "label": "Execute → GetCacheKey",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_269_execute",
+            "label": "Execute → GetAvailableProviders",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_270_execute",
+            "label": "Execute → Search",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor-shared.ts:loadCommandPrompt",
+        "name": "loadCommandPrompt",
+        "filePath": "packages/chimera-workflows/src/executor/executor-shared.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor-shared.ts:safeSendMessage",
+        "name": "safeSendMessage",
+        "filePath": "packages/chimera-workflows/src/executor/executor-shared.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor.ts:sendCriticalMessage",
+        "name": "sendCriticalMessage",
+        "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor.ts:resolveBotGitHubEnvForWorkflow",
+        "name": "resolveBotGitHubEnvForWorkflow",
+        "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor.ts:resolveUserGithubEnvForWorkflow",
+        "name": "resolveUserGithubEnvForWorkflow",
+        "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor.ts:resolveUserProviderEnvForWorkflow",
+        "name": "resolveUserProviderEnvForWorkflow",
+        "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "Function:packages/chimera-workflows/src/executor/executor.ts:executeWorkflow",
+        "name": "executeWorkflow",
+        "filePath": "packages/chimera-workflows/src/executor/executor.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_191_executeworkflow",
+            "label": "ExecuteWorkflow → PruneOldestEntries",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "Function:scripts/check-hook-gate.ts:main",
+        "name": "main",
+        "filePath": "scripts/check-hook-gate.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_68_main",
+            "label": "Main → TrustStorePath",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_69_main",
+            "label": "Main → Canonical",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_167_main",
+            "label": "Main → CoerceScalar",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_27_main",
+            "label": "Main → Register",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_166_main",
+            "label": "Main → Get",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 2,
+        "id": "File:scripts/check-hook-gate.ts",
+        "name": "check-hook-gate.ts",
+        "filePath": "scripts/check-hook-gate.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 2,
+        "id": "File:packages/chimera-cli/src/index.ts",
+        "name": "index.ts",
+        "filePath": "packages/chimera-cli/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ],
+    "3": [
+      {
+        "depth": 3,
+        "id": "File:packages/chimera-agent-pc/src/cli.ts",
+        "name": "cli.ts",
+        "filePath": "packages/chimera-agent-pc/src/cli.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-context/src/output-ref.ts:resolveNodeOutputField",
+        "name": "resolveNodeOutputField",
+        "filePath": "packages/chimera-context/src/output-ref.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-daemon/src/index.ts:main",
+        "name": "main",
+        "filePath": "packages/chimera-daemon/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-learning/src/guidance.ts:resolveActiveStyle",
+        "name": "resolveActiveStyle",
+        "filePath": "packages/chimera-learning/src/guidance.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/commands/commands.ts:getHelpText",
+        "name": "getHelpText",
+        "filePath": "packages/chimera-tui/src/commands/commands.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/agent-dashboard.tsx:AgentDashboard",
+        "name": "AgentDashboard",
+        "filePath": "packages/chimera-tui/src/components/agent-dashboard.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/chat.tsx:Chat",
+        "name": "Chat",
+        "filePath": "packages/chimera-tui/src/components/chat.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/cost-tracker.tsx:CostTracker",
+        "name": "CostTracker",
+        "filePath": "packages/chimera-tui/src/components/cost-tracker.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_271_costtracker",
+            "label": "CostTracker → Tier",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_272_costtracker",
+            "label": "CostTracker → BudgetColor",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/diff-viewer.tsx:DiffViewer",
+        "name": "DiffViewer",
+        "filePath": "packages/chimera-tui/src/components/diff-viewer.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/event-log.tsx:EventLog",
+        "name": "EventLog",
+        "filePath": "packages/chimera-tui/src/components/event-log.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/input.tsx:Input",
+        "name": "Input",
+        "filePath": "packages/chimera-tui/src/components/input.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/mode-selector.tsx:ModeSelector",
+        "name": "ModeSelector",
+        "filePath": "packages/chimera-tui/src/components/mode-selector.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_189_sidebar",
+            "label": "Sidebar → Tier",
+            "processType": "intra_community",
+            "step": 2
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/preset-selector.tsx:PresetSelector",
+        "name": "PresetSelector",
+        "filePath": "packages/chimera-tui/src/components/preset-selector.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/components/session-browser.tsx:SessionBrowser",
+        "name": "SessionBrowser",
+        "filePath": "packages/chimera-tui/src/components/session-browser.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/hooks/use-commands.ts:execute",
+        "name": "execute",
+        "filePath": "packages/chimera-tui/src/hooks/use-commands.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-core/src/agent/harness-registry.ts:makeOpenAIProvider",
+        "name": "makeOpenAIProvider",
+        "filePath": "packages/chimera-core/src/agent/harness-registry.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-core/src/bootstrap.ts:bootstrap",
+        "name": "bootstrap",
+        "filePath": "packages/chimera-core/src/bootstrap.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-core/src/skills/skill-loader.ts:loadSkillsForMode",
+        "name": "loadSkillsForMode",
+        "filePath": "packages/chimera-core/src/skills/skill-loader.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_180_loadskillsformode",
+            "label": "LoadSkillsForMode → IsStringRecord",
+            "processType": "cross_community",
+            "step": 1
+          },
+          {
+            "id": "proc_181_loadskillsformode",
+            "label": "LoadSkillsForMode → Notify",
+            "processType": "cross_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tools/src/index.ts:loadAllTools",
+        "name": "loadAllTools",
+        "filePath": "packages/chimera-tools/src/index.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/tui.tsx:TUI",
+        "name": "TUI",
+        "filePath": "packages/chimera-tui/src/tui.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": [
+          {
+            "id": "proc_196_tui",
+            "label": "TUI → UseWindowSize",
+            "processType": "intra_community",
+            "step": 1
+          }
+        ]
+      },
+      {
+        "depth": 3,
+        "id": "Function:packages/chimera-tui/src/tui.tsx:handleSlashCommand",
+        "name": "handleSlashCommand",
+        "filePath": "packages/chimera-tui/src/tui.tsx",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

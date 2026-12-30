@@ -1,0 +1,205 @@
+{
+  "driver": "actual-provider-recorder-diagnostic",
+  "runtime": "v22.23.3",
+  "artifactVerified": true,
+  "status": "needs_user",
+  "verification": {
+    "verified": false,
+    "reason": "Run did not complete; user attention required",
+    "bundle": {
+      "runId": "session-1791897946587",
+      "evidences": [],
+      "summary": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "needsRevision": 0
+      },
+      "generatedAt": 1791898111299
+    }
+  },
+  "eventTypes": [
+    "user_request",
+    "task_classified",
+    "mode_preset_resolved",
+    "agent_spawned",
+    "tool_call_requested",
+    "tool_call_result",
+    "tool_call_retry",
+    "draft_proposed",
+    "verified",
+    "final_response",
+    "evidence_bundle_created",
+    "deliberation_result"
+  ],
+  "pendingTools": [
+    [
+      "list_directory",
+      0
+    ],
+    [
+      "read_file",
+      0
+    ],
+    [
+      "write_file",
+      0
+    ],
+    [
+      "run_shell_command",
+      0
+    ]
+  ],
+  "toolEvents": [
+    {
+      "type": "tool_call_requested",
+      "tool": "list_directory"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "read_file"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "run_shell_command"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_retry",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "run_shell_command"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_retry",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "run_shell_command"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_retry",
+      "tool": "write_file"
+    },
+    {
+      "type": "tool_call_result"
+    },
+    {
+      "type": "tool_call_requested",
+      "tool": "run_shell_command"
+    },
+    {
+      "type": "tool_call_result"
+    }
+  ],
+  "responseCount": 2,
+  "checks": [
+    {
+      "timestamp": 1791898111305,
+      "type": "check",
+      "agentId": "agent-2",
+      "output": {
+        "verdict": "needs_revision",
+        "findings": [
+          {
+            "description": "The draft output lacks evidence of file creation (sum.js) and verification execution (node verify.cjs).",
+            "severity": "high",
+            "evidence": "Draft output contains only text, no file system state or command execution logs."
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": 1791898111309,
+      "type": "check",
+      "output": {
+        "pass": false,
+        "verification": {
+          "verified": false,
+          "reason": "Run did not complete; user attention required",
+          "bundle": {
+            "runId": "session-1791897946587",
+            "evidences": [],
+            "summary": {
+              "total": 0,
+              "passed": 0,
+              "failed": 0,
+              "needsRevision": 0
+            },
+            "generatedAt": 1791898111299
+          }
+        },
+        "files": [
+          "sum.js"
+        ]
+      },
+      "error": "Run ended needs_user"
+    }
+  ],
+  "score": {
+    "taskId": "diagnostic",
+    "success": false,
+    "passRate": 0,
+    "qualityScore": 0.75,
+    "costScore": 1,
+    "latencyScore": 0.45099333333333336,
+    "overallScore": 0.7352980000000001,
+    "metrics": {
+      "totalTokens": 0,
+      "totalSteps": 28,
+      "toolCalls": 10,
+      "patches": 0,
+      "errors": 1
+    },
+    "failureCategory": "planning",
+    "notes": "Heuristic quality is activity-based, not a correctness or comparative-performance measurement."
+  },
+  "output": "Review findings:\n- [HIGH] The draft output lacks evidence of file creation (sum.js) and verification execution (node verify.cjs).\n\n[chimera] Unverified: Run did not complete; user attention required.",
+  "totalCost": 0,
+  "totalTokens": {
+    "input": 0,
+    "output": 0
+  }
+}

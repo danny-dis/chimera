@@ -1,0 +1,41 @@
+{
+  "target": {
+    "id": "Method:packages/chimera-tools/src/permission/path-restrictions.ts:PathRestrictionEngine.getViolation#1",
+    "name": "getViolation",
+    "type": "Method",
+    "filePath": "packages/chimera-tools/src/permission/path-restrictions.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Permission",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ],
+  "byDepth": {
+    "1": [
+      {
+        "depth": 1,
+        "id": "Method:packages/chimera-tools/src/permission/path-restrictions.ts:PathRestrictionEngine.isPathAllowed#1",
+        "name": "isPathAllowed",
+        "filePath": "packages/chimera-tools/src/permission/path-restrictions.ts",
+        "relationType": "CALLS",
+        "confidence": 0.85,
+        "processes": []
+      }
+    ]
+  }
+}

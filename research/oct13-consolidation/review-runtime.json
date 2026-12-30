@@ -1,0 +1,79 @@
+{
+  "passed": false,
+  "security_concerns": [],
+  "logic_errors": [
+    {
+      "id": "RUNTIME-RESTORE-1",
+      "severity": "MED",
+      "classification": "source-proven correctness bug; not execution-reproduced",
+      "title": "Selecting another session preserves spend from the previous session",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:667-674",
+        "packages/chimera-core/src/session-orchestrator.ts:750-754",
+        "packages/chimera-core/src/session-orchestrator.ts:818-824",
+        "packages/chimera-cli/src/cli-router.ts:1393-1413"
+      ],
+      "observed_behavior": "restoreState adds only positive per-role deltas to the existing tracker, then replaces the session ID and installs the selected checkpoint budget. TUI session selection reuses that orchestrator. Consequently, role spend belonging to the previous session remains in the selected session's displayed cost and admission calculation.",
+      "source_trace": "If session A has writer spend 9 and the selected session B checkpoint has reviewer spend 9, baseline 0, providerSpend 9 and cap 10, restoration leaves both role entries in the tracker. Admission compares their combined spend with B's cap and denies B despite B's checkpoint being below its own cap. This is a source-level counterexample, not a reported test result.",
+      "suggested_fix": "Keep monotonic spend reconciliation within the same session, but restore session-scoped accounting when the session ID changes; use the existing tracker API or a fresh session context rather than mixing independent session totals."
+    },
+    {
+      "id": "RUNTIME-RESTORE-2",
+      "severity": "MED",
+      "classification": "source-proven correctness bug; not execution-reproduced",
+      "title": "Rejected restoration can leave partially changed live state",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:658-675",
+        "packages/chimera-cli/src/cli-router.ts:1397-1418"
+      ],
+      "observed_behavior": "Checkpoint spend is validated and applied one entry at a time. A later invalid entry throws after earlier spend has already been recorded. The session ID is also assigned before the budget-baseline check, which can subsequently throw. The TUI clears messages, agents, events and diffs before awaiting restoration and catches failure without rolling back these changes or refreshing all accounting fields.",
+      "source_trace": "A checkpoint with a valid positive writer spend followed by an invalid reviewer amount records the writer delta and then throws. Separately, an otherwise valid checkpoint whose baseline exceeds the resulting tracker total changes the orchestrator session ID before throwing. In either case the UI reports failure after already clearing its visible session state.",
+      "suggested_fix": "Validate the complete checkpoint, including all spend entries and the baseline against staged accounting, before mutating the orchestrator. Replace TUI state only after successful restoration."
+    }
+  ],
+  "suggestions": [
+    {
+      "classification": "untested coverage, not a proven bug",
+      "evidence": [
+        "packages/chimera-cli/src/cli-router.ts:1213-1261",
+        "packages/chimera-cli/src/cli-router.ts:1958-2010"
+      ],
+      "suggestion": "Exercise cancellation during goal execution and assert that the orchestrator has settled before single-flight ownership is released or disposal occurs. executeGoal wraps orchestrator.execute with withAbort; the helper's implementation and runtime settlement behavior were outside this bounded review. No premature-release bug is asserted here."
+    },
+    {
+      "classification": "untested coverage, not a proven bug",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:750-772",
+        "packages/chimera-core/src/session-orchestrator.ts:826-859"
+      ],
+      "suggestion": "Retain regression coverage for repair admission against the original budget and deadline, and late provider/tool completion attribution after cancellation. The optional untracked late-write-attribution test was not read or executed."
+    },
+    {
+      "classification": "accounting semantics to document; not a proven bug",
+      "evidence": [
+        "research/oct13-consolidation/precommit-runtime.diff:1095-1110",
+        "packages/chimera-cli/src/cli-router.ts:1307-1323"
+      ],
+      "suggestion": "Document whether the workflow $10 limit is session-wide or operation-local. Its provider wrapper checks absolute tracker spend, whereas TUI task loops use an operation baseline. If workflow limits are operation-local, use a captured baseline consistently."
+    }
+  ],
+  "reviewed_invariants": [
+    "The current repair path uses admittedBudget and its original cumulative spend/deadline rather than admitting against a refreshed per-repair allowance (session-orchestrator.ts:760-772, 793-824).",
+    "Late tool accounting updates the captured completion object before cancellation rejection; provider accounting likewise updates the captured completion/task budget (session-orchestrator.ts:831-858). This observation does not establish cancellation settlement behavior.",
+    "Caller verification arrays are copied at execute admission and again by the verifier. Completion still requires command evidence for code/debug/oal; empty checks, denial, nonzero exit, abort and stale fingerprints do not independently verify completion (session-orchestrator.ts:745, 2154-2171; verification-controller.ts:98-146).",
+    "The frozen workflow changes deny raw workflow tool permission by default, refuse gates without an evaluator, require failed required branches to propagate, and route tool-enabled LLM steps through the canonical orchestrator rather than treating output-file existence as task success.",
+    "Goal mode/preset and caller cancellation are forwarded; TUI operation mode/preset are captured and concurrent operation/session changes are guarded in the inspected paths."
+  ],
+  "review_limits": {
+    "method": "Read-only static review of the frozen tracked diff and bounded current source; no tests, builds, source edits or Git history.",
+    "source_reads": [
+      "research/oct13-consolidation/precommit-runtime.diff",
+      "packages/chimera-core/src/session-orchestrator.ts:630-910,2145-2195",
+      "packages/chimera-cli/src/cli-router.ts:1050-1600,1900-2020",
+      "packages/chimera-core/src/services/verification-controller.ts:1-230"
+    ],
+    "output_recovery": "Only the cached output of the bounded reads was paged to recover tool-output truncation; no additional repository source was opened.",
+    "execution_verified": false,
+    "verdict_basis": "Two concrete restore correctness findings. Coverage suggestions are not presented as reproduced failures or proof of security vulnerabilities."
+  }
+}

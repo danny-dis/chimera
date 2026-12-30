@@ -1,0 +1,39 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'VerificationController'. Blast radius differs per candidate (max 2 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "VerificationController"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 2,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Class:packages/chimera-core/src/services/verification-controller.ts:VerificationController",
+      "name": "VerificationController",
+      "kind": "Class",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "line": 24,
+      "score": 0.6,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 2
+    },
+    {
+      "uid": "Interface:packages/chimera-domain/src/interfaces.ts:VerificationController",
+      "name": "VerificationController",
+      "kind": "Interface",
+      "filePath": "packages/chimera-domain/src/interfaces.ts",
+      "line": 227,
+      "score": 0.58,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    }
+  ]
+}
+(node:2636) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

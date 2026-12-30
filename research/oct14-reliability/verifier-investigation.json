@@ -1,0 +1,121 @@
+{
+  "verdict": "CONFIRMED_LIFECYCLE_GAP",
+  "method": "Static source inspection only; no implementation edits, builds, tests, network operations, or Git writes.",
+  "scope": {
+    "repository": "C:/Users/pc/Documents/projects/chimera",
+    "repository_read_search_calls": 6,
+    "runtime_reproduction_performed": false,
+    "completion_gate_symbol": "completeResult",
+    "completion_gate_note": "The inspected session-orchestrator.ts has completeResult rather than a symbol named applyCompletionGate."
+  },
+  "existing_contract": {
+    "immutable_verifier_file_declaration_exists": false,
+    "verificationCommands": "Caller-owned shell command strings; cloned synchronously at execute admission and again by runCommandChecks. These preserve the command text, not the files the commands execute.",
+    "verificationOutputs": "Caller-declared generated-output paths forwarded as generatedOutputs. These are allowances for newly generated paths during checks, not immutable verifier declarations. Existing paths under these directories remain fingerprinted.",
+    "verification_request_options": "VerificationRequest.options contains parallel, reviewerModel, and challengerModel only; it does not supply file integrity declarations to runCommandChecks.",
+    "evidence": [
+      "packages/chimera-core/src/session-orchestrator.ts:721-754",
+      "packages/chimera-core/src/session-orchestrator.ts:811-815",
+      "packages/chimera-core/src/services/verification-controller.ts:20-50",
+      "packages/chimera-core/src/services/verification-controller.ts:53-67",
+      "packages/chimera-core/src/services/verification-controller.ts:87-107"
+    ]
+  },
+  "findings": [
+    {
+      "severity": "HIGH",
+      "title": "Verifier bytes are not bound before generation",
+      "observed_behavior": "execute calls executeRun before any verifier integrity snapshot. executeRun snapshots only the task's expected target for delivery tracking, initializes command/output declarations, and then allows generation and tool execution. completeResult invokes runCommandChecks after generation; workspaceFingerprint is first taken immediately before verification commands. A verifier weakened during generation is therefore part of the accepted baseline, and an unchanged weakened verifier returning exitCode 0 can support done.",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:742-754",
+        "packages/chimera-core/src/session-orchestrator.ts:795-815",
+        "packages/chimera-core/src/session-orchestrator.ts:843-858",
+        "packages/chimera-core/src/session-orchestrator.ts:1183-1205",
+        "packages/chimera-core/src/session-orchestrator.ts:2152-2168",
+        "packages/chimera-core/src/services/verification-controller.ts:107-132"
+      ]
+    },
+    {
+      "severity": "HIGH",
+      "title": "Repair establishes another post-generation baseline",
+      "observed_behavior": "On failed test evidence with a numeric nonzero exitCode and remaining budget, execute invokes executeRun again with the same cloned commands/output declarations. The repair prompt says not to change the verifier, but no verifier hash from execute admission or the first attempt is retained. executeRun replaces _completion, and runCommandChecks takes a new local workspace snapshot. A repair that weakens the verifier before its checks can therefore produce done. A failed command that also changes workspace bytes can leave nonzero test evidence eligible for repair even though the first verification reason was stale; that integrity failure is not sticky across the task.",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:756-771",
+        "packages/chimera-core/src/session-orchestrator.ts:811-815",
+        "packages/chimera-core/src/session-orchestrator.ts:2553-2565",
+        "packages/chimera-core/src/services/verification-controller.ts:107-144"
+      ]
+    },
+    {
+      "severity": "INFO",
+      "title": "Existing command-window integrity checks should remain",
+      "observed_behavior": "runCommandChecks fingerprints workspace paths and contents before commands, then compares after each command before accepting its pass or fail. Existing source and verifier mutations during checks are rejected, including preexisting files inside declared generated-output directories. The missing interval is generation and repair, not the command execution window.",
+      "evidence": [
+        "packages/chimera-core/src/services/verification-controller.ts:35-50",
+        "packages/chimera-core/src/services/verification-controller.ts:107-144",
+        "packages/chimera-core/src/__tests__/verification-integrity.test.ts:31-48",
+        "packages/chimera-core/src/__tests__/daily-harness-boundaries.test.ts:9-26",
+        "packages/chimera-core/src/__tests__/verification-generated-outputs.test.ts:8-25"
+      ]
+    }
+  ],
+  "callers_and_tests": [
+    {
+      "path": "packages/chimera-cli/src/cli-router.ts:537-547",
+      "observation": "The one-shot caller forwards verificationCommands and opts.verifyOutput as verificationOutputs, with no immutable file list."
+    },
+    {
+      "path": "packages/chimera-cli/src/cli-router.ts:880-887",
+      "observation": "Resume forwards checkpoint command/output declarations only."
+    },
+    {
+      "path": "packages/chimera-core/src/session-orchestrator.ts:635-694",
+      "observation": "exportState saves commands/generatedOutputs, not an original verifier hash baseline. restoreState does not restore a verifier integrity contract."
+    },
+    {
+      "path": "packages/chimera-core/src/__tests__/task-contract-isolation.test.ts:43-64",
+      "observation": "Tests preserve command/output array values across repair even when original caller arrays mutate; this proves declaration isolation, not verifier-file immutability."
+    },
+    {
+      "path": "packages/chimera-core/src/__tests__/completion-seam.test.ts:47-55",
+      "observation": "Covers mutation during verification, not mutation before the command snapshot."
+    },
+    {
+      "path": "packages/chimera-core/src/__tests__/reviewer-execution-context.test.ts:16-40",
+      "observation": "A caller check executes verify.cjs while write_file changes sum.js. The intended contract must keep verifier bytes fixed while allowing the implementation to change."
+    }
+  ],
+  "minimal_recommendation": {
+    "approach": "Add one explicit optional verifier-file list to the existing execute request/options shape, adjacent to verificationCommands and verificationOutputs. Suggested name: verificationInputs?: string[]. This field is new; neither existing option can currently express this contract. Extend the existing runCommandChecks request to receive the task-owned baseline rather than inventing a separate subsystem.",
+    "meaning": "verificationInputs names exact existing caller-owned files whose bytes must remain unchanged for the entire execute task, including its bounded repair. The caller lists verifier scripts, fixtures, or configuration it needs to protect. Code-under-test files are not automatically included.",
+    "admission": "Synchronously clone all declarations and snapshot only explicitly declared verifier-file bytes in execute before the first executeRun/provider/tool admission. Validate nonempty exact file paths, require readable existing regular files inside workspaceRoot, and reject symlinked paths/ancestors. Fail closed when a declared verifier cannot be snapshotted. Use existing node:crypto and node:fs primitives; no shell-command parsing or test-path inference.",
+    "lifetime": "Keep the original verifier baseline local to outer execute and pass the same baseline through initial and repair executeRun calls. Never replace it when _completion is recreated. Caller array mutations must not change the protected set.",
+    "checks": "Compare declared verifier bytes against that baseline before running caller commands and after every command, including failures. Preserve the existing post-generation whole-workspace before/after checks for command-window staleness. If a verifier integrity mismatch is observed, latch an integrity failure for the outer task, suppress integrity-violating repair admission, and force a non-done result with verified=false even if later commands return 0 or later work restores the original bytes.",
+    "editable_implementation": "Do not reuse the whole-workspace digest from execute admission as a lifetime invariant: generation and repair must be allowed to change implementation files. Only the explicit verifier list is immutable across attempts; the whole workspace remains stable only while verification commands run.",
+    "generated_outputs": "Generated-output declarations must never exempt explicitly protected verifier files. Reject contradictory declarations or ensure explicit verifier checks take precedence; retain current protection of preexisting command-window inputs.",
+    "backward_compatibility": "Omitting verificationInputs preserves existing behavior, but only explicitly declared files receive the new lifetime guarantee. Do not claim undeclared verifier files are immutable.",
+    "checkpoint_boundary": "If the guarantee is supported across checkpoint resume, serialize and validate the original verifier declaration/hash baseline in the existing verificationContract and forward it on resume. Never silently rebaseline an existing protected task from current disk bytes. This is separate from the minimum initial-plus-repair fix.",
+    "files_to_change": [
+      "packages/chimera-core/src/session-orchestrator.ts",
+      "packages/chimera-core/src/services/verification-controller.ts",
+      "Existing core completion/integrity test files"
+    ],
+    "caller_wiring": "Add explicit path forwarding to relevant CLI/request callers only where this contract is exposed. The existing one-shot call site is cli-router.ts:537-547. Do not infer paths from verificationCommands."
+  },
+  "recommended_acceptance_checks_not_run": [
+    "Declare verify.cjs, mutate it during initial generation, then return exitCode 0: result must not be done and verification must be false.",
+    "First check fails against the original verifier; repair changes only implementation code; the unchanged original verifier passes: done remains allowed.",
+    "First check fails; repair weakens, deletes, or replaces the declared verifier; its subsequent command returns 0: result must not be done.",
+    "A failing command mutates a declared verifier and later work restores it: the observed integrity failure remains sticky and cannot produce done.",
+    "Mutate the original verificationInputs array after execute admission: original declared files remain protected through repair.",
+    "Undeclared implementation files may change during generation and repair; existing workspace staleness checks still reject their mutation during checks.",
+    "Missing, unreadable, outside-workspace, non-file, or symlinked declared verifier paths fail closed before generation.",
+    "Keep existing generated-output and command-array isolation tests passing; an output declaration cannot bypass declared verifier integrity."
+  ],
+  "limitations": [
+    "Findings are source-grounded rather than runtime-reproduced; no tests were executed by instruction.",
+    "The requested src/verification-controller.ts path does not exist; the implementation is src/services/verification-controller.ts, as imported by the orchestrator.",
+    "An initial broad search timed out with no results; the final bounded read-only source scan recovered relevant core tests and CLI callers but hit its output budget after cli-router.ts. Caller coverage is not claimed exhaustive.",
+    "Hash comparisons at admission/completion/command boundaries detect persistent or observed mutation, not an arbitrary shell command that changes and restores bytes entirely between observations. Preventing every transient filesystem write would require a separate write-isolation requirement, outside this minimal fix."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-cli/src/eval-runner.ts:buildSyntheticTrajectory",
+    "name": "buildSyntheticTrajectory",
+    "type": "Function",
+    "filePath": "packages/chimera-cli/src/eval-runner.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 1,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [
+    {
+      "name": "runEval",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/eval-runner.ts",
+      "affected_process_count": 9,
+      "total_hits": 9,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Cluster_39",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ]
+}

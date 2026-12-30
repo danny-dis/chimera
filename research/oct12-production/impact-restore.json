@@ -1,0 +1,20 @@
+{
+  "target": {
+    "id": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.restoreState#1",
+    "name": "restoreState",
+    "type": "Method",
+    "filePath": "packages/chimera-core/src/session-orchestrator.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": []
+}

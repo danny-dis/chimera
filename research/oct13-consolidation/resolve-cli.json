@@ -1,0 +1,299 @@
+{
+  "entries": [
+    {
+      "key": "0defcb0d54977ef20119c4a1bb58fae97a71af86049962530348b2845ff7be6f",
+      "file": "packages/chimera-cli/src/cli-router.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Retain createRuntimeMemory and withAbort required by the reviewed runtime (cli-router.ts:274,1973,1986). Worker adds CoordinatorEngine but supplies no operation using it and removes these used imports. No demonstrated missing functional worker change; an import alone does not justify replacing the active runtime."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Retain registry lookup and configured workflow-runtime imports: actual calls exist at cli-router.ts:1325-1332,1635,1645. Worker deletion would disconnect those operations. No missing worker addition."
+        },
+        {
+          "index": 2,
+          "choice": "current",
+          "reason": "Keep injected workflow execution callback, whose implementation uses buildRunContext and runWorkflowInContext (cli-router.ts:170-171,1627-1641); bare buildHelpProgram drops that runtime dependency. Worker workflow execution is retained through this callback rather than an independent command-owned provider map. Real-provider rejection is unresolved separately under workflow.ts hunk 0."
+        },
+        {
+          "index": 3,
+          "choice": "superseded",
+          "reason": "Both collectors append each --verify value to the previous list with the same default. Current collectVerification is defined at cli-router.ts:691 and reused by commands. Retain the shared collector; no worker behavior is missing."
+        },
+        {
+          "index": 4,
+          "choice": "current",
+          "reason": "Explicit yolo and TTY state flow into createToolContext through buildRunContext (cli-router.ts:202-215,1078-1080). Worker discards both settings. Keep explicit opt-in policy and interactive approvals; no missing worker functionality."
+        },
+        {
+          "index": 5,
+          "choice": "combine",
+          "reason": "These are displaced, non-equivalent blocks, not alternative loop implementations. Retain current serialized operations, cancellation, bounded iteration/spend, and real-provider goal rejection (cli-router.ts:1233-1322). Worker mode/preset/session load/delete intents already exist in guarded stronger handlers (1336-1345,1387-1422), including real restoreState instead of a cosmetic load notice. However worker appends a provider-error EventLogEntry while current onSendMessage catch only calls notice (1293-1295), so that observable error event is genuinely missing.",
+          "requiredPatch": "Keep the current runTask/runOperation block and existing guarded callbacks. In the existing onSendMessage catch at cli-router.ts:1293-1295, compute const errorMsg = formatProviderError(err); append { id: Math.random().toString(36).slice(2), timestamp: Date.now(), type: 'error', message: errorMsg } to currentEvents (retain the event-list size bound), call notice(`Error: ${errorMsg}`), and, when !exiting, tui.update({ events: currentEvents }). Do not paste the displaced worker callbacks over runTask or restore hard-coded buildPermissionEngine(mode, false, true)."
+        },
+        {
+          "index": 6,
+          "choice": "current",
+          "reason": "Retain goal yolo opt-in and actual TTY setting (cli-router.ts:1951-1955). Worker retains interactive but removes explicit yolo propagation; goal permissions must match other write-capable invocations. No missing worker addition."
+        },
+        {
+          "index": 7,
+          "choice": "current",
+          "reason": "Keep the timeout before boundedProvider so provider calls and the outer goal await share one deadline (cli-router.ts:1963-1995). Worker removes it here only to move it in hunk 9; relocation is unnecessary and loses provider-call visibility if the worker hunk 8 is also selected. No second timer is required."
+        },
+        {
+          "index": 8,
+          "choice": "current",
+          "reason": "Retain the worker 20-call limit plus current pre-call abort check and withAbort around adapted.complete (cli-router.ts:1971-1973). A provider promise that ignores cancellation must not stall indefinitely. Worker adds no distinct behavior."
+        },
+        {
+          "index": 9,
+          "choice": "superseded",
+          "reason": "Worker timeout declaration is the same five-minute signal already retained earlier by hunk 7. Keep current empty hunk here; inserting worker text would redeclare signal. No missing deadline intent."
+        },
+        {
+          "index": 10,
+          "choice": "current",
+          "reason": "Retain withAbort around orchestrator.execute in addition to passing signal (cli-router.ts:1986-1994). Worker direct await relies entirely on cooperative cancellation and weakens the hard goal deadline. No worker functionality is missing."
+        },
+        {
+          "index": 11,
+          "choice": "current",
+          "reason": "Keep matching withAbort closure and post-result signal.throwIfAborted (cli-router.ts:1994-1995), inseparable from hunk 10. Worker plain closure cannot be combined with that opening and may accept a result after deadline. No missing worker addition."
+        },
+        {
+          "index": 12,
+          "choice": "current",
+          "reason": "Frozen hunk adds postAction LSP disposal for non-root, non-TUI, non-REPL commands; worker is an empty deletion. Retain cleanup intent instead of leaking services from one-shot commands. Current router import and explicit TUI shutdown are visible at cli-router.ts:15,1213-1223; the postAction registration itself lies beyond the 2000-line context read and is evaluated from the complete frozen hunk, not independently confirmed in the live tail. No missing worker addition."
+        }
+      ]
+    },
+    {
+      "key": "c18fceabb64e5d2c7facb8127bdb3f34e063313afdec985e6a14ddf370a6f90a",
+      "file": "packages/chimera-cli/src/commands/registry.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep executeWorkflow in ReplContext: the current router actually supplies that callback (cli-router.ts:1723-1725) and runNamedWorkflow dispatches through the configured runtime (1644-1649). Worker deletion removes this bridge. No missing worker addition."
+        },
+        {
+          "index": 1,
+          "choice": "needs-context",
+          "reason": "Current delegates parsing to parseGoalInput(rawArgs ?? args.join(...)); worker explicitly collects repeatable --verify values and retains other goal words. Router passes unsplit raw input (cli-router.ts:1759-1760), which can preserve quoted commands lost by its whitespace-token args. The parser implementation was not included/read, so its repeatable-flag and goal behavior cannot be asserted. Provisionally retain the raw-input path; exact missing worker functionality is unknown until parser inspection.",
+          "requiredPatch": "Controller must inspect parseGoalInput and its call/import in registry.ts: verify repeated --verify commands are collected separately and removed from goal text while quoted command strings remain intact. If absent, implement that behavior in the parser, not the worker whitespace-token loop. Do not certify parser coverage from this call alone."
+        }
+      ]
+    },
+    {
+      "key": "58abd550839322a1631836c55de0dbd12b4aafdff431729d9412b07c273b8cb1",
+      "file": "packages/chimera-cli/src/commands/workflow.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "needs-context",
+          "reason": "Retain runtime injection rather than restoring command-owned getProviders/adaptProvider/role mapping: current router uses buildRunContext and runWorkflowInContext (cli-router.ts:1627-1641). Worker additionally rejects missing/mock providers, a real execution precondition distinct from current !execute guard. No equivalent check is visible in the router callback; workflow-runtime.ts was not read, so central rejection may already exist or may be missing. Worker real-provider guard coverage is unknown.",
+          "requiredPatch": "Controller must inspect runWorkflowInContext real-provider validation. If missing, centrally reject no usable real providers or any selected mock execution provider, with an actionable setup error and failing command outcome, before executing steps. Keep the injected context, shared adapter, and mode/yolo policy; do not restore this hunk's independent command-side provider map. If validation already exists, no patch is required."
+        },
+        {
+          "index": 1,
+          "choice": "worker",
+          "reason": "Difference is only two blank lines versus none. Choose worker whitespace removal; no executable intent changes, and no worker addition is missing."
+        }
+      ]
+    },
+    {
+      "key": "28fe5a73bb2e23710b60222be0b0d4b6ef340034a40f73e1d4f51a6aa42384f5",
+      "file": "packages/chimera-cli/src/eval-runner.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep core adaptProvider import and explicit tool interface types used by recorder setup (eval-runner.ts:13-14,39-42,57-58). Worker drops those types and depends on an extra local import in hunk 1. Shared adapter intent remains; no missing worker functionality established by this import hunk."
+        },
+        {
+          "index": 1,
+          "choice": "superseded",
+          "reason": "Worker local adapter import duplicates current core import. Keep current recorder documentation and core adapter from hunk 0; actual worker adaptation calls are already retained (eval-runner.ts:57-58). Equivalence of shared adapter message translation is not assumed; provider-adapter.ts hunk 0 remains unresolved."
+        },
+        {
+          "index": 2,
+          "choice": "current",
+          "reason": "Keep constructor-injected toolOptions and named registry/executor interface casts (eval-runner.ts:27-31,39-42). Worker defaults away invocation permission policy and changes types to any. Worker still constructs a real orchestrator, already retained; no missing worker behavior."
+        },
+        {
+          "index": 3,
+          "choice": "combine",
+          "reason": "Current real:true and tokensMeasured:false accurately distinguish a real run with unmeasured tokens (eval-runner.ts:97,170-174). Worker synthetic:false is an explicit independent provenance marker absent from current. Retain both provenance flags without dropping the honesty marker.",
+          "requiredPatch": "Set the real trajectory config to { mode, real: true, synthetic: false, tokensMeasured: false }. Do not infer token counts from spend or zero placeholders."
+        },
+        {
+          "index": 4,
+          "choice": "combine",
+          "reason": "Retain current explicit failed synthetic check: no task/checks executed (eval-runner.ts:275-281). Worker additionally visibly prefixes its synthetic response; current response and finalOutput echo an unlabelled task (282-295), so that user-visible provenance intent is missing. Keep chronological check/response steps rather than the worker response-only array. Current synthetic fixture still contains preset token/cost/duration values without a synthetic config flag; aggregate interpretation is an unresolved honesty risk, not a verified live metric.",
+          "requiredPatch": "Keep the failed check and change the response output in this hunk to `[SYNTHETIC] ${task.description}`. Also align the corresponding synthetic finalOutput to that label and explicitly mark its config synthetic:true and real:false; retain tokensMeasured:false if supported. Before retaining preset stub totals as report metrics, resolve the separate synthetic-metrics issue in unresolved; these values are not execution measurements."
+        }
+      ]
+    },
+    {
+      "key": "4c2e131d86050fc6009a8e4330935f789c5939d3e6ed305fdeff1a145a795d10",
+      "file": "packages/chimera-cli/src/index.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep fast help/version path scoped to flag-only argv. Worker broad isHelpOrVersion can intercept subcommand help such as workflow --help and route it as top-level help. Retain subcommand dispatch while still permitting root flag-only help/version without runtime startup. This conclusion is from the frozen predicate; the rest of index.ts was not read. No missing worker behavior for root flag-only invocations."
+        }
+      ]
+    },
+    {
+      "key": "436d1d3ac7d6dcb933fe22e379558b3e581e053854af627ccf44583997e950c7",
+      "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep exitOverride on every registered immediate command in this test, so Commander subcommand exits are intercepted instead of terminating the test process. Worker deletion supplies no alternative harness behavior. Reason is limited to the frozen test hunk, not a claim that tests were run. No missing worker addition."
+        }
+      ]
+    },
+    {
+      "key": "14d6102afd1d509df13b0f7ce73fdb2467e3a0829174987d943da06b83511e22",
+      "file": "packages/chimera-cli/src/help-program.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep optional workflow-execution dependency in buildHelpProgram; router supplies it at cli-router.ts:170-171 and the workflow hunk checks for its absence. Worker zero-argument API would remove this configured-runtime bridge. Optionality retains construction for standalone help. No missing worker addition."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Retain global explicit --yolo opt-in and forwarding executeWorkflow to registerWorkflowCommand. Worker keeps --repl and skill registration, both already present, but deletes the approval flag and workflow callback. Global yolo is consumed in router TUI/goal/workflow paths (cli-router.ts:1078,1633,1953). No missing worker addition."
+        }
+      ]
+    },
+    {
+      "key": "fc2aae9db6be36323d7bd73b3ef43f2ab63b5624dcae2aecca69d8e95724df50",
+      "file": "packages/chimera-cli/src/provider-adapter.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "needs-context",
+          "reason": "Keep the core re-export as the intended shared adapter boundary, but do not assume behavioral equivalence to worker implementation. Worker concretely preserves bound cost/pricing methods, maps tool_call_id or JSON toolCallId to toolResultId, accepts assistant tool_calls/toolCalls and function/direct name/arguments, preserves usage, and converts returned argument strings into objects. The shared core implementation was not among the two context files, so any missing translation is unknown; copying the whole CLI adapter would violate shared-adapter intent.",
+          "requiredPatch": "Controller must compare the shared @chimera/core adaptProvider implementation against each worker behavior: bound getCost/getPricing; tool result IDs from tool_call_id or JSON toolCallId; assistant snake/camel tool-call forms and function/direct name/arguments; returned call id/name/arguments conversion; usage preservation. Port only missing required semantics into the shared adapter with safe malformed-JSON handling. Leave provider-adapter.ts as a re-export; no duplicate CLI implementation."
+        }
+      ]
+    },
+    {
+      "key": "41efdac3adb622c8088de23d3dbcda09d15652007d948dfcf62ff22a3fb2cb95",
+      "file": "packages/chimera-cli/src/tool-context.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Retain deny as the fallback permission resolution; worker unconditional allow implicitly approves tools without explicit --yolo. This violates the required mode/yolo policy. Router deliberately supplies policy inputs to createToolContext and rebuilds permission engines with them (cli-router.ts:215,1242,1339,1400). Full permission rule ordering was not inspected, so this decision is limited to the fallback callback. Worker permissive-default intent is deliberately rejected; no safe missing worker addition."
+        }
+      ]
+    },
+    {
+      "key": "2c17acb81d8a7dcd6209f2f8334fdb50867df5244dd6e823f9ae71f22fd59a92",
+      "file": "packages/chimera-cli/src/cli-router.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Current retains createRuntimeMemory and withAbort; worker only adds CoordinatorEngine. Reviewed runtime constructs SessionOrchestrator and has no CoordinatorEngine-dependent operation in the supplied worker hunks or reviewed runtime body (cli-router.ts:265-278,1233-1649). No demonstrated missing worker execution change, so do not reintroduce a stale engine import solely because it appears in an older snapshot."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Keep no-learn suppression of provider-backed memory learning while still creating runtime memory (cli-router.ts:274). Worker always adapts writer, ignoring this.noLearn and program.opts().learn===false. Runtime memory integration itself is retained; missing worker addition: none."
+        },
+        {
+          "index": 2,
+          "choice": "superseded",
+          "reason": "Worker inline --verify accumulator and current shared collectVerification (cli-router.ts:691,812) have identical append/default behavior. Keep shared collector; no missing worker functionality."
+        },
+        {
+          "index": 3,
+          "choice": "current",
+          "reason": "Keep explicit yolo/interactive propagation for TUI tools (cli-router.ts:1078-1080,215), instead of worker default-only buildRunContext. Current guards rebuild the same policy on mode changes and session restoration. No missing worker addition."
+        },
+        {
+          "index": 4,
+          "choice": "superseded",
+          "reason": "Worker inline runTUI startup mixes dispatch and onSendMessage initialization; current moves startup to cli-router.ts:1378-1428 and uses onSendMessage at 1282-1296. Current preserves mode/preset/messages/agents/cost/tokens/diffs/events/sessions/sessionId/tool/workspace/skillModel and user message/agent reset. Worker workflow and runTask intents are retained through in-context runWorkflow/runTask (1298-1334), now serialized/cancellable and loop-aware instead of direct executeGoal/orchestrator.execute. Keep current notice helper here; do not paste a second TUI or stale callbacks. No missing functional worker setup is demonstrated; its explicit diffFiles refresh sends an unchanged already-held value."
+        },
+        {
+          "index": 5,
+          "choice": "combine",
+          "reason": "Keep current bounded serialized runTask and complete shutdown lifecycle. Worker mode/preset handlers are retained with active-operation guards (cli-router.ts:1336-1345); session load now genuinely restores orchestrator/history/policy (1387-1413), deletion is guarded and reports errors (1415-1422), and exit awaits shutdown/LSP cleanup (1213-1223,1424-1426). Worker provider-error event append is not retained by notice-only onSendMessage catch (1293-1295) and needs a narrow port, not restoration of these misplaced callbacks.",
+          "requiredPatch": "Keep the current runTask/runOperation block and existing guarded callbacks. In the existing onSendMessage catch at cli-router.ts:1293-1295, compute const errorMsg = formatProviderError(err); append { id: Math.random().toString(36).slice(2), timestamp: Date.now(), type: 'error', message: errorMsg } to currentEvents (retain the event-list size bound), call notice(`Error: ${errorMsg}`), and, when !exiting, tui.update({ events: currentEvents }). Do not paste the displaced worker callbacks over runTask or restore hard-coded buildPermissionEngine(mode, false, true). This is the same semantic patch as daily-cli entry 0defcb0d54977ef20119c4a1bb58fae97a71af86049962530348b2845ff7be6f hunk 5; apply once across both entries."
+        }
+      ]
+    },
+    {
+      "key": "b8ef54760168138ea50f07eb48a26bb2aa9b0e7eb9ebb9a91cdb9f0f8edeed95",
+      "file": "packages/chimera-cli/src/eval-runner.ts",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep constructor-injected toolOptions (eval-runner.ts:27-31,39) so eval obeys caller yolo/noninteractive policy. Worker drops options while retaining context creation. No missing worker addition."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Retain caller-owned verificationCommands, verificationOutputs and maxCost forwarding to real orchestrator execution (eval-runner.ts:53-63). Worker removal disconnects proof/budget requirements and may permit unverified or unbounded fixture execution. No missing worker addition."
+        },
+        {
+          "index": 2,
+          "choice": "current",
+          "reason": "Retain real filesystem evidence for expectedFiles with realpath-based workspace/symlink containment and isFile checks, plus existing status/verification check (eval-runner.ts:83-90). Worker omits only files evidence. Existence is observed, not proof of newly created/changed files, and result.status===done is not independently proven here to imply verification passed; harness interpretation was not read. Worker status/verification intent is already retained; no missing worker addition."
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "key": "c18fceabb64e5d2c7facb8127bdb3f34e063313afdec985e6a14ddf370a6f90a",
+      "file": "packages/chimera-cli/src/commands/registry.ts",
+      "index": 1,
+      "unknown": "Current delegates parsing to parseGoalInput(rawArgs ?? args.join(...)); worker explicitly collects repeatable --verify values and retains other goal words. Router passes unsplit raw input (cli-router.ts:1759-1760), which can preserve quoted commands lost by its whitespace-token args. The parser implementation was not included/read, so its repeatable-flag and goal behavior cannot be asserted. Provisionally retain the raw-input path; exact missing worker functionality is unknown until parser inspection.",
+      "needed": "Controller must inspect parseGoalInput and its call/import in registry.ts: verify repeated --verify commands are collected separately and removed from goal text while quoted command strings remain intact. If absent, implement that behavior in the parser, not the worker whitespace-token loop. Do not certify parser coverage from this call alone."
+    },
+    {
+      "key": "58abd550839322a1631836c55de0dbd12b4aafdff431729d9412b07c273b8cb1",
+      "file": "packages/chimera-cli/src/commands/workflow.ts",
+      "index": 0,
+      "unknown": "Retain runtime injection rather than restoring command-owned getProviders/adaptProvider/role mapping: current router uses buildRunContext and runWorkflowInContext (cli-router.ts:1627-1641). Worker additionally rejects missing/mock providers, a real execution precondition distinct from current !execute guard. No equivalent check is visible in the router callback; workflow-runtime.ts was not read, so central rejection may already exist or may be missing. Worker real-provider guard coverage is unknown.",
+      "needed": "Controller must inspect runWorkflowInContext real-provider validation. If missing, centrally reject no usable real providers or any selected mock execution provider, with an actionable setup error and failing command outcome, before executing steps. Keep the injected context, shared adapter, and mode/yolo policy; do not restore this hunk's independent command-side provider map. If validation already exists, no patch is required."
+    },
+    {
+      "key": "fc2aae9db6be36323d7bd73b3ef43f2ab63b5624dcae2aecca69d8e95724df50",
+      "file": "packages/chimera-cli/src/provider-adapter.ts",
+      "index": 0,
+      "unknown": "Keep the core re-export as the intended shared adapter boundary, but do not assume behavioral equivalence to worker implementation. Worker concretely preserves bound cost/pricing methods, maps tool_call_id or JSON toolCallId to toolResultId, accepts assistant tool_calls/toolCalls and function/direct name/arguments, preserves usage, and converts returned argument strings into objects. The shared core implementation was not among the two context files, so any missing translation is unknown; copying the whole CLI adapter would violate shared-adapter intent.",
+      "needed": "Controller must compare the shared @chimera/core adaptProvider implementation against each worker behavior: bound getCost/getPricing; tool result IDs from tool_call_id or JSON toolCallId; assistant snake/camel tool-call forms and function/direct name/arguments; returned call id/name/arguments conversion; usage preservation. Port only missing required semantics into the shared adapter with safe malformed-JSON handling. Leave provider-adapter.ts as a re-export; no duplicate CLI implementation."
+    },
+    {
+      "key": "28fe5a73bb2e23710b60222be0b0d4b6ef340034a40f73e1d4f51a6aa42384f5",
+      "file": "packages/chimera-cli/src/eval-runner.ts",
+      "index": 4,
+      "issue": "Synthetic metrics are not live measurements. Current context contains preset per-step tokens 100/50, cost 0.0001, duration 50 and trajectory totals cost 0.0001, tokens 100/50, duration 100 (eval-runner.ts:271-273,289-295), with only config:{mode}. Explicit failed check avoids a fabricated successful check, but report filtering/metric provenance is unknown because EvalHarness was not inspected. Neither current nor worker conflict selection alone proves no fake metrics.",
+      "needed": "Controller must ensure synthetic:true/real:false metadata and visible synthetic response/finalOutput, and prevent preset stub cost/token/latency totals from being represented or aggregated as measured run metrics. Verify harness handling or replace stub metrics with explicitly unmeasured placeholders compatible with its contract; do not fabricate live data or a PASS."
+    },
+    {
+      "key": "0defcb0d54977ef20119c4a1bb58fae97a71af86049962530348b2845ff7be6f",
+      "file": "packages/chimera-cli/src/cli-router.ts",
+      "index": 12,
+      "issue": "Context read covered cli-router.ts lines 1-2000 of 2035; postAction live registration and final tail were not independently inspected within the read budget. The complete frozen hunk was reviewed.",
+      "needed": "Controller should confirm the retained postAction registration exists in the live tail and invokes cleanup for its specified one-shot scope; no extra source read or runtime test was performed by this review."
+    }
+  ]
+}

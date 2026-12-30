@@ -1,0 +1,37 @@
+{
+  "status": "ambiguous",
+  "message": "Found 2 symbols matching 'VerificationController'. Blast radius differs per candidate (max 75 impacted at risk MEDIUM). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "VerificationController"
+  },
+  "direction": "upstream",
+  "totalCandidates": 2,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 75,
+  "maxRisk": "MEDIUM",
+  "candidates": [
+    {
+      "uid": "Class:packages/chimera-core/src/services/verification-controller.ts:VerificationController",
+      "name": "VerificationController",
+      "kind": "Class",
+      "filePath": "packages/chimera-core/src/services/verification-controller.ts",
+      "line": 24,
+      "score": 0.6,
+      "impactedCount": 75,
+      "risk": "MEDIUM",
+      "direct": 3
+    },
+    {
+      "uid": "Interface:packages/chimera-domain/src/interfaces.ts:VerificationController",
+      "name": "VerificationController",
+      "kind": "Interface",
+      "filePath": "packages/chimera-domain/src/interfaces.ts",
+      "line": 227,
+      "score": 0.58,
+      "impactedCount": 45,
+      "risk": "MEDIUM",
+      "direct": 2
+    }
+  ]
+}

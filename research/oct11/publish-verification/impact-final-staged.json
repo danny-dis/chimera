@@ -1,0 +1,36 @@
+Changes: 9 files, 16 symbols
+Affected processes: 159
+Risk level: critical
+
+Changed symbols:
+  Symbol PathRestrictionEngine → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol constructor → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol isPathAllowed → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol resolvePath → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol getViolation → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol ToolExecutor → packages/chimera-tools/src/tool-executor.ts
+  Symbol runPreHooks → packages/chimera-tools/src/tool-executor.ts
+  Symbol execute → packages/chimera-tools/src/tool-executor.ts
+  Symbol DANGEROUS_PATTERNS → packages/chimera-tools/src/tools/shell.ts
+  Symbol SAFE_ENV_BLOCKLIST → packages/chimera-tools/src/tools/shell.ts
+  Symbol RunShellCommandParamsSchema → packages/chimera-tools/src/tools/shell.ts
+  Symbol RunShellCommandReturnsSchema → packages/chimera-tools/src/tools/shell.ts
+  Symbol runShellCommandTool → packages/chimera-tools/src/tools/shell.ts
+  Symbol timeout → packages/chimera-tools/src/tools/shell.ts
+  Symbol filterEnv → packages/chimera-tools/src/tools/shell.ts
+... and 1 more
+
+Affected execution flows:
+  • HandleMessage → EscapeHtml (7 steps) — changed: execute, execute, execute, execute, execute, execute, execute
+  • ExecuteQualityGateParallel → Notify (6 steps) — changed: execute, execute
+  • HandleRequest → GetEnv (6 steps) — changed: execute, execute
+  • RunReviewer → Notify (6 steps) — changed: execute, execute
+  • RunChallenger → Notify (6 steps) — changed: execute, execute
+  • Constructor → GetEnv (6 steps) — changed: execute, execute
+  • Constructor → WrapHandlers (6 steps) — changed: execute, execute, execute, execute, execute, execute
+  • Constructor → Persist (6 steps) — changed: execute, execute, execute, execute, execute, execute
+  • Constructor → ParseRange (6 steps) — changed: execute, execute, execute
+  • ResolvePresetProviders → GetEnv (6 steps) — changed: execute
+... and 149 more
+(node:9168) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

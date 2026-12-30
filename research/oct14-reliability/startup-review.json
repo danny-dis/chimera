@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "issues": [
+    {
+      "path": "packages/chimera-tools/src/tools/lsp.ts",
+      "line": 95,
+      "severity": "MED",
+      "behavior": "The new await import occurs before getOrCreateLspService registers startup. With an empty registry, begin a non-workspaceSymbol tool execution and immediately call disposeAllLspServices: disposal can finish while the import is pending, because startingServices is still empty. When the import resolves, getOrCreateLspService captures the already-incremented generation and starts/caches a new service after shutdown completed. Previously this tool reached registry registration synchronously before its first await, so disposal tracked and invalidated that startup. The generation check inside the registry does not cover this newly introduced pre-registration wait.",
+      "fix": "Capture a registry lifecycle generation before the dynamic import and validate it after the import, before service acquisition; reject acquisition if disposal occurred in between. Keep the dynamic import so existing Vitest module mocks remain interceptable."
+    }
+  ],
+  "limits": [
+    "Static review only; no tests, builds, network requests, runtime module loading, source edits, or Git mutations were performed. The finding is established by control-flow ordering, not a executed reproduction.",
+    "Reviewed only lazy-import changes. Other pre-existing shell process-ownership and cleanup changes visible in the scoped HEAD diff were excluded from the verdict.",
+    "Package manifests and NodeNext compiler settings show CommonJS output and a Node >=22.13.0 floor. Synchronous execa require preserves the existing compiled CommonJS-to-ESM loading mechanism and introduces no await before spawning; actual runtime and transitive top-level-await compatibility were not exercised.",
+    "Inspected containment/trust ordering, registry startup/disposal bookkeeping, and the existing Vitest LSP concurrency mock. Registry-local dynamic imports remain inside the tracked startup promise; no additional concrete regression was identified in those changes.",
+    "The scoped diff did not match the lower-case cli-router.ts filename. The actual cleanup action was inspected at packages/chimera-cli/src/cli-router.ts:964-1023, including its dynamic isolation import at line 977; comparison of that action against HEAD was not obtained.",
+    "The context command output was truncated; the missing relevant context was recovered from its saved output. Repository/context inspection used one scoped diff and three context reads/commands, in addition to loading review guidance. Only the requested JSON report was written."
+  ]
+}

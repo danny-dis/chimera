@@ -1,0 +1,28 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-lsp/src/connection.ts:startLspConnection",
+    "name": "startLspConnection",
+    "type": "Function",
+    "filePath": "packages/chimera-lsp/src/connection.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 0,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [],
+  "affected_modules": [
+    {
+      "name": "Cluster_352",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ]
+}

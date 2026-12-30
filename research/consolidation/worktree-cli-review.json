@@ -1,0 +1,73 @@
+{
+  "verdict": "NO_MISSING_FINISHED_WORK",
+  "root": "C:/Users/pc/Documents/projects/chimera",
+  "root_head": "79ef0325a12e1f8002bd086d22fdef06e68de2e0",
+  "comparison_target": "Root working tree, including newer uncommitted reliability fixes; not root HEAD alone",
+  "mode": "Read-only source reconciliation; only this requested report written",
+  "missing_implementation_hunks": [],
+  "missing_finished_test_hunks": [],
+  "recommended_recovery_paths": [],
+  "worktrees": [
+    {
+      "name": "daily-cli",
+      "path": ".worktrees/daily-cli",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "head_is_root_ancestor": true,
+      "new_source_files_absent_from_root": ["packages/chimera-cli/src/__tests__/eval-runner.test.ts"],
+      "absent_file_disposition": "Do not copy: weak constructor smoke is covered by root recorder execution tests; remaining assertions describe obsolete synthetic behavior or error wording.",
+      "identical_new_tests": ["packages/chimera-cli/src/__tests__/controller-cli-boundaries.test.ts", "packages/chimera-cli/src/__tests__/provider-adapter-boundaries.test.ts", "packages/chimera-cli/src/__tests__/tool-context.test.ts"],
+      "differing_paths": ["packages/chimera-cli/src/cli-router.ts", "packages/chimera-cli/src/commands/registry.ts", "packages/chimera-cli/src/commands/workflow.ts", "packages/chimera-cli/src/eval-runner.ts", "packages/chimera-cli/src/index.ts", "scripts/smoke-test.js", "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts", "packages/chimera-cli/src/help-program.ts", "packages/chimera-cli/src/provider-adapter.ts", "packages/chimera-cli/src/tool-context.ts"],
+      "disposition": "Retain root. Differences are superseded implementation, stale tests, or comments, not recovery hunks."
+    },
+    {
+      "name": "launch-luna",
+      "path": ".worktrees/launch-luna",
+      "head": "78246a2fcc88016e3704f56f90f566a7dd122255",
+      "head_is_root_ancestor": true,
+      "new_source_files_absent_from_root": [],
+      "disposition": "All non-research, non-temporary worktree additions already exist in root. Identical files require nothing; residual differences revert newer root fixes or packaging hardening."
+    }
+  ],
+  "evidence": [
+    {
+      "topic": "Only absent test file is obsolete, not missing finished coverage",
+      "worktree_evidence": [".worktrees/daily-cli/packages/chimera-cli/src/__tests__/eval-runner.test.ts:10-21", ".worktrees/daily-cli/packages/chimera-cli/src/__tests__/eval-runner.test.ts:24-46", ".worktrees/daily-cli/packages/chimera-cli/src/__tests__/eval-runner.test.ts:49-65"],
+      "root_evidence": ["packages/chimera-cli/src/__tests__/eval-synthetic-provenance.test.ts:3-11", "packages/chimera-cli/src/__tests__/eval-evidence-contract.test.ts:14-36", "packages/chimera-cli/src/eval-runner.ts:257-285", "packages/chimera-cli/src/eval-runner.ts:305-331"],
+      "reason": "Root asserts no invented agent_call, an explicit failing synthetic check, zero measured spend/tokens/duration, and synthetic provenance. Old tests require zero check steps and an invented labeled agent_call. Root retains scored failure reporting instead of forcibly deleting tasks and zeroing totals. Old real-without-provider test uses a nonexistent task and obsolete error text; root loads the spec first and uses the actual-model-provider guard. Copying this file wholesale would restore assertions against superseded behavior."
+    },
+    {
+      "topic": "CLI lifecycle, goal, parallel, resume and TUI execution",
+      "paths": ["packages/chimera-cli/src/cli-router.ts", "packages/chimera-cli/src/commands/registry.ts", "packages/chimera-cli/src/index.ts", "packages/chimera-cli/src/help-program.ts", "packages/chimera-tui/src/tui.tsx", "packages/chimera-tui/src/types.ts"],
+      "root_hunk_anchors": ["cli-router.ts:737-800 verification options and canonical parallel dispatch", "cli-router.ts:859-895 completed-session no-replay and verification-contract forwarding", "cli-router.ts:1208-1638 TUI operation ownership, cancellation, shutdown and session restore", "cli-router.ts:1911-2017 shared goal context and settlement", "index.ts:12 scoped lightweight help path"],
+      "reason": "Older copies drop verification flags/forwarding, JSON-safe logging, canonical coding parallel execution, actual cost tracking, TUI single-operation ownership/cancellation and restored sessions. They replay completed checkpoints and create independent goal contexts instead of sharing the host context. Old help and callback registration are superseded by the runtime-wired root path."
+    },
+    {
+      "topic": "Workflow registration and runtime",
+      "paths": ["packages/chimera-cli/src/commands/workflow.ts", "packages/chimera-cli/src/workflow-runtime.ts", "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts", "packages/chimera-core/src/workflow/builtins/index.ts"],
+      "reason": "Both worktrees retain a duplicate local standard-draft definition already supplied by the core registry. Root uses canonical tool-enabled orchestrator execution, input-object validation, validated verification data/presets, bounded calls/spend, cancellation settlement and an actual verdict evaluator. Launch-luna runtime and tests are older subsets; daily-cli standalone providers bypass this root wiring."
+    },
+    {
+      "topic": "Provider adapter, permissions and smoke scripts",
+      "paths": ["packages/chimera-cli/src/provider-adapter.ts", "packages/chimera-core/src/provider-adapter.ts", "packages/chimera-cli/src/tool-context.ts", "packages/chimera-cli/src/eval-runner.ts", "scripts/smoke-test.js", "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts"],
+      "reason": "Root CLI adapter reexports the hardened core bridge; daily-cli restores a separate weaker bridge. Root deny fallback must not be replaced with allow. Eval recorder has newer input validation, host authorization, confined expected-file evidence, verification forwarding and disposal. Launch-luna reintroduces synthetic measurements; daily-cli strips reporting instead. Daily-cli smoke changes are comments only, while launch-luna counts nonzero mock fallback as a pass. Runtime-init test difference merely omits root subcommand exit overrides."
+    },
+    {
+      "topic": "Core reliability and memory residuals",
+      "paths": ["packages/chimera-core/src/coordinator/coordinator-engine.ts", "packages/chimera-core/src/coordinator/deliberation/engine.ts", "packages/chimera-core/src/coordinator/deliberation/types.ts", "packages/chimera-core/src/coordinator/tool-execution-helper.ts", "packages/chimera-core/src/cost-tracker.ts", "packages/chimera-core/src/services/verification-controller.ts", "packages/chimera-core/src/session-orchestrator.ts", "packages/chimera-core/src/__tests__/completion-seam.test.ts", "packages/chimera-core/src/memory/runtime-memory.ts", "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts"],
+      "reason": "Launch-luna reverses root cancellation/mode/context propagation, serialized shared-root writers, transient-only write retries, checkpoint spend/budget/verification-contract restoration, protected verification inputs and redacted diagnostics. Its global existing-source-file heuristic is not valid write attribution. Its cursor-based writer-history memory extraction is superseded by root turn-local extraction, and root optional-provider memory supports disabled learning. Secret-file exclusion test was replaced with root secret-change staleness tests."
+    },
+    {
+      "topic": "Windows LSP ownership, lazy startup and packaging",
+      "paths": ["packages/chimera-lsp/src/connection.ts", "packages/chimera-lsp/src/index.ts", "packages/chimera-lsp/src/lsp-service.ts", "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts", "packages/chimera-tools/src/lsp-registry.ts", "packages/chimera-tools/src/tools/lsp.ts", ".github/workflows/ci.yml", ".github/workflows/release.yml", "package.json", "packages/chimera-cli/package.json", "packages/chimera-context/package.json", "packages/chimera-core/package.json", "packages/chimera-daemon/package.json", "packages/chimera-domain/package.json", "packages/chimera-eval/package.json", "packages/chimera-isolation/package.json", "packages/chimera-learning/package.json", "packages/chimera-lsp/package.json", "packages/chimera-paths/package.json", "packages/chimera-providers/package.json", "packages/chimera-session/package.json", "packages/chimera-tools/package.json", "packages/chimera-tui/package.json"],
+      "reason": "Launch-luna drops the root owned Windows-process launcher, descendant capture/termination, stderr draining, detached-descendant regression coverage and lazy LSP imports. Manifest/CI differences remove consumer-package smoke checks, stricter release version/tag wiring, test exclusions, Windows host packaging/dependencies, security dependency updates and the newer Node floor. These are older copies, not missing work."
+    }
+  ],
+  "verification": {
+    "performed": ["Live root/worktree git status and HEAD discovery", "git merge-base --is-ancestor for both worktrees", "Inventory of tracked HEAD-to-working-tree deltas plus untracked files", "Normalized LF/CRLF equality comparison against root working files", "Root-to-worktree git no-index residual diffs", "Read absent test and root replacement eval tests; inspect canonical workflow registration"],
+    "builds_or_tests_run": false,
+    "reason_tests_not_run": "Explicit read-only/no-build task; verdict is static reconciliation, not a runtime pass claim",
+    "excluded": ["research/ historical reports and source documents are not executable recovery candidates", "Temporary .hermes-tmp files", "Ignored/generated outputs", "No source edits, installs, builds, merges or commits"]
+  },
+  "issues_encountered": ["Git emitted LF/CRLF warnings; equality comparison normalized line endings", "Large diff output was truncated inline; targeted diff views and saved-output reads were used"],
+  "action": "Keep root implementations/tests. Do not copy either old worktree wholesale. No minimal missing hunk identified."
+}

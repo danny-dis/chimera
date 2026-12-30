@@ -1,0 +1,48 @@
+{
+  "status": "ambiguous",
+  "message": "Found 3 symbols matching 'execute'. Blast radius differs per candidate (max 1 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "execute"
+  },
+  "direction": "upstream",
+  "totalCandidates": 3,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 1,
+  "maxRisk": "LOW",
+  "candidates": [
+    {
+      "uid": "Method:packages/chimera-core/src/session-orchestrator.ts:ToolExecutorInterface.execute#3",
+      "name": "execute",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 128,
+      "score": 0.94,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 806,
+      "score": 0.96,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.execute#1",
+      "name": "execute",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 433,
+      "score": 0.94,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

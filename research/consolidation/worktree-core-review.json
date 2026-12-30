@@ -1,0 +1,225 @@
+{
+  "verdict": "NO_MISSING_WORK",
+  "root": "C:/Users/pc/Documents/projects/chimera",
+  "root_head": "79ef0325a12e1f8002bd086d22fdef06e68de2e0",
+  "comparison_target": "Current root working files, including newer uncommitted WIP; not root HEAD files alone",
+  "missing_implementation": [],
+  "missing_tests": [],
+  "missing_hunks": [],
+  "recommended_reapplications": [],
+  "summary": "Every changed implementation/test path in the three old worktrees exists in root. Exact matches are already integrated; remaining differences retain old functionality or replace obsolete behavior with newer root contracts. Do not reapply old patches.",
+  "method": {
+    "ancestry": "Verified each worktree HEAD is an ancestor of root HEAD with git merge-base --is-ancestor (exit 0). Thus committed work is already in root history; reconciliation focused on each worktree's tracked HEAD-to-working changes and untracked source/test files.",
+    "inventory": "Enumerated git diff HEAD --name-only and git ls-files --others --exclude-standard per worktree. Compared actual package files with line-ending-normalized text equality, then read bounded unified diffs for all unequal files.",
+    "unique_package_paths_reviewed": 112,
+    "unequal_worktree_path_comparisons_reviewed": 35,
+    "all_changed_test_paths_exist": true,
+    "budget": "12 discovery/read calls including three skill reads; bounded package diffs plus three CI configuration comparisons. No builds, tests, installs, merges or commits.",
+    "consistency_check": "Root HEAD was unchanged at final check; all 35 unequal-file comparisons regenerated identically before saving the report.",
+    "excluded": [
+      "Research/evidence documents, AGENTS.md, CLAUDE.md and DAILY_DRIVER_STATUS.md are not implementation/test recovery targets.",
+      "pnpm-lock.yaml is not an implementation/test hunk; no lockfile reapplication or dependency installation was attempted.",
+      "launch-sol .hermes-tmp files are temporary artifacts, not missing implementation."
+    ]
+  },
+  "worktrees": [
+    {
+      "name": "daily-core",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "ancestor_of_root": true,
+      "package_files_compared": 24,
+      "identical": 16,
+      "unequal": 8,
+      "missing": 0,
+      "already_integrated": "Controller boundary/fresh-spec, reviewer-verdict, verification registration, agent cancellation, task-content and dream recurrence tests; agent tool loop, solo/duo/trio/fusion executors, path parsing, verdict helper and trio types are identical to root.",
+      "unequal_paths": [
+        "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+        "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+        "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "packages/chimera-core/src/coordinator/deliberation/types.ts",
+        "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+        "packages/chimera-core/src/memory/auto-dream.ts",
+        "packages/chimera-core/src/services/verification-controller.ts",
+        "packages/chimera-core/src/session-orchestrator.ts"
+      ],
+      "resolution": "Superseded by launch-sol and/or newer root. Composed cancellation replaces exact-signal identity assertions; failed verification now allows bounded repair. Secret-file changes invalidate verification instead of being excluded. Hive receives mode/tool context and narrowed tool allowlists. Write retries are transient-error-only. Dream queries are injectable. Verification and task budgets have stronger lifecycle protection. Old any-source-file-exists error downgrade is not recovery work: it was removed by launch-sol and cannot prove this run produced an artifact; duplicate final events and transcript cursors were replaced by one settlement/extraction seam."
+    },
+    {
+      "name": "daily-parallel",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "ancestor_of_root": true,
+      "package_files_compared": 9,
+      "identical": 6,
+      "unequal": 3,
+      "missing": 0,
+      "already_integrated": "All five added worktree/sub-agent regression test files and coordinator types are identical to root.",
+      "unequal_paths": [
+        "packages/chimera-core/src/agent/worktree-isolation.ts",
+        "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+        "packages/chimera-core/src/coordinator/sub-agent-spawner.ts"
+      ],
+      "resolution": "All three implementation files equal launch-sol and add protections beyond daily-parallel: dirty/untracked worktree detection; bounded cancellation for decomposition/aggregation; explicit allowlist intersection; serialization for shared-root writers; unresolved empty decomposition; abortable stagger delay; and child signal propagation into the tool loop. No old hunk needs recovery."
+    },
+    {
+      "name": "launch-sol",
+      "head": "78246a2fcc88016e3704f56f90f566a7dd122255",
+      "ancestor_of_root": true,
+      "package_files_compared": 112,
+      "identical": 88,
+      "unequal": 24,
+      "missing": 0,
+      "already_integrated": "All launch-sol untracked implementation/test paths exist in root. Provider/configuration boundary tests, core completion/cancellation/aggregation/delegation tests, worktree/sub-agent tests, memory tests, daemon tests, LSP/tool tests and TUI forwarding tests are preserved. Most are exact text matches.",
+      "unequal_paths": [
+        "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts",
+        "packages/chimera-cli/src/cli-router.ts",
+        "packages/chimera-cli/src/commands/workflow.ts",
+        "packages/chimera-cli/src/eval-runner.ts",
+        "packages/chimera-cli/src/index.ts",
+        "packages/chimera-cli/src/workflow-runtime.ts",
+        "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+        "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+        "packages/chimera-core/src/coordinator/deliberation/types.ts",
+        "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+        "packages/chimera-core/src/cost-tracker.ts",
+        "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+        "packages/chimera-core/src/memory/runtime-memory.ts",
+        "packages/chimera-core/src/provider-adapter.ts",
+        "packages/chimera-core/src/services/verification-controller.ts",
+        "packages/chimera-core/src/session-orchestrator.ts",
+        "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+        "packages/chimera-lsp/src/connection.ts",
+        "packages/chimera-lsp/src/index.ts",
+        "packages/chimera-lsp/src/lsp-service.ts",
+        "packages/chimera-tools/src/lsp-registry.ts",
+        "packages/chimera-tools/src/tools/lsp.ts",
+        "packages/chimera-tui/src/tui.tsx",
+        "packages/chimera-tui/src/types.ts"
+      ],
+      "resolution": "Unequal files are newer root implementations/tests, not missing launch work. Grouped evidence below covers replacements that remove old code as well as root additions."
+    }
+  ],
+  "behavioral_reconciliation": [
+    {
+      "area": "Completion verification and repair",
+      "classification": "superseded_old_WIP",
+      "evidence": [
+        "packages/chimera-core/src/services/verification-controller.ts:21",
+        "packages/chimera-core/src/services/verification-controller.ts:88",
+        "packages/chimera-core/src/session-orchestrator.ts:739",
+        "packages/chimera-core/src/session-orchestrator.ts:796",
+        "packages/chimera-core/src/session-orchestrator.ts:2180",
+        "packages/chimera-core/src/__tests__/completion-seam.test.ts:59",
+        "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts:32"
+      ],
+      "reason": "Caller commands retained; caller-declared output exceptions and verifier identities added. Changed secret files now stale verification without emitting contents. Repair diagnostics are sanitized and verifier identities survive repair/resume. Reinstating exclusions or the older completion seam would weaken current contracts."
+    },
+    {
+      "area": "Budget and checkpoint continuity",
+      "classification": "root_extends_integrated_work",
+      "evidence": [
+        "packages/chimera-core/src/cost-tracker.ts:34",
+        "packages/chimera-core/src/session-orchestrator.ts:663",
+        "packages/chimera-core/src/session-orchestrator.ts:817",
+        "packages/chimera-core/src/__tests__/checkpoint-budget-retention.test.ts:6",
+        "packages/chimera-core/src/__tests__/checkpoint-budget-retention.test.ts:23"
+      ],
+      "reason": "Spend snapshots remain; restoration validates spend and preserves task cap, original baseline and deadline. Root also guards adapted alias providers and supports getCost pricing fallback."
+    },
+    {
+      "area": "Parallel execution and hive permissions",
+      "classification": "root_extends_integrated_work",
+      "evidence": [
+        "packages/chimera-core/src/agent/worktree-isolation.ts:126",
+        "packages/chimera-core/src/coordinator/coordinator-engine.ts:38",
+        "packages/chimera-core/src/coordinator/coordinator-engine.ts:139",
+        "packages/chimera-core/src/coordinator/sub-agent-spawner.ts:139",
+        "packages/chimera-core/src/coordinator/sub-agent-spawner.ts:251",
+        "packages/chimera-core/src/coordinator/deliberation/engine.ts:457",
+        "packages/chimera-core/src/coordinator/deliberation/engine.ts:478",
+        "packages/chimera-core/src/coordinator/__tests__/hive-runtime-contract.test.ts:61"
+      ],
+      "reason": "daily-parallel implementation is retained by launch-sol/root with extra cancellation and worktree safety. Root hive additionally preserves parent constraints, supplies shell tools only in mutation modes, intersects child allowlists and forwards mode/tool context."
+    },
+    {
+      "area": "Workflow definitions and execution",
+      "classification": "canonical_replacement",
+      "evidence": [
+        "packages/chimera-core/src/workflow/builtins/index.ts:69",
+        "packages/chimera-core/src/workflow/builtins/index.ts:87",
+        "packages/chimera-core/src/workflow/builtins/index.ts:148",
+        "packages/chimera-cli/src/workflow-runtime.ts:49",
+        "packages/chimera-cli/src/workflow-runtime.ts:86",
+        "packages/chimera-cli/src/workflow-runtime.ts:122",
+        "packages/chimera-cli/src/__tests__/workflow-runtime.test.ts:35",
+        "packages/chimera-cli/src/__tests__/workflow-operation-bounds.test.ts:8"
+      ],
+      "reason": "Removed CLI-local standard-draft is registered centrally in core; tool-enabled steps call canonical orchestrator rather than an unverified text-only path. Root bounds call count, spend and lifetime, forwards verification inputs/outputs and settles owned work. Workflow input also rejects non-object JSON."
+    },
+    {
+      "area": "CLI/TUI host and parallel command",
+      "classification": "canonical_replacement",
+      "evidence": [
+        "packages/chimera-cli/src/cli-router.ts:860",
+        "packages/chimera-cli/src/cli-router.ts:1179",
+        "packages/chimera-cli/src/cli-router.ts:1239",
+        "packages/chimera-cli/src/cli-router.ts:1270",
+        "packages/chimera-cli/src/cli-router.ts:1399",
+        "packages/chimera-cli/src/cli-router.ts:1912",
+        "packages/chimera-cli/src/__tests__/tui-host-contract.test.ts:21"
+      ],
+      "reason": "Old independent parallel command delegates to canonical code/hive runner with caller verification. TUI preserves event updates, conversation history, workflow/goal dispatch and session controls while adding serialization, cancellation, actual tracker spend, checkpoint restoration and shutdown ownership. Completed resume no longer replays actions. JSON stdout is isolated from diagnostics; subcommand help takes the full parser. No lost implementation/test found in the full router diff."
+    },
+    {
+      "area": "Evaluation, memory, provider parsing and write retries",
+      "classification": "superseded_old_WIP",
+      "evidence": [
+        "packages/chimera-cli/src/eval-runner.ts",
+        "packages/chimera-core/src/memory/runtime-memory.ts",
+        "packages/chimera-core/src/memory/auto-dream.ts",
+        "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+        "packages/chimera-core/src/provider-adapter.ts",
+        "packages/chimera-core/src/coordinator/tool-execution-helper.ts:124"
+      ],
+      "reason": "Root eval forwards verification/budget and permission options, reports observed files, and explicitly labels synthetic runs with zero invented usage. Recall remains available without an extraction provider. Dream injection and recurrence tests are retained. Double-encoded tool arguments are parsed with a bounded loop. Blind write retries were narrowed to transient errors."
+    },
+    {
+      "area": "Windows LSP/process ownership and lazy loading",
+      "classification": "root_extends_integrated_work",
+      "evidence": [
+        "packages/chimera-lsp/src/connection.ts:73",
+        "packages/chimera-lsp/src/connection.ts:168",
+        "packages/chimera-lsp/src/lsp-service.ts",
+        "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts:52",
+        "packages/chimera-tools/src/lsp-registry.ts",
+        "packages/chimera-tools/src/tools/lsp.ts"
+      ],
+      "reason": "Root replaces old batch-only execa handling with owned Windows launches and descendant capture/termination, drains stderr, exports ownership helper and strengthens detached-descendant regression. LSP service/config/URI imports moved to demand loading; trust checks and availability/disposal behavior are retained."
+    },
+    {
+      "area": "Launch CI configurations",
+      "classification": "superseded_old_WIP",
+      "evidence": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/e2e-smoke.yml",
+        ".github/workflows/release.yml"
+      ],
+      "reason": "Root retains launch cache removal, advances Node to 22, orders setup accordingly, adds package-consumer smoke, validates release version and publishes runtime packages. No implementation/test recovery hunk identified."
+    },
+    {
+      "area": "Final artifact preservation",
+      "classification": "superseded_old_WIP",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:1995",
+        "packages/chimera-core/src/__tests__/final-artifact-preservation.test.ts:8"
+      ],
+      "reason": "Root prevents synthesized prose fallback from overwriting artifacts already written by tools/shell. Old daily-core error downgrade based on any existing source file is not reinstated; it was already removed by launch-sol."
+    }
+  ],
+  "limitations": [
+    "This is a read-only reconciliation, not a runtime correctness certification. Tests and builds were not executed as explicitly requested.",
+    "Ignored files and research prototypes are outside the git-reported implementation/test inventory."
+  ],
+  "files_written": ["research/consolidation/worktree-core-review.json"],
+  "source_files_modified": [],
+  "issues_encountered": ["Git emitted LF-to-CRLF advisory warnings during launch-sol diffstat; comparisons normalized line endings."]
+}

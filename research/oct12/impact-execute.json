@@ -1,0 +1,82 @@
+{
+  "status": "ambiguous",
+  "message": "Found 20 symbols matching 'execute' (showing 6 of 20). Blast radius differs per candidate (max 0 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "execute"
+  },
+  "direction": "upstream",
+  "totalCandidates": 20,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 0,
+  "maxRisk": "LOW",
+  "candidatesTruncated": true,
+  "candidates": [
+    {
+      "uid": "Function:packages/chimera-tools/src/tools/git.ts:execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-tools/src/tools/git.ts",
+      "line": 53,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Function:packages/chimera-tools/src/tools/lsp.ts:execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-tools/src/tools/lsp.ts",
+      "line": 86,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Function:packages/chimera-tools/src/tools/web.ts:execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-tools/src/tools/web.ts",
+      "line": 22,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Function:packages/chimera-tools/src/mcp-client.ts:McpClient.execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-tools/src/mcp-client.ts",
+      "line": 326,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Function:packages/chimera-tools/src/tools/edit.ts:execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-tools/src/tools/edit.ts",
+      "line": 135,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Function:packages/chimera-tools/src/tools/todo.ts:execute",
+      "name": "execute",
+      "kind": "Function",
+      "filePath": "packages/chimera-tools/src/tools/todo.ts",
+      "line": 32,
+      "score": 0.56,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

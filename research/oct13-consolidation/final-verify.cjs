@@ -1,0 +1,28 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const root = process.cwd();
+const node = process.execPath;
+const pnpm = path.join(process.env.APPDATA, 'npm/node_modules/pnpm/bin/pnpm.cjs');
+const prefix = path.dirname(node);
+const env = { ...process.env, PATH: `${prefix};${process.env.PATH}`, Path: `${prefix};${process.env.Path || process.env.PATH}` };
+const receipts = [];
+const run = (name, args, extra = {}) => {
+  const log = `research/oct13-consolidation/${name}.log`;
+  const fd = fs.openSync(log, 'w');
+  const start = Date.now();
+  const result = spawnSync(node, args, { cwd: root, env: { ...env, ...extra }, stdio: ['ignore', fd, fd] });
+  fs.closeSync(fd);
+  const receipt = { name, command: [node, ...args], exitCode: result.status, signal: result.signal, error: result.error?.message, durationMs: Date.now() - start, log };
+  receipts.push(receipt);
+  fs.writeFileSync('research/oct13-consolidation/final-receipts.json', JSON.stringify(receipts, null, 2));
+  console.log(JSON.stringify(receipt));
+  return result.status === 0;
+};
+if (!run('workspace-build', [pnpm, 'exec', 'turbo', 'run', 'build', '--concurrency=1', '--force'])) process.exit(1);
+if (!run('workspace-static', [pnpm, 'exec', 'turbo', 'run', 'typecheck', 'lint', '--concurrency=1', '--force'])) process.exit(1);
+run('workspace-tests', [pnpm, 'exec', 'turbo', 'run', 'test', '--concurrency=1', '--force', '--', '--pool=forks', '--maxWorkers=1', '--minWorkers=1']);
+run('clean-consumer', ['scripts/package-smoke.mjs'], { CHIMERA_PACKAGE_OFFLINE: '1' });
+run('offline-json', ['research/oct12/json-offline-acceptance.cjs']);
+run('built-live', ['research/oct13-readiness/real-eval.cjs']);
+process.exitCode = receipts.every(receipt => receipt.exitCode === 0) ? 0 : 1;

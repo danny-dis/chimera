@@ -1,0 +1,99 @@
+{
+  "name": "npm",
+  "dependencies": {
+    "@anthropic-ai/claude-code": {
+      "version": "2.1.226",
+      "overridden": false
+    },
+    "@chimera/cli": {
+      "version": "0.5.7",
+      "resolved": "file:../../../../../Documents/projects/chimera/packages/chimera-cli",
+      "overridden": false
+    },
+    "@earendil-works/pi-coding-agent": {
+      "version": "0.80.6",
+      "overridden": false
+    },
+    "@github/copilot": {
+      "version": "1.0.47",
+      "overridden": false
+    },
+    "@gitlawb/openclaude": {
+      "version": "0.27.0",
+      "overridden": false
+    },
+    "@google/gemini-cli": {
+      "version": "0.55.1",
+      "overridden": false
+    },
+    "@letty/letty-coding-agent": {
+      "version": "0.0.1",
+      "resolved": "file:../../../../../Documents/projects/letty-agent/packages/coding-agent",
+      "overridden": false
+    },
+    "@mimo-ai/cli": {
+      "version": "0.1.9",
+      "overridden": false
+    },
+    "@openai/codex": {
+      "version": "0.159.2",
+      "overridden": false
+    },
+    "@qwen-code/qwen-code": {
+      "version": "0.18.2",
+      "overridden": false
+    },
+    "cline": {
+      "version": "3.0.60",
+      "overridden": false
+    },
+    "embedded-postgres": {
+      "version": "18.4.0-beta.17",
+      "overridden": false
+    },
+    "freebuff": {
+      "version": "0.0.96",
+      "overridden": false
+    },
+    "gcc": {
+      "version": "1.0.2",
+      "overridden": false
+    },
+    "gitnexus": {
+      "version": "1.6.9",
+      "overridden": false
+    },
+    "openclaw": {
+      "version": "2026.8.2",
+      "overridden": false
+    },
+    "opencode-ai": {
+      "version": "1.18.34",
+      "overridden": false
+    },
+    "openeagleeye": {
+      "version": "8.0.0",
+      "overridden": false
+    },
+    "pm2-windows-startup": {
+      "version": "1.0.3",
+      "overridden": false
+    },
+    "pm2": {
+      "version": "7.0.1",
+      "overridden": false
+    },
+    "pnpm": {
+      "version": "11.0.8",
+      "overridden": false
+    },
+    "postiz": {
+      "version": "2.0.14",
+      "overridden": false
+    },
+    "redis-memory-server": {
+      "version": "0.17.1",
+      "overridden": false
+    }
+  }
+}

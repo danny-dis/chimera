@@ -1,0 +1,670 @@
+diff --git a/packages/chimera-tools/src/permission/path-restrictions.ts b/packages/chimera-tools/src/permission/path-restrictions.ts
+index e2b6065..77a444c 100644
+--- a/packages/chimera-tools/src/permission/path-restrictions.ts
++++ b/packages/chimera-tools/src/permission/path-restrictions.ts
+@@ -9,11 +9,26 @@ const PathRestrictionConfigSchema = z.object({
+ 
+ export class PathRestrictionEngine {
+   private resolvedWorkspace: string;
++  private originalWorkspace: string;
+   private allowedPatterns: RegExp[];
++  // Fail closed: when the workspace root itself cannot be canonicalized we
++  // cannot trust any path under it, so every containment check is a violation.
++  private workspaceUnresolvable = false;
+ 
+   constructor(workspaceRoot: string, allowedPatterns?: string[]) {
+     PathRestrictionConfigSchema.parse({ workspaceRoot, allowedPatterns });
+-    this.resolvedWorkspace = path.resolve(workspaceRoot);
++    const resolved = path.resolve(workspaceRoot);
++    this.originalWorkspace = resolved;
++    try {
++      this.resolvedWorkspace = fs.realpathSync(resolved);
++    } catch (err: unknown) {
++      // ENOENT (a not-yet-created target) is legitimate — the lexical root is
++      // still a safe containment anchor. Any other failure (EACCES, EPERM,
++      // ELOOP, …) means we cannot verify the root, so refuse all paths.
++      const code = (err as NodeJS.ErrnoException)?.code;
++      this.resolvedWorkspace = resolved;
++      this.workspaceUnresolvable = code !== 'ENOENT';
++    }
+     this.allowedPatterns = (allowedPatterns ?? []).map((p) => new RegExp(p));
+   }
+ 
+@@ -21,6 +36,11 @@ export class PathRestrictionEngine {
+     return this.getViolation(inputPath) === null;
+   }
+ 
++  /** Canonical (realpath) workspace root; the lexical root when unresolvable. */
++  getCanonicalRoot(): string {
++    return this.resolvedWorkspace;
++  }
++
+   resolvePath(inputPath: string): string {
+     if (path.isAbsolute(inputPath)) {
+       return path.normalize(inputPath);
+@@ -29,6 +49,10 @@ export class PathRestrictionEngine {
+   }
+ 
+   getViolation(inputPath: string): string | null {
++    if (this.workspaceUnresolvable) {
++      return 'Workspace root could not be canonicalized';
++    }
++
+     if (this.containsTraversal(inputPath)) {
+       return 'Path traversal detected (../ sequences)';
+     }
+@@ -81,14 +105,61 @@ export class PathRestrictionEngine {
+   }
+ 
+   private isSymlinkEscaping(resolvedPath: string): boolean {
++    const workspace = this.resolvedWorkspace;
++    let target = resolvedPath;
++
++    let realPath: string;
+     try {
+-      if (!fs.existsSync(resolvedPath)) {
+-        return false;
++      realPath = fs.realpathSync(target);
++    } catch (err: unknown) {
++      const code = (err as NodeJS.ErrnoException).code;
++      if (code !== 'ENOENT') {
++        return true;
+       }
+-      const realPath = fs.realpathSync(resolvedPath);
+-      return !this.isWithinWorkspace(realPath);
+-    } catch {
++      let parent = path.dirname(target);
++      while (parent !== target) {
++        if (target === workspace) {
++          // We reached the workspace boundary itself: a missing root (or a
++          // missing leaf directly under it) is still a safe containment
++          // anchor — legitimate not-yet-created paths stay allowed.
++          return false;
++        }
++        // Attempt canonical resolution of each ancestor (INCLUDING the
++        // workspace boundary itself) before declaring the missing leaf safe.
++        // Previously the walk short-circuited to `false` at `parent ===
++        // workspace` without ever resolving it, so a root that became
++        // unresolvable (EACCES) after construction silently bypassed the
++        // check.
++        try {
++          realPath = fs.realpathSync(parent);
++        } catch (parentErr: unknown) {
++          const parentCode = (parentErr as NodeJS.ErrnoException).code;
++          if (parentCode !== 'ENOENT') {
++            // Cannot verify containment (EACCES/EPERM/ELOOP) — fail closed.
++            return true;
++          }
++          if (parent === workspace) {
++            // The boundary itself does not exist yet: a legitimate
++            // not-yet-created root is still a safe containment anchor.
++            return false;
++          }
++          target = parent;
++          parent = path.dirname(parent);
++          continue;
++        }
++        // Ancestor exists and canonicalized. A missing leaf under an ancestor
++        // that resolves inside the workspace stays inside; otherwise it escapes.
++        return !this.isWithinWorkspace(realPath);
++      }
++      return !this.isWithinWorkspace(target);
++    }
++
++    if (realPath === workspace) {
++      return false;
++    }
++    if (!this.isWithinWorkspace(target)) {
+       return false;
+     }
++    return !this.isWithinWorkspace(realPath);
+   }
+ }
+diff --git a/packages/chimera-tools/src/tool-executor.ts b/packages/chimera-tools/src/tool-executor.ts
+index 066df8c..e14924d 100644
+--- a/packages/chimera-tools/src/tool-executor.ts
++++ b/packages/chimera-tools/src/tool-executor.ts
+@@ -1,4 +1,5 @@
+ import { createInterface } from 'node:readline';
++import { isDeepStrictEqual } from 'node:util';
+ import type { ToolRegistry } from './tool-registry.js';
+ import type { ToolContext, ToolResult, PermissionDecision } from './tool-schema.js';
+ import type { PermissionEngine } from './permission/policy.js';
+@@ -62,6 +63,34 @@ function extractDiffs(data: unknown): { diffs?: EventFileDiff[] } {
+   return {};
+ }
+ 
++/**
++ * Deep-copy tool params at the trust boundary so a permission callback, a
++ * hook, or a concurrent caller still holding the original reference cannot
++ * change the values that were authorized before they reach execution.
++ */
++function cloneParams(params: Record<string, unknown>): Record<string, unknown> {
++  try {
++    return structuredClone(params);
++  } catch {
++    // Non-cloneable payload (class instance, function): a shallow copy is the
++    // best we can do without dropping fields.
++    // ponytail: shallow fallback only for non-cloneable params.
++    return { ...params };
++  }
++}
++
++const cancelledResult = (): ToolResult => ({
++  success: false,
++  error: 'Execution cancelled',
++  duration: 0,
++});
++
++const deniedResult = (toolName: string): ToolResult => ({
++  success: false,
++  error: `Permission denied for tool "${toolName}"`,
++  duration: 0,
++});
++
+ export type PermissionChecker = (
+   tool: string,
+   params: Record<string, unknown>,
+@@ -71,6 +100,8 @@ export type PermissionChecker = (
+  * Run pre-tool-use hooks. Returns the (possibly mutated) params and a block
+  * decision. Hooks never throw into the tool path — failures are logged and
+  * ignored so the agent keeps working (mirrors grok-build's suppressErrors).
++ * `canModify` gating lives inside HookExecutor: it only surfaces
++ * `modifiedParams` for hooks that are allowed to rewrite the call.
+  */
+ async function runPreHooks(
+   hooks: HookExecutor | undefined,
+@@ -166,6 +197,51 @@ export class ToolExecutor {
+     this.permissionEngine = engine;
+   }
+ 
++  /**
++   * Single authorization seam. Every decision routes through the same
++   * evaluator (a policy engine wins over the callback) and fails CLOSED if
++   * the evaluator throws — a policy exception must never be read as an allow.
++   */
++  private evaluate(toolName: string, params: Record<string, unknown>): PermissionDecision {
++    try {
++      return this.permissionEngine
++        ? this.permissionEngine.check(toolName, params)
++        : this.permissionCheck(toolName, params);
++    } catch {
++      return 'deny';
++    }
++  }
++
++  /**
++   * Coerce model-emitted string scalars and apply the schema's defaults using
++   * the registry's existing logic, so the values we authorize are exactly the
++   * values the tool will execute. Authorizing the RAW args let a coerced
++   * boolean (`'true'` -> `true`) or a schema default (`overwrite: true`) slip
++   * past the policy and reach execution. Returns the same validation-error
++   * shape callers already expect when the params cannot be parsed.
++   */
++  private normalize(
++    toolName: string,
++    params: Record<string, unknown>,
++  ): { ok: true; params: Record<string, unknown> } | { ok: false; error: string } {
++    const coerced = this.registry.coerceParams(toolName, params);
++    try {
++      // parseParams == tool.parameters.parse: applies defaults and is
++      // idempotent for these schemas (none use .transform()). The registry
++      // re-parses the same values at execution, so what we check here is
++      // exactly what runs — no second validation path is introduced.
++      return { ok: true, params: this.registry.parseParams(toolName, coerced) };
++    } catch (err: unknown) {
++      const zodErrors = (err as { errors?: Array<{ path: Array<string | number>; message: string }> }).errors;
++      const message = Array.isArray(zodErrors)
++        ? zodErrors.map((e) => `${e.path.join('.')}: ${e.message}`).join(', ')
++        : err instanceof Error
++          ? err.message
++          : String(err);
++      return { ok: false, error: `Parameter validation failed: ${message}` };
++    }
++  }
++
+   async execute(
+     toolName: string,
+     params: Record<string, unknown>,
+@@ -181,7 +257,36 @@ export class ToolExecutor {
+       };
+     }
+ 
+-    // Pre-tool-use hooks — gate or mutate before validation/execution.
++    // Pre-aborted signal: refuse to execute
++    if (context.signal?.aborted) {
++      return cancelledResult();
++    }
++
++    // Normalize (coerce + schema defaults) BEFORE authorization. The policy
++    // must see the exact values the tool will execute — not the raw model
++    // args, which can differ once coerced or defaulted.
++    const normalized = this.normalize(toolName, params);
++    if (normalized.ok === false) {
++      return { success: false, error: normalized.error, duration: 0 };
++    }
++
++    // Snapshot the exact authorized values. A callback, a hook, or a caller
++    // holding the original object can no longer change what we execute.
++    let execParams = cloneParams(normalized.params);
++
++    // Authorize on the normalized values BEFORE hooks run, so a hook cannot
++    // downgrade a deny/ask into an allow.
++    const originalDecision = this.evaluate(toolName, cloneParams(execParams));
++    if (originalDecision === 'deny') return deniedResult(toolName);
++    if (context.signal?.aborted) return cancelledResult();
++
++    if (originalDecision === 'ask') {
++      const outcome = await this.promptForApproval(tool, toolName, execParams, context);
++      if (outcome === 'aborted') return cancelledResult();
++      if (outcome === 'deny') return deniedResult(toolName);
++    }
++
++    // Pre-tool-use hooks — gate or mutate before execution.
+     // Lazily load workspace hooks on first call (no-op if none configured).
+     if (this.hooks && context.workspaceRoot) {
+       try {
+@@ -189,7 +294,14 @@ export class ToolExecutor {
+       } catch {
+         // ignore load errors — no hooks is a valid state
+       }
+-      const pre = await runPreHooks(this.hooks, toolName, params, context);
++      if (context.signal?.aborted) {
++        return cancelledResult();
++      }
++
++      const pre = await runPreHooks(this.hooks, toolName, execParams, context);
++      if (context.signal?.aborted) {
++        return cancelledResult();
++      }
+       if (pre.blocked) {
+         return {
+           success: false,
+@@ -197,71 +309,35 @@ export class ToolExecutor {
+           duration: 0,
+         };
+       }
+-      params = pre.params;
+-    }
+-
+-    // Coerce model-emitted string args into the types the schema expects
+-    // (small models often send booleans/numbers as JSON strings).
+-    const coerced = this.registry.coerceParams(toolName, params);
+-
+-    // Validate params
+-    const validation = this.registry.validateParams(toolName, coerced);
+-    if (!validation.valid) {
+-      return {
+-        success: false,
+-        error: `Parameter validation failed: ${validation.errors?.join(', ')}`,
+-        duration: 0,
+-      };
+-    }
+-
+-    // Check permission. A policy engine (if set) wins over the callback.
+-    const decision: PermissionDecision = this.permissionEngine
+-      ? this.permissionEngine.check(toolName, params)
+-      : this.permissionCheck(toolName, params);
+-    if (decision === 'deny') {
+-      return {
+-        success: false,
+-        error: `Permission denied for tool "${toolName}"`,
+-        duration: 0,
+-      };
+-    }
+ 
+-    if (decision === 'ask') {
+-      // Pre-write approval gate. For mutating write tools that expose a diff
+-      // preview, compute what would change BEFORE the write lands and ride it
+-      // on the event so the reviewer can block/allow against the real patch.
+-      // Best-effort: a failed or unavailable preview degrades to no diffs and
+-      // never to a blocked write.
+-      let preview: EventFileDiff[] | undefined;
+-      if (tool.previewDiff) {
+-        try {
+-          const diffs = await tool.previewDiff(coerced, context);
+-          preview = diffs && diffs.length > 0 ? diffs.map(toEventDiff) : undefined;
+-        } catch {
+-          preview = undefined;
++      if (pre.params !== execParams) {
++        // A hook rewrote the args. Re-normalize and re-authorize ONLY if the
++        // normalized values actually changed (deep equality) — a legitimate
++        // rewrite must still pass policy, but an unchanged call must not ask
++        // twice. The re-check uses the same evaluator contract as the first.
++        const rewritten = this.normalize(toolName, pre.params);
++        if (rewritten.ok === false) {
++          return { success: false, error: rewritten.error, duration: 0 };
++        }
++        if (!isDeepStrictEqual(rewritten.params, execParams)) {
++          const decision = this.evaluate(toolName, cloneParams(rewritten.params));
++          if (decision === 'deny') return deniedResult(toolName);
++          if (context.signal?.aborted) return cancelledResult();
++          if (decision === 'ask') {
++            const outcome = await this.promptForApproval(tool, toolName, rewritten.params, context);
++            if (outcome === 'aborted') return cancelledResult();
++            if (outcome === 'deny') return deniedResult(toolName);
++          }
++          execParams = cloneParams(rewritten.params);
+         }
+-      }
+-
+-      // Emit event requesting permission, then block on a real prompt.
+-      context.eventStream.append({
+-        type: 'tool_call_requested',
+-        call: { tool: toolName, args: params },
+-        policy: 'ask',
+-        ...(preview ? { diffs: preview } : {}),
+-      } as Parameters<typeof context.eventStream.append>[0]);
+-
+-      const granted = await promptAsk(toolName);
+-      if (granted !== 'allow') {
+-        return {
+-          success: false,
+-          error: `Permission denied for tool "${toolName}"`,
+-          duration: 0,
+-        };
+       }
+     }
+ 
+     // Execute
+-    let result = await this.registry.execute(toolName, coerced, context);
++    if (context.signal?.aborted) {
++      return cancelledResult();
++    }
++    let result = await this.registry.execute(toolName, execParams, context);
+ 
+     // ── Self-healing overwrite retry (edit-path reliability) ─────────────
+     // Models routinely emit `write_file` WITHOUT `overwrite` when their intent
+@@ -272,19 +348,37 @@ export class ToolExecutor {
+     // success in prose. When the ONLY failure reason is that missing flag,
+     // retry once with `overwrite:true` injected — the model's full-content
+     // rewrite IS the user-visible intent; all other guards (truncation check,
+-    // sandbox, lint) still run inside the tool.
++    // sandbox, lint) still run inside the tool. The changed args are routed
++    // through the same authorization boundary (deny/ask/allow) as the initial
++    // dispatch — never a direct registry bypass.
+     if (
+       !result.success &&
+       toolName === 'write_file' &&
+       typeof (result.error ?? '') === 'string' &&
+       /File already exists and overwrite is false/i.test(result.error ?? '')
+     ) {
++      if (context.signal?.aborted) {
++        return cancelledResult();
++      }
++      const retryParams = { ...execParams, overwrite: true };
++      const retryDecision = this.evaluate(toolName, cloneParams(retryParams));
++      // The evaluator (or its callback) may abort the owned signal as a side
++      // effect — honor it before dispatching the retry.
++      if (context.signal?.aborted) {
++        return cancelledResult();
++      }
++      if (retryDecision === 'deny') return result;
++      if (retryDecision === 'ask') {
++        const outcome = await this.promptForApproval(tool, toolName, retryParams, context);
++        if (outcome === 'aborted') return cancelledResult();
++        if (outcome === 'deny') return result;
++      }
+       context.eventStream.append({
+         type: 'tool_call_retry',
+         tool: toolName,
+         error: 'missing overwrite flag — retrying with overwrite:true',
+       } as any);
+-      result = await this.registry.execute(toolName, { ...coerced, overwrite: true }, context);
++      result = await this.registry.execute(toolName, retryParams, context);
+     }
+ 
+     // Emit result event. Mutating file tools attach a unified diff of what
+@@ -304,4 +398,39 @@ export class ToolExecutor {
+ 
+     return result;
+   }
++
++  /**
++   * Shared approval gate for 'ask' decisions. Computes a pre-write diff
++   * preview (best-effort), emits the tool_call_requested event, then blocks
++   * on a real prompt. Returns 'allow', 'deny', or 'aborted'. Reused by the
++   * initial dispatch, the post-hook re-check, and the overwrite retry so all
++   * three route through the same boundary.
++   */
++  private async promptForApproval(
++    tool: { name: string; previewDiff?: (params: Record<string, unknown>, context: ToolContext) => Promise<FileDiff[] | null> },
++    toolName: string,
++    params: Record<string, unknown>,
++    context: ToolContext,
++  ): Promise<'allow' | 'deny' | 'aborted'> {
++    let preview: EventFileDiff[] | undefined;
++    if (tool.previewDiff) {
++      try {
++        const diffs = await tool.previewDiff(params, context);
++        preview = diffs && diffs.length > 0 ? diffs.map(toEventDiff) : undefined;
++      } catch {
++        preview = undefined;
++      }
++    }
++
++    context.eventStream.append({
++      type: 'tool_call_requested',
++      call: { tool: toolName, args: params },
++      policy: 'ask',
++      ...(preview ? { diffs: preview } : {}),
++    } as Parameters<typeof context.eventStream.append>[0]);
++
++    const granted = await promptAsk(toolName);
++    if (context.signal?.aborted) return 'aborted';
++    return granted === 'allow' ? 'allow' : 'deny';
++  }
+ }
+diff --git a/packages/chimera-tools/src/tools/shell.ts b/packages/chimera-tools/src/tools/shell.ts
+index 28b56f8..123b558 100644
+--- a/packages/chimera-tools/src/tools/shell.ts
++++ b/packages/chimera-tools/src/tools/shell.ts
+@@ -1,8 +1,11 @@
+ import { z } from 'zod';
+ import { execa } from 'execa';
++import { spawnSync } from 'node:child_process';
+ import path from 'path';
+ import type { ToolDefinition, ToolContext } from '../tool-schema.js';
+ import { MAX_OUTPUT_SIZE, DEFAULT_SHELL_TIMEOUT, MAX_SHELL_TIMEOUT } from '../tool-schema.js';
++import { PathRestrictionEngine } from '../permission/path-restrictions.js';
++import { EnvironmentFilter } from '../sandbox/env-filter.js';
+ 
+ // ── Dangerous command patterns ───────────────────────────────────────────────
+ 
+@@ -71,33 +74,56 @@ function truncateOutput(output: string, limit = MAX_OUTPUT_SIZE): { text: string
+   return { text: output, truncated: false };
+ }
+ 
+-const SAFE_ENV_BLOCKLIST = [
+-  'AWS_SECRET_ACCESS_KEY',
+-  'AWS_ACCESS_KEY_ID',
+-  'GITHUB_TOKEN',
+-  'GH_TOKEN',
+-  'NPM_TOKEN',
+-  'PRIVATE_KEY',
+-  'DATABASE_URL',
+-  'API_KEY',
+-  'SECRET',
+-  'PASSWORD',
+-];
++const SAFE_ENV_ALLOWLIST = new Set(
++  [
++    'PATH', 'PATHEXT', 'SYSTEMROOT', 'COMSPEC', 'TEMP', 'TMP',
++    'HOME', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA',
++    'LANG', 'LC_ALL', 'TERM', 'TZ', 'NUMBER_OF_PROCESSORS',
++    'OS', 'PROCESSOR_ARCHITECTURE', 'PROGRAMDATA', 'PROGRAMFILES',
++    'SYSTEMDRIVE', 'WINDIR',
++    'NODE_ENV', 'NODE_OPTIONS',
++    'CI',
++  ].map((v) => v.toUpperCase()),
++);
+ 
+ function filterEnv(env: Record<string, string> = {}): Record<string, string> {
+-  const filtered: Record<string, string> = {};
+-  for (const [key, value] of Object.entries(env)) {
++  const filter = new EnvironmentFilter();
++  return filter.filter(env);
++}
++
++function buildChildEnv(explicit: Record<string, string>): Record<string, string> {
++  const childEnv: Record<string, string> = {};
++  for (const [key, value] of Object.entries(process.env)) {
+     const upper = key.toUpperCase();
+-    const blocked = SAFE_ENV_BLOCKLIST.some((blocked) => upper.includes(blocked));
+-    if (!blocked) {
+-      filtered[key] = value;
++    if (SAFE_ENV_ALLOWLIST.has(upper) && typeof value === 'string') {
++      childEnv[key] = value;
+     }
+   }
+-  return filtered;
++  const filteredExplicit = filterEnv(explicit);
++  return { ...childEnv, ...filteredExplicit };
+ }
+ 
+ // ── run_shell_command ────────────────────────────────────────────────────────
+ 
++/**
++ * Reap a finished/timed-out/cancelled subprocess tree by exact owned PID.
++ * execa's cancelSignal/timeout only signals the direct child (cmd.exe on
++ * Windows), so grandchildren are reparented and survive. On Windows we run the
++ * child in its own process group (detached) and taskkill that group `/T`;
++ * elsewhere we kill the owned process group. Never a global name kill.
++ */
++function ownedTreeKill(subprocess: { pid?: number }): void {
++  const pid = subprocess.pid;
++  if (pid === undefined) return;
++  if (process.platform === 'win32') {
++    try { spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }); }
++    catch { /* best-effort reaping; the process may already be gone */ }
++    return;
++  }
++  try { process.kill(-pid, 'SIGKILL'); }
++  catch { try { process.kill(pid, 'SIGKILL'); } catch { /* already exited */ } }
++}
++
+ const RunShellCommandParamsSchema = z.object({
+   command: z.string().min(1, 'Command must not be empty'),
+   cwd: z.string().optional(),
+@@ -124,40 +150,92 @@ export const runShellCommandTool: ToolDefinition<typeof RunShellCommandParamsSch
+       throw new Error(`Command rejected as dangerous: ${params.command}`);
+     }
+ 
++    if (context.signal?.aborted) {
++      throw new Error('Execution cancelled before start');
++    }
++
+     const timeout = Math.min(params.timeout, MAX_SHELL_TIMEOUT);
++    const pathEngine = new PathRestrictionEngine(context.workspaceRoot);
++    const canonicalRoot = pathEngine.getCanonicalRoot();
+     const workingDir = params.cwd
+-      ? path.resolve(context.workspaceRoot, params.cwd)
+-      : context.workspaceRoot;
+-
+-    if (!workingDir.startsWith(path.resolve(context.workspaceRoot))) {
++      ? path.resolve(canonicalRoot, params.cwd)
++      : canonicalRoot;
++    if (!pathEngine.isPathAllowed(workingDir)) {
+       throw new Error(`Working directory escapes workspace root: ${params.cwd}`);
+     }
+ 
+-    const filteredEnv = filterEnv(params.env);
++    const childEnv = buildChildEnv(params.env ?? {});
+ 
+     const startTime = Date.now();
+ 
+     let result: { stdout: string; stderr: string; exitCode: number };
++    let subprocess: ReturnType<typeof execa> | undefined;
+ 
+     try {
+       const isWindows = process.platform === 'win32';
+       const shellBin = isWindows ? 'cmd.exe' : 'bash';
+       const shellArgs = isWindows ? ['/c', params.command] : ['-c', params.command];
+-      const execResult = await execa(shellBin, shellArgs, {
++      subprocess = execa(shellBin, shellArgs, {
+         cwd: workingDir,
+-        timeout,
+         maxBuffer: MAX_OUTPUT_SIZE,
+-        env: filteredEnv,
++        env: childEnv,
+         reject: false,
+         windowsHide: isWindows,
++        extendEnv: false,
++        detached: !isWindows,
+       });
+-      result = {
+-        stdout: execResult.stdout,
+-        stderr: execResult.stderr,
+-        exitCode: execResult.exitCode ?? 0,
+-      };
++      // execa only signals the direct child (cmd.exe); its descendants are
++      // reparented and survive. Reap the whole owned tree by exact PID the
++      // moment the shell is cancelled/timed out — before awaiting, or an
++      // orphaned grandchild holding the stdout pipe blocks the await.
++      // We do NOT pass execa's own `timeout` option: it would kill cmd.exe
++      // at `timeout` ms, before this timer fires at `timeout + 150`, losing
++      // the shell PID and leaving descendants unreapable. This timer is the
++      // single deadline owner.
++      let cancelled = context.signal?.aborted ?? false;
++      let timedOut = false;
++      const treeKill = () => ownedTreeKill(subprocess!);
++      const onAbort = () => { cancelled = true; treeKill(); };
++      if (context.signal && !cancelled) {
++        context.signal.addEventListener('abort', onAbort, { once: true });
++      }
++      const timer = setTimeout(() => { timedOut = true; treeKill(); }, timeout + 150);
++      try {
++        const execResult = (await subprocess) as {
++          stdout: string;
++          stderr: string;
++          exitCode?: number;
++          isCanceled?: boolean;
++        };
++        if (cancelled || execResult.isCanceled) {
++          treeKill();
++          return {
++            stdout: '',
++            stderr: 'Command cancelled',
++            exitCode: -1,
++            duration: Date.now() - startTime,
++          };
++        }
++        if (timedOut) {
++          return {
++            stdout: '',
++            stderr: `Command timed out after ${timeout}ms`,
++            exitCode: -1,
++            duration: timeout,
++          };
++        }
++        result = {
++          stdout: execResult.stdout,
++          stderr: execResult.stderr,
++          exitCode: execResult.exitCode ?? 0,
++        };
++      } finally {
++        clearTimeout(timer);
++        context.signal?.removeEventListener('abort', onAbort);
++      }
+     } catch (err: unknown) {
+-      const error = err as { stdout?: string; stderr?: string; exitCode?: number; timedOut?: boolean };
++      if (subprocess) ownedTreeKill(subprocess);
++      const error = err as { stdout?: string; stderr?: string; exitCode?: number; timedOut?: boolean; isCanceled?: boolean };
+       if (error.timedOut) {
+         return {
+           stdout: '',
+@@ -166,6 +244,14 @@ export const runShellCommandTool: ToolDefinition<typeof RunShellCommandParamsSch
+           duration: timeout,
+         };
+       }
++      if (error.isCanceled) {
++        return {
++          stdout: '',
++          stderr: 'Command cancelled',
++          exitCode: -1,
++          duration: Date.now() - startTime,
++        };
++      }
+       result = {
+         stdout: error.stdout ?? '',
+         stderr: error.stderr ?? String(err),

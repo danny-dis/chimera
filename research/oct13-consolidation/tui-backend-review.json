@@ -1,0 +1,207 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "scope": {
+    "workspace": "C:/Users/pc/Documents/projects/chimera",
+    "head_supplied_by_controller": "310845c",
+    "head_independently_verified": false,
+    "method": "Static read-only audit of the five requested working-tree files; no runtime execution, builds, network, commits, or source changes.",
+    "repository_read_operations": 5,
+    "reads": [
+      {"path": "packages/chimera-cli/src/cli-router.ts", "requested_offset": 1025, "requested_limit": 330, "observed_lines": "1025-1354"},
+      {"path": "packages/chimera-tui/src/types.ts", "observed_lines": "1-146"},
+      {"path": "packages/chimera-tui/src/tui.tsx", "observed_lines": "1-316"},
+      {"path": "packages/chimera-tui/src/commands/commands.ts", "observed_lines": "1-770"},
+      {"path": "packages/chimera-tui/src/components/status-bar.tsx", "observed_lines": "1-109"}
+    ],
+    "limitations": [
+      "The exact requested cli-router.ts slice stops during onSessionSelect. Event subscription/projection, onSessionDelete, onExit, cancellation cleanup, initialTask execution, and session persistence later in startTui were not inspected. Their absence is not asserted.",
+      "executeGoal, runNamedWorkflow, buildRunContext, buildPermissionEngine, CheckpointStore schema, and orchestrator implementation were outside the read budget. Their internals and signatures beyond the observed call sites are not asserted.",
+      "Findings describe observed code paths, not reproduced runtime failures. Concurrent dirty work was not modified or compared against HEAD."
+    ]
+  },
+  "trace": {
+    "plain_user_message": {
+      "flow": "Input.onSubmit -> handleSendMessage -> onSendMessage -> append host-owned user message -> orchestrator.execute -> host expects event handlers to append assistant response -> bounded conversationHistory -> cost/session refresh.",
+      "evidence": ["packages/chimera-tui/src/tui.tsx:136-142", "packages/chimera-tui/src/tui.tsx:279-283", "packages/chimera-cli/src/cli-router.ts:1228-1255", "packages/chimera-cli/src/cli-router.ts:1284-1306"],
+      "observed_execute_options": ["task", "mode", "providers", "preset", "presetAliases", "conversationHistory", "skillModel", "style"],
+      "event_response_projection": "Referenced by comments and post-execution checks, but actual handlers are outside the requested CLI slice."
+    },
+    "mode_and_preset": {
+      "flow": "Slash commands and sidebar selectors change local React state and notify host callbacks; host updates currentMode/currentPreset and reprojects them through tui.update. Mode changes replace the tool executor permission engine.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:236-251", "packages/chimera-tui/src/tui.tsx:86-103", "packages/chimera-tui/src/tui.tsx:144-152", "packages/chimera-cli/src/cli-router.ts:1327-1335"],
+      "permission_contract_to_preserve": "ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, false, true)); do not change these flags or add UI approval/escalation based on this audit."
+    },
+    "loop": {
+      "flow": "runCommand parses requested turns and passes {kind:'loop',maxIterations:turns}; host runTask performs one orchestrator.execute and does not read maxIterations.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:397-411", "packages/chimera-cli/src/cli-router.ts:1225-1227"]
+    },
+    "goal": {
+      "flow": "parseGoalInput -> runTask(goal,{kind:'goal',verificationCommands}) -> this.executeGoal(task,options.verificationCommands).",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:414-426", "packages/chimera-cli/src/cli-router.ts:1225-1227"],
+      "unknown": "Whether executeGoal shares the TUI orchestrator, selected mode/preset, event stream, permission engine, and cancellation lifecycle cannot be established from the observed call."
+    },
+    "workflow": {
+      "flow": "Unknown slash command -> runWorkflow(cmd,args) -> this.runNamedWorkflow(name,args,currentMode) -> render returned status/output or workflow error. Built-in command names take precedence.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:729-742", "packages/chimera-cli/src/cli-router.ts:1224"]
+    },
+    "sessions": {
+      "flow": "sessionStore.list -> Session projection -> sessions prop -> SessionBrowser; selection loads checkpoint, changes mode/permission engine, appends a system announcement, updates mode/messages.",
+      "evidence": ["packages/chimera-cli/src/cli-router.ts:1191-1206", "packages/chimera-cli/src/cli-router.ts:1219-1220", "packages/chimera-tui/src/tui.tsx:255-261", "packages/chimera-cli/src/cli-router.ts:1336-1354"],
+      "unknown": "Session deletion, save/checkpoint creation, and any later persistence paths are outside the CLI slice."
+    },
+    "cancellation": {
+      "flow": "Ctrl-C invokes requestExit; /exit returns exit:true then invokes requestExit. There is no run-cancellation field in TUIProps or CommandContext.",
+      "evidence": ["packages/chimera-tui/src/tui.tsx:105-120", "packages/chimera-tui/src/tui.tsx:179-181", "packages/chimera-tui/src/types.ts:121-146", "packages/chimera-tui/src/commands/commands.ts:37-97", "packages/chimera-tui/src/commands/commands.ts:725-727"],
+      "unknown": "Whether the host onExit cancels active work and flushes resources was not visible; do not claim shutdown leaks or invent an orchestrator.cancel API."
+    },
+    "status_cost_events": {
+      "flow": "Host agents/messages/cost/events props are copied into React state through effects. Token usage is supplied or derived from agents. StatusBar renders mode, agent status, and tool status; /status reads CommandContext and /events opens EventLog.",
+      "evidence": ["packages/chimera-tui/src/tui.tsx:62-84", "packages/chimera-tui/src/tui.tsx:154-160", "packages/chimera-tui/src/tui.tsx:244-249", "packages/chimera-tui/src/tui.tsx:266-271", "packages/chimera-tui/src/commands/commands.ts:271-297", "packages/chimera-tui/src/components/status-bar.tsx:38-98"],
+      "known_host_projection": "computeTokenUsage sums currentAgents; buildLiveCostData produces zero-dollar/default-provider/default-model data with a fixed budget of 10; agent reset occurs at each plain-message start.",
+      "projection_evidence": ["packages/chimera-cli/src/cli-router.ts:1090-1105", "packages/chimera-cli/src/cli-router.ts:1170-1188", "packages/chimera-cli/src/cli-router.ts:1228-1239"],
+      "unknown": "Mapping of actual backend event discriminants, agent token updates, final-response deduplication, tool completion/errors, and patch events is not verifiable because their handlers are outside the exact requested slice."
+    }
+  },
+  "findings": [
+    {
+      "id": "loop-iterations-ignored",
+      "severity": "HIGH",
+      "title": "/loop promises N executions but the host runs once",
+      "observed": "The command passes maxIterations and reports 'Loop (Nx)'; the host loop branch executes the orchestrator once and ignores maxIterations.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:410-411", "packages/chimera-cli/src/cli-router.ts:1225-1227"],
+      "smallest_fix": "Honor options.maxIterations in the existing CLI host callback, using its existing orchestrator.execute contract and stopping on a failed/cancelled result; alternatively return an explicit unsupported-loop result until a real loop executor is connected. Do not leave an Nx success label on one execution.",
+      "verification_for_controller": "A fake runTask/orchestrator counter must observe the requested number of executions, and early failure must not report completed Nx work."
+    },
+    {
+      "id": "trust-bypasses-host-policy",
+      "severity": "HIGH",
+      "title": "The TUI owns a workspace-trust mutation outside host permission policy",
+      "observed": "The /trust branch calls trustWorkspace directly, and --untrust writes the trust store with fsp.writeFile. It does not inspect mode or invoke a host permission callback. Its own output says this enables workspace hooks.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:489-529", "packages/chimera-cli/src/cli-router.ts:1327-1329"],
+      "smallest_fix": "Keep /trust --list read-only, but make trust/untrust mutations explicitly unavailable in the TUI under the default-deny contract. Do not expose a UI override, auto-approve hook activation, or alter buildPermissionEngine flags.",
+      "verification_for_controller": "In ask/plan/review and default-deny TUI operation, trust/untrust command handling must perform no trust-store writes or trustWorkspace calls."
+    },
+    {
+      "id": "permission-status-fiction",
+      "severity": "HIGH",
+      "title": "/permissions describes auto-approval rather than observed host policy",
+      "observed": "The command unconditionally prints 'Permission mode: auto' and asserts risk-based auto-approval and destructive-tool confirmation. The actual host rebuilds a permission engine using mode and the fixed flags false,true; no resolved permission status is supplied to the TUI.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:470-478", "packages/chimera-cli/src/cli-router.ts:1327-1329", "packages/chimera-cli/src/cli-router.ts:1338-1341", "packages/chimera-tui/src/types.ts:121-146"],
+      "smallest_fix": "Replace the unsupported auto-approval claims with the selected mode and an explicit 'host permission policy not projected' statement. Only display a resolved policy once the controller has verified and connected the actual existing engine contract; never infer authorization from UI mode alone.",
+      "verification_for_controller": "Changing mode must not make /permissions advertise grants or confirmations the host cannot perform."
+    },
+    {
+      "id": "placeholder-session-cost",
+      "severity": "MED",
+      "title": "Displayed session cost, budget, provider, and model are fabricated defaults",
+      "observed": "buildLiveCostData always returns currentCost:0, budget:10 and a default/default breakdown costing zero. /cost and /status format those values as real session accounting. currentAgents is reset each plain-message turn, so the derived token totals are per current task, not necessarily session totals.",
+      "evidence": ["packages/chimera-cli/src/cli-router.ts:1092", "packages/chimera-cli/src/cli-router.ts:1170-1188", "packages/chimera-cli/src/cli-router.ts:1228-1231", "packages/chimera-tui/src/commands/commands.ts:254-267", "packages/chimera-tui/src/commands/commands.ts:271-282", "packages/chimera-tui/src/types.ts:68-80"],
+      "smallest_fix": "Use actual host accounting when available; CommandContext already defines getAggregateCost/getRoleSpend, but the concrete tracker accessors were not inspected. Until connected, represent cost/budget as unavailable instead of numeric zero/10, and label current-agent token sums as current-task usage. Do not invent prices or a tracker API.",
+      "verification_for_controller": "Known host spend must reach /cost and sidebar; absent accounting must display unknown, not free execution."
+    },
+    {
+      "id": "optional-status-capabilities-not-forwarded",
+      "severity": "MED",
+      "title": "Status commands deny real work because their existing host fields never reach CommandContext",
+      "observed": "TUIProps/buildCommandContext forward runTask/runWorkflow but no getLoopState, getEventStream, hasOrchestrator, getAggregateCost, getTokenUsage, listSessions/loadSession, provider/config/doctor or memory callbacks. /tasks consequently says no tasks run; /usage says no tokens despite agents/tokenUsage props; /status never shows loop/goal state; /model says no providers although startTui validates and supplies providers.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:46-86", "packages/chimera-tui/src/types.ts:121-146", "packages/chimera-tui/src/tui.tsx:86-103", "packages/chimera-tui/src/commands/commands.ts:284-295", "packages/chimera-tui/src/commands/commands.ts:354-370", "packages/chimera-tui/src/commands/commands.ts:437-441", "packages/chimera-tui/src/commands/commands.ts:654-667", "packages/chimera-cli/src/cli-router.ts:1060-1077"],
+      "smallest_fix": "Thread only the required existing CommandContext optional capabilities through TUIProps and buildCommandContext, populated by real host values. Where a host capability is absent, say unavailable rather than no work/no providers. getTokenUsage's existing shape is role/spend, not token counts: do not feed tokenUsage into that incompatible callback or label dollars as tokens.",
+      "verification_for_controller": "After a host task, /tasks and /usage must agree with actual task/usage data or explicitly state projection is unavailable; a running goal must appear in /status when the host can supply its state."
+    },
+    {
+      "id": "task-command-context-diverges",
+      "severity": "MED",
+      "title": "Task-command execution omits context present on plain messages",
+      "observed": "The loop runTask branch supplies task/mode/providers/preset only. Plain messages additionally resolve presetAliases and pass conversationHistory, skillModel and style. runTask also skips the plain-message agent reset, user-message append, history accumulation, and post-task cost/session refresh. Goal goes to executeGoal with only task and verification commands; workflow receives currentMode, but its other context is unverified.",
+      "evidence": ["packages/chimera-cli/src/cli-router.ts:1224-1227", "packages/chimera-cli/src/cli-router.ts:1228-1255", "packages/chimera-cli/src/cli-router.ts:1288-1306"],
+      "smallest_fix": "For loop tasks, reuse the observed host execution options and task lifecycle rather than leaving a reduced parallel path; preserve resolvePresetAliases(currentPreset), conversationHistory, skillModel and style. Do not assume executeGoal/runNamedWorkflow accept new arguments: inspect their existing contracts before aligning them.",
+      "verification_for_controller": "The same selected preset aliases and relevant conversation/style context must reach orchestrator.execute for a plain message and loop task; task completion must refresh actual cost/session data."
+    },
+    {
+      "id": "session-load-is-not-resume",
+      "severity": "MED",
+      "title": "Session selection changes mode but retains another conversation and session identity",
+      "observed": "sessionId is generated as a const. onSessionSelect loads cp, changes mode/permission engine and appends a 'loaded' message to currentMessages; it neither replaces conversationHistory nor updates sessionId. Slash /resume and /rewind have no connected listSessions/loadSession capabilities and only return dispatch text even if supplied. Session projection fixes agentCount to zero and uses turnCount as messageCount.",
+      "evidence": ["packages/chimera-cli/src/cli-router.ts:1088-1098", "packages/chimera-cli/src/cli-router.ts:1194-1202", "packages/chimera-cli/src/cli-router.ts:1336-1354", "packages/chimera-tui/src/tui.tsx:297-313", "packages/chimera-tui/src/commands/commands.ts:429-434", "packages/chimera-tui/src/commands/commands.ts:702-707"],
+      "smallest_fix": "Until a genuine resume contract is inspected and connected, label selection as checkpoint inspection/mode loading rather than resumed conversation, retain honest unavailable /resume and /rewind responses, and display unavailable counts instead of zero or relabel turnCount as turns. For actual resume, project the selected id and restore only conversation data genuinely stored by the existing checkpoint schema.",
+      "verification_for_controller": "Selecting a checkpoint must either clearly remain inspection-only or update session identity and restored context consistently; turns must not be labelled message count."
+    },
+    {
+      "id": "split-message-ownership",
+      "severity": "MED",
+      "title": "Host updates erase command output and undo /clear",
+      "observed": "Slash command messages and /clear mutate only React messages. The host retains currentMessages and conversationHistory. The next host messages prop update triggers setMessages(initialMessages), replacing local command output and restoring cleared host messages. /clear also does not clear backend conversation context.",
+      "evidence": ["packages/chimera-tui/src/tui.tsx:62-64", "packages/chimera-tui/src/tui.tsx:110-133", "packages/chimera-cli/src/cli-router.ts:1090-1098", "packages/chimera-cli/src/cli-router.ts:1233-1239", "packages/chimera-cli/src/cli-router.ts:1286-1296", "packages/chimera-tui/src/commands/commands.ts:722-723"],
+      "smallest_fix": "Keep host chat and command-only local messages separate, or route command transcript/clear actions to the same host-owned message state. Define /clear as visual-only unless a real context-clear host action exists; no implied context reset.",
+      "verification_for_controller": "Run /status then send a message: command output must not disappear unexpectedly. /clear must not resurrect older chat on the next host update unless explicitly documented as a transient view."
+    },
+    {
+      "id": "no-single-flight-task-boundary",
+      "severity": "MED",
+      "title": "The input permits overlapping runs against shared host state",
+      "observed": "handleSendMessage does not await onSendMessage or handleSlashCommand. Input is disabled only for overlays, not executing work. There is no running flag/guard in the observed plain-message callback or runTask callback; all runs share currentAgents/currentMessages/conversationHistory/currentMode and the tool executor.",
+      "evidence": ["packages/chimera-tui/src/tui.tsx:136-142", "packages/chimera-tui/src/tui.tsx:279-283", "packages/chimera-tui/src/types.ts:135-139", "packages/chimera-cli/src/cli-router.ts:1090-1098", "packages/chimera-cli/src/cli-router.ts:1224-1255"],
+      "smallest_fix": "Use one host-owned busy guard covering plain messages, loop/goal and workflows; project it to the UI and allow inspection/exit while busy. Change onSendMessage to permit Promise<void> and handle failures. Do not introduce a queue or parallel scheduler; refuse a second execution while the first owns shared state. Keep mode/permission changes from mutating an in-flight run.",
+      "verification_for_controller": "Two immediate submissions must not start two executions or reset each other's agents/history; rejected asynchronous task commands must become visible errors, not unhandled rejections."
+    },
+    {
+      "id": "run-cancellation-not-exposed",
+      "severity": "MED",
+      "title": "Cancellation is not represented as a TUI action or status",
+      "observed": "Ctrl-C is application exit, not a separately modelled cancel-run operation. There is no cancel callback in either host interface; CommandContext loop status excludes cancelled. No independent running/goal state reaches StatusBar.",
+      "evidence": ["packages/chimera-tui/src/tui.tsx:105-108", "packages/chimera-tui/src/tui.tsx:179-181", "packages/chimera-tui/src/types.ts:121-146", "packages/chimera-tui/src/commands/commands.ts:57-64", "packages/chimera-tui/src/components/status-bar.tsx:38-43"],
+      "smallest_fix": "Keep exit labelled exit until host shutdown semantics are verified. Expose run cancellation only by forwarding an actually existing host cancellation contract; otherwise report unavailable. Add a cancelled state only when a real host result supplies it. Do not fabricate cancel(), AbortSignal support, or a permission escalation UI.",
+      "verification_for_controller": "Inspect the unobserved host onExit and existing executor cancellation contract, then exercise an active run exit/cancel path before claiming cancellation is wired."
+    },
+    {
+      "id": "commands-report-unperformed-actions",
+      "severity": "MED",
+      "title": "Several built-ins emit success/progress text without performing the advertised action",
+      "observed": "theme/vim/output-style/login/logout/export return strings without modifying corresponding state or calling a host action. If optional callbacks were connected, init/rewind/resume/model/config/doctor still would not invoke them: they return 'dispatched', 'checking', or 'loading'. compact only reads a memory count and claims compaction; it performs no memory write.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:374-395", "packages/chimera-tui/src/commands/commands.ts:429-467", "packages/chimera-tui/src/commands/commands.ts:533-559", "packages/chimera-tui/src/commands/commands.ts:622-626", "packages/chimera-tui/src/commands/commands.ts:670-672", "packages/chimera-tui/src/commands/commands.ts:702-707"],
+      "smallest_fix": "Return explicit unavailable/not implemented responses and remove success claims/help promises for unsupported operations. For read-only config/doctor/provider inspection, invoke the existing readConfig/runDoctor/getProviders callbacks if actually supplied and render their results. Do not enable init, resume, compaction, login, or export by merely threading callbacks; each needs a real implemented action and result.",
+      "verification_for_controller": "Unsupported commands must make no success claims; read-only callbacks must be called and their real results rendered."
+    },
+    {
+      "id": "hardcoded-environment-status",
+      "severity": "MED",
+      "title": "Environment commands present unknown backend state as fact",
+      "observed": "sandbox/mcp/hooks/ide/privacy-settings/migrate-installer unconditionally report fixed runtime/configuration states. No corresponding actual backend data is passed through TUIProps/buildCommandContext.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:480-487", "packages/chimera-tui/src/commands/commands.ts:589-619", "packages/chimera-tui/src/commands/commands.ts:685-700", "packages/chimera-tui/src/tui.tsx:86-103"],
+      "smallest_fix": "Say state unavailable from this host instead of not active/no hooks/no MCP/telemetry disabled/schema current. Render only verified resolved config or host observations, with config intent distinguished from live status; no new framework or daemon is needed.",
+      "verification_for_controller": "Without host projection, commands must report unknown; configured hooks/MCP or sandbox settings must not be contradicted by canned negative status."
+    },
+    {
+      "id": "preset-auto-not-accepted",
+      "severity": "LOW",
+      "title": "Help advertises /preset auto but validation rejects it",
+      "observed": "Help and usage include auto; the known presets list excludes it, so /preset auto leaves the preset unchanged. currentPreset always initializes to solo in the inspected startTui path.",
+      "evidence": ["packages/chimera-tui/src/commands/commands.ts:104", "packages/chimera-tui/src/commands/commands.ts:190", "packages/chimera-tui/src/commands/commands.ts:245-251", "packages/chimera-cli/src/cli-router.ts:1095"],
+      "smallest_fix": "Remove auto from preset help/usage unless the actual DeliberationMode and host resolver support it; do not add an invented auto preset.",
+      "verification_for_controller": "Every advertised preset must be accepted, or documented explicitly as unsupported."
+    },
+    {
+      "id": "stale-or-incomplete-run-projection",
+      "severity": "LOW",
+      "title": "Starting work leaves stale diff/cost and no independent run-state indicator",
+      "observed": "Plain-message start resets agents and activeTool but reprojects existing currentDiffFiles and does not refresh currentCostData. StatusBar can only show mode, existing agents, and an active tool; before agent/tool events arrive there is no host running indication. Error catch updates messages/events but does not settle agent/tool status. /status labels slash-command-history length as turns, although plain messages never enter commandHistory.",
+      "evidence": ["packages/chimera-cli/src/cli-router.ts:1228-1239", "packages/chimera-cli/src/cli-router.ts:1307-1324", "packages/chimera-tui/src/components/status-bar.tsx:38-98", "packages/chimera-tui/src/tui.tsx:53", "packages/chimera-tui/src/tui.tsx:133-142", "packages/chimera-tui/src/commands/commands.ts:282"],
+      "smallest_fix": "Label retained diffs and costs as previous/session data rather than current-run data, or clear current-run fields at the host execution boundary. Project the same real busy/loop state used for single-flight protection into StatusBar; settle failed run state on failure. Rename History turns to commands. Event handlers outside this slice may settle some fields, so inspect those before deleting or adding event mappings.",
+      "verification_for_controller": "Before first agent event, an executing task must be distinguishable from idle; prior diffs must not be attributed to the new task; an error must not leave a running tool icon; /status history must be labelled accurately."
+    }
+  ],
+  "minimal_controller_sequence": [
+    "Remove false success/policy/accounting claims first; keep unsupported functionality explicitly unavailable and trust mutations disabled in the TUI.",
+    "Fix the existing runTask loop contract and use one real host lifecycle/busy boundary for all execution entry points.",
+    "Forward only existing, verified CommandContext capabilities needed by status/tasks/cost/config/doctor; callbacks must actually be invoked, not merely present.",
+    "Resolve message ownership and checkpoint inspection versus actual resume without assuming fields outside the observed checkpoint contract.",
+    "Inspect the remaining startTui event handlers and onExit before claiming token/cost/event/cancellation wiring works; controller owns code changes and execution verification."
+  ],
+  "safety": {
+    "source_files_modified": false,
+    "runtime_commands_executed": false,
+    "permission_escalation_proposed": false,
+    "preserve_default_deny": true,
+    "only_created_artifact": "research/oct13-consolidation/tui-backend-review.json"
+  }
+}

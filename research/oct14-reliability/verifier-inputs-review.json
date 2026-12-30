@@ -1,0 +1,176 @@
+{
+  "verdict": "NEEDS_REVISION",
+  "severity": "HIGH",
+  "scope": {
+    "review_kind": "Read-only spec and quality review; static source tracing only",
+    "workspace": "C:/Users/pc/Documents/projects/chimera",
+    "files": [
+      "packages/chimera-core/src/services/verification-inputs.ts",
+      "packages/chimera-core/src/services/verification-controller.ts",
+      "packages/chimera-core/src/session-orchestrator.ts",
+      "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts"
+    ],
+    "source_evidence_reads": 5,
+    "source_changes": false,
+    "tests_run": false,
+    "builds_run": false,
+    "network_used": false,
+    "git_writes": false,
+    "release_acceptance": false,
+    "all_modes_acceptance": false
+  },
+  "contract": {
+    "protected_inputs": "Only exact caller-declared existing regular files, bound to their byte hashes before generation",
+    "permitted_changes": "Implementation files outside the declared protected-input set may change during generation and repair",
+    "excluded_guarantees": [
+      "Detecting an unobserved transient filesystem change followed by restoration",
+      "Protecting undeclared verifier files",
+      "Release readiness or acceptance across every mode and preset"
+    ]
+  },
+  "issues": [
+    {
+      "id": "VERIFIER-INPUTS-001",
+      "severity": "HIGH",
+      "blocking": true,
+      "title": "Checkpoint re-export after restore drops the original verification-input baseline",
+      "location": "packages/chimera-core/src/session-orchestrator.ts:648",
+      "related_locations": [
+        "packages/chimera-core/src/session-orchestrator.ts:679",
+        "packages/chimera-core/src/session-orchestrator.ts:695-700",
+        "packages/chimera-core/src/session-orchestrator.ts:758-764",
+        "packages/chimera-core/src/session-orchestrator.ts:829-830"
+      ],
+      "observed_source_behavior": "restoreState copies checkpoint verification-input hashes into _restoredVerificationInputs, but does not install them into _completion. exportState emits verificationContract exclusively from _completion and never consults _restoredVerificationInputs. On a fresh orchestrator, restore followed by export before execute therefore emits no verificationContract, despite the restored checkpoint containing protected-input hashes. A reused orchestrator can instead export its previous run's _completion contract.",
+      "concrete_sequence": [
+        "Create a checkpoint containing verificationContract.inputs for verify.cjs.",
+        "Restore that checkpoint into a fresh SessionOrchestrator.",
+        "Immediately exportState without running execute.",
+        "Observe from the export expression that verificationContract is undefined, so its original hashes cannot survive a second restore. This sequence is statically traced, not executed."
+      ],
+      "impact": "The exact original baseline is not preserved across repeated checkpoint/recovery cycles. Budget/legacy admission may independently block an active checkpoint from running, but that does not preserve the missing verifier baseline or make the recovery roundtrip correct. A completed checkpoint roundtrip can start a later execute without the original input hashes and capture changed files anew.",
+      "minimal_remedy": "Preserve one current verification contract through restore and export, or have export explicitly use the pending restored contract when it belongs to the exported task. Do not substitute a previous execution's contract. Preserve the original hashes without reading current verifier bytes to reconstruct them.",
+      "required_regression": "Restore a checkpoint, export it before execute, restore that exported checkpoint again, and assert its original input hashes survive; after changing verify.cjs, assert execute rejects before provider generation. Include restoring into an already-used orchestrator to ensure an unrelated previous contract is not exported.",
+      "confidence": "high",
+      "verification_method": "Static trace of the inspected methods; no reproduction run permitted"
+    }
+  ],
+  "requirement_checks": [
+    {
+      "requirement": "Capture protected-input bytes before provider generation",
+      "status": "PASS_STATIC",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:752-772",
+        "packages/chimera-core/src/session-orchestrator.ts:843-847",
+        "packages/chimera-core/src/services/verification-inputs.ts:7-22"
+      ],
+      "assessment": "execute clones caller arrays and synchronously captures and validates the digest record before calling executeRun. Provider completion is reached later through the wrapped provider. Invalid declarations reject before that path."
+    },
+    {
+      "requirement": "Use the exact same baseline for automatic repair",
+      "status": "PASS_STATIC",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:760-772",
+        "packages/chimera-core/src/session-orchestrator.ts:779-787",
+        "packages/chimera-core/src/session-orchestrator.ts:829-830"
+      ],
+      "assessment": "Both executeRun invocations receive the same verificationInputs record captured by outer execute. Repair does not snapshot the now-mutated verifier as a new baseline. Commands and generated-output arrays are copied from the outer invocation."
+    },
+    {
+      "requirement": "Preserve the exact baseline on resume",
+      "status": "FAIL_CHECKPOINT_ROUNDTRIP",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:648-649",
+        "packages/chimera-core/src/session-orchestrator.ts:662-679",
+        "packages/chimera-core/src/session-orchestrator.ts:758-764"
+      ],
+      "assessment": "Direct restore followed by execute of the same task and mode uses the stored hashes, validates any explicitly supplied input list, and rejects changed bytes. Restore followed by export before execute drops or substitutes the input contract; see VERIFIER-INPUTS-001."
+    },
+    {
+      "requirement": "Reject invalid paths, missing files, and symlinked input ancestors",
+      "status": "PASS_STATIC_WITH_BOUNDARY",
+      "evidence": [
+        "packages/chimera-core/src/services/verification-inputs.ts:10-21",
+        "packages/chimera-core/src/services/verification-inputs.ts:25-29",
+        "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts:67-73"
+      ],
+      "assessment": "Lexical containment rejects workspace root, outside traversal, and absolute relative results. lstat rejects symlinks at the workspace root and each descendant component, including a symlinked directory ancestor of the declared file. Missing components throw; the leaf must be a regular file. During rechecks, these errors become unchanged=false. The helper does not inspect ancestors above the supplied workspace root; no broader physical-root or race-free filesystem guarantee is asserted."
+    },
+    {
+      "requirement": "Clone caller input arrays and checkpoint hash maps",
+      "status": "PASS_STATIC",
+      "evidence": [
+        "packages/chimera-core/src/session-orchestrator.ts:752-753",
+        "packages/chimera-core/src/session-orchestrator.ts:648-649",
+        "packages/chimera-core/src/session-orchestrator.ts:679",
+        "packages/chimera-core/src/services/verification-controller.ts:101-103"
+      ],
+      "assessment": "Input names, commands, and generated-output arrays are copied at execute entry; stored hashes are independently copied on restore, export, and command-check entry. Digest values and path strings are primitive values. This does not repair the separate checkpoint-roundtrip omission."
+    },
+    {
+      "requirement": "Keep code under test editable",
+      "status": "PASS_STATIC",
+      "evidence": [
+        "packages/chimera-core/src/services/verification-inputs.ts:9-21",
+        "packages/chimera-core/src/services/verification-controller.ts:108-111",
+        "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts:43-50"
+      ],
+      "assessment": "Pre-generation protection hashes only caller-declared input files, not the whole implementation tree. The whole-workspace command fingerprint is taken after generation or repair, allowing implementation-only edits before verification while rejecting changes during checks. The inspected test expresses this with sum.js repair while verify.cjs stays unchanged."
+    },
+    {
+      "requirement": "Generated outputs must not bypass protected-input checks",
+      "status": "PASS_STATIC",
+      "evidence": [
+        "packages/chimera-core/src/services/verification-controller.ts:101-111",
+        "packages/chimera-core/src/services/verification-controller.ts:136-137",
+        "packages/chimera-core/src/services/verification-controller.ts:21-50"
+      ],
+      "assessment": "Protected hashes are checked independently before commands and after each command. Generated-output declarations cannot suppress those checks, including overlap with a protected verifier path. The before fingerprint includes existing paths; the after fingerprint only exempts new generated-output paths, not paths already in before.paths."
+    },
+    {
+      "requirement": "Observed protected-input tamper must not be promoted to done by automatic repair",
+      "status": "PASS_STATIC_FOR_DECLARED_INPUT_TAMPER",
+      "evidence": [
+        "packages/chimera-core/src/services/verification-controller.ts:108",
+        "packages/chimera-core/src/services/verification-controller.ts:136-151",
+        "packages/chimera-core/src/session-orchestrator.ts:779-787",
+        "packages/chimera-core/src/session-orchestrator.ts:2182-2185",
+        "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts:32-40"
+      ],
+      "assessment": "Declared-input mismatch produces the fixed reason Caller-owned verification inputs changed. That reason disqualifies automatic repair even when the evidence bundle also contains a failed command. A mismatch during repair also fails verification against the unchanged original hashes, and completeResult downgrades a nominal done result to needs_user. No guarantee about unobserved change-and-restore is inferred."
+    }
+  ],
+  "test_review": {
+    "inspection_only": true,
+    "covered_in_inspected_file": [
+      "Verifier weakened during initial generation",
+      "Verifier weakened during automatic repair",
+      "Implementation-only repair against the original verifier",
+      "Direct checkpoint restore rejects a changed verifier before execution",
+      "Missing file, outside traversal, and directory declarations reject before writer completion"
+    ],
+    "nonblocking_coverage_gaps": [
+      "Symlinked verifier leaf and symlinked directory ancestor inside the workspace",
+      "Mutating caller-owned input/command/output arrays while generation is awaiting a provider",
+      "Generated-output declaration overlapping a protected input",
+      "Verifier tamper during a command that also returns a nonzero exit code, asserting no repair provider call",
+      "Successful direct resume with an unchanged baseline and explicit input-list replacement rejection"
+    ],
+    "blocking_missing_regression": "Restore/export/restore baseline preservation described in VERIFIER-INPUTS-001",
+    "reported_prior_execution": "Delegation context states red 6 fail/1 pass and green 31/31 related tests. These results were not independently observed or re-run in this review."
+  },
+  "quality_assessment": {
+    "correctness": "The normal generation/repair and direct-resume paths match the declared exact-file contract, with the checkpoint-roundtrip blocker above.",
+    "simplicity": "The small shared hash helper uses node standard-library crypto, filesystem, and path functions; no new abstraction or dependency is needed for its observed role.",
+    "architecture": "Input hashing is separate from command execution, and the orchestrator passes one baseline across repair. Restored and executing contract state diverge at export, causing the concrete lifecycle bug.",
+    "security": "Declared paths and restore digest formats are validated; generated-output exclusions do not remove independent protected-file checks. Checkpoints are treated as caller-supplied persisted state, not authenticated evidence.",
+    "performance": "Protected files are synchronously rehashed on validation, and command verification additionally scans the workspace. No runtime performance result was measured; the controller already documents its conservative whole-workspace ceiling."
+  },
+  "limitations": [
+    "No tests, builds, mutation checks, or runtime reproductions were run, as requested.",
+    "No CLI construction or option-parsing files were inspected; CLI wiring is not accepted by this report.",
+    "Static review of the scoped methods does not establish acceptance for every mode or preset.",
+    "The source was inspected as current working-tree content without modifying existing WIP."
+  ],
+  "artifact": "research/oct14-reliability/verifier-inputs-review.json"
+}

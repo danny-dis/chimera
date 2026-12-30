@@ -1,0 +1,834 @@
+{
+  "schemaVersion": 1,
+  "verdict": "NEEDS_REVISION",
+  "repo": "C:\\Users\\pc\\Documents\\projects\\chimera",
+  "comparison": "research/oct13-consolidation/comparison.json",
+  "backup": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089",
+  "baselineHead": "310845c6f25d31540798772fd0282a3b2a9cb0d6",
+  "ancestry": {
+    "allTipsAncestors": true,
+    "uniqueCommits": 0,
+    "basis": "provided task context; no new ancestry commands executed",
+    "warning": "Ancestor branch tips do not account for tracked/untracked dirty WIP"
+  },
+  "scope": {
+    "sourceAndGitReadOnly": true,
+    "onlyRequestedReportWritten": true,
+    "testsBuildsNetworkGitMutations": false,
+    "runtimeVerification": "not performed, prohibited by scope",
+    "toolBudget": 6,
+    "allDivergentFilesCovered": false,
+    "divergentEntriesInSnapshot": 79,
+    "actualDeltasCoveredIncludingExactDuplicates": 39,
+    "unreviewedDivergentEntries": 40,
+    "workerOnlyFilesRead": 3,
+    "note": "Mechanical comparison inventory covers every listed worktree. Content review is deliberately partial; TUI/CLI host ownership belongs to other reviewers. No blanket acceptance of unreviewed entries."
+  },
+  "worktreeInventory": [
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera",
+      "branch": "feat/chimera-next-generation-coding-agent",
+      "head": "310845c6f25d31540798772fd0282a3b2a9cb0d6",
+      "classificationCounts": {
+        "root-wip": 41
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/.chimera-worktrees/oct13-core",
+      "branch": "agent/readiness-core-oct13",
+      "head": "b459df4206e925d263703d430edd738be0474495",
+      "classificationCounts": {}
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/.chimera-worktrees/oct13-eval",
+      "branch": "agent/readiness-eval-oct13",
+      "head": "b459df4206e925d263703d430edd738be0474495",
+      "classificationCounts": {}
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "classificationCounts": {
+        "divergent-review": 9,
+        "worker-only": 2,
+        "identical-current": 3
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "classificationCounts": {
+        "identical-current": 15,
+        "divergent-review": 8,
+        "identical-committed": 1
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-lsp",
+      "branch": "harden/daily-lsp",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "classificationCounts": {
+        "divergent-review": 4,
+        "identical-committed": 1,
+        "identical-current": 6,
+        "worker-only": 1
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-parallel",
+      "branch": "harden/daily-parallel",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "classificationCounts": {
+        "divergent-review": 3,
+        "identical-current": 6
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-tools",
+      "branch": "harden/daily-tools",
+      "head": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+      "classificationCounts": {
+        "identical-current": 4,
+        "divergent-review": 2,
+        "identical-committed": 1
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "head": "78246a2fcc88016e3704f56f90f566a7dd122255",
+      "classificationCounts": {
+        "divergent-review": 35,
+        "identical-current": 92,
+        "identical-committed": 6
+      }
+    },
+    {
+      "path": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "head": "78246a2fcc88016e3704f56f90f566a7dd122255",
+      "classificationCounts": {
+        "divergent-review": 18,
+        "identical-current": 94,
+        "identical-committed": 7
+      }
+    }
+  ],
+  "workerOnlyDecisions": [
+    {
+      "worktree": "harden/daily-cli",
+      "file": "scripts/smoke-test.js",
+      "decision": "integrate",
+      "reason": "Apply the isolated catch-branch delta that removes nonzero-exit mock/offline/no-keys success. Root otherwise has the same runner. This strengthens evidence rather than weakening current evaluation.",
+      "evidence": [
+        "root/scripts/smoke-test.js:170-189",
+        "daily-cli/scripts/smoke-test.js:169-189"
+      ],
+      "limits": [
+        "Still skips network errors and exits zero if every combination skips; not full live success.",
+        "Shared existing runner deletes smoke-tmp before argument validation, checks file existence not contents, parses the first Status token, and does not apply filterProvider. Those are existing gaps, not evidence this patch fixes them."
+      ],
+      "acceptance_for_controller": [
+        "A nonzero child exit mentioning MockProvider/offline/No API keys must remain failed.",
+        "Do not count skipped/unavailable combinations as live passes."
+      ]
+    },
+    {
+      "worktree": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/__tests__/eval-runner.test.ts",
+      "decision": "adapt",
+      "reason": "Retain anti-fabrication test intent, not the worker evaluator or its historical expectations. Current synthetic trajectory includes an explicit failed check and a registered failed task; the worker expects no checks and zero total tasks. The missing-provider test uses an unresolved task reference and expects obsolete error wording, so it fails task resolution before reaching current provider validation. Constructor-only test does not prove tool-enabled execution.",
+      "evidence": [
+        "daily-cli/packages/chimera-cli/src/__tests__/eval-runner.test.ts:10-21,24-65",
+        "root/packages/chimera-cli/src/eval-runner.ts:257-295,315-338",
+        "root/packages/chimera-eval/src/eval-harness.ts:144-187"
+      ],
+      "adaptation": [
+        "Assert no successful execution evidence, no invented patches, and no synthetic live pass; allow explicit nonexecution failure evidence.",
+        "Use a valid inline TaskSpec for missing/mock-provider rejection and match the current actual-provider error contract.",
+        "Preserve current registered-task accounting rather than stripping tasks after report generation.",
+        "Worker zero synthetic token/cost/duration and synthetic labeling are useful targeted improvements: root still contains invented 100/50 tokens, 0.0001 cost, and 100 duration. Adapt those hunks separately without dropping the failed check.",
+        "Add recorder assertions for verificationCommands/verificationOutputs/maxCost forwarding, file containment, toolOptions, disposal, and tokensMeasured false."
+      ],
+      "acceptance_for_controller": [
+        "Never replace the current real recorder with the daily-cli version.",
+        "Synthetic reports must not imply real execution or measured accounting."
+      ]
+    },
+    {
+      "worktree": "harden/daily-lsp",
+      "file": "packages/chimera-lsp/scripts/live-acceptance.mjs",
+      "decision": "adapt",
+      "reason": "Useful bounded no-install availability probe, not protocol acceptance. It prints AVAILABLE and exits zero whenever a module resolves, even when spawnSync fails, times out, or exits nonzero.",
+      "evidence": [
+        "daily-lsp/packages/chimera-lsp/scripts/live-acceptance.mjs:1-8,18-42"
+      ],
+      "adaptation": [
+        "Check spawnSync.error, status, and signal before claiming availability; keep explicit unavailable versus process failure.",
+        "Label output as version/availability evidence only; protocol operations and cleanup require separate real proof.",
+        "Use the current installed-server resolution contract rather than claiming this workspace-only search covers app-installed server availability."
+      ],
+      "acceptance_for_controller": [
+        "Missing executable, timeout, signal, and nonzero version exit cannot produce AVAILABLE/exit 0.",
+        "Version evidence must never satisfy full initialize/document/query/diagnostics/disposal acceptance."
+      ]
+    }
+  ],
+  "divergentDecisions": [
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/eval-runner.ts",
+      "decision": "adapt",
+      "reason": "Retain root real evaluation contracts: field validation, verification commands/outputs and cost cap forwarding, toolOptions, disposal, contained observed expectedFiles, real/tokensMeasured labels, mock refusal, heuristic quality and unavailable baseline wording. Daily-cli synthetic zero accounting/labeling is separable, but its removal of explicit failed checks and post-hoc deletion of registered report tasks is not acceptable. Launch versions only remove newer safeguards.",
+      "evidence": "packages/chimera-cli/src/eval-runner.ts:root:27-64,83-101,257-295,315-340,360-361",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-lsp",
+      "branch": "harden/daily-lsp",
+      "file": "packages/chimera-lsp/src/lsp-service.ts",
+      "decision": "superseded",
+      "reason": "Retain timeouts, initialization options, start/dispose fencing, in-flight startup wait, retryable failed cleanup, owned tree termination, serialized document sync and await-before-cache notification behavior. Daily-lsp removes all of these and duplicates updateDocument sync; no new feature here justifies rollback.",
+      "evidence": "packages/chimera-lsp/src/lsp-service.ts:root:43-50,64-86,107-132,254-320,333-412",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-lsp",
+      "branch": "harden/daily-lsp",
+      "file": "packages/chimera-lsp/src/types.ts",
+      "decision": "superseded",
+      "reason": "Retain initializationOptions in server contract; worker deletes it.",
+      "evidence": "packages/chimera-lsp/src/types.ts:root:8-12",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-lsp",
+      "branch": "harden/daily-lsp",
+      "file": "packages/chimera-tools/src/lsp-registry.ts",
+      "decision": "superseded",
+      "reason": "Retain startup deduplication/disposal generation fence/failed-service ownership, awaited disposal, app-owned tsserver path and disabled automatic typing acquisition/plugins. Worker reintroduces concurrent creations and fire-and-forget disposal. Trusted configPath change needs separate intent review; not a reason to restore the old lifecycle.",
+      "evidence": "packages/chimera-tools/src/lsp-registry.ts:root:6-14,54-64,123-185",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-parallel",
+      "branch": "harden/daily-parallel",
+      "file": "packages/chimera-core/src/agent/worktree-isolation.ts",
+      "decision": "superseded",
+      "reason": "Retain porcelain tracked/untracked WIP detection; worker sees only commit diff and can silently lose dirty work.",
+      "evidence": "packages/chimera-core/src/agent/worktree-isolation.ts:root:124-131",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-parallel",
+      "branch": "harden/daily-parallel",
+      "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "decision": "superseded",
+      "reason": "Retain shared-root write serialization, composed cancellation, effective spawner config, and tool allowlist intersection. Daily-parallel also restores empty resolved success for zero subtasks; Luna drops serialization and overwrites provider cancellation.",
+      "evidence": "packages/chimera-core/src/coordinator/coordinator-engine.ts:root:33-58,69-121,131-147",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-parallel",
+      "branch": "harden/daily-parallel",
+      "file": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+      "decision": "superseded",
+      "reason": "Retain cancellation through delayed starts and tool loop plus structured cancellation errors; worker removes those contracts.",
+      "evidence": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts:root:134-154,248-258",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-tools",
+      "branch": "harden/daily-tools",
+      "file": "packages/chimera-tools/src/tool-executor.ts",
+      "decision": "superseded",
+      "reason": "Retain fail-closed deep cloning of authorized args and isolated hook/preview/event payloads. Worker shallow fallback and passing shared objects permit post-authorization mutation and weaken hook rewrite reauthorization snapshots.",
+      "evidence": "packages/chimera-tools/src/tool-executor.ts:root:69-74,265-337,413-429",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-tools",
+      "branch": "harden/daily-tools",
+      "file": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts",
+      "decision": "superseded",
+      "reason": "Retain exit-success/nonempty-output assertions, portable script fixtures and guaranteed abort/await finally cleanup. Worker negative-string-only assertions can pass on empty failed commands, adds Windows-only echo syntax, and removes finally cleanup.",
+      "evidence": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts:root:103-146,184-212",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": ".github/workflows/ci.yml",
+      "decision": "superseded",
+      "reason": "Retain Node 22 and clean package consumer smoke; launch versions remove smoke and launch-sol downgrades to Node 20. Setup/cache ordering can be separately adapted without weakening runtime or evidence gates.",
+      "evidence": ".github/workflows/ci.yml:root:12-28,47-54",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": ".github/workflows/release.yml",
+      "decision": "superseded",
+      "reason": "Retain package consumer smoke, strict SemVer, normalized version output, explicit tag_name/target_commitish, and dependency-ordered runtime publication. Luna weakens prerelease validation/removes normalized tagging; Sol additionally interpolates input into executable shell/JS and publishes only CLI.",
+      "evidence": ".github/workflows/release.yml:root:20-34,45-77,96-101",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-cli/src/eval-runner.ts",
+      "decision": "adapt",
+      "reason": "Retain root real evaluation contracts: field validation, verification commands/outputs and cost cap forwarding, toolOptions, disposal, contained observed expectedFiles, real/tokensMeasured labels, mock refusal, heuristic quality and unavailable baseline wording. Daily-cli synthetic zero accounting/labeling is separable, but its removal of explicit failed checks and post-hoc deletion of registered report tasks is not acceptable. Launch versions only remove newer safeguards.",
+      "evidence": "packages/chimera-cli/src/eval-runner.ts:root:27-64,83-101,257-295,315-340,360-361",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": ".github/workflows/ci.yml",
+      "decision": "superseded",
+      "reason": "Retain Node 22 and clean package consumer smoke; launch versions remove smoke and launch-sol downgrades to Node 20. Setup/cache ordering can be separately adapted without weakening runtime or evidence gates.",
+      "evidence": ".github/workflows/ci.yml:root:12-28,47-54",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": ".github/workflows/e2e-smoke.yml",
+      "decision": "superseded",
+      "reason": "Retain Node 22 rather than worker Node 20; optional pnpm cache/order improvement is disjoint, not justification for wholesale replacement.",
+      "evidence": ".github/workflows/e2e-smoke.yml:root:20-33",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": ".github/workflows/release.yml",
+      "decision": "superseded",
+      "reason": "Retain package consumer smoke, strict SemVer, normalized version output, explicit tag_name/target_commitish, and dependency-ordered runtime publication. Luna weakens prerelease validation/removes normalized tagging; Sol additionally interpolates input into executable shell/JS and publishes only CLI.",
+      "evidence": ".github/workflows/release.yml:root:20-34,45-77,96-101",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-cli/src/eval-runner.ts",
+      "decision": "adapt",
+      "reason": "Retain root real evaluation contracts: field validation, verification commands/outputs and cost cap forwarding, toolOptions, disposal, contained observed expectedFiles, real/tokensMeasured labels, mock refusal, heuristic quality and unavailable baseline wording. Daily-cli synthetic zero accounting/labeling is separable, but its removal of explicit failed checks and post-hoc deletion of registered report tasks is not acceptable. Launch versions only remove newer safeguards.",
+      "evidence": "packages/chimera-cli/src/eval-runner.ts:root:27-64,83-101,257-295,315-340,360-361",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "decision": "superseded",
+      "reason": "Retain mode-aware read-only/write tools, caller tool intersection, parent constraint context and cancellation/mode/toolContext forwarding; worker exposes write tools without parent-mode gating and omits caller constraints. Daily-core also drops merge cancellation.",
+      "evidence": "packages/chimera-core/src/coordinator/deliberation/engine.ts:root:369-375,453-500",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+      "decision": "superseded",
+      "reason": "Retain transient-error-only write retry; worker retries all failed writes, including policy/validation/permanent failures.",
+      "evidence": "packages/chimera-core/src/coordinator/tool-execution-helper.ts:root:120-132",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+      "decision": "adapt",
+      "reason": "Worker adds enableRecurrenceTrigger false to isolate session-gap semantics. This is potentially useful test isolation, not a reason to remove newer injected query support. Inspect intended recurrence coverage before applying that one-line change.",
+      "evidence": "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts:root/worker:38-44",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/memory/auto-dream.ts",
+      "decision": "superseded",
+      "reason": "Retain injected query dependency; worker hardcodes global sideQuery and breaks runtime-memory third-argument injection.",
+      "evidence": "packages/chimera-core/src/memory/auto-dream.ts:root:57-62,166-175",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/services/verification-controller.ts",
+      "decision": "superseded",
+      "reason": "Retain caller-owned copied commands/generated-output declarations, path containment, per-command freshness, input coverage including secret-named files, and bounded redacted/untrusted diagnostic handling. Worker skips secret-named input mutations, checks freshness only after all checks, and removes declared-output handling and useful safe diagnostics.",
+      "evidence": "packages/chimera-core/src/services/verification-controller.ts:root:3-53,87-150",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+      "decision": "superseded",
+      "reason": "Retain composed-signal and verification retry contract tests; worker restores exact-signal/one-attempt assumptions.",
+      "evidence": "packages/chimera-core/src/__tests__/completion-evidence.test.ts:root:26-48",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+      "decision": "superseded",
+      "reason": "Retain tests that secret input mutations invalidate verification without leaking contents, stable secret inputs remain valid, and cancellation is composed. Worker makes changed secret inputs pass and demands signal identity.",
+      "evidence": "packages/chimera-core/src/__tests__/completion-seam.test.ts:root:32-39,56-86,92-109",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "package.json",
+      "decision": "superseded",
+      "reason": "Retain smoke:package and Node >=22.13.0; worker removes gate and relaxes supported runtime.",
+      "evidence": "package.json:root:13-20,28-34",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-cli/package.json",
+      "decision": "superseded",
+      "reason": "Retain Node >=22.13.0 and exclusions for published test/spec artifacts.",
+      "evidence": "packages/chimera-cli/package.json:root:9-26",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-lsp/package.json",
+      "decision": "superseded",
+      "reason": "Retain newer build host-copy step, cross-spawn/koffi dependencies, supported Node minimum and test artifact exclusions. Worker drops dependencies/build wiring required by newer root ownership implementation. Ownership internals delegated elsewhere; do not revert manifest blindly.",
+      "evidence": "packages/chimera-lsp/package.json:root:3-38",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-tools/package.json",
+      "decision": "superseded",
+      "reason": "Retain newer dependency versions, Node floor and package test exclusions; worker downgrades diff/js-yaml. No vulnerability conclusion made without network.",
+      "evidence": "packages/chimera-tools/package.json:root:3-24,39-48",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+      "decision": "superseded",
+      "reason": "Retain optional provider and recall-only runtime initialization when no provider exists; worker makes provider mandatory and removes fallback.",
+      "evidence": "packages/chimera-core/src/memory/runtime-memory.ts:root:5-22",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/provider-adapter.ts",
+      "decision": "superseded",
+      "reason": "Retain bounded two-stage JSON argument parsing; worker accepts only single encoding.",
+      "evidence": "packages/chimera-core/src/provider-adapter.ts:root:5-15",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+      "decision": "superseded",
+      "reason": "Retain detached/unref descendant fixture; worker weakens orphan-process coverage by restoring an attached child.",
+      "evidence": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts:root:49-55",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+      "decision": "superseded",
+      "reason": "Retain shared-root write serialization, composed cancellation, effective spawner config, and tool allowlist intersection. Daily-parallel also restores empty resolved success for zero subtasks; Luna drops serialization and overwrites provider cancellation.",
+      "evidence": "packages/chimera-core/src/coordinator/coordinator-engine.ts:root:33-58,69-121,131-147",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+      "decision": "superseded",
+      "reason": "Retain mode-aware read-only/write tools, caller tool intersection, parent constraint context and cancellation/mode/toolContext forwarding; worker exposes write tools without parent-mode gating and omits caller constraints. Daily-core also drops merge cancellation.",
+      "evidence": "packages/chimera-core/src/coordinator/deliberation/engine.ts:root:369-375,453-500",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+      "decision": "superseded",
+      "reason": "Retain transient-error-only write retry; worker retries all failed writes, including policy/validation/permanent failures.",
+      "evidence": "packages/chimera-core/src/coordinator/tool-execution-helper.ts:root:120-132",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/services/verification-controller.ts",
+      "decision": "superseded",
+      "reason": "Retain caller-owned copied commands/generated-output declarations, path containment, per-command freshness, input coverage including secret-named files, and bounded redacted/untrusted diagnostic handling. Worker skips secret-named input mutations, checks freshness only after all checks, and removes declared-output handling and useful safe diagnostics.",
+      "evidence": "packages/chimera-core/src/services/verification-controller.ts:root:3-53,87-150",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+      "decision": "superseded",
+      "reason": "Retain transient-error-only write retry; worker retries all failed writes, including policy/validation/permanent failures.",
+      "evidence": "packages/chimera-core/src/coordinator/tool-execution-helper.ts:root:120-132",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-core/src/services/verification-controller.ts",
+      "decision": "superseded",
+      "reason": "Retain caller-owned copied commands/generated-output declarations, path containment, per-command freshness, input coverage including secret-named files, and bounded redacted/untrusted diagnostic handling. Worker skips secret-named input mutations, checks freshness only after all checks, and removes declared-output handling and useful safe diagnostics.",
+      "evidence": "packages/chimera-core/src/services/verification-controller.ts:root:3-53,87-150",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+      "decision": "superseded",
+      "reason": "Retain optional provider and recall-only runtime initialization when no provider exists; worker makes provider mandatory and removes fallback.",
+      "evidence": "packages/chimera-core/src/memory/runtime-memory.ts:root:5-22",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-core/src/provider-adapter.ts",
+      "decision": "superseded",
+      "reason": "Retain bounded two-stage JSON argument parsing; worker accepts only single encoding.",
+      "evidence": "packages/chimera-core/src/provider-adapter.ts:root:5-15",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+      "decision": "superseded",
+      "reason": "Retain detached/unref descendant fixture; worker weakens orphan-process coverage by restoring an attached child.",
+      "evidence": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts:root:49-55",
+      "method": "complete root-to-worker unified delta observed, or worker byte-identical to observed delta"
+    }
+  ],
+  "unreviewedDivergences": [
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/cli-router.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/commands/registry.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/commands/workflow.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/index.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/help-program.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/provider-adapter.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-cli",
+      "branch": "harden/daily-cli",
+      "file": "packages/chimera-cli/src/tool-context.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-core",
+      "branch": "harden/daily-core",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/daily-lsp",
+      "branch": "harden/daily-lsp",
+      "file": "packages/chimera-lsp/src/connection.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "AGENTS.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "CLAUDE.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "DOCS/DAILY_DRIVER_STATUS.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "README.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-cli/README.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-cli/src/cli-router.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-cli/src/index.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-context/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-daemon/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-domain/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-eval/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-isolation/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-learning/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-lsp/src/connection.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-lsp/src/lsp-service.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-paths/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-providers/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-session/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-luna",
+      "branch": "harden/launch-luna",
+      "file": "packages/chimera-tui/package.json",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "AGENTS.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "CLAUDE.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "DOCS/DAILY_DRIVER_STATUS.md",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-cli/src/cli-router.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-cli/src/index.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-core/src/session-orchestrator.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-lsp/src/connection.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "packages/chimera-lsp/src/lsp-service.ts",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    },
+    {
+      "worktree": "C:/Users/pc/Documents/projects/chimera/.worktrees/launch-sol",
+      "branch": "harden/launch-sol",
+      "file": "pnpm-lock.yaml",
+      "status": "not-reviewed",
+      "action": "preserve backup; retain current root pending owner or follow-up actual-delta review"
+    }
+  ],
+  "nonregressionGuards": [
+    "Do not copy stale worker evaluator, verification controller, cancellation/tool policy or release definitions wholesale.",
+    "Hash identical-current entries need no source replacement; identical-committed entries must not overwrite newer root WIP. Hash classification is snapshot evidence, not runtime acceptance.",
+    "Keep backups and unresolved dirty WIP until controller has a per-file disposition. This report authorizes no merges or metadata removal.",
+    "Adapt worker synthetic accounting honesty without deleting current explicit failed evidence or hiding registered tasks.",
+    "Keep package consumer smoke, dependency-ordered publication, strict normalized release version/tag/commit, and Node 22 floor."
+  ],
+  "issuesEncountered": [
+    "First delta output was truncated in its LSP middle; recovered that entire LSP section from saved output before counting coverage.",
+    "Current synthetic evaluator still contains invented token/cost/duration values; root honest failure semantics do not make these measured metrics.",
+    "Worker availability probe is false-success prone and worker eval tests do not match newer contracts.",
+    "Forty divergent entries remain unreviewed, explicitly enumerated; no claim of complete divergent-content audit."
+  ],
+  "verification": {
+    "comparisonParsed": true,
+    "missingThreeFilesFullyRead": true,
+    "reviewedDeltaCountMatches": true,
+    "sourceEdits": 0,
+    "reportPersistedVia": "write_file verified response"
+  }
+}

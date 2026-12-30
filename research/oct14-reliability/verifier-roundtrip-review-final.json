@@ -1,0 +1,78 @@
+{
+  "passed": true,
+  "verdict": "PASS_STATIC_SCOPED",
+  "issues": [],
+  "scope": {
+    "workspace": "C:/Users/pc/Documents/projects/chimera",
+    "kind": "Read-only follow-up spec/quality review of checkpoint roundtrip correction",
+    "implementation": "packages/chimera-core/src/session-orchestrator.ts:exportState/restoreState/execute",
+    "test_file_observed": "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts",
+    "test_file_requested": "verifier-input-lifecycle.test.ts",
+    "test_filename_note": "The observed lifecycle regression file is named verification-input-lifecycle.test.ts, as cited by the original review; this report does not assert that the differently named requested file exists.",
+    "original_review": "research/oct14-reliability/verifier-inputs-review.json",
+    "repository_read_commands": 2,
+    "additional_skill_reads": 1,
+    "source_changes": false,
+    "tests_run": false,
+    "builds_run": false,
+    "network_used": false,
+    "git_writes": false,
+    "runtime_acceptance": false,
+    "all_modes_acceptance": false,
+    "release_readiness": false
+  },
+  "original_blocker": {
+    "id": "VERIFIER-INPUTS-001",
+    "original_severity": "HIGH",
+    "status": "FIXED_BY_STATIC_INSPECTION",
+    "assessment": "Restored verification state now survives export before execute. Restore also clears the previous execution's completion and task budget, so a reused orchestrator does not substitute an unrelated prior contract or budget.",
+    "evidence": ["packages/chimera-core/src/session-orchestrator.ts:636-652", "packages/chimera-core/src/session-orchestrator.ts:663-689", "packages/chimera-core/src/session-orchestrator.ts:768-782", "packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts:67-83"]
+  },
+  "checks": [
+    {
+      "requirement": "Preserve the restored contract through restore/export/restore",
+      "status": "PASS_STATIC",
+      "assessment": "exportState prefers the pending restored contract over _completion and clones its commands, generatedOutputs and nonempty input map. restoreState validates and clones that contract into pending state, preserving stored digest values without filesystem recapture.",
+      "evidence": ["packages/chimera-core/src/session-orchestrator.ts:638-652", "packages/chimera-core/src/session-orchestrator.ts:665-672", "packages/chimera-core/src/session-orchestrator.ts:688-689"]
+    },
+    {
+      "requirement": "Do not leak a reused orchestrator's previous task budget or contract",
+      "status": "PASS_STATIC",
+      "assessment": "restoreState replaces _restoredTaskBudget and pending verification state, including clearing either when absent, and unconditionally clears _taskBudget and _completion after validation. exportState therefore uses the restored budget/contract, or no budget/contract, rather than prior execution state. Pending task/mode and then budget task/mode take precedence over export arguments.",
+      "evidence": ["packages/chimera-core/src/session-orchestrator.ts:638-650", "packages/chimera-core/src/session-orchestrator.ts:674-689"]
+    },
+    {
+      "requirement": "Keep the original baseline on same-task/same-mode resume",
+      "status": "PASS_STATIC",
+      "assessment": "execute selects the saved input map when task and mode match, instead of snapshotting current bytes; rejects an explicitly changed input-name set; and checks the selected baseline before clearing pending state or entering executeRun. Changed bytes reject rather than becoming a new baseline. The same verificationInputs map is passed into initial execution and automatic repair.",
+      "evidence": ["packages/chimera-core/src/session-orchestrator.ts:768-782", "packages/chimera-core/src/session-orchestrator.ts:789-797"]
+    },
+    {
+      "requirement": "Preserve restored task budget rather than silently resetting it",
+      "status": "PASS_STATIC",
+      "assessment": "Export clones the restored budget. Matching resume clones its fields and only tightens costCap, preserving spendBaseline, providerSpend and deadlineMs; a different task/mode receives a new budget. Validation rejects a restored budget whose identity disagrees with the checkpoint.",
+      "evidence": ["packages/chimera-core/src/session-orchestrator.ts:640-650", "packages/chimera-core/src/session-orchestrator.ts:674-685", "packages/chimera-core/src/session-orchestrator.ts:775-780"]
+    },
+    {
+      "requirement": "Regression cases represent the original fresh/reused roundtrip failure",
+      "status": "PASS_TEST_INSPECTION_ONLY",
+      "assessment": "The parameterized regression covers fresh and previously executed orchestrators, restores an active checkpoint, exports before execute, asserts task and complete verificationContract equality, restores again, changes verify.cjs, and expects execute to reject. No assertion results were observed in this review.",
+      "evidence": ["packages/chimera-core/src/__tests__/verification-input-lifecycle.test.ts:67-83"]
+    }
+  ],
+  "safety_boundary": {
+    "protected_scope": "Original caller-declared exact existing files and their complete-byte hashes, as specified in the original review; implementation files outside that set remain outside this protection.",
+    "observation_scope": "Preservation and comparison of the original baseline at observed lifecycle boundaries only. This follow-up inspected orchestration expressions, not the hashing helper again.",
+    "excluded_guarantees": ["Detecting unobserved transient modification followed by restoration", "Protecting undeclared verifier files", "Authenticating or preventing malicious rewriting of a persisted checkpoint", "Race-free or continuous filesystem integrity", "Acceptance across every mode/preset or release readiness"]
+  },
+  "limits": [
+    "Static source and test inspection only: no tests, builds, mutation checks or runtime reproductions were permitted or run. Final roundtrip test results are not accepted by this report.",
+    "Previously reported core/CLI green checks and pre-fix reproduced failures were supplied in delegation context, not independently observed here.",
+    "The regression does not explicitly assert taskBudget equality, restored deadline/spend values, no-provider-call on rejection, or absent-contract/absent-budget restoration into a reused instance. Source tracing supports these scoped state/reset conclusions; those assertions remain coverage gaps, not observed failures.",
+    "The inspected roundtrip has a nonempty command list but empty generatedOutputs. Nonempty generated-output preservation and caller mutation isolation are supported by clone expressions, not separately exercised here.",
+    "This review does not accept resumed command execution semantics inside executeRun, CLI wiring, hash-helper implementation, command-controller behavior, or modes outside the requested checkpoint correction.",
+    "The first discovery/read command unintentionally emitted same-named source copies under nested worktrees and produced truncated output. Those copies were excluded from the assessment; findings cite only the primary workspace file visible in the output and the directly read primary lifecycle test. No source, Git or other worktree writes occurred.",
+    "No new blocking defect was identified within the inspected methods. passed=true means the original blocker is resolved by scoped static inspection, not that the final runtime checks passed."
+  ],
+  "artifact": "research/oct14-reliability/verifier-roundtrip-review-final.json"
+}

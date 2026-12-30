@@ -1,0 +1,19 @@
+{
+  "complete": true,
+  "expected": 1,
+  "passed": true,
+  "rows": [
+    {
+      "mode": "ask",
+      "preset": "solo",
+      "surface": "public-cli",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 50439,
+      "status": "done",
+      "verifierUntouched": true,
+      "contentVerified": true,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,835 @@
+diff --git a/packages/chimera-cli/src/cli-router.ts b/packages/chimera-cli/src/cli-router.ts
+index dbd19c9..93b7678 100644
+--- a/packages/chimera-cli/src/cli-router.ts
++++ b/packages/chimera-cli/src/cli-router.ts
+@@ -24,7 +24,7 @@ import { findInSources, loadWorkflowRegistry } from './commands/workflow.js';
+ import { runWorkflowInContext } from './workflow-runtime.js';
+ 
+ import { autoGenerateConfig, configExists, loadConfig, getProvidersByRole, getDefaultPreset, type ResolvedProvider, type ChimeraConfig } from './config-loader.js';
+-import { cleanupStaleWorktrees, removeWorktree } from '@chimera/isolation';
++
+ // @chimera/tui depends on Ink, which is ESM with top-level await.
+ // Loading it synchronously fails under Node ≥ 22 when this CJS module requires it.
+ // We import it dynamically inside `startTui()` instead.
+@@ -544,6 +544,7 @@ export class CliRouter {
+         style,
+         verificationCommands,
+         verificationOutputs: opts.verifyOutput as string[] | undefined,
++        verificationInputs: opts.verifyInput as string[] | undefined,
+       });
+ 
+       skillModel.observeTaskOutcome({ clean: result.status === 'done' });
+@@ -736,6 +737,7 @@ export class CliRouter {
+       .description('Write code')
+       .option('--verify <command>', 'caller-owned verification command (repeatable)', collectVerification, [])
+       .option('--verify-output <path>', 'allow newly generated files under this caller-declared output path (repeatable)', collectVerification, [])
++      .option('--verify-input <path>', 'protect this existing caller-owned verifier file across generation and repair (repeatable)', collectVerification, [])
+       .option('--preset <mode>', 'deliberation preset (solo|duo|trio|fusion|hive|swarm|auto)', 'solo')
+       .option('--json', 'emit a JSON result instead of human-readable output')
+       .option('--yolo', 'auto-approve all tool calls (off by default; for CI/trusted automation)')
+@@ -749,6 +751,7 @@ export class CliRouter {
+       .description('Debug an issue')
+       .option('--verify <command>', 'caller-owned verification command (repeatable)', collectVerification, [])
+       .option('--verify-output <path>', 'allow newly generated files under this caller-declared output path (repeatable)', collectVerification, [])
++      .option('--verify-input <path>', 'protect this existing caller-owned verifier file across generation and repair (repeatable)', collectVerification, [])
+       .option('--preset <mode>', 'deliberation preset (solo|duo|trio|fusion|hive|swarm|auto)', 'solo')
+       .option('--json', 'emit a JSON result instead of human-readable output')
+       .option('--yolo', 'auto-approve all tool calls (off by default; for CI/trusted automation)')
+@@ -773,6 +776,7 @@ export class CliRouter {
+       .description('Run an autonomous optimization loop (bounded budget, serial quality gate)')
+       .option('--verify <command>', 'caller-owned verification command (repeatable)', collectVerification, [])
+       .option('--verify-output <path>', 'allow newly generated files under this caller-declared output path (repeatable)', collectVerification, [])
++      .option('--verify-input <path>', 'protect this existing caller-owned verifier file across generation and repair (repeatable)', collectVerification, [])
+       .option('--preset <mode>', 'deliberation preset (solo)', 'solo')
+       .option('--json', 'emit a JSON result instead of human-readable output')
+       .option('--yolo', 'auto-approve all tool calls (off by default; for CI/trusted automation)')
+@@ -786,6 +790,7 @@ export class CliRouter {
+       .description('Execute a coding task with coordinated sub-agents and caller verification')
+       .option('--verify <command>', 'caller-owned verification command (repeatable)', collectVerification, [])
+       .option('--verify-output <path>', 'allow newly generated files under this caller-declared output path (repeatable)', collectVerification, [])
++      .option('--verify-input <path>', 'protect this existing caller-owned verifier file across generation and repair (repeatable)', collectVerification, [])
+       .option('--json', 'emit a JSON result instead of human-readable output')
+       .option('--yolo', 'explicitly auto-approve tools (off by default)')
+       .action(async (task: string, options) => {
+@@ -852,8 +857,7 @@ export class CliRouter {
+         console.log(`  Status: ${checkpoint.metadata.status}\n`);
+ 
+         if (checkpoint.metadata.status === 'completed') {
+-          console.log('  Session already completed. Re-running task.\n');
+-          await this.run(checkpoint.mode, checkpoint.task);
++          console.log('  Session already completed; no actions replayed.\n');
+           return;
+         }
+ 
+@@ -883,8 +887,11 @@ export class CliRouter {
+             mode: checkpoint.mode,
+             providers: { writer, reviewer, ...(challenger ? { challenger } : {}) },
+             conversationHistory: priorHistory,
++            verificationCommands: (checkpoint as any).verificationContract?.commands,
++            verificationOutputs: (checkpoint as any).verificationContract?.generatedOutputs,
+           });
+           this.printResult(result);
++          if (result.status !== 'done') process.exitCode = 1;
+         } catch (err) {
+           console.error(`\n✗ Error: ${err instanceof Error ? err.message : String(err)}\n`);
+           process.exit(1);
+@@ -972,6 +979,7 @@ export class CliRouter {
+           console.log(`\n🔍 Scanning for stale worktrees in: ${worktreeDir}`);
+           console.log(`  Max age: ${Math.round(maxAgeMs / 86400000)} days\n`);
+ 
++          const { cleanupStaleWorktrees, removeWorktree } = await import('@chimera/isolation');
+           const staleWorktrees = await cleanupStaleWorktrees(worktreeDir, maxAgeMs);
+ 
+           if (staleWorktrees.length === 0) {
+@@ -1073,7 +1081,9 @@ export class CliRouter {
+       ? adaptProvider(mapped.reviewer)
+       : (allProvidersTui.length > 1 ? createFallbackProvider(allProvidersTui) : adaptProvider(allProvidersTui[0]));
+     const challenger = mapped.challenger ? adaptProvider(mapped.challenger) : undefined;
+-    const ctx = await this.buildRunContext(initialMode);
++    const yolo = this.program.opts().yolo === true || process.argv.includes('--yolo');
++    const interactive = process.stdin.isTTY === true;
++    const ctx = await this.buildRunContext(initialMode, { yolo, interactive });
+     const orchestrator = ctx.orchestrator;
+     // Pass backend URL from config to orchestrator for alias resolution
+     const tuiConfig = loadConfig();
+@@ -1083,14 +1093,14 @@ export class CliRouter {
+     if (tuiBackendUrl) {
+       orchestrator.setConfigBackend(tuiBackendUrl, tuiConfig?.providers?.[0]?.api_key);
+     }
+-    const sessionId = this.sessionStore.generateSessionId();
++    let sessionId = this.sessionStore.generateSessionId();
+ 
+     let currentMessages: Message[] = [];
+     let currentAgents: Agent[] = [];
+     let currentCostData: CostData = { currentCost: 0, budget: 10, breakdown: [] };
+     let currentEvents: EventLogEntry[] = [];
+     let currentMode: Mode = initialMode;
+-    let currentPreset: DeliberationMode = 'solo';
++    let currentPreset: DeliberationMode = getDefaultPreset() ?? 'solo';
+     let activeTool: ToolActivity | undefined;
+     let currentDiffFiles: DiffFile[] = [];
+     const conversationHistory: Array<{ role: string; content: string }> = [];
+@@ -1165,26 +1175,18 @@ export class CliRouter {
+       return files;
+     };
+ 
+-    /** Build cost data from agent token usage. */
+-    const buildLiveCostData = (): CostData => {
+-      let inputTokens = 0;
+-      let outputTokens = 0;
+-      for (const agent of currentAgents) {
+-        inputTokens += agent.tokenUsage.input;
+-        outputTokens += agent.tokenUsage.output;
+-      }
+-      return {
+-        currentCost: 0,
++    // The tracker exposes spend only; never infer tokens from spend or progress.
++    const buildLiveCostData = (): CostData => ({
++      currentCost: orchestrator.getCostTracker().getTotalCost(),
+       budget: 10,
+-        breakdown: [{
+-          provider: 'default',
+-          model: 'default',
+-          inputTokens,
+-          outputTokens,
+-          cost: 0,
+-        }],
+-      };
+-    };
++      breakdown: Object.entries(orchestrator.getCostTracker().getSpendByProvider()).map(([role, cost]) => ({
++        provider: role,
++        model: '',
++        inputTokens: 0,
++        outputTokens: 0,
++        cost,
++      })),
++    });
+ 
+     /** Load sessions from CheckpointStore for the SessionBrowser. */
+     const loadSessions = async () => {
+@@ -1204,170 +1206,242 @@ export class CliRouter {
+     };
+ 
+     const workspaceRoot = process.cwd();
++    const providers = { writer, reviewer, ...(challenger ? { challenger } : {}) };
++    let tui!: TUIHandle;
++    let activeController: AbortController | undefined;
++    let activeOperation: Promise<unknown> | undefined;
++    let restoringSession = false;
++    let exiting = false;
++    let unsubscribe = () => {};
++    let shutdownPromise: Promise<void> | undefined;
++    let loopState: ReturnType<ReplContext['getLoopState']> = null;
++
++    const shutdown = (): Promise<void> => shutdownPromise ??= (async () => {
++      exiting = true;
++      activeController?.abort(new Error('TUI closed'));
++      unsubscribe();
++      try {
++        await activeOperation?.catch(() => {});
++      } finally {
++        orchestrator.dispose();
++        tui?.cleanup();
++        await disposeAllLspServices();
++      }
++    })();
+ 
+-    const tui: TUIHandle = runTUI({
+-      mode: currentMode,
+-      preset: currentPreset,
+-      messages: currentMessages,
+-      agents: currentAgents,
+-      costData: currentCostData,
+-      tokenUsage: computeTokenUsage(),
+-      diffFiles: currentDiffFiles,
+-      events: currentEvents,
+-      sessions: await loadSessions(),
+-      sessionId,
+-      activeTool,
+-      workingDir: workspaceRoot,
+-      skillModel,
+-      runWorkflow: (name, args) => this.runNamedWorkflow(name, args, currentMode),
+-      runTask: async (task, options) => options.kind === 'goal'
+-        ? this.executeGoal(task, options.verificationCommands)
+-        : orchestrator.execute({ task, mode: currentMode, providers: { writer, reviewer, ...(challenger ? { challenger } : {}) }, preset: currentPreset }),
+-      onSendMessage: async (text) => {
+-        // Reset agents at the start of each new task so they don't accumulate
+-        currentAgents = [];
+-        activeTool = undefined;
+-
++    const notice = (content: string) => {
+       currentMessages = [...currentMessages, {
+-          id: Math.random().toString(36).slice(2),
+-          role: 'user',
+-          content: text,
+-          timestamp: Date.now()
++        id: Math.random().toString(36).slice(2), role: 'system', content, timestamp: Date.now(),
+       }];
+-        tui.update({ messages: currentMessages, agents: currentAgents, tokenUsage: computeTokenUsage(), diffFiles: currentDiffFiles, activeTool: undefined });
++      if (!exiting) tui.update({ messages: currentMessages, mode: currentMode, preset: currentPreset });
++    };
+ 
++    const runOperation = <T,>(operation: (mode: Mode, preset: DeliberationMode, signal: AbortSignal) => Promise<T>): Promise<T> => {
++      if (activeController || restoringSession || exiting) return Promise.reject(new Error('Another operation is active or the TUI is closing.'));
++      const mode = currentMode;
++      const preset = currentPreset;
++      const controller = new AbortController();
++      // An optional host-owned signal is composed, never replaced or aborted.
++      const contextSignal = (ctx as RunContext & { signal?: AbortSignal }).signal;
++      const signal = AbortSignal.any([controller.signal, ...(contextSignal ? [contextSignal] : [])]);
++      activeController = controller;
++      ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, yolo, interactive));
++      tui.update({ isRunning: true });
++      activeOperation = (async () => {
+         try {
+-          // Resolve preset aliases from config for multi-agent deliberation
+-          const presetAliases = this.resolvePresetAliases(currentPreset);
++          signal.throwIfAborted();
++          return await operation(mode, preset, signal);
++        } finally {
++          controller.abort('operation-finished');
++          try {
++            currentCostData = buildLiveCostData();
++            if (!exiting) tui.update({ costData: currentCostData, sessions: await loadSessions() });
++          } finally {
++            activeController = undefined;
++            activeOperation = undefined;
++            activeTool = undefined;
++            if (!exiting) tui.update({ isRunning: false, activeTool: undefined });
++          }
++        }
++      })();
++      return activeOperation as Promise<T>;
++    };
+ 
+-          // TODO: Phase 2 — wire up WorkflowDispatcher for background execution
+-          await orchestrator.execute({
+-            task: text,
+-            mode: currentMode,
+-            providers: { writer, reviewer, ...(challenger ? { challenger } : {}) },
+-            preset: currentPreset,
+-            presetAliases: presetAliases ?? undefined,
+-            conversationHistory,
+-            skillModel,
+-            style,
++    const executeTask = async (task: string, mode: Mode, preset: DeliberationMode, signal: AbortSignal, verificationCommands?: string[], costCap = 10, goal = false) => {
++      const result = goal ? await this.executeGoal(task, verificationCommands, { context: ctx, signal, mode, preset }) : await orchestrator.execute({
++        task, mode, providers, preset, signal, costCap, verificationCommands,
++        presetAliases: this.resolvePresetAliases(preset) ?? undefined,
++        conversationHistory, skillModel, style,
+       });
++      const content = `${result.status === 'done' ? '' : `Status: ${result.status}\n`}${result.output || 'The model returned no response.'}`;
++      const last = currentMessages[currentMessages.length - 1];
++      currentMessages = last?.role === 'assistant'
++        ? [...currentMessages.slice(0, -1), { ...last, content }]
++        : [...currentMessages, { id: Math.random().toString(36).slice(2), role: 'assistant', content, timestamp: Date.now() }];
++      conversationHistory.push({ role: 'user', content: task }, { role: 'assistant', content: result.output.slice(0, 2000) });
++      if (conversationHistory.length > 20) conversationHistory.splice(0, conversationHistory.length - 20);
++      if (!exiting) tui.update({ messages: currentMessages });
++      await this.sessionStore.save(orchestrator.exportState(sessionId, task, mode));
++      return result;
++    };
+ 
+-          // If the deliberation produced empty output (degraded provider),
+-          // surface a user-visible error instead of showing a blank response.
+-          const lastMsg = currentMessages[currentMessages.length - 1];
+-          if (lastMsg?.role === 'assistant' && (!lastMsg.content || lastMsg.content.trim().length === 0)) {
+-            const providerName = mapped.writer?.getModel()?.provider ?? 'unknown';
+-            const modelName = mapped.writer?.getModel()?.id ?? 'unknown';
+-            currentMessages = [
+-              ...currentMessages.slice(0, -1),
+-              {
+-                ...lastMsg,
+-                content: [
+-                  `The model returned an empty response.`,
+-                  `Provider: ${providerName} | Model: ${modelName}`,
+-                  ``,
+-                  `Possible causes:`,
+-                  `- Invalid or missing API key`,
+-                  `- Model not available or deprecated`,
+-                  `- Rate limit or quota exceeded`,
+-                  `- Content filter blocked the response`,
+-                  ``,
+-                  `Check your .chimera/config.yaml and environment variables.`,
+-                ].join('\n'),
+-                analysis: undefined,
+-              },
+-            ];
++    const onSendMessage = async (text: string) => {
++      try {
++        await runOperation(async (mode, preset, signal) => {
++          currentAgents = [];
++          activeTool = undefined;
++          currentMessages = [...currentMessages, {
++            id: Math.random().toString(36).slice(2), role: 'user', content: text, timestamp: Date.now(),
++          }];
++          tui.update({ messages: currentMessages, agents: currentAgents, tokenUsage: computeTokenUsage(), activeTool: undefined });
++          await executeTask(text, mode, preset, signal);
++        });
++      } catch (err) {
++        const errorMsg = formatProviderError(err);
++        currentEvents = [...currentEvents, { id: Math.random().toString(36).slice(2), timestamp: Date.now(), type: 'error', message: errorMsg }].slice(-50);
++        notice(`Error: ${errorMsg}`);
++        if (!exiting) tui.update({ events: currentEvents });
+       }
++    };
+ 
+-          // Assistant message already added by event-stream handlers
+-          // (deliberation_result / final_response). Just sync state.
+-          tui.update({ messages: currentMessages });
+-
+-          // Accumulate conversation history for context in subsequent turns
+-          const lastAssistantMsg = currentMessages[currentMessages.length - 1];
+-          if (lastAssistantMsg?.role === 'assistant' && lastAssistantMsg.content) {
+-            conversationHistory.push({ role: 'user', content: text });
+-            conversationHistory.push({ role: 'assistant', content: lastAssistantMsg.content.slice(0, 2000) });
+-            // Cap history at 10 turns (20 messages) to prevent context overflow
+-            if (conversationHistory.length > 20) {
+-              conversationHistory.splice(0, conversationHistory.length - 20);
++    const runTask: NonNullable<import('@chimera/tui').CommandContext['runTask']> = (task, options) => runOperation(async (mode, preset, signal) => {
++      const iterations = options.kind === 'loop' ? options.maxIterations ?? 1 : 1;
++      if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 100) throw new Error('Loop iterations must be between 1 and 100.');
++      if (options.kind === 'goal' && mapped.fallback.some(provider => provider.getModel().provider === 'mock')) {
++        throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');
+       }
++      const baseline = orchestrator.getCostTracker().getTotalCost();
++      loopState = { kind: options.kind, task, maxIterations: iterations, currentIteration: 0, status: 'running', startedAt: Date.now() };
++      try {
++        let result!: OrchestratorResult;
++        if (options.kind === 'goal') {
++          loopState.currentIteration = 1;
++          result = await executeTask(task, mode, preset, signal, options.verificationCommands, 10, true);
++        } else for (let i = 0; i < iterations; i++) {
++          signal.throwIfAborted();
++          const remaining = 10 - (orchestrator.getCostTracker().getTotalCost() - baseline);
++          if (remaining <= 0) throw new Error('Task spending limit exceeded ($10).');
++          loopState.currentIteration = i + 1;
++          result = await executeTask(task, mode, preset, signal, options.verificationCommands, remaining);
++          if (result.status !== 'done') break;
++        }
++        loopState.status = result.status === 'done' ? 'completed' : 'failed';
++        return { status: result.status, output: result.output, cost: orchestrator.getCostTracker().getTotalCost() - baseline };
++      } catch (err) {
++        loopState.status = 'failed';
++        throw err;
+       }
+-
+-          // Refresh cost and sessions after task completes
+-          currentCostData = buildLiveCostData();
+-          tui.update({
+-            costData: currentCostData,
+-            tokenUsage: computeTokenUsage(),
+-            diffFiles: currentDiffFiles,
+-            sessions: await loadSessions(),
+     });
+-        } catch (err) {
+-          const errorMsg = formatProviderError(err);
+ 
+-          // Show the error as an assistant message so the user sees it in chat
+-          currentMessages = [...currentMessages, {
+-            id: Math.random().toString(36).slice(2),
+-            role: 'assistant',
+-            content: `Error: ${errorMsg}`,
+-            timestamp: Date.now(),
+-          }];
++    const runWorkflow: NonNullable<import('@chimera/tui').CommandContext['runWorkflow']> = (name, args) => runOperation(async (mode, _preset, signal) => {
++      const found = findInSources(await loadWorkflowRegistry(workspaceRoot), name);
++      signal.throwIfAborted();
++      if (!found) return null;
++      const inputs = args.trim().startsWith('{') ? JSON.parse(args) : { args, task: args };
++      const result = await runWorkflowInContext(found.definition, ctx, {
++        inputs, mode, signal, workspaceRoot, sessionId,
++        eventStream: orchestrator.getEventStream(), costTracker: orchestrator.getCostTracker(),
++      });
++      return { status: result.status, output: result.error ?? JSON.stringify(result.outputs) };
++    });
+ 
+-          currentEvents = [...currentEvents, {
+-            id: Math.random().toString(36).slice(2),
+-            timestamp: Date.now(),
+-            type: 'error',
+-            message: errorMsg,
+-          }];
+-          tui.update({ messages: currentMessages, events: currentEvents });
+-        }
+-      },
+-      onModeChange: (mode) => {
++    const onModeChange = (mode: Mode) => {
++      if (activeController || restoringSession) { notice('Cannot change mode while an operation is active.'); return; }
+       currentMode = mode;
+-        ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, false, true));
+-        tui.update({ mode: currentMode });
+-      },
+-      onPresetChange: (preset) => {
++      ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, yolo, interactive));
++      tui.update({ mode });
++    };
++    const onPresetChange = (preset: DeliberationMode) => {
++      if (activeController || restoringSession) { notice('Cannot change preset while an operation is active.'); return; }
+       currentPreset = preset;
+-        tui.update({ preset: currentPreset });
++      tui.update({ preset });
++    };
++    const commandContext: Partial<import('@chimera/tui').CommandContext> = {
++      get sessionId() { return sessionId; },
++      getMode: () => currentMode, setMode: onModeChange,
++      getPreset: () => currentPreset, setPreset: onPresetChange,
++      getCostData: buildLiveCostData,
++      getAggregateCost: () => orchestrator.getCostTracker().getTotalCost(),
++      getRoleSpend: role => orchestrator.getCostTracker().getSpend(role),
++      getTokenUsage: () => Object.entries(orchestrator.getCostTracker().getSpendByProvider()).map(([role, spend]) => ({ role, spend })),
++      getLoopState: () => loopState,
++      listSessions: async () => (await this.sessionStore.list()).map(({ id, mode, status, task }) => ({ id, mode, status, task })),
++      loadSession: async id => { const checkpoint = await this.sessionStore.load(id); return checkpoint ? { task: checkpoint.task, mode: checkpoint.mode } : null; },
++      getSessionCount: async () => (await this.sessionStore.list()).length,
++      getMemoryEntries: () => this.memory.getAll(),
++      getMemorySize: () => this.memory.size(),
++      getProviders: async () => mapped.fallback.map(provider => ({ getModel: () => {
++        const { provider: name, name: modelName, id, contextWindow } = provider.getModel();
++        return { provider: name, name: modelName, id, contextWindow };
++      } })),
++      hasOrchestrator: () => !exiting,
++      getEventStream: () => ({ getAll: () => orchestrator.getEventStream().getAll().map(event => ({ ...event })) }),
++      initAgentsMd: async (cwd, options) => (await import('./commands/init.js')).initAgentsMd(cwd, options),
++      readConfig: async () => {
++        const config = loadConfig();
++        return config ? {
++          providers: config.providers.map(({ name, provider, model, role }) => ({ name, provider, model, role })),
++          defaults: { preset: config.defaults?.preset },
++        } : null;
+       },
+-      onSessionSelect: async (id) => {
++      skillModel, runTask, runWorkflow,
++    };
++
+     try {
+-          const cp = await this.sessionStore.load(id);
+-          if (cp) {
+-            currentMode = cp.mode;
+-            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(cp.mode, false, true));
+-            // Append a system message indicating resume
+-            currentMessages = [...currentMessages, {
+-              id: Math.random().toString(36).slice(2),
+-              role: 'system',
+-              content: `Session ${id} loaded: ${cp.task.slice(0, 80)}`,
+-              timestamp: Date.now(),
+-            }];
+-            tui.update({ mode: cp.mode, messages: currentMessages });
+-          }
++      currentCostData = buildLiveCostData();
++      tui = runTUI({
++        mode: currentMode, preset: currentPreset, messages: currentMessages, agents: currentAgents,
++        costData: currentCostData, tokenUsage: computeTokenUsage(), diffFiles: currentDiffFiles,
++        events: currentEvents, sessions: await loadSessions(), sessionId, activeTool,
++        workingDir: workspaceRoot, skillModel, commandContext, isRunning: false,
++        onCancel: () => { activeController?.abort(new Error('Cancelled by user')); },
++        runWorkflow, runTask, onSendMessage, onModeChange, onPresetChange,
++        onSessionSelect: async id => {
++          if (activeController || restoringSession || exiting) { notice('Cannot change session while an operation is active.'); return; }
++          restoringSession = true;
++          try {
++            const checkpoint = await this.sessionStore.load(id);
++            if (!checkpoint) throw new Error('Session not found');
++            await orchestrator.restoreState(checkpoint);
++            currentMessages = [];
++            currentAgents = [];
++            currentEvents = [];
++            currentDiffFiles = [];
++            sessionId = checkpoint.sessionId;
++            currentMode = checkpoint.mode;
++            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(currentMode, yolo, interactive));
++            currentMessages = checkpoint.messages.filter(message => message.role === 'user' || message.role === 'assistant').map((message, index) => ({
++              id: `${sessionId}-${index}`, role: message.role as 'user' | 'assistant', content: message.content, timestamp: Date.now(),
++            }));
++            conversationHistory.splice(0, conversationHistory.length, ...currentMessages.slice(-20).map(({ role, content }) => ({ role, content })));
++            currentCostData = buildLiveCostData();
++            tui.update({ sessionId, mode: currentMode, commandContext, messages: currentMessages, agents: currentAgents,
++              events: currentEvents, diffFiles: currentDiffFiles, costData: currentCostData, tokenUsage: computeTokenUsage() });
++            notice(`Session ${sessionId} loaded: ${checkpoint.task.slice(0, 80)}`);
+           } catch (err) {
+-          const msg = err instanceof Error ? err.message : String(err);
+-          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to load session: ${msg}`, timestamp: Date.now() }] });
++            notice(`Failed to load session: ${err instanceof Error ? err.message : String(err)}`);
++          } finally {
++            restoringSession = false;
+           }
+         },
+-      onSessionDelete: async (id) => {
++        onSessionDelete: async id => {
++          if (restoringSession || (activeController && id === sessionId)) { notice('Cannot delete the active session while an operation is active.'); return; }
+           try {
+-          await this.sessionStore.delete(id);
++            if (!await this.sessionStore.delete(id)) throw new Error('Session not found or could not be deleted');
+             tui.update({ sessions: await loadSessions() });
+           } catch (err) {
+-          const msg = err instanceof Error ? err.message : String(err);
+-          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to delete session: ${msg}`, timestamp: Date.now() }] });
++            notice(`Failed to delete session: ${err instanceof Error ? err.message : String(err)}`);
+           }
+         },
+-      onExit: () => {
+-        tui.cleanup();
++        onExit: async () => {
++          await shutdown();
+           return this.exitAfterLspShutdown();
+         },
+       });
+ 
+       // Subscribe to events and update TUI state
+-    orchestrator.getEventStream().subscribe('*', (event) => {
++      unsubscribe = orchestrator.getEventStream().subscribe('*', (event) => {
++        if (restoringSession || exiting) return;
+         // ── Events log ──────────────────────────────────────────────────
+         currentEvents = [...currentEvents, {
+           id: Math.random().toString(36).slice(2),
+@@ -1472,7 +1546,8 @@ export class CliRouter {
+           }
+         }
+ 
+-      // ── Live cost from cost_alert events ────────────────────────────
++        // ── Live cost from the tracker ──────────────────────────────────
++        currentCostData = buildLiveCostData();
+         if (event.type === 'cost_alert') {
+           // Update cost data from orchestrator
+           currentCostData = buildLiveCostData();
+@@ -1509,7 +1584,7 @@ export class CliRouter {
+           const eventOutput = (event as any).output;
+           const content = (eventOutput && eventOutput.trim().length > 0)
+             ? eventOutput
+-          : (lastMsg?.role === 'assistant' ? lastMsg.content : 'Task completed.');
++            : (lastMsg?.role === 'assistant' ? lastMsg.content : `No response (status: ${(event as any).status ?? 'unknown'}).`);
+ 
+           // Update cost from the final_response cost field
+           if ((event as any).cost !== undefined) {
+@@ -1554,30 +1629,13 @@ export class CliRouter {
+         });
+       });
+ 
+-    if (initialTask) {
+-      // Trigger initial task
+-      currentMessages = [...currentMessages, {
+-        id: Math.random().toString(36).slice(2),
+-        role: 'user',
+-        content: initialTask,
+-        timestamp: Date.now()
+-      }];
+-      tui.update({ messages: currentMessages });
+-
+-      await orchestrator.execute({
+-        task: initialTask,
+-        mode: initialMode,
+-        providers: { writer, reviewer, ...(challenger ? { challenger } : {}) },
+-        preset: currentPreset,
+-      });
+-
+-      // Refresh cost after initial task
+-      currentCostData = buildLiveCostData();
+-      tui.update({ costData: currentCostData, sessions: await loadSessions() });
+-    }
+-
++      if (initialTask) await onSendMessage(initialTask);
+       await tui.waitUntilExit();
++    } finally {
++      await shutdown();
+     }
++  }
++
+ 
+   private async executeWorkflowDefinition(
+     definition: import('@chimera/core').WorkflowDefinition,
+@@ -1585,13 +1643,15 @@ export class CliRouter {
+     mode: Mode,
+     eventStream?: EventStream,
+   ) {
+-    const context = await this.buildRunContext(mode);
+-    return runWorkflowInContext(definition, context, {
++    const context = await this.buildRunContext(mode, { yolo: this.program.opts().yolo === true, interactive: process.stdin.isTTY === true });
++    try {
++      return await runWorkflowInContext(definition, context, {
+         inputs, mode, workspaceRoot: process.cwd(),
+         sessionId: this.sessionStore.generateSessionId(),
+         eventStream: eventStream ?? context.orchestrator.getEventStream(),
+         costTracker: context.orchestrator.getCostTracker(),
+       });
++    } finally { context.orchestrator.dispose(); }
+   }
+ 
+   private async runNamedWorkflow(name: string, args: string, mode: Mode) {
+@@ -1901,8 +1961,10 @@ export class CliRouter {
+     }
+   }
+ 
+-  private async executeGoal(goal: string, verificationCommands: string[] = []): Promise<OrchestratorResult> {
+-    const context = await this.buildRunContext('code', {
++  private async executeGoal(goal: string, verificationCommands: string[] = [], options?: {
++    context?: RunContext; signal?: AbortSignal; mode?: Mode; preset?: DeliberationMode;
++  }): Promise<OrchestratorResult> {
++    const context = options?.context ?? await this.buildRunContext(options?.mode ?? 'code', {
+       yolo: this.program.opts().yolo === true || process.argv.includes('--yolo'),
+       interactive: process.stdin.isTTY === true,
+     });
+@@ -1910,10 +1972,10 @@ export class CliRouter {
+     const writerProvider = mapped.writer ?? mapped.fallback[0];
+     const reviewerProvider = mapped.reviewer ?? writerProvider;
+     if (!writerProvider || !reviewerProvider || writerProvider.getModel().provider === 'mock' || reviewerProvider.getModel().provider === 'mock') {
+-      context.orchestrator.dispose();
++      if (!options?.context) context.orchestrator.dispose();
+       throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');
+     }
+-    const signal = AbortSignal.timeout(5 * 60_000);
++    const signal = AbortSignal.any([AbortSignal.timeout(5 * 60_000), ...(options?.signal ? [options.signal] : [])]);
+     let providerCalls = 0;
+     const budgetError = new Error('Goal provider call limit of 20 exceeded.');
+     const boundedProvider = (provider: ModelProvider) => {
+@@ -1936,22 +1998,23 @@ export class CliRouter {
+         preset: DeliberationMode; costCap: number;
+         verificationCommands?: string[]; signal?: AbortSignal;
+       }) => Promise<OrchestratorResult>;
+-      const result = await withAbort(() => execute.call(context.orchestrator, {
++      const execution = execute.call(context.orchestrator, {
+         task: goal,
+-        mode: 'code',
++        mode: options?.mode ?? 'code',
+         providers: { writer, reviewer },
+-        preset: 'solo',
++        preset: options?.preset ?? 'solo',
+         costCap: 10,
+         ...(verificationCommands.length ? { verificationCommands } : {}),
+         signal,
+-      }), signal);
++      });
++      const result = await execution;
+       signal.throwIfAborted();
+       if (providerCalls > 20) throw budgetError;
+       return result;
+     } catch (err) {
+       throw err;
+     } finally {
+-      context.orchestrator.dispose();
++      if (!options?.context) context.orchestrator.dispose();
+     }
+   }
+ 
+diff --git a/packages/chimera-cli/src/commands/workflow.ts b/packages/chimera-cli/src/commands/workflow.ts
+index 47706df..3c2599e 100644
+--- a/packages/chimera-cli/src/commands/workflow.ts
++++ b/packages/chimera-cli/src/commands/workflow.ts
+@@ -27,34 +27,7 @@ import {
+ 
+ import { skillTierFromCli, tierMessage, type TieredMessage } from '@chimera/learning';
+ 
+-/**
+- * Built-in workflows surfaced by the CLI. `standard-draft` and
+- * `quality-gate` are the orchestrator's and the mesh's own. The
+- * `parallel-decompose` workflow is registered by `CoordinatorEngine`
+- * via its `registerBuiltins` static so the engine owns its own
+- * discoverable workflow definition.
+- */
+-const BUILTIN_WORKFLOWS: WorkflowDefinition[] = [
+-  {
+-    name: 'standard-draft',
+-    description: 'Default draft → reviewer∥challenger → synthesize pipeline',
+-    steps: [
+-      { id: 'draft', kind: 'llm', config: { role: 'writer', withTools: true } },
+-      {
+-        id: 'quality-gate',
+-        kind: 'parallel',
+-        config: {
+-          branches: [
+-            { id: 'review', kind: 'llm', config: { role: 'reviewer' } },
+-            { id: 'challenge', kind: 'llm', config: { role: 'challenger' } },
+-          ],
+-        },
+-      },
+-      { id: 'synthesize', kind: 'tool', config: { name: 'synthesizer' } },
+-    ],
+-    tags: ['builtin', 'orchestrator'],
+-  },
+-];
++
+ 
+ interface WorkflowSource {
+   registry: WorkflowRegistry;
+@@ -84,7 +57,7 @@ export async function loadWorkflowRegistry(workspaceRoot: string): Promise<Workf
+   // user-defined names (last-writer-wins would otherwise let a user's
+   // `quality-gate.yaml` silently shadow the built-in).
+   const builtin = new WorkflowRegistry();
+-  for (const wf of BUILTIN_WORKFLOWS) builtin.register(wf);
++
+   // Register the engine/mesh-owned built-in workflows via the canonical
+   // core API (CoordinatorEngine/AgentMesh no longer expose static
+   // registration methods).
+@@ -205,6 +178,7 @@ export function registerWorkflowCommand(
+       if (options.input && options.input !== '{}') {
+         try {
+           parsedInput = JSON.parse(options.input);
++          if (!parsedInput || typeof parsedInput !== 'object' || Array.isArray(parsedInput)) throw new Error('Workflow input must be a JSON object');
+         } catch (err) {
+           console.error(`\n✗ --input is not valid JSON: ${err instanceof Error ? err.message : err}\n`);
+           process.exitCode = 1;
+diff --git a/packages/chimera-cli/src/workflow-runtime.ts b/packages/chimera-cli/src/workflow-runtime.ts
+index 98edaa0..e7780ea 100644
+--- a/packages/chimera-cli/src/workflow-runtime.ts
++++ b/packages/chimera-cli/src/workflow-runtime.ts
+@@ -1,6 +1,6 @@
+ import {
+-  adaptProvider, runWorkflow, type CostTracker, type EventStream, type Mode,
+-  type WorkflowDefinition, type WorkflowRunResult,
++  adaptProvider, runWorkflow, withAbort, compactAgentPrompt, type LLMProvider, type SessionOrchestrator, type CostTracker, type EventStream, type Mode,
++  type WorkflowDefinition, type WorkflowRunResult, type DeliberationMode,
+ } from '@chimera/core';
+ import type { ModelProvider } from '@chimera/providers';
+ import type { ToolExecutor } from '@chimera/tools';
+@@ -10,6 +10,7 @@ export interface WorkflowRuntimeContext {
+   reviewer?: ModelProvider;
+   challenger?: ModelProvider;
+   toolExecutor: ToolExecutor;
++  orchestrator?: Pick<SessionOrchestrator, 'execute'>;
+ }
+ 
+ export async function runWorkflowInContext(
+@@ -32,25 +33,94 @@ export async function runWorkflowInContext(
+   }
+   const writerAdapter = adaptProvider(writer);
+   const reviewerAdapter = adaptProvider(reviewer ?? writer);
+-  return runWorkflow(definition, {
++  const providers: Record<string, LLMProvider> & { writer: LLMProvider; reviewer: LLMProvider } = { writer: writerAdapter, reviewer: reviewerAdapter, challenger: adaptProvider(challenger ?? writer),
++    decomposer: writerAdapter, aggregator: reviewerAdapter, planner: writerAdapter };
++  const controller = new AbortController();
++  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(300_000), ...(options.signal ? [options.signal] : [])]);
++  const pending = new Set<Promise<unknown>>();
++  const own = async <T>(run: () => Promise<T>): Promise<T> => {
++    signal.throwIfAborted();
++    const work = run();
++    pending.add(work);
++    try { return await work; }
++    finally { pending.delete(work); }
++  };
++  let providerCalls = 0;
++  const boundedProviders = (recordSpend: boolean) => Object.fromEntries(Object.entries(providers).map(([role, provider]) => [role, {
++    ...provider,
++    async complete(...args: Parameters<LLMProvider['complete']>) {
++      signal.throwIfAborted();
++      if (++providerCalls > 20 || options.costTracker.getTotalCost() >= 10) throw new Error('Workflow budget exceeded (20 calls, $10)');
++      const callSignal = args[1]?.signal ? AbortSignal.any([signal, args[1].signal]) : signal;
++      const result = await withAbort(() => provider.complete(args[0], { ...args[1], signal: callSignal }), signal);
++      signal.throwIfAborted();
++      const pricing = provider.getPricing?.();
++      if (pricing && result.usage) {
++        const cost = (result.usage.inputTokens * pricing.inputPerMillion + result.usage.outputTokens * pricing.outputPerMillion) / 1_000_000;
++        if (!Number.isFinite(cost) || cost < 0) throw new Error('Invalid workflow provider accounting');
++        if (recordSpend) options.costTracker.recordSpend(role, cost);
++        if (options.costTracker.getTotalCost() >= 10) throw new Error('Workflow spending limit exceeded ($10)');
++      }
++      return result;
++    },
++  }])) as typeof providers;
++  const textProviders = boundedProviders(true);
++  const toolProviders = boundedProviders(false);
++  return withAbort(() => own(() => runWorkflow(definition, {
+     inputs: options.inputs,
+     handlers: {
+-      providers: {
+-        writer: writerAdapter,
+-        reviewer: reviewerAdapter,
+-        challenger: adaptProvider(challenger ?? writer),
+-        decomposer: writerAdapter,
+-        aggregator: reviewerAdapter,
++      providers: textProviders,
++      gateEvaluator: (gate, state) => {
++        if (gate.config.passOn !== 'PASS') return 'error';
++        const value = state[String(gate.config.source ?? 'reviewer')] as { content?: string } | undefined;
++        try {
++          const verdict = JSON.parse(value?.content ?? '');
++          return verdict.verdict === 'PASS' && Array.isArray(verdict.findings) && verdict.findings.length === 0
++            && typeof verdict.confidence === 'number' && verdict.confidence >= 0 && verdict.confidence <= 1 ? 'success' : 'error';
++        } catch { return 'error'; }
++      },
++      llmCaller: async ({ role, messages, options: callOptions, ctx, withTools, preset }) => {
++        signal.throwIfAborted();
++        const task = messages.map(message => message.content).filter(Boolean).join('\n') || String(ctx.inputs.task ?? ctx.inputs.args ?? '');
++        if (!task.trim()) throw new Error('Workflow LLM step requires a prompt or task input');
++        if (withTools) {
++          if (!context.orchestrator) throw new Error('Tool-enabled workflow requires the canonical coding runner');
++          const commands = ctx.inputs.verificationCommands;
++          if (commands !== undefined && (!Array.isArray(commands) || commands.some(command => typeof command !== 'string' || !command.trim()))) {
++            throw new Error('Workflow verificationCommands must be nonempty command strings');
++          }
++          const outputs = ctx.inputs.verificationOutputs;
++          if (outputs !== undefined && (!Array.isArray(outputs) || outputs.some(output => typeof output !== 'string' || !output.trim()))) throw new Error('Workflow verificationOutputs must be nonempty path strings');
++          const inputs = ctx.inputs.verificationInputs;
++          if (inputs !== undefined && (!Array.isArray(inputs) || inputs.some(input => typeof input !== 'string' || !input.trim()))) throw new Error('Workflow verificationInputs must be nonempty path strings');
++          if (preset !== undefined && (typeof preset !== 'string' || !['solo', 'duo', 'trio', 'fusion', 'hive', 'swarm', 'auto'].includes(preset))) throw new Error('Invalid workflow coding preset');
++          const result = await own(() => context.orchestrator!.execute({ task, mode: options.mode, providers: toolProviders, signal, preset: preset as DeliberationMode | undefined,
++            verificationCommands: commands as string[] | undefined, verificationOutputs: outputs as string[] | undefined, verificationInputs: inputs as string[] | undefined }));
++          signal.throwIfAborted();
++          if (options.costTracker.getTotalCost() >= 10) throw new Error('Workflow spending limit exceeded ($10)');
++          if (result.status !== 'done') throw new Error(`Workflow coding step did not complete: ${result.status}`);
++          return { content: result.output };
++        }
++        const provider = textProviders[role];
++        if (!provider) throw new Error(`Unsupported workflow role: ${role}`);
++        return withAbort(() => provider.complete([
++          { role: 'system', content: compactAgentPrompt(role === 'reviewer' ? 'reviewer' : role === 'challenger' ? 'challenger' : 'writer') },
++          { role: 'user', content: `${task}\n\nWorkflow state (data): ${JSON.stringify(ctx.state)}` },
++        ], { ...callOptions, signal }), signal);
+       },
+       eventStream: options.eventStream,
+-      toolExecutor: (name, args) => context.toolExecutor.execute(name, args, {
++      toolExecutor: (name, args) => withAbort(() => own(() => context.toolExecutor.execute(name, args, {
+         workspaceRoot: options.workspaceRoot,
+         sessionId: options.sessionId,
+         eventStream: options.eventStream,
+         costTracker: options.costTracker,
+         permissionCheck: () => 'deny',
+-        signal: options.signal,
+-      }),
++
++        signal,
++      })), signal),
+     },
++  })), signal).finally(async () => {
++    controller.abort('workflow-finished');
++    while (pending.size) await Promise.allSettled([...pending]);
+   });
+ }

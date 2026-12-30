@@ -1,0 +1,290 @@
+[
+  {
+    "key": "0defcb0d54977ef20119c4a1bb58fae97a71af86049962530348b2845ff7be6f",
+    "file": "packages/chimera-cli/src/cli-router.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "import { SessionOrchestrator, EventStream, LongTermMemory, MemoryPersistence, runWorkflow, SchedulerManager, createRuntimeMemory, withAbort } from '@chimera/core';\n",
+        "worker": "import { SessionOrchestrator, EventStream, LongTermMemory, MemoryPersistence, CoordinatorEngine, runWorkflow, SchedulerManager } from '@chimera/core';\n"
+      },
+      {
+        "index": 1,
+        "current": "import { findInSources, loadWorkflowRegistry } from './commands/workflow.js';\nimport { runWorkflowInContext } from './workflow-runtime.js';\n",
+        "worker": ""
+      },
+      {
+        "index": 2,
+        "current": "    this.program = buildHelpProgram((definition, inputs, eventStream) =>\n      this.executeWorkflowDefinition(definition, inputs, this.program.opts().mode ?? 'ask', eventStream));\n",
+        "worker": "    this.program = buildHelpProgram();\n"
+      },
+      {
+        "index": 3,
+        "current": "      .option('--verify <command>', 'verification command (repeatable)', collectVerification, [])\n",
+        "worker": "      .option('--verify <command>', 'verification command (repeatable)', (value: string, previous: string[] = []) => [...previous, value], [])\n"
+      },
+      {
+        "index": 4,
+        "current": "    const yolo = this.program.opts().yolo === true || process.argv.includes('--yolo');\n    const interactive = process.stdin.isTTY === true;\n    const ctx = await this.buildRunContext(initialMode, { yolo, interactive });\n",
+        "worker": "    const ctx = await this.buildRunContext(initialMode);\n"
+      },
+      {
+        "index": 5,
+        "current": "    const runTask: NonNullable<import('@chimera/tui').CommandContext['runTask']> = (task, options) => runOperation(async (mode, preset, signal) => {\n      const iterations = options.kind === 'loop' ? options.maxIterations ?? 1 : 1;\n      if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 100) throw new Error('Loop iterations must be between 1 and 100.');\n      if (options.kind === 'goal' && mapped.fallback.some(provider => provider.getModel().provider === 'mock')) {\n        throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');\n      }\n      const baseline = orchestrator.getCostTracker().getTotalCost();\n      loopState = { kind: options.kind, task, maxIterations: iterations, currentIteration: 0, status: 'running', startedAt: Date.now() };\n      try {\n        let result!: OrchestratorResult;\n        for (let i = 0; i < iterations; i++) {\n          signal.throwIfAborted();\n          const remaining = 10 - (orchestrator.getCostTracker().getTotalCost() - baseline);\n          if (remaining <= 0) throw new Error('Task spending limit exceeded ($10).');\n          loopState.currentIteration = i + 1;\n          result = await executeTask(task, mode, preset, signal, options.verificationCommands, remaining);\n          if (result.status !== 'done') break;\n",
+        "worker": "          currentEvents = [...currentEvents, {\n            id: Math.random().toString(36).slice(2),\n            timestamp: Date.now(),\n            type: 'error',\n            message: errorMsg,\n          }];\n          tui.update({ messages: currentMessages, events: currentEvents });\n        }\n      },\n      onModeChange: (mode) => {\n        currentMode = mode;\n        ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, false, true));\n        tui.update({ mode: currentMode });\n      },\n      onPresetChange: (preset) => {\n        currentPreset = preset;\n        tui.update({ preset: currentPreset });\n      },\n      onSessionSelect: async (id) => {\n        try {\n          const cp = await this.sessionStore.load(id);\n          if (cp) {\n            currentMode = cp.mode;\n            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(cp.mode, false, true));\n            // Append a system message indicating resume\n            currentMessages = [...currentMessages, {\n              id: Math.random().toString(36).slice(2),\n              role: 'system',\n              content: `Session ${id} loaded: ${cp.task.slice(0, 80)}`,\n              timestamp: Date.now(),\n            }];\n            tui.update({ mode: cp.mode, messages: currentMessages });\n          }\n        } catch (err) {\n          const msg = err instanceof Error ? err.message : String(err);\n          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to load session: ${msg}`, timestamp: Date.now() }] });\n        }\n      },\n      onSessionDelete: async (id) => {\n        try {\n          await this.sessionStore.delete(id);\n          tui.update({ sessions: await loadSessions() });\n        } catch (err) {\n          const msg = err instanceof Error ? err.message : String(err);\n          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to delete session: ${msg}`, timestamp: Date.now() }] });\n"
+      },
+      {
+        "index": 6,
+        "current": "    const context = await this.buildRunContext('code', {\n      yolo: this.program.opts().yolo === true || process.argv.includes('--yolo'),\n      interactive: process.stdin.isTTY === true,\n    });\n",
+        "worker": "    const context = await this.buildRunContext('code', { interactive: process.stdin.isTTY === true });\n"
+      },
+      {
+        "index": 7,
+        "current": "    const signal = AbortSignal.timeout(5 * 60_000);\n",
+        "worker": ""
+      },
+      {
+        "index": 8,
+        "current": "          signal.throwIfAborted();\n          if (++providerCalls > 20) throw budgetError;\n          return withAbort(() => adapted.complete(...args), signal);\n",
+        "worker": "          if (++providerCalls > 20) throw budgetError;\n          return adapted.complete(...args);\n"
+      },
+      {
+        "index": 9,
+        "current": "",
+        "worker": "    const signal = AbortSignal.timeout(5 * 60_000);\n"
+      },
+      {
+        "index": 10,
+        "current": "      const result = await withAbort(() => execute.call(context.orchestrator, {\n",
+        "worker": "      const result = await execute.call(context.orchestrator, {\n"
+      },
+      {
+        "index": 11,
+        "current": "      }), signal);\n      signal.throwIfAborted();\n",
+        "worker": "      });\n"
+      },
+      {
+        "index": 12,
+        "current": "    this.program.hook('postAction', async (_root, command) => {\n      if (command !== this.program && !command.opts().tui && !this.program.opts().repl) {\n        await disposeAllLspServices();\n      }\n    });\n",
+        "worker": ""
+      }
+    ]
+  },
+  {
+    "key": "c18fceabb64e5d2c7facb8127bdb3f34e063313afdec985e6a14ddf370a6f90a",
+    "file": "packages/chimera-cli/src/commands/registry.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  executeWorkflow?: (name: string, args: string) => Promise<{ status: string; output: string } | null>;\n",
+        "worker": ""
+      },
+      {
+        "index": 1,
+        "current": "      const { task: goal, verificationCommands } = parseGoalInput(rawArgs ?? args.join(' '));\n",
+        "worker": "      const verificationCommands: string[] = [];\n      const goalParts: string[] = [];\n      for (let i = 0; i < args.length; i++) {\n        if (args[i] === '--verify' && args[i + 1]) verificationCommands.push(args[++i]!);\n        else goalParts.push(args[i]!);\n      }\n      const goal = goalParts.join(' ');\n"
+      }
+    ]
+  },
+  {
+    "key": "58abd550839322a1631836c55de0dbd12b4aafdff431729d9412b07c273b8cb1",
+    "file": "packages/chimera-cli/src/commands/workflow.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "      if (!execute) {\n        console.error('Workflow execution requires the configured CLI runtime.');\n        process.exitCode = 1;\n        return;\n      }\n",
+        "worker": "      const providers = await getProviders();\n      if (providers.length === 0 || providers.some((provider) => provider.getModel().provider === 'mock')) {\n        console.error('\\n✗ Workflow execution requires a configured real provider. Run `chimera setup` first.\\n');\n        process.exitCode = 1;\n        return;\n      }\n      const llmProviders: Record<string, LLMProvider> = {\n        writer: adaptProvider(providers[0]),\n        reviewer: adaptProvider(providers[1] ?? providers[0]),\n        challenger: adaptProvider(providers[2] ?? providers[0]),\n        decomposer: adaptProvider(providers[0]),\n        aggregator: adaptProvider(providers[1] ?? providers[0]),\n      };\n"
+      },
+      {
+        "index": 1,
+        "current": "\n\n",
+        "worker": ""
+      }
+    ]
+  },
+  {
+    "key": "28fe5a73bb2e23710b60222be0b0d4b6ef340034a40f73e1d4f51a6aa42384f5",
+    "file": "packages/chimera-cli/src/eval-runner.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "import { SessionOrchestrator, EventStream, adaptProvider } from '@chimera/core';\nimport type { Mode, OrchestratorResult, ToolRegistryInterface, ToolExecutorInterface } from '@chimera/core';\n",
+        "worker": "import { SessionOrchestrator, EventStream } from '@chimera/core';\nimport type { Mode, OrchestratorResult } from '@chimera/core';\n"
+      },
+      {
+        "index": 1,
+        "current": "\n\n/**\n * Real trajectory recorder — executes a task through the SessionOrchestrator\n * and captures the event stream to build a Trajectory.\n */\n",
+        "worker": "import { adaptProvider } from './provider-adapter.js';\n\n"
+      },
+      {
+        "index": 2,
+        "current": "    const { toolRegistry, toolExecutor } = createToolContext(mode, this.toolOptions);\n    const orchestrator = new SessionOrchestrator(\n      eventStream,\n      { registry: toolRegistry as unknown as ToolRegistryInterface, executor: toolExecutor as unknown as ToolExecutorInterface },\n",
+        "worker": "    const { toolRegistry, toolExecutor } = createToolContext(mode);\n    const orchestrator = new SessionOrchestrator(\n      eventStream,\n      { registry: toolRegistry as any, executor: toolExecutor as any },\n"
+      },
+      {
+        "index": 3,
+        "current": "      config: { mode, real: true, tokensMeasured: false },\n",
+        "worker": "      config: { mode, synthetic: false },\n"
+      },
+      {
+        "index": 4,
+        "current": "  ];\n  steps.push({\n    timestamp: now + 3,\n    type: 'check',\n    output: { pass: false, reason: 'Synthetic trajectory: no task or checks executed' },\n    error: 'Synthetic trajectory: no task or checks executed',\n  });\n  steps.push({\n    timestamp: now + 4,\n    type: 'response',\n    output: task.description,\n  });\n",
+        "worker": "    {\n      timestamp: now + 2,\n      type: 'response',\n      output: `[SYNTHETIC] ${task.description}`,\n    },\n  ];\n"
+      }
+    ]
+  },
+  {
+    "key": "4c2e131d86050fc6009a8e4330935f789c5939d3e6ed305fdeff1a145a795d10",
+    "file": "packages/chimera-cli/src/index.ts",
+    "branches": [
+      "harden/daily-cli",
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "  if (isHelpOrVersion && argv.every(arg => arg.startsWith('-'))) {\n",
+        "worker": "  if (isHelpOrVersion) {\n"
+      }
+    ]
+  },
+  {
+    "key": "436d1d3ac7d6dcb933fe22e379558b3e581e053854af627ccf44583997e950c7",
+    "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    for (const command of runtime.program.commands) command.exitOverride();\n",
+        "worker": ""
+      }
+    ]
+  },
+  {
+    "key": "14d6102afd1d509df13b0f7ce73fdb2467e3a0829174987d943da06b83511e22",
+    "file": "packages/chimera-cli/src/help-program.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "export function buildHelpProgram(executeWorkflow?: Parameters<typeof registerWorkflowCommand>[1]): Command {\n",
+        "worker": "export function buildHelpProgram(): Command {\n"
+      },
+      {
+        "index": 1,
+        "current": "    .option('--yolo', 'explicitly auto-approve tools in write-capable modes (off by default)')\n    .option('--repl', 'launch line-based REPL instead of the TUI dashboard');\n\n  registerSkillCommand(program);\n  registerWorkflowCommand(program, executeWorkflow);\n",
+        "worker": "    .option('--repl', 'launch line-based REPL instead of the TUI dashboard');\n\n  registerSkillCommand(program);\n  registerWorkflowCommand(program);\n"
+      }
+    ]
+  },
+  {
+    "key": "fc2aae9db6be36323d7bd73b3ef43f2ab63b5624dcae2aecca69d8e95724df50",
+    "file": "packages/chimera-cli/src/provider-adapter.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "export { adaptProvider } from '@chimera/core';\n",
+        "worker": "import type { LLMProvider } from '@chimera/core';\nimport type { ModelProvider } from '@chimera/providers';\n\n/**\n * Adapt a ModelProvider to the LLMProvider interface expected by\n * SessionOrchestrator. Maps toolCalls and toolResultId so the orchestrator\n * can run real tool-enabled trajectories.\n */\nexport function adaptProvider(provider: ModelProvider): LLMProvider {\n  return {\n    getCost: provider.getCost?.bind(provider),\n    getPricing: provider.getPricing?.bind(provider),\n    async complete(messages, options) {\n      const mappedMessages = messages.map((m) => {\n        const extra = m as unknown as Record<string, unknown>;\n        const msg: import('@chimera/providers').Message = {\n          role: m.role as 'system' | 'user' | 'assistant' | 'tool',\n          content: m.content,\n        };\n        if (m.role === 'tool') {\n          if (typeof extra.tool_call_id === 'string') {\n            msg.toolResultId = extra.tool_call_id;\n          } else {\n            try {\n              const parsed = JSON.parse(m.content);\n              if (parsed.toolCallId) {\n                msg.toolResultId = parsed.toolCallId;\n              }\n            } catch { /* content is not JSON */ }\n          }\n        }\n        if (m.role === 'assistant') {\n          const raw = Array.isArray(extra.tool_calls)\n            ? extra.tool_calls\n            : Array.isArray(extra.toolCalls)\n              ? extra.toolCalls\n              : undefined;\n          if (raw) {\n            msg.toolCalls = (raw as Array<Record<string, unknown>>)\n              .filter((tc) => tc && typeof tc === 'object')\n              .map((tc) => {\n                const fn = tc.function as { name?: unknown; arguments?: unknown } | undefined;\n                const name = typeof fn?.name === 'string' ? fn.name : typeof tc.name === 'string' ? tc.name : '';\n                const args =\n                  typeof fn?.arguments === 'string'\n                    ? fn.arguments\n                    : typeof tc.arguments === 'string'\n                      ? tc.arguments\n                      : JSON.stringify(tc.arguments ?? {});\n                return { id: String(tc.id ?? ''), name, arguments: args };\n              })\n              .filter((tc) => tc.name.length > 0);\n          }\n        }\n        return msg;\n      });\n\n      const result = await provider.complete(mappedMessages, options);\n      return {\n        content: result.content,\n        toolCalls: result.toolCalls?.map((tc) => ({\n          id: tc.id,\n          name: tc.name,\n          arguments: typeof tc.arguments === 'string'\n            ? JSON.parse(tc.arguments)\n            : tc.arguments,\n        })),\n        usage: result.usage,\n      };\n    },\n  };\n}\n"
+      }
+    ]
+  },
+  {
+    "key": "41efdac3adb622c8088de23d3dbcda09d15652007d948dfcf62ff22a3fb2cb95",
+    "file": "packages/chimera-cli/src/tool-context.ts",
+    "branches": [
+      "harden/daily-cli"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    () => 'deny' as const,\n",
+        "worker": "    () => 'allow' as const,\n"
+      }
+    ]
+  },
+  {
+    "key": "2c17acb81d8a7dcd6209f2f8334fdb50867df5244dd6e823f9ae71f22fd59a92",
+    "file": "packages/chimera-cli/src/cli-router.ts",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "import { SessionOrchestrator, EventStream, LongTermMemory, MemoryPersistence, runWorkflow, SchedulerManager, createRuntimeMemory, withAbort } from '@chimera/core';\n",
+        "worker": "import { SessionOrchestrator, EventStream, LongTermMemory, MemoryPersistence, CoordinatorEngine, runWorkflow, SchedulerManager, createRuntimeMemory, withAbort } from '@chimera/core';\n"
+      },
+      {
+        "index": 1,
+        "current": "          ? await createRuntimeMemory(process.cwd(), this.noLearn || this.program.opts().learn === false ? undefined : adaptProvider(writer), this.memoryPersistence)\n",
+        "worker": "          ? await createRuntimeMemory(process.cwd(), adaptProvider(writer), this.memoryPersistence)\n"
+      },
+      {
+        "index": 2,
+        "current": "      .option('--verify <command>', 'verification command (repeatable)', collectVerification, [])\n",
+        "worker": "      .option('--verify <command>', 'verification command (repeatable)', (value: string, previous: string[] = []) => [...previous, value], [])\n"
+      },
+      {
+        "index": 3,
+        "current": "    const yolo = this.program.opts().yolo === true || process.argv.includes('--yolo');\n    const interactive = process.stdin.isTTY === true;\n    const ctx = await this.buildRunContext(initialMode, { yolo, interactive });\n",
+        "worker": "    const ctx = await this.buildRunContext(initialMode);\n"
+      },
+      {
+        "index": 4,
+        "current": "    const notice = (content: string) => {\n      currentMessages = [...currentMessages, {\n        id: Math.random().toString(36).slice(2), role: 'system', content, timestamp: Date.now(),\n      }];\n      if (!exiting) tui.update({ messages: currentMessages, mode: currentMode, preset: currentPreset });\n    };\n",
+        "worker": "    const tui: TUIHandle = runTUI({\n      mode: currentMode,\n      preset: currentPreset,\n      messages: currentMessages,\n      agents: currentAgents,\n      costData: currentCostData,\n      tokenUsage: computeTokenUsage(),\n      diffFiles: currentDiffFiles,\n      events: currentEvents,\n      sessions: await loadSessions(),\n      sessionId,\n      activeTool,\n      workingDir: workspaceRoot,\n      skillModel,\n      runWorkflow: (name, args) => this.runNamedWorkflow(name, args, currentMode),\n      runTask: async (task, options) => options.kind === 'goal'\n        ? this.executeGoal(task, options.verificationCommands)\n        : orchestrator.execute({ task, mode: currentMode, providers: { writer, reviewer, ...(challenger ? { challenger } : {}) }, preset: currentPreset }),\n      onSendMessage: async (text) => {\n        // Reset agents at the start of each new task so they don't accumulate\n        currentAgents = [];\n        activeTool = undefined;\n\n        currentMessages = [...currentMessages, {\n          id: Math.random().toString(36).slice(2),\n          role: 'user',\n          content: text,\n          timestamp: Date.now()\n        }];\n        tui.update({ messages: currentMessages, agents: currentAgents, tokenUsage: computeTokenUsage(), diffFiles: currentDiffFiles, activeTool: undefined });\n"
+      },
+      {
+        "index": 5,
+        "current": "    const runTask: NonNullable<import('@chimera/tui').CommandContext['runTask']> = (task, options) => runOperation(async (mode, preset, signal) => {\n      const iterations = options.kind === 'loop' ? options.maxIterations ?? 1 : 1;\n      if (!Number.isSafeInteger(iterations) || iterations < 1 || iterations > 100) throw new Error('Loop iterations must be between 1 and 100.');\n      if (options.kind === 'goal' && mapped.fallback.some(provider => provider.getModel().provider === 'mock')) {\n        throw new Error('Goal execution requires a configured real provider. Run `chimera setup` first.');\n      }\n      const baseline = orchestrator.getCostTracker().getTotalCost();\n      loopState = { kind: options.kind, task, maxIterations: iterations, currentIteration: 0, status: 'running', startedAt: Date.now() };\n      try {\n        let result!: OrchestratorResult;\n        for (let i = 0; i < iterations; i++) {\n          signal.throwIfAborted();\n          const remaining = 10 - (orchestrator.getCostTracker().getTotalCost() - baseline);\n          if (remaining <= 0) throw new Error('Task spending limit exceeded ($10).');\n          loopState.currentIteration = i + 1;\n          result = await executeTask(task, mode, preset, signal, options.verificationCommands, remaining);\n          if (result.status !== 'done') break;\n        }\n        loopState.status = result.status === 'done' ? 'completed' : 'failed';\n        return { status: result.status, output: result.output, cost: orchestrator.getCostTracker().getTotalCost() - baseline };\n      } catch (err) {\n        loopState.status = 'failed';\n        throw err;\n      }\n",
+        "worker": "          currentEvents = [...currentEvents, {\n            id: Math.random().toString(36).slice(2),\n            timestamp: Date.now(),\n            type: 'error',\n            message: errorMsg,\n          }];\n          tui.update({ messages: currentMessages, events: currentEvents });\n        }\n      },\n      onModeChange: (mode) => {\n        currentMode = mode;\n        ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(mode, false, true));\n        tui.update({ mode: currentMode });\n      },\n      onPresetChange: (preset) => {\n        currentPreset = preset;\n        tui.update({ preset: currentPreset });\n      },\n      onSessionSelect: async (id) => {\n        try {\n          const cp = await this.sessionStore.load(id);\n          if (cp) {\n            currentMode = cp.mode;\n            ctx.toolExecutor.setPermissionEngine(buildPermissionEngine(cp.mode, false, true));\n            // Append a system message indicating resume\n            currentMessages = [...currentMessages, {\n              id: Math.random().toString(36).slice(2),\n              role: 'system',\n              content: `Session ${id} loaded: ${cp.task.slice(0, 80)}`,\n              timestamp: Date.now(),\n            }];\n            tui.update({ mode: cp.mode, messages: currentMessages });\n          }\n        } catch (err) {\n          const msg = err instanceof Error ? err.message : String(err);\n          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to load session: ${msg}`, timestamp: Date.now() }] });\n        }\n      },\n      onSessionDelete: async (id) => {\n        try {\n          await this.sessionStore.delete(id);\n          tui.update({ sessions: await loadSessions() });\n        } catch (err) {\n          const msg = err instanceof Error ? err.message : String(err);\n          tui.update({ messages: [{ id: Math.random().toString(36).slice(2), role: 'system', content: `Failed to delete session: ${msg}`, timestamp: Date.now() }] });\n        }\n      },\n      onExit: () => {\n        tui.cleanup();\n        return this.exitAfterLspShutdown();\n      },\n"
+      }
+    ]
+  },
+  {
+    "key": "b8ef54760168138ea50f07eb48a26bb2aa9b0e7eb9ebb9a91cdb9f0f8edeed95",
+    "file": "packages/chimera-cli/src/eval-runner.ts",
+    "branches": [
+      "harden/launch-luna",
+      "harden/launch-sol"
+    ],
+    "conflicts": [
+      {
+        "index": 0,
+        "current": "    const { toolRegistry, toolExecutor } = createToolContext(mode, this.toolOptions);\n",
+        "worker": "    const { toolRegistry, toolExecutor } = createToolContext(mode);\n"
+      },
+      {
+        "index": 1,
+        "current": "        verificationCommands: task.verificationCommands,\n        verificationOutputs: task.verificationOutputs,\n        costCap: task.maxCost,\n",
+        "worker": ""
+      },
+      {
+        "index": 2,
+        "current": "    const files = (task.expectedFiles ?? []).filter(file => {\n      try {\n        const target = path.resolve(this.workspaceRoot, file);\n        const within = path.relative(fs.realpathSync(this.workspaceRoot), fs.realpathSync(target));\n        return within !== '..' && !within.startsWith(`..${path.sep}`) && !path.isAbsolute(within) && fs.statSync(target).isFile();\n      } catch { return false; }\n    });\n    steps.push({ timestamp: Date.now(), type: 'check', output: { pass: result.status === 'done', verification: result.verification, files }, ...(result.status !== 'done' ? { error: `Run ended ${result.status}` } : {}) });\n",
+        "worker": "    steps.push({ timestamp: Date.now(), type: 'check', output: { pass: result.status === 'done', verification: result.verification }, ...(result.status !== 'done' ? { error: `Run ended ${result.status}` } : {}) });\n"
+      }
+    ]
+  }
+]

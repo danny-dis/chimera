@@ -1,0 +1,62 @@
+# OPENCODE LSP research — Chimera LSP intelligence lane
+
+Date: 2026-10-11. HEAD `0624d6b` (`feat/chimera-next-generation-coding-agent`).
+Scope: research only. No source/config/test edits, no commits, no installs.
+Method: source read-only + GitNexus graph (`chimera` repo) + primary docs + bounded safe commands (explicit workdir `C:/Users/pc/Documents/projects/chimera`).
+
+## Primary sources (exact URLs, retrieved 2026-10-11)
+
+- P1: OpenCode LSP servers — https://opencode.ai/docs/lsp/ — read OK. Key facts: LSP disabled by default; servers start on file-extension match when requirements met; built-in table maps extensions to commands (typescript entry requires `typescript` dep in project); config `lsp: true|{}|false`, per-server `command/extensions/env/initialization/disabled`; `OPENCODE_DISABLE_LSP_DOWNLOAD` gates auto-download. "How It Works" is 2 steps (extension check, start server). "Best Practices" warns servers go stale, cost memory, slow agents — prefers lint/typecheck CLI fed back into the loop, LSP only where it earns its place.
+- P2: LSP 3.17 specification — https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/ — TOC + base protocol read OK (full page ~360KB, truncated at fetch). Confirms lifecycle `initialize → initialized … shutdown → exit`, header `Content-Length` + JSON-RPC content part, sync `textDocument/didOpen|didChange|didClose|didSave`, push `textDocument/publishDiagnostics` (+ pull `textDocument/diagnostic` in 3.17), features `textDocument/definition|references|hover|documentSymbol`, `workspace/symbol`.
+- Context: `research/CHIMERA-DAILY-DRIVER-RESEARCH.md` (2026-10-09 audit) and `research/oct11/BRIEF-opencode.md` (this lane).
+
+## What Chimera has (file:line evidence, reached vs exported)
+
+`packages/chimera-lsp` (`@chimera/lsp@0.5.7`, deps `vscode-languageserver-protocol@3.17.5`, `vscode-jsonrpc`, `vscode-uri`, `zod`, `yaml`) exports `ChimeraLspService` (`src/lsp-service.ts:54`, `src/index.ts:1`), config (`src/config.ts`), URI helpers (`src/uri.ts`), matcher (`src/server-config.ts`), diagnostics (`src/diagnostics.ts`), connection (`src/connection.ts`). GitNexus: only incoming caller of `ChimeraLspService` is `getOrCreateLspService`; `lspTool` upstream impact LOW / 0 tracked dependents (static `allTools` array edge, not call edge) — blast radius of reading is nil; edits would still need per-symbol impact per mandate.
+
+Reached (wired in production path): `CliRouter.buildRunContext` registers `allTools` including `lspTool` (`packages/chimera-cli/src/cli-router.ts:355-357`; `packages/chimera-tools/src/index.ts:124-156`), passes `lspDiagnostics: (file) => getDiagnosticsForFile(process.cwd(), file)` into `SessionOrchestrator` (`cli-router.ts:416`); orchestrator surfaces post-edit `lsp_diagnostics` event best-effort (`packages/chimera-core/src/session-orchestrator.ts:2888-2903`); `write_file`/`edit_block`/`search_replace`/`apply_patch` call `syncLspDocument` after writes (`chimera-tools/src/tools/filesystem.ts:320`, `tools/edit.ts:272-276,406,601`); `syncLspDocument` no-ops when no service exists (`lsp-registry.ts:51-59`). Dispose reached on TUI `onExit` and REPL `close` (`cli-router.ts:1488,1935`) plus `process.on('exit')` (`lsp-registry.ts:72`).
+Exported but thin: `ContextIntelligence` LSP wrapper (`chimera-core/src/services/context-intelligence.ts:49-93`) — setter/flag only, no production wiring found.
+
+## Protocol handling detail
+
+- initialize/open/change (`lsp-service.ts:237-238,269-287,181-197`): `initialize` sends `processId`, `rootUri`, minimal capabilities (sync, definition `linkSupport`, references, hover md/plaintext, hierarchical documentSymbol, workspace symbol) — no `workspaceFolders`, no `initializationOptions` passthrough (OpenCode P1 supports per-server `initialization`), no `trace`/`clientInfo`. `didOpen` sends full text + `languageId` map (`:405-422`, 12 extensions + plaintext fallback). `didChange` sends full text with `version++`. No `didClose`, no `didSave`/`willSave`, no pull `textDocument/diagnostic`.
+- URI/Windows (`uri.ts:4-24`, `connection.ts:76-81`): `vscode-uri` `URI.file/fsPath` round-trip; absolute detection covers drive-letter, UNC, POSIX; `resolveCwd` same. Unit tests assert Windows prefix only (`__tests__/uri.test.ts:20-24`) — no round-trip-with-spaces case.
+- Spawn (`connection.ts:58-74`): `spawn(command, args, {cwd, env: {...process.env, ...config.env}, shell: isWindows, windowsHide: true})`, then `connection.listen()` before `initialize` (correct order). No spawn-error listener, no stderr capture, no request timeout, no restart/backoff.
+- shutdown (`lsp-service.ts:294-314`): `shutdown` request (failures swallowed) → `exit` notification → `dispose()` → `child.kill()`. No kill timeout/escalation; `process.on('exit')` handler calls sync `disposeAllLspServices` whose async `dispose()` promises are dropped (`lsp-registry.ts:61-70`).
+- Tools (`chimera-tools/src/tools/lsp.ts:77-149`): 5 ops — `goToDefinition`, `findReferences`, `hover`, `documentSymbol`, `workspaceSymbol` (+ diagnostics via separate `getDiagnosticsForFile`, `lsp-diagnostics.ts:31-43`). 1-based line/character → 0-based `toPosition` (`lsp-service.ts:317-319`); schema requires positive ints so line 1 maps to 0 correctly.
+- Absent-server behavior (good, silent): `ensureFile` returns non-ready server (`:199-210`); every op guards `if (!server?.connection) return []|null` (`:115,131,142,157`); `workspaceSymbols` skips non-ready servers (`:171`); `getDiagnosticsForFile`/`syncLspDocument` swallow errors to `[]`/no-op. Nothing throws to the agent loop — but nothing tells it the server is missing either (no `absent/unavailable` signal).
+- Permission gating: `lspTool` is `permissionLevel: 'read'`, `isReadOnly/isConcurrencySafe: true` (`lsp.ts:84,147-148`). Under current `buildRunContext` allow-all callback (`cli-router.ts:349-353`, cf. daily-driver P0) every tool including `lsp` auto-allows. Deeper gap: server *spawn* is gated only by the tool call, not by trust — workspace `.chimera/config.yaml` supplies an arbitrary `command` (`config.ts:33-48`, `lsp-registry.ts:41-44` → `spawn`), with no workspace-trust check before exec. A hostile repo config = command execution via a "read" tool.
+
+## Installed server availability (measured, nothing installed)
+
+- `typescript-language-server@5.3.0` present at `packages/chimera-tools/node_modules/.bin/` (`.CMD`/`.ps1`/bin + `lib/cli.mjs` confirmed; `--version` → `5.3.0`). Declared in `packages/chimera-tools/package.json:31` (`^5.3.0`). Registry resolves `node <resolved bin/cli.mjs> --stdio` then bare `typescript-language-server` fallback (`lsp-registry.ts:9-21`).
+- `typescript` compiler package NOT under `packages/chimera-tools/node_modules` (resolve probe failed) — tsserver backing comes from wherever the language server finds it (workspace); OpenCode P1's "typescript dep in project" requirement applies here too and is undocumented in Chimera.
+- `pylsp`, `rust-analyzer`, `gopls`: `where` finds none on PATH. Only the TS path is executable today; every other language is config-and-binary dependent.
+- Worktrees: `.worktrees/daily-core|daily-cli|daily-tools` all sit at `0624d6b`; `git diff HEAD..harden/daily-tools -- <lsp paths>` is empty — no LSP WIP to preserve or reconcile.
+
+## Test gaps (reached vs proven)
+
+Pure unit tests (no server): `uri/config/server-config/diagnostics` — solid for matching, sorting, formatting. Real-protocol tests: `packages/chimera-tools/src/__tests__/lsp-tool.test.ts` spawns the REAL `typescript-language-server.CMD` (2s sleeps) and proves `ready` status, `documentSymbols` contains `greet`/`answer`, hover contains `add`, registry-path `goToDefinition` resolves into `foo.ts`, hover non-empty — genuine `initialize/didOpen/definition/hover/documentSymbol` evidence, not a mock. Missing: diagnostics push-wait (no `publishDiagnostics` test — the race below is untested), absent-server test, shutdown/error-status test, `documentSymbol.filePath` assertion (would catch gap G2), Windows space-path round-trip, permission/trust test for config `command`, multi-server `workspaceSymbol` fan-out.
+
+## Smallest proven gaps (ranked, each directly observed)
+
+- G1 error status clobbered — `lsp-service.ts:240-244` sets `status='error'+error`, then `stopServer` (`:294-295`) unconditionally sets `'stopped'`. `status()` can never report `error`. Fix: set `stopped` only on clean dispose; preserve `error` + message. Acceptance: spawn `command:'definitely-missing-binary-xyz'` → `status()` shows `error` with message, no throw.
+- G2 documentSymbol filePath garbage — `:368` builds hierarchical-symbol ranges against `'file://unused'`, so every `documentSymbol.filePath` is a relative-ized non-path. Fix: thread the requesting document URI through `normalizeDocumentSymbols`. Acceptance: real-server `documentSymbols` on fixture returns `filePath` ending with the fixture name.
+- G3 diagnostics race — `getDiagnostics` (`:107-111`) opens the doc then reads the push-cache synchronously; the server's `publishDiagnostics` arrives later, so the first post-edit read is `[]` and the orchestrator hook (`session-orchestrator.ts:2889-2903`) silently emits nothing. No pull fallback. Fix: bounded poll (e.g. ≤5s, 100ms steps) for diagnostics of the requested URI after open/change; keep best-effort. Acceptance: fixture with a type error → `getDiagnostics` resolves non-empty within 5s on the real server.
+- G4 untrusted config command execution — `.chimera/config.yaml → loadLspConfig → spawn` has no trust gate (see Permission gating). Fix: require workspace trust / explicit approval before spawning a configured command; default TS fallback stays read-safe. Acceptance: untrusted fixture with hostile `command` → server NOT spawned under restricted policy (status stays `idle`, tool returns explicit `unavailable`, no process created).
+- G5 `workspaceSymbols` re-runs full `start()` per query (`:168-169`). Fix: ensure-started-once guard. Acceptance: two `workspaceSymbol` calls → one `initialize` per server (factory spy count).
+- G6 shutdown hygiene — no request timeout, no kill escalation, exit-handler drops promises. Fix: `shutdown` timeout + `SIGKILL` escalation + awaited dispose in CLI paths (keep exit-handler best-effort). Acceptance: `dispose()` resolves, child PID gone, no orphan `typescript-language-server` after test.
+
+## Smallest working TS LSP path + REAL acceptance (no canned mock)
+
+Keep `ChimeraLspService` + `resolveDefaultLspConfig` TS fallback + `lspTool` + `syncLspDocument`; do NOT add languages, auto-install, or framework. Order: G1+G2 (correctness lies) → G3 (diagnostics actually arrive) → G4 (trust before spawn) → G5+G6 (hygiene). Executable acceptance (real `typescript-language-server@5.3.0` via repo `.bin`, Windows CMD): mkdtemp fixture (`tsconfig.json` strict + `package.json` + `a.ts` with one type error + `b.ts` importing it); `start()` → status `ready`; `documentSymbols(a.ts)` names + `filePath` ends `a.ts`; `goToDefinition` from `b.ts` import lands in `a.ts`; `hover` non-empty; `getDiagnostics(a.ts)` non-empty ≤5s; `status()` error case for bad binary; `dispose()` leaves no child process. Run twice (flap check on the 2s-startup sleeps). Anything asserting against a fake `connectionFactory` counts as plumbing only, not protocol proof.
+
+## Proposed file ownership (implementation phase)
+
+- `packages/chimera-lsp/src/lsp-service.ts` — G1 status, G2 symbol URI, G3 poll, G5 start-guard, `initializationOptions` passthrough, `didClose`.
+- `packages/chimera-lsp/src/connection.ts` — request timeout, spawn-error/stderr capture, kill escalation.
+- `packages/chimera-lsp/src/config.ts` + `packages/chimera-tools/src/lsp-registry.ts` — G4 trust gate, TS-backing requirement doc, dispose awaiting.
+- `packages/chimera-tools/src/tools/lsp.ts` + `lsp-diagnostics.ts` — explicit `unavailable` signal (keep silent-fallback for hooks), `workspaceSymbol` query validation.
+- `packages/chimera-cli/src/cli-router.ts` — awaited dispose in all exit paths; permission-profile conformance for `lsp` (with daily-driver P0 fix).
+- Tests only: `packages/chimera-tools/src/__tests__/lsp-tool.test.ts` (extend real-server: diagnostics poll, error status, filePath assert), new `lsp-trust.test.ts`, `packages/chimera-lsp/src/__tests__/uri.test.ts` (space-path round-trip).
+- Out of scope: new languages, auto-download, server management UI, `ContextIntelligence` rewiring, orchestrator repair loop.

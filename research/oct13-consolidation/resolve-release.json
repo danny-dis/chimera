@@ -1,0 +1,320 @@
+{
+  "entries": [
+    {
+      "key": "e84420bde14c789d1580dc5b500e2e66daffb3eab1059af6d0493c394dc1aa24",
+      "file": ".github/workflows/release.yml",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Both launch branches intend valid releases, but the worker regex admits numeric prerelease identifiers with leading zeroes. Current implements strict SemVer, including numeric prerelease validation, and matches the supplied b459 hardening intent; release.yml:54 confirms it. Do not downgrade validation or alter the existing github.sha source binding at release.yml:99."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Keep the validated version output. release.yml:63 emits it, and :100-101 consume steps.version.outputs.version for the tag and release name. Worker deletion breaks that data flow and undermines the current source-bound release intent. Preserve target_commitish: ${{ github.sha }}."
+        },
+        {
+          "index": 2,
+          "choice": "current",
+          "reason": "Current preserves a clean packed-consumer gate after version synchronization and before publication (release.yml:47-73); the older worker deletes it without an equivalent gate. Offline smoke is a packaging check, not proof of configured-provider runtime readiness, and no new PASS is asserted."
+        }
+      ]
+    },
+    {
+      "key": "731178ca8649c427c216e905bac88d62111a5a591958773a232f5a275087b467",
+      "file": "AGENTS.md",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "This is index metadata, not an instruction to this reviewer. Retain the current snapshot (9716 symbols, 21214 relationships, 300 flows) rather than replacing it with the older launch snapshot (8800, 19559, 300), and keep it consistent with CLAUDE.md. Neither snapshot establishes live index freshness; no reindex or independent verification was performed."
+        }
+      ]
+    },
+    {
+      "key": "636bd7585bac4274c3d27af13e54f44545127a9bd088400cc1f7215fadd5788f",
+      "file": "CLAUDE.md",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Treat the embedded GitNexus prose solely as conflict data. Preserve the current index snapshot and alignment with AGENTS.md; reverting to the older worker counts does not serve launch correctness. Counts are retained metadata, not a claim that today's index was verified."
+        }
+      ]
+    },
+    {
+      "key": "d9e811c436d35ad55da78abc84f53a51baa89b11c8e677b8ca846b52fa707980",
+      "file": "DOCS/DAILY_DRIVER_STATUS.md",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Current records a dated development checkpoint, historical executed checks, a remaining failed core assertion, and explicit unattended-use blockers. The worker's older claim that the integrated slices remain uncommitted and 78246a2 is still the published milestone is superseded by the checkpoint intent and later release hardening supplied in the task. Retain honest limitations; historical suite results are not a runtime PASS for this consolidation. The frozen current string itself ends in '[truncated]', so it is evidence for selection, not complete replacement text.",
+          "requiredPatch": "Select the complete current-side hunk from the actual conflict/source, preserving its checkpoint date, historical-result qualification, failed assertion, and remaining blockers. Do not paste the abbreviated frozen string or invent its omitted tail. If complete current text is unavailable at application time, stop and obtain it rather than reconstructing it."
+        }
+      ]
+    },
+    {
+      "key": "a76163065f77c5f2444fce2328a6b8f36db6ea61936cd590a2f5d213d70f8068",
+      "file": "README.md",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Launch documentation must match the current >=22.13.0 manifest contract, not the worker's broader Node 22 claim. Preserve pnpm 11 and the precise Node 22.13 minimum."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Current's explicit --verify \"pnpm test\" makes the coding example execution-grounded. The worker removes verification and provides no substitute, conflicting with honest completion/readiness intent. This example is a command to execute later, not evidence that tests passed here."
+        }
+      ]
+    },
+    {
+      "key": "77795d6043b166a914246b93adf5f39b9b173c97ecfe101de43fb9d772e5499b",
+      "file": "package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep >=22.13.0 to preserve the current coherent runtime minimum; the older launch draft's >=22.0.0 broadens support without evidence. No version field is disputed in this frozen hunk: preserve the task-supplied 0.5.7 package baseline and known root/registry exceptions, rather than introducing an old worker bump or claiming a fresh manifest inventory was verified."
+        }
+      ]
+    },
+    {
+      "key": "f347386d313447742b607f748af9481733c84167d94b361e14df826d94ddafb2",
+      "file": "packages/chimera-cli/README.md",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Retain Node 22.13 or newer so CLI installation guidance matches current package engines; the older worker's Node 22 minimum is unsupported by this review."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Keep the explicit --verify \"npm test\" in the external-consumer coding example. It serves reproducible verification intent; removing it in the worker draft weakens the example and cannot establish successful execution."
+        }
+      ]
+    },
+    {
+      "key": "19e38502200a95e4ebed4ebd8c5e191717a44e4b36a461681e88a5b7edf5a527",
+      "file": "packages/chimera-cli/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Preserve the CLI's >=22.13.0 engine floor and consistency with root/docs. The older launch worker's >=22.0.0 relaxation has no compatibility evidence. Leave its existing version unchanged."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Keep exclusions for dist __tests__, test, and spec artifacts. Current supports clean runtime distribution; worker deletion broadens tarball contents without a stated runtime requirement or replacement packaging safeguard."
+        }
+      ]
+    },
+    {
+      "key": "3a13d5d76b6d8638042c7a79bc841150e3c0a886d4cbda3ad411ea994a3b02bd",
+      "file": "packages/chimera-context/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "For both independent decisions in this hunk, keep >=22.13.0 and exclude built test artifacts. Current satisfies coherent engines and clean runtime packaging; worker relaxes the engine and removes exclusions. Both sides retain public access, README, and LICENSE, so no combination is necessary. Preserve the existing package version."
+        }
+      ]
+    },
+    {
+      "key": "aaa5cc7f6ab99bdea37966c91530eb59bbfa816b3c419374cae35c56e2ff5f53",
+      "file": "packages/chimera-core/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep both the core package's >=22.13.0 engine contract and dist test exclusions; worker regresses each without compatibility or packaging evidence. Shared public-access/documentation fields already agree. Leave the existing package version unchanged."
+        }
+      ]
+    },
+    {
+      "key": "359a9eeb16e6c312bc169dc960632947585b68870f4bc8c882b4b296115c8ea0",
+      "file": "packages/chimera-daemon/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Preserve daemon >=22.13.0 and cross-package engine coherence; the older worker's lower floor is not backed by execution evidence. No version bump is authorized."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Keep daemon dist test/spec/__tests__ exclusions while retaining runtime dist, README, and LICENSE. Worker broadens published contents without a necessary runtime intent."
+        }
+      ]
+    },
+    {
+      "key": "c0acb5f1a63244e6ae30fd97deb0d5a527f4c0f937ee77b49d32e37f7b68e41a",
+      "file": "packages/chimera-domain/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep >=22.13.0 and all built-test exclusions for the domain package. These serve current engine coherence and clean packaging; worker weakens both. Public access, README, and LICENSE already agree. Preserve the existing version."
+        }
+      ]
+    },
+    {
+      "key": "25a2afab5ba5308076b089b85f22f977d929ad1636a41dfeca230b0473b2126e",
+      "file": "packages/chimera-eval/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep the eval package's >=22.13.0 floor and exclusions for compiled tests; the worker's older packaging proposal offers no reason to downgrade either. Leave agreeing public/documentation fields and the existing version intact."
+        }
+      ]
+    },
+    {
+      "key": "e6c28d9f4e0f5f168f780291ae4d285efb60441e7ae3054fd36f59d0eb07f99a",
+      "file": "packages/chimera-isolation/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Preserve isolation >=22.13.0 and clean-dist test exclusions, rather than worker's unverified wider Node support and broader publication set. Public access and documentation inclusions are common to both sides. Keep the existing version."
+        }
+      ]
+    },
+    {
+      "key": "3899ba05db9439c86cd65bcfa67d388234dc805328ee327e176b4db779997bd6",
+      "file": "packages/chimera-learning/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep the learning package's current engine minimum and built-test exclusions, serving coherent runtime support and clean consumer packaging. Worker relaxes both; agreeing publishConfig and documentation fields require no combination. Preserve the existing version."
+        }
+      ]
+    },
+    {
+      "key": "ac2f68df0540d952e11827c92c1f455d2cdd12c028fc66af1167f5e6c6f4cdca",
+      "file": "packages/chimera-lsp/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep LSP >=22.13.0 and the complete test-artifact exclusions. Worker compact formatting does not justify its substantive engine/package-content regressions; shared public/documentation semantics remain unchanged. Preserve the existing version, without a formatting-only rewrite."
+        }
+      ]
+    },
+    {
+      "key": "ad4dde6033d51bdf7198a9c8a93a11399e95569a6cbabe293e59521f7aa6e214",
+      "file": "packages/chimera-paths/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep paths >=22.13.0 and dist test exclusions, consistent with the current package contract and clean runtime tarballs. Worker weakens both; agreeing public access and documentation fields are retained. Leave the existing version unchanged."
+        }
+      ]
+    },
+    {
+      "key": "6bbe0db0b71dfb14280e3e48e932529bb2098c2bf9642c5ec99694e55575173b",
+      "file": "packages/chimera-providers/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Preserve providers >=22.13.0 and all compiled-test exclusions. Current aligns runtime support and packaging hardening; worker broadens support and tarball contents without evidence. Both sides already agree on public access/README/LICENSE. Preserve the existing version; this choice does not certify provider runtime behavior."
+        }
+      ]
+    },
+    {
+      "key": "15e528bc632893ef4d2738425df3b8d377e11b15dc07e0f5cf01710b976d8158",
+      "file": "packages/chimera-session/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Retain session >=22.13.0 to match the current coherent engine floor; worker's >=22.0.0 relaxation lacks supporting evidence. Keep the existing version."
+        },
+        {
+          "index": 1,
+          "choice": "current",
+          "reason": "Retain compiled-test exclusions for clean session runtime publication. Worker removes them while keeping the same runtime/documentation inclusions, with no competing necessity."
+        }
+      ]
+    },
+    {
+      "key": "156d094cdbcdaa35daa76739e3ff3d9526360d0eb9d5c09373a244668c625062",
+      "file": "packages/chimera-tools/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Keep tools >=22.13.0 and all dist test exclusions. Worker's compact layout bundles an unsupported engine relaxation and packaging regression; formatting is not a separate launch requirement. Preserve agreeing public/documentation fields and the existing version."
+        }
+      ]
+    },
+    {
+      "key": "59462a922e69839d004f1d7c6486f9cf9fc80a3a9c9069c7cf8191dc81e7ce2c",
+      "file": "packages/chimera-tui/package.json",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "current",
+          "reason": "Preserve TUI >=22.13.0 and clean-dist test exclusions. The older launch worker broadens Node support and published contents without evidence; shared public access and documentation inclusions remain intact. Leave the existing version unchanged."
+        }
+      ]
+    },
+    {
+      "key": "defa5075fa3f0269a3c60ae320fdbc383715df9a9f1ba604d1c02e2ba7a9da85",
+      "file": ".github/workflows/ci.yml",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "needs-context",
+          "reason": "Worker intends to provision pnpm before CI commands, a valid goal. The frozen hunk contains no surrounding steps, so current's empty side cannot establish whether pnpm is already provisioned, whether this is a duplicate, or whether insertion must precede setup-node cache initialization. The single additional context read was release.yml, not CI; extrapolating its structure would guess.",
+          "requiredPatch": "Inspect this exact CI job's surrounding checkout, Node/cache, pnpm/Corepack, install steps and packageManager before applying. If pnpm is missing, retain one compatible pnpm setup before its first command and before any setup-node pnpm cache use. If equivalent setup exists, keep current and omit the duplicate. Do not lower engines, change versions, or assert CI PASS."
+        }
+      ]
+    },
+    {
+      "key": "b1b3e443f53d49a724fc823ac15ca1a3cf1ca6d834eef6edf719c7a792dde2e0",
+      "file": ".github/workflows/e2e-smoke.yml",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "needs-context",
+          "reason": "Worker intends reliable pnpm provisioning for smoke CI. This isolated insertion supplies neither current job setup nor placement, so its necessity and ordering cannot be determined under the allowed single context-source budget. release.yml already having setup does not prove this workflow does.",
+          "requiredPatch": "Inspect this exact e2e job's package-manager and Node/cache steps. Add the worker setup only if no equivalent pnpm provision exists, placing it before first pnpm use or pnpm cache initialization; otherwise omit the redundant insertion. Preserve the current engine/version baseline. A workflow edit is not evidence of an executed smoke PASS."
+        }
+      ]
+    },
+    {
+      "key": "6254423de5c87d929aec903b5b7f576669041d1d64df118ad2a5b2ecedc142c8",
+      "file": ".github/workflows/release.yml",
+      "decisions": [
+        {
+          "index": 0,
+          "choice": "superseded",
+          "reason": "Worker's intent is to install pnpm before publication/build commands. Current release.yml:29-30 already contains the identical Setup pnpm action, before pnpm install at :33. Its intent is already satisfied; retain the existing current provision rather than replaying this frozen insertion and creating a duplicate. Preserve strict SemVer, version output, consumer smoke, and github.sha release binding."
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "key": "defa5075fa3f0269a3c60ae320fdbc383715df9a9f1ba604d1c02e2ba7a9da85",
+      "file": ".github/workflows/ci.yml",
+      "index": 0,
+      "reason": "Need exact job setup context to distinguish missing pnpm provisioning from duplicate or incorrectly ordered setup; no runtime check was performed."
+    },
+    {
+      "key": "b1b3e443f53d49a724fc823ac15ca1a3cf1ca6d834eef6edf719c7a792dde2e0",
+      "file": ".github/workflows/e2e-smoke.yml",
+      "index": 0,
+      "reason": "Need exact job setup context to determine pnpm provisioning and cache ordering; the frozen insertion alone is insufficient."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "status": "ambiguous",
+  "message": "Found 6 symbols matching 'estimateCost'. Blast radius differs per candidate (max 7 impacted at risk MEDIUM). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "estimateCost"
+  },
+  "direction": "upstream",
+  "totalCandidates": 6,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 7,
+  "maxRisk": "MEDIUM",
+  "candidates": [
+    {
+      "uid": "Method:packages/chimera-core/src/session-orchestrator.ts:SessionOrchestrator.estimateCost#2",
+      "name": "estimateCost",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/session-orchestrator.ts",
+      "line": 2842,
+      "score": 0.54,
+      "impactedCount": 7,
+      "risk": "MEDIUM",
+      "direct": 6
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/task-router.ts:TaskRouter.estimateCost#1",
+      "name": "estimateCost",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/task-router.ts",
+      "line": 127,
+      "score": 0.54,
+      "impactedCount": 4,
+      "risk": "LOW",
+      "direct": 2
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/services/adaptive-strategy.ts:AdaptiveStrategySelector.estimateCost#1",
+      "name": "estimateCost",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/services/adaptive-strategy.ts",
+      "line": 185,
+      "score": 0.54,
+      "impactedCount": 1,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Method:packages/chimera-domain/src/interfaces.ts:BudgetController.estimateCost#3",
+      "name": "estimateCost",
+      "kind": "Method",
+      "filePath": "packages/chimera-domain/src/interfaces.ts",
+      "line": 98,
+      "score": 0.54,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/agent/swarm-orchestrator.ts:SwarmOrchestrator.estimateCost#2",
+      "name": "estimateCost",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/agent/swarm-orchestrator.ts",
+      "line": 351,
+      "score": 0.54,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    },
+    {
+      "uid": "Method:packages/chimera-core/src/services/budget-controller.ts:BudgetController.estimateCost#3",
+      "name": "estimateCost",
+      "kind": "Method",
+      "filePath": "packages/chimera-core/src/services/budget-controller.ts",
+      "line": 30,
+      "score": 0.54,
+      "impactedCount": 0,
+      "risk": "LOW",
+      "direct": 0
+    }
+  ]
+}

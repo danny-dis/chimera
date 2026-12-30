@@ -1,0 +1,20 @@
+{
+  "target": {
+    "id": "Const:packages/chimera-core/src/workflow/builtins/index.ts:BUILT_IN_WORKFLOWS",
+    "name": "BUILT_IN_WORKFLOWS",
+    "type": "",
+    "filePath": "packages/chimera-core/src/workflow/builtins/index.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": []
+}

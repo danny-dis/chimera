@@ -1,0 +1,82 @@
+{
+  "status": "ambiguous",
+  "message": "Found 12 symbols matching 'adaptProvider' (showing 6 of 12). Blast radius differs per candidate (max 2 impacted at risk LOW). Disambiguate with target_uid (or file_path/kind) for a single authoritative result.",
+  "target": {
+    "name": "adaptProvider"
+  },
+  "direction": "upstream",
+  "totalCandidates": 12,
+  "impactedCount": 0,
+  "risk": "UNKNOWN",
+  "maxImpactedCount": 2,
+  "maxRisk": "LOW",
+  "candidatesTruncated": true,
+  "candidates": [
+    {
+      "uid": "Function:scripts/probe.mjs:adaptProvider",
+      "name": "adaptProvider",
+      "kind": "Function",
+      "filePath": "scripts/probe.mjs",
+      "line": 24,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/build-loop.mjs:adaptProvider",
+      "name": "adaptProvider",
+      "kind": "Function",
+      "filePath": "scripts/build-loop.mjs",
+      "line": 34,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/probe-hive.mjs:adaptProvider",
+      "name": "adaptProvider",
+      "kind": "Function",
+      "filePath": "scripts/probe-hive.mjs",
+      "line": 35,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/matrix-disk.mjs:adaptProvider",
+      "name": "adaptProvider",
+      "kind": "Function",
+      "filePath": "scripts/matrix-disk.mjs",
+      "line": 62,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/probe-swarm.mjs:adaptProvider",
+      "name": "adaptProvider",
+      "kind": "Function",
+      "filePath": "scripts/probe-swarm.mjs",
+      "line": 29,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    },
+    {
+      "uid": "Function:scripts/probe-errors.mjs:adaptProvider",
+      "name": "adaptProvider",
+      "kind": "Function",
+      "filePath": "scripts/probe-errors.mjs",
+      "line": 38,
+      "score": 0.56,
+      "impactedCount": 2,
+      "risk": "LOW",
+      "direct": 1
+    }
+  ]
+}

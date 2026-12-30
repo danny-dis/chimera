@@ -1,0 +1,209 @@
+[
+  {
+    "name": "root-tools-full",
+    "exit_code": 1,
+    "seconds": 1516.94,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\vitest\\vitest.mjs",
+      "run",
+      "--root",
+      "packages/chimera-tools",
+      "--pool=forks",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera"
+  },
+  {
+    "name": "root-fresh-build",
+    "exit_code": 0,
+    "seconds": 1269.16,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\turbo\\bin\\turbo",
+      "run",
+      "build",
+      "--force",
+      "--concurrency=1"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera"
+  },
+  {
+    "name": "root-built-smoke",
+    "exit_code": 0,
+    "seconds": 34.83,
+    "command": [
+      "node",
+      "research/oct11/built-tools-smoke.cjs"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera"
+  },
+  {
+    "name": "root-cli-help",
+    "exit_code": 0,
+    "seconds": 24.66,
+    "command": [
+      "node",
+      "packages/chimera-cli/dist/index.js",
+      "--help"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera"
+  },
+  {
+    "name": "parallel",
+    "exit_code": 0,
+    "seconds": 58.91,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\vitest\\vitest.mjs",
+      "run",
+      "--root",
+      "packages/chimera-core",
+      "src/coordinator/__tests__/sub-agent-review.test.ts",
+      "src/coordinator/__tests__/sub-agent-boundaries.test.ts",
+      "src/coordinator/__tests__/sub-agent-execution-boundaries.test.ts",
+      "src/coordinator/__tests__/sub-agent-limits.test.ts",
+      "src/agent/__tests__/worktree-isolation.test.ts",
+      "src/agent/__tests__/worktree-isolation.real.test.ts",
+      "src/agent/__tests__/worktree-cancellation.real.test.ts",
+      "--pool=forks",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-parallel"
+  },
+  {
+    "name": "parallel-tsc",
+    "exit_code": 0,
+    "seconds": 47.91,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\typescript\\bin\\tsc",
+      "-p",
+      "packages/chimera-core/tsconfig.json",
+      "--noEmit"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-parallel"
+  },
+  {
+    "name": "core",
+    "exit_code": 1,
+    "seconds": 100.55,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\vitest\\vitest.mjs",
+      "run",
+      "--root",
+      "packages/chimera-core",
+      "src/__tests__/verification-tool-registration.test.ts",
+      "src/__tests__/completion-evidence.test.ts",
+      "src/__tests__/completion-seam.test.ts",
+      "src/__tests__/controller-core-fresh-spec.test.ts",
+      "src/__tests__/controller-core-boundaries.test.ts",
+      "src/__tests__/reviewer-verdict-validation.test.ts",
+      "--pool=forks",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-core"
+  },
+  {
+    "name": "core-tsc",
+    "exit_code": 0,
+    "seconds": 71.33,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\typescript\\bin\\tsc",
+      "-p",
+      "packages/chimera-core/tsconfig.json",
+      "--noEmit"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-core"
+  },
+  {
+    "name": "core-real-shell",
+    "exit_code": 0,
+    "seconds": 30.36,
+    "command": [
+      "node",
+      "research/oct11/completion-real-shell.cjs"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera"
+  },
+  {
+    "name": "cli",
+    "exit_code": 0,
+    "seconds": 80.5,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\vitest\\vitest.mjs",
+      "run",
+      "--root",
+      "packages/chimera-cli",
+      "src/__tests__/provider-adapter-boundaries.test.ts",
+      "src/__tests__/controller-cli-boundaries.test.ts",
+      "src/__tests__/goal-command.test.ts",
+      "src/commands/registry-goal.test.ts",
+      "--pool=forks",
+      "--maxWorkers=1",
+      "--minWorkers=1"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-cli"
+  },
+  {
+    "name": "cli-tsc",
+    "exit_code": 0,
+    "seconds": 45.55,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\typescript\\bin\\tsc",
+      "-p",
+      "packages/chimera-cli/tsconfig.json",
+      "--noEmit"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-cli"
+  },
+  {
+    "name": "lsp-live",
+    "exit_code": 0,
+    "seconds": 100.05,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\vitest\\vitest.mjs",
+      "run",
+      "--config",
+      "research/oct11/cross-lsp.vitest.config.ts",
+      "src/__tests__/lsp-startup-boundary.test.ts",
+      "src/__tests__/lsp-tool.test.ts",
+      "src/__tests__/lsp-trust.test.ts",
+      "src/__tests__/lsp-availability.test.ts"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-lsp"
+  },
+  {
+    "name": "lsp-build",
+    "exit_code": 0,
+    "seconds": 24.55,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\typescript\\bin\\tsc",
+      "-p",
+      "packages/chimera-lsp/tsconfig.json"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-lsp"
+  },
+  {
+    "name": "lsp-consumer-tsc",
+    "exit_code": 0,
+    "seconds": 18.16,
+    "command": [
+      "node",
+      "C:\\Users\\pc\\Documents\\projects\\chimera\\node_modules\\typescript\\bin\\tsc",
+      "-p",
+      "research/oct11/cross-lsp.tsconfig.json",
+      "--noEmit"
+    ],
+    "cwd": "C:\\Users\\pc\\Documents\\projects\\chimera\\.worktrees\\daily-lsp"
+  }
+]

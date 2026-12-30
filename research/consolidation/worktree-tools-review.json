@@ -1,0 +1,98 @@
+{
+  "verdict": "NO_MISSING_COMPLETED_IMPLEMENTATION_OR_TESTS",
+  "root": "C:/Users/pc/Documents/projects/chimera",
+  "root_head": "79ef0325a12e1f8002bd086d22fdef06e68de2e0",
+  "worktree_heads": {
+    "daily-lsp": "0624d6b6869f2f77602db2b18fb6dc097ff17352",
+    "daily-tools": "0624d6b6869f2f77602db2b18fb6dc097ff17352"
+  },
+  "ancestry": "Both worktree HEADs are ancestors of root HEAD; git merge-base --is-ancestor returned 0.",
+  "comparison_target": "Live root working files, including newer uncommitted lazy-startup, disposal, shell ownership and quoting fixes; not merely root HEAD.",
+  "method": "Enumerated worktree tracked HEAD diffs and untracked package paths. Compared existing paths byte-for-byte after CRLF normalization; reviewed complete differing root-to-worktree hunks with git diff --no-index --unified=2. Read the absent acceptance script, historical finish reports and root protocol tests. No code edits or execution of builds/tests/install/commit commands.",
+  "missing_paths": [],
+  "missing_hunks": [],
+  "daily_lsp": {
+    "already_in_root_identical_normalized": [
+      "packages/chimera-lsp/src/__tests__/lsp-contract.test.ts",
+      "packages/chimera-lsp/src/__tests__/lsp-high-fixes.test.ts",
+      "packages/chimera-tools/src/__tests__/lsp-availability.test.ts",
+      "packages/chimera-tools/src/__tests__/lsp-startup-boundary.test.ts",
+      "packages/chimera-tools/src/__tests__/lsp-trust.test.ts"
+    ],
+    "superseded_implementation": [
+      {
+        "path": "packages/chimera-lsp/src/connection.ts",
+        "evidence": "Root-to-worktree hunks at root lines 62-186 remove owned Windows launching, drained stderr, request/notification deadlines, late-connection cleanup and bounded process termination. The old spawn-error/early-exit race is already retained by root.",
+        "action": "Keep root; importing the old file would regress lifecycle and ownership fixes."
+      },
+      {
+        "path": "packages/chimera-lsp/src/index.ts",
+        "evidence": "Only root-to-worktree difference removes the root ownedWindowsProcess export at line 6. assertWorkspaceContainment is already exported in both.",
+        "action": "Keep root."
+      },
+      {
+        "path": "packages/chimera-lsp/src/lsp-service.ts",
+        "evidence": "Containment, explicit unavailable errors, stale document synchronization, hierarchical document URI normalization and shared initialization are present in both. Differing hunks remove root disposal coordination, deadlines, initializationOptions, serialized document synchronization and ownership-aware cleanup. Old updateDocument repeats work root performs through ensureFile/openDocument.",
+        "action": "Keep root; no missing behavior to port."
+      },
+      {
+        "path": "packages/chimera-lsp/src/types.ts",
+        "evidence": "Only difference removes root initializationOptions at line 12; updateDocument contract exists in both.",
+        "action": "Keep root."
+      },
+      {
+        "path": "packages/chimera-tools/src/lsp-registry.ts",
+        "evidence": "Trust-gated safe/default configuration already exists in root. Old hunks replace lazy imports with eager imports and remove single-flight startup, disposal generation checks, retained failed-cleanup ownership, safe tsserver initializationOptions and awaited shutdown. Old trusted configPath reload is replaced by root's already-resolved config snapshot.",
+        "action": "Keep root; do not restore eager startup or old disposal."
+      },
+      {
+        "path": "packages/chimera-tools/src/tools/lsp.ts",
+        "evidence": "Containment code is otherwise identical; only differences replace root's deferred require of uriToPath at line 96 with an eager runtime import.",
+        "action": "Keep root lazy-loading boundary."
+      }
+    ],
+    "absent_but_not_missing_completed_work": [
+      {
+        "path": "packages/chimera-lsp/scripts/live-acceptance.mjs",
+        "source_lines": "1-42 (whole file)",
+        "classification": "Superseded version-discovery probe, not protocol acceptance or regression coverage.",
+        "evidence": "Lines 16-26 resolve workspace packages; lines 36-42 run --version then print AVAILABLE and exit 0 without checking spawnSync error/status. Its own lines 5-8 delegate protocol proof to lsp-tool.test.ts, already in root. The historical LSP-FINAL-RESULT.md:49-54 explicitly disclaims live protocol acceptance.",
+        "root_replacement": "packages/chimera-tools/src/__tests__/lsp-typescript.real.test.ts:8-44 exercises untrusted config isolation, app tsserver selection, ready status, symbols, definitions, disk resynchronization and owned PID release. lsp-tool.test.ts:73-119 and 183-204 also assert ready/symbol/hover/definition results.",
+        "action": "Do not import; root retains stronger assertions without adding an unreliable availability command."
+      }
+    ]
+  },
+  "daily_tools": {
+    "already_in_root_identical_normalized": [
+      "packages/chimera-tools/src/permission/path-restrictions.ts",
+      "packages/chimera-tools/src/__tests__/controller-authorized-args.test.ts",
+      "packages/chimera-tools/src/__tests__/controller-tools-spec-gaps.test.ts",
+      "packages/chimera-tools/src/__tests__/controller-trust-boundary.test.ts"
+    ],
+    "superseded": [
+      {
+        "path": "packages/chimera-tools/src/tool-executor.ts",
+        "evidence": "Authorization-before-hooks, normalized authorized arguments, hook reauthorization and overwrite retry authorization already exist in root. Differences at root lines 70, 266, 294, 316, 414 and 423 restore shallow clone fallback or remove hook/preview/event argument snapshots and fail-closed clone handling.",
+        "action": "Keep root's stronger mutation isolation; no missing implementation."
+      },
+      {
+        "path": "packages/chimera-tools/src/tools/shell.ts",
+        "evidence": "Workspace containment, environment isolation, cancellation checks and single owned deadline already exist in root. Differing hunks replace lazy imports with eager imports, Job Object host cleanup with taskkill, corrected cmd quoting with old /c arguments, and bounded close/cleanup settlement with an unbounded subprocess await.",
+        "action": "Keep root ownership/quoting/settlement fixes; no old hunks to import."
+      },
+      {
+        "path": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts",
+        "evidence": "Root strengthens the same cases: script-file env probes, successful exit assertions and positive nonempty output replace inline shell probes/weak negative checks; descendant cleanup gains try/finally cancellation and settlement. The old ToolDefinition import is unused in the old file.",
+        "action": "Keep root test; no unique old regression case missing."
+      }
+    ],
+    "excluded_scratch": ["packages/chimera-tools/src/__tests__/.hermes-tmp.MnOYkL"]
+  },
+  "excluded_research": "Worktree research documents, impact JSON, configs and READY markers are historical coordination/evidence artifacts, not production implementation or regression tests. Read LSP-FINAL-RESULT.md and TOOLS-SPEC-REPAIR-RESULT.md for stated completed scope; their implementation paths are all accounted for above. Historical pass claims were not treated as fresh verification.",
+  "verification": {
+    "performed": "Read-only ancestry, status, bounded source diffs and normalized equality comparisons; source inspection of absent script and existing protocol tests.",
+    "not_performed": "No tests, builds, installs or commits, as requested. This is reconciliation evidence, not a fresh runtime health verdict.",
+    "issues": "No reconciliation blocker. Scoped search_files returned no entries under worktree research; git ls-files --others --exclude-standard successfully enumerated those artifacts instead."
+  },
+  "recommendation": "No code/test imports from either old worktree. Preserve current root WIP. The only intended write by this review is this report."
+}

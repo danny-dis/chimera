@@ -1,0 +1,20 @@
+{
+  "target": {
+    "id": "Const:packages/chimera-cli/src/commands/workflow.ts:BUILTIN_WORKFLOWS",
+    "name": "BUILTIN_WORKFLOWS",
+    "type": "",
+    "filePath": "packages/chimera-cli/src/commands/workflow.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "byDepthCounts": {},
+  "affected_processes": [],
+  "affected_modules": []
+}

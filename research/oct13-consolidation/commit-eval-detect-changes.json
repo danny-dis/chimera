@@ -1,0 +1,21 @@
+Changes: 2 files, 3 symbols
+Affected processes: 55
+Risk level: critical
+
+Changed symbols:
+  Symbol RealTrajectoryRecorder → packages/chimera-cli/src/eval-runner.ts
+  Symbol eventToStep → packages/chimera-cli/src/eval-runner.ts
+  Symbol buildSyntheticTrajectory → packages/chimera-cli/src/eval-runner.ts
+
+Affected execution flows:
+  • ExecuteToolCall → Notify (7 steps) — changed: eventToStep, eventToStep, eventToStep, eventToStep, eventToStep
+  • ExecuteQualityGateParallel → Notify (6 steps) — changed: eventToStep, eventToStep
+  • RunReviewer → Notify (6 steps) — changed: eventToStep, eventToStep
+  • RunChallenger → Notify (6 steps) — changed: eventToStep, eventToStep
+  • ResolvePresetProviders → GetEnv (6 steps) — changed: eventToStep
+  • ResolvePresetProviders → InvalidConfigError (6 steps) — changed: eventToStep
+  • ExecuteToolCall → TimeoutError (6 steps) — changed: eventToStep, eventToStep, eventToStep, eventToStep, eventToStep
+  • HandleLspError → Notify (6 steps) — changed: eventToStep, eventToStep, eventToStep, eventToStep
+  • HandleRecoverable → Notify (6 steps) — changed: eventToStep, eventToStep, eventToStep, eventToStep
+  • Run → BuildThinkPrompt (5 steps) — changed: eventToStep, eventToStep
+... and 45 more

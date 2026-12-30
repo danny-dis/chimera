@@ -1,0 +1,555 @@
+[
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/cli-router.ts",
+    "status": 13,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\0"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/commands/registry.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\1"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/commands/workflow.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\2"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/eval-runner.ts",
+    "status": 5,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\3"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/index.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\4"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/__tests__/runtime-init-and-goal-budget.test.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\5"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/help-program.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\6"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/provider-adapter.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\7"
+  },
+  {
+    "branch": "harden/daily-cli",
+    "file": "packages/chimera-cli/src/tool-context.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\8"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\9"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\10"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/memory/__tests__/auto-dream.test.ts",
+    "status": 0,
+    "resolution": "clean-addition-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\11"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/memory/auto-dream.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\12"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/services/verification-controller.ts",
+    "status": 7,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\13"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/session-orchestrator.ts",
+    "status": 11,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\14"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/__tests__/completion-evidence.test.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\15"
+  },
+  {
+    "branch": "harden/daily-core",
+    "file": "packages/chimera-core/src/__tests__/completion-seam.test.ts",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\16"
+  },
+  {
+    "branch": "harden/daily-lsp",
+    "file": "packages/chimera-lsp/src/connection.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\17"
+  },
+  {
+    "branch": "harden/daily-lsp",
+    "file": "packages/chimera-lsp/src/lsp-service.ts",
+    "status": 6,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\18"
+  },
+  {
+    "branch": "harden/daily-lsp",
+    "file": "packages/chimera-lsp/src/types.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\19"
+  },
+  {
+    "branch": "harden/daily-lsp",
+    "file": "packages/chimera-tools/src/lsp-registry.ts",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\20"
+  },
+  {
+    "branch": "harden/daily-parallel",
+    "file": "packages/chimera-core/src/agent/worktree-isolation.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\21"
+  },
+  {
+    "branch": "harden/daily-parallel",
+    "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\22"
+  },
+  {
+    "branch": "harden/daily-parallel",
+    "file": "packages/chimera-core/src/coordinator/sub-agent-spawner.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\23"
+  },
+  {
+    "branch": "harden/daily-tools",
+    "file": "packages/chimera-tools/src/tool-executor.ts",
+    "status": 6,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\24"
+  },
+  {
+    "branch": "harden/daily-tools",
+    "file": "packages/chimera-tools/src/__tests__/trust-boundary.test.ts",
+    "status": 6,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\25"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": ".github/workflows/ci.yml",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\26"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": ".github/workflows/release.yml",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\27"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "AGENTS.md",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\28"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "CLAUDE.md",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\29"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "DOCS/DAILY_DRIVER_STATUS.md",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\30"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "README.md",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\31"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\32"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-cli/README.md",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\33"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-cli/package.json",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\34"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-cli/src/cli-router.ts",
+    "status": 6,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\35"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-cli/src/eval-runner.ts",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\36"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-cli/src/index.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\37"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-context/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\38"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\39"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/coordinator/coordinator-engine.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\40"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/coordinator/deliberation/engine.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\41"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\42"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/services/verification-controller.ts",
+    "status": 7,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\43"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/session-orchestrator.ts",
+    "status": 14,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\44"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-daemon/package.json",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\45"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-domain/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\46"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-eval/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\47"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-isolation/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\48"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-learning/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\49"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-lsp/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\50"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-lsp/src/connection.ts",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\51"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-lsp/src/lsp-service.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\52"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-paths/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\53"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-providers/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\54"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-session/package.json",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\55"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-tools/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\56"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-tui/package.json",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\57"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\58"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-core/src/provider-adapter.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\59"
+  },
+  {
+    "branch": "harden/launch-luna",
+    "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\60"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": ".github/workflows/ci.yml",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\61"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": ".github/workflows/e2e-smoke.yml",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\62"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": ".github/workflows/release.yml",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\63"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "AGENTS.md",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\64"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "CLAUDE.md",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\65"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "DOCS/DAILY_DRIVER_STATUS.md",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\66"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-cli/src/cli-router.ts",
+    "status": 6,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\67"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-cli/src/eval-runner.ts",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\68"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-cli/src/index.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\69"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-core/src/coordinator/tool-execution-helper.ts",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\70"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-core/src/services/verification-controller.ts",
+    "status": 7,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\71"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-core/src/session-orchestrator.ts",
+    "status": 13,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\72"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-lsp/src/connection.ts",
+    "status": 3,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\73"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-lsp/src/lsp-service.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\74"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "pnpm-lock.yaml",
+    "status": 0,
+    "resolution": "already-contained",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\75"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-core/src/memory/runtime-memory.ts",
+    "status": 2,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\76"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-core/src/provider-adapter.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\77"
+  },
+  {
+    "branch": "harden/launch-sol",
+    "file": "packages/chimera-lsp/src/__tests__/windows-process.real.test.ts",
+    "status": 1,
+    "resolution": "conflict-needs-review",
+    "directory": "C:\\Users\\pc\\Documents\\projects\\chimera\\.git\\chimera-consolidation\\1791905303089\\three-way\\78"
+  }
+]

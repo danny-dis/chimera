@@ -1,0 +1,20 @@
+[
+  {
+    "run": 1,
+    "seconds": 5.576,
+    "exit_code": 0,
+    "help_printed": true
+  },
+  {
+    "run": 2,
+    "seconds": 4.82,
+    "exit_code": 0,
+    "help_printed": true
+  },
+  {
+    "run": 3,
+    "seconds": 4.568,
+    "exit_code": 0,
+    "help_printed": true
+  }
+]

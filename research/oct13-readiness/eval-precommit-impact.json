@@ -1,0 +1,34 @@
+Changes: 5 files, 17 symbols
+Affected processes: 164
+Risk level: critical
+
+Changed symbols:
+  Symbol CliRouter → packages/chimera-cli/src/cli-router.ts
+  Symbol setupCommands → packages/chimera-cli/src/cli-router.ts
+  Symbol runEval → packages/chimera-cli/src/eval-runner.ts
+  Symbol formatEvalMarkdown → packages/chimera-cli/src/eval-runner.ts
+  Symbol RealTrajectoryRecorder → packages/chimera-cli/src/eval-runner.ts
+  Symbol record → packages/chimera-cli/src/eval-runner.ts
+  Symbol buildTrajectory → packages/chimera-cli/src/eval-runner.ts
+  Symbol eventToStep → packages/chimera-cli/src/eval-runner.ts
+  Symbol EvalHarness → packages/chimera-eval/src/eval-harness.ts
+  Symbol TaskSpec → packages/chimera-eval/src/eval-harness.ts
+  Symbol EvalReport → packages/chimera-eval/src/eval-harness.ts
+  Symbol maxCost → packages/chimera-eval/src/eval-harness.ts
+  Symbol scoreTask → packages/chimera-eval/src/eval-harness.ts
+  Symbol generateReport → packages/chimera-eval/src/eval-harness.ts
+  Symbol evaluateSuccess → packages/chimera-eval/src/eval-harness.ts
+... and 2 more
+
+Affected execution flows:
+  • ExecuteToolCall → Notify (7 steps) — changed: evaluateCost, evaluateCost, evaluateCost, evaluateCost, evaluateCost
+  • HandleMessage → EscapeHtml (7 steps) — changed: evaluateCost, evaluateCost, evaluateCost, evaluateCost, evaluateCost, evaluateCost, evaluateCost
+  • ExecuteQualityGateParallel → Notify (6 steps) — changed: evaluateCost, evaluateCost
+  • StartRepl → InvalidConfigError (6 steps) — changed: evaluateCost, evaluateCost, evaluateCost
+  • StartRepl → AnthropicProvider (6 steps) — changed: evaluateCost, evaluateCost, evaluateCost
+  • RunReviewer → Notify (6 steps) — changed: evaluateCost, evaluateCost
+  • RunChallenger → Notify (6 steps) — changed: evaluateCost, evaluateCost
+  • ResolvePresetProviders → GetEnv (6 steps) — changed: evaluateCost
+  • ResolvePresetProviders → InvalidConfigError (6 steps) — changed: evaluateCost
+  • StartTui → InvalidConfigError (6 steps) — changed: evaluateCost, evaluateCost, evaluateCost, evaluateCost
+... and 154 more

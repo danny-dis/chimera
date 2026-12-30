@@ -1,0 +1,37 @@
+{
+  "target": {
+    "id": "Function:packages/chimera-tui/src/hooks/use-focus.ts:useFocus",
+    "name": "useFocus",
+    "type": "Function",
+    "filePath": "packages/chimera-tui/src/hooks/use-focus.ts"
+  },
+  "direction": "upstream",
+  "impactedCount": 1,
+  "risk": "LOW",
+  "epistemic": "exact",
+  "summary": {
+    "direct": 1,
+    "processes_affected": 1,
+    "modules_affected": 1
+  },
+  "byDepthCounts": {
+    "1": 1
+  },
+  "affected_processes": [
+    {
+      "name": "initializeRuntime",
+      "type": "Function",
+      "filePath": "packages/chimera-cli/src/cli-router.ts",
+      "affected_process_count": 2,
+      "total_hits": 2,
+      "earliest_broken_step": 1
+    }
+  ],
+  "affected_modules": [
+    {
+      "name": "Components",
+      "hits": 1,
+      "impact": "direct"
+    }
+  ]
+}

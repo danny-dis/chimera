@@ -1,0 +1,48 @@
+{
+  "sourceDigest": "c8e03d8e33daad1e4c71679876baebd424ffb995ded0c80b14b6cd505afb37c0",
+  "startedAt": "2026-10-14T12:42:05.854Z",
+  "stages": [
+    {
+      "name": "workspace-static-build-protected",
+      "command": [
+        "C:\\Users\\pc\\bin\\node.exe",
+        "research/oct13-consolidation/run-pnpm.cjs",
+        "exec",
+        "turbo",
+        "run",
+        "build",
+        "typecheck",
+        "lint",
+        "--concurrency=1",
+        "--continue"
+      ],
+      "exitCode": 0,
+      "elapsedMs": 963517,
+      "log": "research/oct14-reliability/workspace-static-build-protected.log"
+    },
+    {
+      "name": "workspace-tests-protected",
+      "command": [
+        "C:\\Users\\pc\\bin\\node.exe",
+        "research/oct13-consolidation/run-pnpm.cjs",
+        "exec",
+        "turbo",
+        "run",
+        "test",
+        "--concurrency=1",
+        "--continue",
+        "--",
+        "--pool=forks",
+        "--maxWorkers=1",
+        "--minWorkers=1"
+      ],
+      "exitCode": 1,
+      "elapsedMs": 1684864,
+      "log": "research/oct14-reliability/workspace-tests-protected.log"
+    }
+  ],
+  "completed": false,
+  "passed": false,
+  "finishedAt": "2026-10-14T13:26:15.826Z",
+  "sourceUnchanged": false
+}

@@ -1,0 +1,38 @@
+warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+Changes: 5 files, 18 symbols
+Affected processes: 276
+Risk level: critical
+
+Changed symbols:
+  Symbol GitNexus — Code Intelligence → AGENTS.md
+  Symbol GitNexus — Code Intelligence → CLAUDE.md
+  Symbol PathRestrictionEngine → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol constructor → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol isPathAllowed → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol resolvePath → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol getViolation → packages/chimera-tools/src/permission/path-restrictions.ts
+  Symbol ToolExecutor → packages/chimera-tools/src/tool-executor.ts
+  Symbol execute → packages/chimera-tools/src/tool-executor.ts
+  Symbol runPreHooks → packages/chimera-tools/src/tool-executor.ts
+  Symbol DANGEROUS_PATTERNS → packages/chimera-tools/src/tools/shell.ts
+  Symbol SAFE_ENV_BLOCKLIST → packages/chimera-tools/src/tools/shell.ts
+  Symbol RunShellCommandParamsSchema → packages/chimera-tools/src/tools/shell.ts
+  Symbol RunShellCommandReturnsSchema → packages/chimera-tools/src/tools/shell.ts
+  Symbol runShellCommandTool → packages/chimera-tools/src/tools/shell.ts
+... and 3 more
+
+Affected execution flows:
+  • ExecuteToolCall → Notify (7 steps) — changed: execute, execute, execute, execute, execute, execute, execute
+  • HandleMessage → EscapeHtml (7 steps) — changed: execute, execute, execute, execute, execute, execute, execute
+  • ExecuteQualityGateParallel → Notify (6 steps) — changed: execute, execute, execute, execute, execute, execute
+  • Execute → MatchesRootFiles (6 steps) — changed: execute, execute, execute
+  • Execute → Dispose (6 steps) — changed: execute, execute, execute, execute, execute
+  • Execute → ResolveCwd (6 steps) — changed: execute, execute, execute
+  • Execute → UriToPath (6 steps) — changed: execute, execute, execute
+  • HandleRequest → GetEnv (6 steps) — changed: execute, execute
+  • StartRepl → InvalidConfigError (6 steps) — changed: execute, execute, execute, execute, execute
+  • StartRepl → AnthropicProvider (6 steps) — changed: execute, execute, execute, execute, execute
+... and 266 more
+(node:6284) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

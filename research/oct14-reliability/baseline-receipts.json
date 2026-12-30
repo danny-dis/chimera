@@ -1,0 +1,99 @@
+{
+  "scope": "completed startup/runtime/workflow slice before next cancellation and verifier work; dirty working tree, no release certification",
+  "tests": {
+    "passed": 2610,
+    "skipped": 1,
+    "failed": 0,
+    "tasks": 40,
+    "exit": 0,
+    "cache_replayed_tasks": 22
+  },
+  "build_tasks": 20,
+  "static_tasks": 51,
+  "offline_modes": [
+    {
+      "mode": "ask",
+      "exitCode": 0,
+      "status": "done",
+      "cleanJson": true,
+      "offlineWarningOnStderr": true,
+      "verboseEventsOnStderr": true
+    },
+    {
+      "mode": "plan",
+      "exitCode": 0,
+      "status": "done",
+      "cleanJson": true,
+      "offlineWarningOnStderr": true,
+      "verboseEventsOnStderr": true
+    },
+    {
+      "mode": "review",
+      "exitCode": 0,
+      "status": "done",
+      "cleanJson": true,
+      "offlineWarningOnStderr": true,
+      "verboseEventsOnStderr": true
+    }
+  ],
+  "live": {
+    "driver": "built-cli-real-evaluation",
+    "runtime": "v22.23.3",
+    "realConfiguredProviders": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "elapsedMs": 21786,
+    "seedFailed": true,
+    "reportedPass": true,
+    "artifactVerified": true,
+    "verifierUntouched": true,
+    "unavailableBaseline": true,
+    "passed": true
+  },
+  "clean_consumer": {
+    "cleanConsumer": true,
+    "packages": 14,
+    "version": "0.5.7",
+    "cliHelp": true,
+    "sessions": true,
+    "workflowList": true,
+    "realShell": true
+  },
+  "unverified_repeat": "clean-consumer-accepted.log is partial and contains NUL bytes; never treated as passed",
+  "logs": {
+    "workspace-tests-final.log": {
+      "bytes": 102382,
+      "sha256": "d7a9897fe532a45c403524eb8a1ae9ebbcaf358d03d1681dcdbc1eb151f4093b"
+    },
+    "workspace-build-final.log": {
+      "bytes": 3091,
+      "sha256": "868fce340d5d2dd85b7212ce564af758fbb0b9d34933591ab4c44af50105699f"
+    },
+    "workspace-static-final.log": {
+      "bytes": 45710,
+      "sha256": "c3dbb2c4080cf1c2a78472287ab9ab33dcdb89e617bf4d84ef157d666b7c7c68"
+    },
+    "offline-accepted.log": {
+      "bytes": 366,
+      "sha256": "7d6a339c735351adf810d2ee5c7e4034e91bb04803ebae25eee2b4ca272983a8"
+    },
+    "lazy-startup-accepted.log": {
+      "bytes": 21,
+      "sha256": "167183d4680ab79ba408e40d7a2f1f44e3e5c52e6d0a921619b0775f156278f3"
+    },
+    "built-live-accepted.log": {
+      "bytes": 285,
+      "sha256": "301768d3ad268a7a410c248cffec85a59908e779f4afc82ba5722183e93b664b"
+    },
+    "clean-consumer-final.log": {
+      "bytes": 925,
+      "sha256": "816032562932ecf9f7f21c42df871d6d6dab43426e56fded3f85f9b41b876adc"
+    }
+  },
+  "remaining": [
+    "workflow stateful operations can outlive cancellation",
+    "caller-owned verifier identity not fixed across generation and repair",
+    "29-combo live sweep not exercised",
+    "uncommitted/unmerged worktree"
+  ]
+}

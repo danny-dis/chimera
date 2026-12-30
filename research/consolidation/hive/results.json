@@ -1,0 +1,21 @@
+{
+  "complete": true,
+  "expected": 1,
+  "passed": true,
+  "rows": [
+    {
+      "mode": "code",
+      "preset": "hive",
+      "surface": "public-cli",
+      "exitCode": 0,
+      "timedOut": false,
+      "elapsedMs": 100867,
+      "status": "done",
+      "seedFailed": true,
+      "artifactVerified": true,
+      "verifierUntouched": true,
+      "contentVerified": true,
+      "passed": true
+    }
+  ]
+}

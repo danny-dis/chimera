@@ -1,0 +1,63 @@
+{
+  "verdict": "PASS",
+  "severity": "LOW",
+  "summary": "No blocking defect found in the scoped cancellation-settlement fix. Owned workflow-runner, direct-tool, and coding-executor promises are retained through settlement; raw text-provider transport is deliberately outside that guarantee.",
+  "scope": {
+    "implementation": "packages/chimera-cli/src/workflow-runtime.ts",
+    "regression_tests": "packages/chimera-cli/src/__tests__/workflow-cancellation-settlement.test.ts",
+    "mode": "Read-only spec review followed by quality review; report write only",
+    "source_or_evidence_tool_calls": 4,
+    "reads": ["Complete regression test file", "Complete runtime file", "Scoped working-tree git diff", "Before and after logs read together"],
+    "tests_builds_network_or_source_edits_performed": false
+  },
+  "spec_review": {
+    "verdict": "PASS",
+    "contract": [
+      "Exported cancellation must not settle while owned stateful execution is still pending.",
+      "The workflow runner itself must remain owned so its awaited continuations complete before ownership is released.",
+      "Parallel owned work must be drained completely, including rejected work, without introducing unhandled rejected bookkeeping promises.",
+      "Cancellation must prevent new stateful work and suppress late text-result accounting or result propagation.",
+      "Preserve the shared provider-call and cost limits and the existing split between text-side and canonical coding-runner accounting.",
+      "Do not wait indefinitely for a raw signal-ignoring text-provider transport; forward cancellation and discard its late response instead."
+    ],
+    "checks": [
+      {"requirement": "Own direct tools and coding execution", "status": "PASS", "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:40-47", "packages/chimera-cli/src/workflow-runtime.ts:95-100", "packages/chimera-cli/src/workflow-runtime.ts:110-122"], "reason": "own tracks the original execution promise, not the abort-racing facade; final cleanup waits for that promise even when cancellation rejects the facade first."},
+      {"requirement": "Own workflow-runner continuations", "status": "PASS_WITH_SCOPE_LIMIT", "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:69-70", "packages/chimera-cli/src/workflow-runtime.ts:120-122"], "reason": "runWorkflow's returned promise is itself owned. Its awaited continuation chain must settle before final cleanup completes. New tool/coding invocations are rejected by own's abort check. This does not certify detached activity outside the returned promise contracts."},
+      {"requirement": "Drain parallel work", "status": "PASS", "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:120-122", "packages/chimera-cli/src/__tests__/workflow-cancellation-settlement.test.ts:39-55"], "reason": "Cleanup uses allSettled over every current pending promise and repeats until the set is empty, rather than awaiting only the first failed or completed branch. The regression leaves one branch pending after releasing its sibling and asserts that exported cancellation has not settled."},
+      {"requirement": "Preserve text-side cancellation boundary", "status": "PASS", "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:51-64", "packages/chimera-cli/src/workflow-runtime.ts:102-107"], "reason": "Provider calls receive the composed signal, but raw provider promises are not added to pending. The abort-racing await and subsequent abort guard prevent a late result from reaching recordSpend or being returned to the workflow. Transport termination is not guaranteed."},
+      {"requirement": "Preserve budgets and accounting ownership", "status": "PASS_WITH_EVIDENCE_LIMIT", "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:48-68", "packages/chimera-cli/src/workflow-runtime.ts:95-99", "research/oct14-reliability/workflow-settlement-after.log"], "reason": "The current implementation retains one shared providerCalls counter, a 20-call admission limit, $10 cost checks, finite/nonnegative computed-cost validation, and recordSpend only for textProviders. Coding uses toolProviders with recordSpend false. The supplied operation-bounds and accounting-owner suites passed; their source and an isolated pre-fix WIP baseline were not inspected."}
+    ]
+  },
+  "quality_review": {
+    "verdict": "PASS",
+    "correctness": "Tracking is applied at the actual stateful execution boundary and at the runner, rather than merely delaying one caller's cancellation response. Cleanup preserves the original outcome unless cleanup itself fails; allSettled does not replace cancellation with a child rejection.",
+    "rejection_handling": {"status": "NO_NEW_UNHANDLED_REJECTION_PATH_FOUND_STATICALLY", "evidence": ["packages/chimera-cli/src/workflow-runtime.ts:41-47", "packages/chimera-cli/src/workflow-runtime.ts:69", "packages/chimera-cli/src/workflow-runtime.ts:95", "packages/chimera-cli/src/workflow-runtime.ts:110", "packages/chimera-cli/src/workflow-runtime.ts:120-122"], "reason": "own immediately awaits the original work in try/finally. It does not create and abandon a rejecting promise via work.finally(...). Its returned promise is consumed by the existing await/abort wrapper, and draining uses allSettled. Synchronous invocation failures become rejections of the async own wrapper. Imported withAbort internals were not inspected."},
+    "simplicity_and_architecture": "A local Set, one small ownership helper, and standard Promise.allSettled are sufficient. No new lifecycle framework, configuration surface, dependency, or unrelated source change is needed for settlement ownership.",
+    "security": "No new trust boundary, permission grant, or secret handling introduced by the ownership mechanism; existing direct-tool permissionCheck remains deny.",
+    "performance": "Bookkeeping is proportional to active owned promises. Repeated draining waits for settlement rather than polling. Cancellation latency intentionally includes owned stateful execution latency."
+  },
+  "issues": [
+    {
+      "id": "WF-SETTLEMENT-TEST-1",
+      "severity": "LOW",
+      "blocking": false,
+      "category": "test_coverage",
+      "location": "packages/chimera-cli/src/__tests__/workflow-cancellation-settlement.test.ts:17-36",
+      "observed_behavior": "The tool/coding fakes resolve after cancellation and assert that the exported promise was retained; they do not reject late or perform a host mutation in a final continuation. Thus rejection-drain safety and the host-mutation boundary are supported by static reasoning, not directly asserted by these tests.",
+      "recommendation": "When extending this regression suite, add a late-rejecting owned executor case and a deferred runner continuation that mutates a host marker before settlement; assert no unhandled rejection and no host changes after exported cancellation settles. No implementation revision is required on the inspected evidence."
+    }
+  ],
+  "verification_evidence": {
+    "before": {"path": "research/oct14-reliability/workflow-settlement-before.log", "observed": "3 tests failed: direct tool retention, coding retention, and parallel branch drainage; each failure observed exported settlement too early."},
+    "after": {"path": "research/oct14-reliability/workflow-settlement-after.log", "observed": "4 test files passed; 12 tests passed: workflow-runtime (5), workflow-cancellation-settlement (3), workflow-operation-bounds (3), workflow-accounting-owner (1)."},
+    "provenance": "Existing controller-produced logs were read, not independently rerun. The logs were not cryptographically tied to a source snapshot."
+  },
+  "limits": [
+    "Approval covers owned stateful promise settlement, not termination of raw text-provider transport. A text provider that ignores abort may continue in the background, and remote billing can still occur even though its late response is discarded locally.",
+    "An owned tool, coding executor, or workflow runner that never settles can keep exported cancellation pending indefinitely. The composed timeout requests abort; it is not a hard kill or a bound on drain duration.",
+    "The host-quiescence claim assumes executors and runWorkflow include their stateful continuations in their returned promises. Detached downstream jobs, subprocesses, timers, or early-settling executor contracts were not inspected and are not certified.",
+    "Core runWorkflow, withAbort, adapter, and canonical coding-runner implementations were outside this two-file review. Their internal joining and abort behavior were not independently verified.",
+    "The supplied diff includes broader uncommitted runtime WIP relative to HEAD. The settlement mechanism was reviewed in that current context; unrelated gate, prompt, and preset behavior was not approved by this review.",
+    "No test, build, mutation experiment, network request, or source edit was performed. The only created artifact is this review report."
+  ]
+}

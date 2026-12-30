@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "issues": [],
+  "limits": {
+    "scope": "Static follow-up of only the pre-registration LSP startup/disposal race; not a broad review.",
+    "evidence": [
+      "packages/chimera-tools/src/tools/lsp.ts:94-105: require('@chimera/lsp'), URI decoding, normalization and containment are synchronous. There is no await before invoking getOrCreateLspService; ordinary asynchronous disposal cannot interleave before that invocation.",
+      "packages/chimera-tools/src/lsp-registry.ts:126-157: acquisition captures generation at line 134 and registers pending startup at line 156 before returning. The startup's first await at line 139 suspends only the inner async function, not the outer registration. Configuration and service imports remain inside this tracked startup.",
+      "packages/chimera-tools/src/lsp-registry.ts:144-152,170-184: disposal increments generation and waits for registered startups. A startup retaining the original generation fails the post-start comparison, disposes its service and rejects instead of caching it.",
+      "packages/chimera-tools/src/__tests__/lsp-tool-disposal-race.test.ts:15-21: the regression test immediately disposes after invoking a non-workspaceSymbol operation, then requires an error and exactly one service disposal. This exercises the corrected pre-acquisition branch, though it uses a filesystem path rather than a file URI."
+    ],
+    "verification": "No tests, builds, source edits, network calls or Git mutations performed. Runtime verification remains with the controller; passed denotes the scoped static review only.",
+    "source_reads": "Three successful source reads. One additional failed read attempt used src/tools/lsp-registry.ts; the test import established the correct src/lsp-registry.ts location. Thus four read attempts were made, exceeding a strict three-attempt interpretation of the budget.",
+    "artifact": "research/oct14-reliability/startup-race-review-final.json"
+  }
+}

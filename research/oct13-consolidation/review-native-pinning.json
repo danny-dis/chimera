@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "security_concerns": [],
+  "logic_errors": [],
+  "suggestions": [
+    {
+      "kind": "scoped_verdict",
+      "message": "The current handle-pinning patch closes the previously identified HIGH sequence: an already sampled parent handle is no longer closed before later child sampling, so that parent's PID cannot recycle to an unrelated generation during the remaining enumeration. This verdict is limited to that parent-generation race, not a broad security or correctness certification.",
+      "evidence": [
+        "packages/chimera-lsp/src/windows-process-native.ts:66-79 — every successfully opened row handle enters the snapshot-local pins before identity queries or allocations.",
+        "packages/chimera-lsp/src/windows-process-native.ts:95-102 — pins are released only in the outer finally, after complete enumeration or abandonment on error."
+      ]
+    },
+    {
+      "kind": "identity_and_ownership_evidence",
+      "message": "Parent PID and full 100ns creation ticks are obtained from the same opened process handle, with a handle PID consistency check. Birth-order filtering rejects an older child whose parent PID already refers to a newer sampled generation; exact retained birth comparison removes recycled owned PIDs before descendant expansion, and termination rechecks birth on its opened handle.",
+      "evidence": [
+        "packages/chimera-lsp/src/windows-process-native.ts:82-89 — same-handle NtQueryInformationProcess/GetProcessTimes, PID consistency, and untruncated tick identity.",
+        "packages/chimera-lsp/src/windows-process-tree.ts:17-34 — ancestry uses full tick ordering, not the millisecond date prefix.",
+        "packages/chimera-lsp/src/windows-process-tree.ts:64-72 — retained ownership is compared against exact current CreationDate before descendant expansion and termination.",
+        "packages/chimera-lsp/src/windows-process-native.ts:39-55 — termination compares the expected ticks with the currently opened handle and closes that handle in finally."
+      ]
+    },
+    {
+      "kind": "cleanup_and_verification_scope",
+      "message": "The outer finally covers later query, decode, identity-mismatch, and enumeration errors and attempts to close all accumulated pins plus the snapshot. The inspected regression tests assert parent pin lifetime through later child querying and cleanup after a later query throws. No tests or builds were run; no controller suite outcome or reported RED result was treated as observed verification.",
+      "evidence": [
+        "packages/chimera-lsp/src/windows-process-native.ts:67-102",
+        "packages/chimera-lsp/src/__tests__/windows-process-snapshot-ownership.test.ts:29-41"
+      ]
+    },
+    {
+      "kind": "optional_regression_coverage",
+      "message": "Strengthen the lifetime regression by recording the terminal Process32NextW event and asserting every process close occurs after it. The present success test checks the parent close against the second row's query, which does not alone enforce pinning through the complete enumeration boundary.",
+      "evidence": [
+        "packages/chimera-lsp/src/__tests__/windows-process-snapshot-ownership.test.ts:12,29-35"
+      ]
+    }
+  ]
+}
