@@ -12,6 +12,7 @@ import { taskWantsFiles, snapshotTarget, targetChanged } from './path-from-task.
 import { zodToJsonSchema } from '../zod-json.js';
 import { withAbort } from '../utils/abort.js';
 import { compactAgentPrompt } from '../prompts.js';
+import { PLAN_RESPONSE_GUIDANCE } from './planning-guidance.js';
 import type {
   DuoConfig,
   DuoContext,
@@ -29,6 +30,7 @@ export type {
   DuoAnalysis,
   DuoProviderFactory,
 } from './duo-types.js';
+
 
 interface DuoExecutorDeps {
   readOnly?: boolean;
@@ -377,12 +379,12 @@ export class DuoExecutor {
         `Do NOT produce code, file changes, or technical analysis unless specifically asked.\n` +
         `Provide a clear, concise, factual answer.\n\nTASK: ${task}${contextBlock}\n\nANSWER:`;
     }
-    return `You are the ${role}. Provide a complete answer to the following task. Be specific and concrete.\n\nTASK: ${task}${contextBlock}\n\nANSWER:`;
+    return `You are the ${role}. Provide a complete answer to the following task. Be specific and concrete. ${PLAN_RESPONSE_GUIDANCE}\n\nTASK: ${task}${contextBlock}\n\nANSWER:`;
   }
 
   private buildReviewPrompt(task: string, draft: string, context?: string): string {
     const contextBlock = context ? `\n\n[!] PROJECT CONTEXT [!]\n${context}` : '';
-    const answerContract = 'Return the complete response to TASK, incorporating corrections, not commentary about the DRAFT or a list of improvements to make later. If TASK asks for a review, provide that review directly. Keep the response concise and complete within the output budget; omit optional extras and long code examples. Do not claim unobserved actions or checks.';
+    const answerContract = 'Return the complete response to TASK, incorporating corrections, not commentary about the DRAFT or a list of improvements to make later. If TASK asks for a review, provide that review directly. Keep the response concise and complete within the output budget; omit optional extras and long code examples. Do not claim unobserved actions or checks. ' + PLAN_RESPONSE_GUIDANCE;
     if (TaskRouter.isConversationalTask(task)) {
       return `[!] CONVERSATIONAL REVIEW [!]\n` +
         `This is a conversational/general question, NOT a code task.\n` +

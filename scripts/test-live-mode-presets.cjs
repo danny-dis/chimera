@@ -20,9 +20,37 @@ function assertSourceCombos(source, rows = combos) {
 function hasUsefulPlan(output) {
   if (typeof output !== 'string' || output.trim().length <= 30) return false;
   if (/^\s*(?:\[chimera\]\s*)?(?:both models failed\b|empty response\b|(?:error|failure|failed)\s*:)/im.test(output)) return false;
-  // ponytail: prompt-specific content heuristic, use a task rubric when planning cases expand.
-  return /\b(?:create|write|implement|add|build)\b/i.test(output) && /\bhello\b/i.test(output)
-    && /\b(?:node|npm|pnpm|npx)\s+[\w./-]+/i.test(output) && /\b(?:verify|verification|test|check|assert|expect|confirm)\b/i.test(output);
+  let fence = null;
+  for (const line of output.split(/\r?\n/)) {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (!marker) continue;
+    if (!fence) fence = marker[1];
+    else if (marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = null;
+  }
+  if (fence) return false;
+  // ponytail: fixed hello-CLI rubric, not a general semantic plan grader.
+  const normalize = token => path.posix.normalize(token.replaceAll('\\', '/').replace(/\.+$/, ''));
+  const helloOutput = /\bprints?\s+[`'"]?hello\b|\bstdout\b[^\n]{0,40}\bhello\b|console\.log\s*\(\s*[`'"]hello\b/i.test(output);
+  const invocation = /(?<![\w./\\:-])node[ \t]+["'`]?(?!-)([\w./\\:-]+)/g;
+  const commands = [...output.matchAll(invocation)].filter(match => {
+    const prefix = output.slice(Math.max(0, match.index - 100), match.index);
+    const section = [...output.slice(0, match.index).matchAll(/(?:^|\n)[ \t#*]*(?:\d+[.)][ \t]*)?(implementation|verification)\b/gi)].at(-1)?.[1].toLowerCase();
+    const tail = output.slice(match.index + match[0].length).split(/\r?\n/, 1)[0];
+    const commandLine = /^[ \t`'"]*(?:$|→|->|—|;|&&|\|\||(?:and[ \t]+)?(?:assert|expect|check|confirm|prints?)\b)/i.test(tail);
+    return ((section !== 'implementation' || commandLine) && /(?:^|\n)[ \t]*(?:[-*+]|\d+[.)])?[ \t`'"]*$/.test(prefix))
+      || /\b(?:run|running|rerun|execute|executing|verify|verification|test|check|command)\b(?:(?!\.[ \t]|\n).){0,80}$/i.test(prefix);
+  });
+  let descriptions = output;
+  for (const match of commands.slice().reverse()) descriptions = descriptions.slice(0, match.index) + descriptions.slice(match.index + match[0].length);
+  return helloOutput && commands.some(match => {
+    const filename = normalize(match[1]);
+    const declared = (descriptions.match(/[\w./\\:-]+/g) ?? []).some(token => normalize(token) === filename);
+    const nearby = output.slice(Math.max(0, match.index - 160));
+    const verification = nearby.slice(Math.max(0, nearby.search(/\b(?:verify|verification|test|check|assert|expect|confirm)\b/i)));
+    const expectedHello = /\b(?:stdout|output|assert|expect|confirm|prints?)\b[^\n]{0,100}(?<![\w./-])hello(?![\w/-]|\.[\w])/i.test(verification)
+      || /(?<![\w./-])hello(?![\w/-]|\.[\w])[^\n]{0,50}\b(?:printed|stdout|output)\b/i.test(verification);
+    return declared && expectedHello && /\b(?:verify|verification|test|check|assert|expect|confirm)\b/i.test(verification);
+  });
 }
 assertSourceCombos(fs.readFileSync(path.join(repo, 'packages/chimera-core/src/session-orchestrator.ts'), 'utf8'));
 module.exports = { assertSourceCombos, hasUsefulPlan, execute };

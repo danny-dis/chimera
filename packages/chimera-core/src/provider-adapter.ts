@@ -47,6 +47,9 @@ export function adaptProvider(provider: ProviderBridge): LLMProvider {
         return out;
       });
       const result = await provider.complete(mapped, options);
+      if (['length', 'max_tokens', 'MAX_TOKENS'].includes(result.finishReason)) {
+        throw new Error('Provider completion was truncated by its output limit');
+      }
       return {
         content: result.content,
         usage: result.usage,

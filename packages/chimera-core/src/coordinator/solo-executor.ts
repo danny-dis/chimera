@@ -12,6 +12,7 @@ import { taskWantsFiles } from './path-from-task.js';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { executeProseActions } from './file-write-fallback.js';
+import { PLAN_RESPONSE_GUIDANCE } from './planning-guidance.js';
 import type {
   SoloConfig,
   SoloContext,
@@ -552,7 +553,7 @@ export class SoloExecutor {
         `TASK: ${task}${contextBlock}\n\nANSWER:`;
     }
     const thoughtPrefix = thought ? `STRATEGIC PLAN:\n${thought}\n\n` : '';
-    return `You are the writer. Provide a complete answer to the following task. ${thought ? 'Follow the strategic plan provided.' : 'Be specific and concrete.'}\n\nCRITICAL — NO HALLUCINATED FILE PATHS: Only cite source files you have actually opened with read_file (or seen via list_directory). Before naming any file path in your answer, confirm it exists on disk. Do NOT invent file paths from dependency names or guesses — if you have not verified a path, say "I did not inspect this file" instead of naming it.\n\n${thoughtPrefix}TASK: ${task}${contextBlock}\n\nANSWER:`;
+    return `You are the writer. Provide a complete answer to the following task. ${thought ? 'Follow the strategic plan provided.' : 'Be specific and concrete.'} ${PLAN_RESPONSE_GUIDANCE}\n\nCRITICAL — NO HALLUCINATED FILE PATHS: Claims about existing source files require read_file or directory evidence. Proposed new files need not exist; label them as proposed rather than claiming they were inspected or created. Do NOT invent existing file paths from dependency names or guesses.\n\n${thoughtPrefix}TASK: ${task}${contextBlock}\n\nANSWER:`;
   }
 
   private buildReviewPrompt(task: string, draft: string, isConversational?: boolean, context?: string): string {
@@ -567,7 +568,7 @@ export class SoloExecutor {
         `Do NOT produce a JSON verdict with findings. Instead, provide an improved version of the answer.\n\n` +
         `TASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;
     }
-    return `You are the reviewer. Read the following draft answer to the task and identify any issues, hallucinations, or missing parts. Provide an improved version of the answer.\n\n` +
+    return `You are the reviewer. Read the following draft answer to the task and identify any issues, hallucinations, or missing parts. Provide an improved version of the answer. ${PLAN_RESPONSE_GUIDANCE}\n\n` +
       `IMPORTANT: Do NOT produce a JSON verdict with findings. Instead, provide an improved version of the answer.\n` +
       `If the draft is correct, return it with minor improvements. Only flag issues if the answer is factually wrong or incomplete.\n\n` +
       `TASK: ${task}${contextBlock}\n\nDRAFT:\n${draft}\n\nIMPROVED ANSWER:`;
